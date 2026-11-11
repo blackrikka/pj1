@@ -42,7 +42,25 @@ func _run() -> void:
 	await wait(0.4)
 	await shot("03_typing")
 	await wait(1.6)
+	game.glitch_timer = 999.0
+	await wait(0.6)
+	game.glitch = 0.0
+	game.crt_mat.set_shader_parameter("enabled", 0.0)
+	await shot("04a_plain")
+	game.crt_mat.set_shader_parameter("enabled", 1.0)
+	if OS.get_environment("CRT_DEBUG") != "":
+		var m: ShaderMaterial = game.crt_mat
+		var base := {"aberration": 0.0, "scan_strength": 0.0, "mask_strength": 0.0, "noise_strength": 0.0, "jitter_amount": 0.0, "glow_amount": 0.0, "curvature": 0.0}
+		for k in base: m.set_shader_parameter(k, base[k])
+		await shot("dbg_none")
+		for k in ["curvature", "jitter_amount", "glow_amount", "scan_strength", "noise_strength", "aberration"]:
+			m.set_shader_parameter(k, {"curvature": 0.07, "jitter_amount": 1.0, "glow_amount": 1.0, "scan_strength": 0.22, "noise_strength": 0.045, "aberration": 1.4}[k])
+			await shot("dbg_" + k)
+			m.set_shader_parameter(k, base[k])
+		get_tree().quit()
+		return
 	await shot("04_post")
+	game.glitch_timer = 3.0
 	key(KEY_R)  # 첫 글은 승인이 정답 → 오답 피드백 확인
 	await wait(0.45)
 	await shot("05_stamp_wrong")

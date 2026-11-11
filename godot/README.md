@@ -13,6 +13,7 @@
 | Space | 문서 타이핑 건너뛰기 |
 | 1 · 2 | 공지·사건 창의 선택지 |
 | Enter | 공지 창의 기본 버튼 |
+| F9 | 브라운관(CRT) 효과 켜기·끄기 |
 | F11 | 전체 화면 전환 |
 
 저장 파일: `%APPDATA%\Godot\app_userdata\THE MODERATOR\save_v2.json`

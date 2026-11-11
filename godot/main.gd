@@ -114,6 +114,16 @@ var snd_key: AudioStreamWAV
 var snd_stamp: AudioStreamWAV
 var snd_siren: AudioStreamWAV
 var snd_blip: AudioStreamWAV
+var snd_static: AudioStreamWAV
+var snd_power: AudioStreamWAV
+var static_player: AudioStreamPlayer
+
+# 브라운관
+var crt_mat: ShaderMaterial
+var crt_on := true
+var glitch := 0.0
+var glitch_timer := 6.0
+var power := 0.0
 
 
 func _ready() -> void:
@@ -128,6 +138,7 @@ func _ready() -> void:
 	shown_cash = state.cash
 	render()
 	show_idle_case()
+	crt_power_on()
 	show_welcome()
 
 
@@ -258,6 +269,16 @@ func _build_audio() -> void:
 	snd_siren = _make_wav(1.7, func(t):
 		var env := clampf(t / 0.1, 0.0, 1.0) * clampf((1.7 - t) / 0.3, 0.0, 1.0)
 		return sin(TAU * 520.0 * t + 14.0 * sin(TAU * 1.2 * t)) * 0.16 * env)
+	snd_static = _make_wav(0.5, func(t):
+		var crackle := randf_range(-1.0, 1.0) * (0.55 + 0.45 * signf(sin(TAU * 31.0 * t)))
+		return crackle * 0.16 * clampf((0.5 - t) / 0.2, 0.0, 1.0))
+	snd_power = _make_wav(1.2, func(t):
+		var thunk := sin(TAU * 60.0 * t) * exp(-t * 9.0) * 0.6
+		var whine := sin(TAU * (9000.0 + 6000.0 * minf(t, 0.4)) * t) * 0.025 * clampf(t / 0.2, 0.0, 1.0) * clampf((1.2 - t) / 0.5, 0.0, 1.0)
+		var buzz := randf_range(-1.0, 1.0) * exp(-t * 5.0) * 0.12
+		return thunk + whine + buzz)
+	static_player = AudioStreamPlayer.new()
+	add_child(static_player)
 	snd_blip = _make_wav(0.09, func(t): return sin(TAU * (660.0 + 900.0 * t) * t) * 0.18 * (1.0 - t / 0.09))
 
 
@@ -528,7 +549,7 @@ func _build_ui() -> void:
 	# 상태 바
 	_label(stage, "●  TERMINAL 04-B · INTERNAL NETWORK", 9, Color("697569"), 0.03, 0.955, 0.4, 0.99)
 	save_label = _label(stage, "기록 저장 대기", 9, Color("697569"), 0.4, 0.955, 0.6, 0.99, HORIZONTAL_ALIGNMENT_CENTER)
-	_label(stage, "F11 전체 화면   |   OMNICORP © 2089 · 질서는 번영입니다", 9, Color("697569"), 0.55, 0.955, 0.97, 0.99, HORIZONTAL_ALIGNMENT_RIGHT)
+	_label(stage, "F9 브라운관 효과 · F11 전체 화면   |   OMNICORP © 2089 · 질서는 번영입니다", 9, Color("697569"), 0.55, 0.955, 0.97, 0.99, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	# 도장
 	var ss := _box(Color(0.09, 0.17, 0.11, 0.8), C_GREEN, 9, 138)
@@ -566,14 +587,6 @@ func _build_ui() -> void:
 	toast.add_child(toast_label)
 	toast.modulate.a = 0.0
 
-	# CRT 오버레이
-	var crt := ColorRect.new()
-	crt.set_anchors_preset(Control.PRESET_FULL_RECT)
-	crt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://crt.gdshader")
-	crt.material = mat
-	add_child(crt)
 
 	# 모달 (CRT 위)
 	modal = ColorRect.new()
@@ -632,6 +645,21 @@ func _build_ui() -> void:
 	bm.add_child(modal_buttons)
 	mv.add_child(_modal_strip("본 문서는 기밀입니다.", "OMNICORP SECURITY DIVISION"))
 	modal.visible = false
+
+	# 브라운관 후처리: 모든 UI(모달 포함) 위에서 화면 전체를 다시 그림
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	add_child(layer)
+	var crt := ColorRect.new()
+	crt.set_anchors_preset(Control.PRESET_FULL_RECT)
+	crt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	crt_mat = ShaderMaterial.new()
+	crt_mat.shader = load("res://crt.gdshader")
+	crt.material = crt_mat
+	var bbc := BackBufferCopy.new()
+	bbc.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	layer.add_child(bbc)
+	layer.add_child(crt)
 
 
 func _modal_strip(left: String, right: String) -> Control:
@@ -1012,6 +1040,7 @@ func load_post() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_crt(delta)
 	if not typing:
 		return
 	type_progress += delta * 90.0
@@ -1089,6 +1118,7 @@ func choose_action(action: String) -> void:
 		if action == "REPORT":
 			play(snd_siren)
 		_shake(9.0)
+		crt_glitch(0.8, 0.45)
 	state.judged += 1
 	if correct or is_rescue:
 		state.accurate += 1
@@ -1211,6 +1241,14 @@ func settle_day() -> void:
 
 
 func finish_game(game_over: bool) -> void:
+	if game_over and not state.failed:
+		state.failed = true
+		save_game()
+		crt_glitch(1.0, 0.6)
+		await get_tree().create_timer(0.55).timeout
+		await crt_power_off()
+		await get_tree().create_timer(0.6).timeout
+		crt_power_on()
 	if game_over:
 		state.failed = true
 	else:
@@ -1261,6 +1299,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ke == null or not ke.pressed or ke.echo:
 		return
 	var key: int = ke.keycode
+	if key == KEY_F9:
+		crt_on = not crt_on
+		crt_mat.set_shader_parameter("enabled", 1.0 if crt_on else 0.0)
+		show_toast("브라운관 효과 " + ("켜짐" if crt_on else "꺼짐") + " (F9)", 1.2)
+		return
 	if key == KEY_F11:
 		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -1283,3 +1326,46 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not action_buttons[i].disabled:
 			choose_action(map[key])
 		get_viewport().set_input_as_handled()
+
+
+# ================================================================ 브라운관 연출
+func _update_crt(delta: float) -> void:
+	if crt_mat == null:
+		return
+	# 가끔 저절로 지직거림
+	glitch_timer -= delta
+	if glitch_timer <= 0.0:
+		glitch_timer = randf_range(5.0, 14.0)
+		crt_glitch(randf_range(0.35, 0.75), randf_range(0.12, 0.3))
+	crt_mat.set_shader_parameter("glitch", glitch)
+	crt_mat.set_shader_parameter("power_on", power)
+
+
+## strength 0~1, seconds 동안 지직임 후 서서히 가라앉음
+func crt_glitch(strength: float, seconds: float) -> void:
+	if not crt_on:
+		return
+	var tw := create_tween()
+	tw.tween_property(self, "glitch", maxf(glitch, strength), 0.03)
+	tw.tween_interval(seconds * 0.5)
+	tw.tween_property(self, "glitch", 0.0, seconds * 0.5).set_ease(Tween.EASE_IN)
+	if sound_on:
+		static_player.stream = snd_static
+		static_player.volume_db = linear_to_db(clampf(strength, 0.2, 1.0)) - 4.0
+		static_player.play()
+
+
+func crt_power_on() -> void:
+	power = 0.0
+	play(snd_power, -3.0)
+	var tw := create_tween()
+	tw.tween_interval(0.15)
+	tw.tween_property(self, "power", 1.0, 1.0).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func(): crt_glitch(0.5, 0.25))
+
+
+func crt_power_off() -> void:
+	play(snd_static, -2.0, 0.6)
+	var tw := create_tween()
+	tw.tween_property(self, "power", 0.0, 0.45).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	await tw.finished
