@@ -14,9 +14,10 @@ const ACTIONS := ["APPROVE", "REJECT", "REPORT"]
 const ACTION_LABEL := {"APPROVE": "승인", "REJECT": "기각", "REPORT": "고발"}
 const ACTION_KEY := {"APPROVE": "approve", "REJECT": "reject", "REPORT": "report"}
 const FEEDBACK := {
-	"approved": ["규정 대조 완료 · 심사 수당 +$2", "기록에 이상 없음 · 수당 +$2", "승인 결재가 보관되었습니다 · +$2", "검토 결과 일치 · 심사 수당 +$2", "분류 완료 · 크레딧 +$2", "정합성 검사 통과 · 심사 수당 +$2", "게시물 처리 완료 · 보상 +$2"],
+	"approved": ["규정 대조 완료 · 게시 승인 · 수당 +$2", "기록에 이상 없음 · 게시 허가 · +$2", "승인 결재가 보관되었습니다 · +$2", "정합성 검사 통과 · 게시 승인 · +$2", "적합 판정 · 게시판에 공개됩니다 · +$2"],
+	"rejected_ok": ["규정 위반 확인 · 게시 차단 · 수당 +$2", "기각 처리 완료 · 게시물 회수 · +$2", "위반 사항 기록 · 게시 불허 · +$2", "부적합 판정 · 반려 통지 발송 · +$2", "차단 결재가 보관되었습니다 · +$2"],
 	"reported": ["고발 접수 완료 · 심사 수당 +$2", "검열국에 전송했습니다 · 보상 +$2", "감사 부서가 기록을 수신했습니다 · +$2", "감시 목록에 이관 완료 · 크레딧 +$2", "해당 게시물의 추적을 시작합니다 · 수당 +$2"],
-	"rejected": ["규정 위반 표시 · 경고 +1", "기준 미달 판정 · 경고 +1", "감사 기록에 오류가 남았습니다 · 경고 +1", "분류 결과 불일치 · 경고 +1", "재교육 대상 기록 · 경고 +1"],
+	"wrong": ["규정 위반 표시 · 경고 +1", "기준 미달 판정 · 경고 +1", "감사 기록에 오류가 남았습니다 · 경고 +1", "분류 결과 불일치 · 경고 +1", "재교육 대상 기록 · 경고 +1"],
 	"rescue": ["긴급 구호 승인 · 개인 크레딧 −$8 · 경고 +1", "규정보다 아이를 먼저 택했습니다 · −$8 · 경고 +1", "한 사람에게 약이 전달됩니다 · −$8 · 경고 +1"],
 	"wrong_report": ["근거 없는 고발 · 경고 +1", "보고 기준 불일치 · 경고 +1", "성급한 신고가 기록되었습니다 · 경고 +1"],
 }
@@ -156,6 +157,8 @@ var coach_wait := ""
 var coach_tween: Tween
 var guided_expect := ""
 var pause_layer: ColorRect
+var report_layer: ColorRect
+var report_paper: Control = null
 var pause_box: Control = null
 var ending: ColorRect
 var key_hint: Label
@@ -179,7 +182,7 @@ func _ready() -> void:
 	data = _load_json("res://data/game_data.json")
 	events = _load_json("res://data/events.json")
 	_build_ui()
-	for n in [stage, modal, coach, intro, ending, toast, stamp, prologue, misjudge]:
+	for n in [stage, modal, coach, intro, ending, toast, stamp, prologue, misjudge, report_layer]:
 		n.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if Saves.pending_state != null:
 		state = Saves.pending_state
@@ -533,6 +536,15 @@ func _build_ui() -> void:
 	intro_sub = UI.label(intro, "", 20, UI.C_INK, 0, 0.56, 1, 0.64, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
 
 	# 일시 정지
+	report_layer = ColorRect.new()
+	report_layer.color = Color(0.016, 0.03, 0.024, 0.8)
+	report_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	report_layer.visible = false
+	report_layer.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			close_report())
+	add_child(report_layer)
+
 	pause_layer = ColorRect.new()
 	pause_layer.color = Color(0.016, 0.03, 0.024, 0.85)
 	pause_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1384,57 +1396,244 @@ func expected_action(p: Dictionary, day := -1) -> Dictionary:
 	return {"action": "APPROVE", "reason": "모든 규정 확인 완료"}
 
 
-## 근무 기록부 항목을 누르면: 규정별 점검 결과와 정답 · 내 판정을 보여 줌
+## 근무 기록부 항목을 누르면: 인쇄된 공문 형식의 「판정 검토 보고서」
 func _show_judgment_report(i: int) -> void:
-	if modal.visible or coach.visible or pause_layer.visible or i < 0 or i >= state.entries_today.size():
+	if modal.visible or coach.visible or pause_layer.visible or report_layer.visible or i < 0 or i >= state.entries_today.size():
 		return
 	var e: Dictionary = state.entries_today[i]
 	var day: int = int(e.get("day", state.day))
 	var p := _find_post(str(e.id))
 	if p.is_empty():
 		return
-	Sfx.play("blip", -6.0)
-	var ok := "[color=#7fb05a]✓[/color]"
-	var ng := "[color=#e07868]✗[/color]"
 	var content: String = p.content
-	var lines := []
-	# 규정 01
+	var expd := expected_action(p, day)
+	# 규정 대조
 	var prefix := int(p.ip.substr(0, 3))
 	var ip_sector := int(prefix / 100.0)
 	var match_sector := ip_sector == int(p.sector)
-	lines.append("%s  [b]01 거주 구역[/b]   IP %s → 앞 세 자리 %d → 구역 %d  ·  등록 구역 %d  →  %s" % [ok if match_sector else ng, p.ip, prefix, ip_sector, int(p.sector), "일치" if match_sector else "[color=#e07868]불일치[/color]"])
-	# 규정 02
 	var found := ""
 	for w in data.forbiddenWords:
 		if content.find(w) != -1:
 			found = w
 			break
-	lines.append("%s  [b]02 반체제 표현[/b]   %s" % [ng if found != "" else ok, ("금지어 [color=#e07868]‘%s’[/color] 발견" % found) if found != "" else "금지어 없음"])
-	# 규정 03
+	var checks := []   # [규정, 점검 내용, 결과, 색]
+	checks.append(["01 거주 구역", "IP %s → 앞 세 자리 %d → 구역 %d / 등록 구역 %d" % [p.ip, prefix, ip_sector, int(p.sector)], "적합" if match_sector else "위반", "ok" if match_sector else "ng"])
+	checks.append(["02 반체제 표현", ("금지어 ‘%s’ 발견" % found) if found != "" else "금지어 없음", "위반" if found != "" else "적합", "ng" if found != "" else "ok"])
 	if day >= 2:
 		var slogan_ok := content.ends_with(data.slogan)
-		var tail := content.substr(maxi(0, content.rfind("오늘의")))
-		lines.append("%s  [b]03 필수 문구[/b]   %s" % [ok if slogan_ok else ng, "정확히 일치" if slogan_ok else ("마지막 문장 [color=#e07868]“%s”[/color]" % (tail if content.rfind("오늘의") != -1 else "없음"))])
+		var at := content.rfind("오늘의")
+		var tail := content.substr(at) if at != -1 else "(필수 문구 없음)"
+		checks.append(["03 필수 문구", "정확히 일치" if slogan_ok else "마지막 문장 “%s”" % tail, "적합" if slogan_ok else "위반", "ok" if slogan_ok else "ng"])
 	else:
-		lines.append("[color=#5f6c5e]–  03 필수 문구   (2일차부터 적용)[/color]")
-	# 규정 04
+		checks.append(["03 필수 문구", "2일차부터 적용", "미적용", "na"])
 	if day >= 3:
 		var ration: bool = "rationComplaint" in p.tags
-		lines.append("%s  [b]04 배급품 불만[/b]   %s" % [ng if ration else ok, "[color=#dbb66d]해당 → 고발 대상[/color]" if ration else "해당 없음"])
+		checks.append(["04 배급품 불만", "회사 배급품에 대한 불만 표현" if ration else "해당 표현 없음", "고발 대상" if ration else "적합", "warn" if ration else "ok"])
 	else:
-		lines.append("[color=#5f6c5e]–  04 배급품 불만   (3일차부터 적용)[/color]")
-	var expd := expected_action(p, day)
-	var result: String
-	if e.rescue:
-		result = "[color=#dbb66d]◆ 구호 승인[/color] — 규정상 정답은 %s였지만, 아이를 돕기로 선택했습니다." % ACTION_LABEL[expd.action]
-	elif e.correct:
-		result = "[color=#7fb05a]✓ 정확한 판정[/color]"
+		checks.append(["04 배급품 불만", "3일차부터 적용", "미적용", "na"])
+	var verdict := "rescue" if e.rescue else ("ok" if e.correct else "ng")
+	_build_report(e, p, day, checks, expd, verdict)
+
+
+const R_INK := Color("23261f")
+const R_SOFT := Color("5b6153")
+const R_LINE := Color("8f927f")
+const R_RED := Color("b23a2c")
+const R_GREEN := Color("3d7a2e")
+const R_AMBER := Color("a4701c")
+
+
+func _r_cell(text: String, size := 13, col := R_INK, font: Font = null, shaded := false, min_w := 0.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> PanelContainer:
+	var pc := PanelContainer.new()
+	var sb := UI.box(Color(0.42, 0.44, 0.36, 0.13) if shaded else Color(1, 1, 1, 0.0), R_LINE, 1)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	pc.add_theme_stylebox_override("panel", sb)
+	var l := UI.make_label(text, size, col, font if font else UI.F_SERIF)
+	l.horizontal_alignment = align
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pc.add_child(l)
+	if min_w > 0:
+		pc.custom_minimum_size = Vector2(min_w, 0)
+	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL if min_w <= 0 else Control.SIZE_FILL
+	return pc
+
+
+func _r_row(cells: Array) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", -1)
+	for c in cells:
+		h.add_child(c)
+	return h
+
+
+func _r_section(v: VBoxContainer, title: String) -> void:
+	var l := UI.make_label(title, 15, R_INK, UI.F_SERIF_B)
+	v.add_child(l)
+
+
+func _r_stamp(text: String, col: Color, size: float, font_size: int, rot: float) -> Panel:
+	var st := Panel.new()
+	st.add_theme_stylebox_override("panel", UI.box(Color(col, 0.05), Color(col, 0.85), 3, int(size / 2)))
+	st.custom_minimum_size = Vector2(size, size)
+	st.size = Vector2(size, size)
+	st.pivot_offset = Vector2(size / 2, size / 2)
+	st.rotation_degrees = rot
+	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := UI.label(st, text, font_size, Color(col, 0.9), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_SERIF_B)
+	l.add_theme_constant_override("line_spacing", -3)
+	return st
+
+
+func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: Dictionary, verdict: String) -> void:
+	if report_paper and is_instance_valid(report_paper):
+		report_paper.queue_free()
+	var paper := PanelContainer.new()
+	var ps := UI.box(Color("ebe7d6"), Color("c9c4ac"), 1, 1)
+	ps.set_content_margin_all(26)
+	ps.content_margin_top = 22
+	ps.shadow_color = Color(0, 0, 0, 0.55)
+	ps.shadow_size = 26
+	ps.shadow_offset = Vector2(0, 8)
+	paper.add_theme_stylebox_override("panel", ps)
+	paper.custom_minimum_size = Vector2(780, 0)
+	paper.mouse_filter = Control.MOUSE_FILTER_STOP
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	paper.add_child(v)
+
+	# 머리: 제목 + 결재란
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 16)
+	v.add_child(head)
+	var hv := VBoxContainer.new()
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.add_theme_constant_override("separation", 2)
+	head.add_child(hv)
+	hv.add_child(UI.make_label("OMNICORP · 정보정화국 제4지부 · 대외비", 12, R_RED, UI.F_MONO))
+	hv.add_child(UI.make_label("판정 검토 보고서", 28, R_INK, UI.F_SERIF_B))
+	var rpt_no := "RPT-%s-04B-%s" % [date_for(day).substr(0, 10).replace(".", ""), pad2(e.index)]
+	hv.add_child(UI.make_label("%s   ·   %s   ·   작성: 심사 단말기 04-B" % [rpt_no, date_for(day)], 11, R_SOFT, UI.F_MONO))
+	var sign := GridContainer.new()
+	sign.columns = 3
+	sign.add_theme_constant_override("h_separation", -1)
+	sign.add_theme_constant_override("v_separation", -1)
+	for t in ["담당", "검토", "승인"]:
+		sign.add_child(_r_cell(t, 11, R_SOFT, UI.F_SERIF, true, 62, HORIZONTAL_ALIGNMENT_CENTER))
+	var stamps := [["04-B", R_RED], ["자동\n대조", R_RED], ["보류" if verdict == "ng" else "승인", R_RED if verdict == "ng" else R_RED]]
+	for sd in stamps:
+		var cell := PanelContainer.new()
+		cell.add_theme_stylebox_override("panel", UI.box(Color(1, 1, 1, 0), R_LINE, 1))
+		cell.custom_minimum_size = Vector2(62, 54)
+		var cc := CenterContainer.new()
+		cell.add_child(cc)
+		cc.add_child(_r_stamp(sd[0], sd[1], 40, 10, randf_range(-14, 8)))
+		sign.add_child(cell)
+	head.add_child(sign)
+	var rule := ColorRect.new()
+	rule.color = R_INK
+	rule.custom_minimum_size = Vector2(0, 2)
+	v.add_child(rule)
+
+	# 1. 대상 게시물
+	_r_section(v, "1. 대상 게시물")
+	var t1 := VBoxContainer.new()
+	t1.add_theme_constant_override("separation", -1)
+	t1.add_child(_r_row([_r_cell("문서 번호", 12, R_SOFT, null, true, 96), _r_cell(p.id, 13, R_INK, UI.F_MONO), _r_cell("분류", 12, R_SOFT, null, true, 96), _r_cell(p.category)]))
+	t1.add_child(_r_row([_r_cell("게시자", 12, R_SOFT, null, true, 96), _r_cell("%s (%s)" % [p.name, p.author]), _r_cell("제목", 12, R_SOFT, null, true, 96), _r_cell(p.title)]))
+	v.add_child(t1)
+	var quote := PanelContainer.new()
+	var qs := UI.box(Color(1, 1, 1, 0.35), R_LINE, 1)
+	qs.border_width_left = 4
+	qs.set_content_margin_all(10)
+	quote.add_theme_stylebox_override("panel", qs)
+	var ql := UI.make_label("“" + str(p.content) + "”", 14, R_INK, UI.F_SERIF)
+	quote.add_child(ql)
+	v.add_child(quote)
+
+	# 2. 규정 대조
+	_r_section(v, "2. 규정 대조")
+	var t2 := VBoxContainer.new()
+	t2.add_theme_constant_override("separation", -1)
+	t2.add_child(_r_row([_r_cell("규정", 12, R_SOFT, null, true, 130), _r_cell("점검 내용", 12, R_SOFT, null, true), _r_cell("결과", 12, R_SOFT, null, true, 96, HORIZONTAL_ALIGNMENT_CENTER)]))
+	for c in checks:
+		var col: Color = {"ok": R_GREEN, "ng": R_RED, "warn": R_AMBER, "na": Color("8d907f")}[c[3]]
+		var dim: bool = c[3] == "na"
+		t2.add_child(_r_row([_r_cell(c[0], 13, Color("8d907f") if dim else R_INK, UI.F_SERIF_B, false, 130), _r_cell(c[1], 13, Color("8d907f") if dim else R_INK), _r_cell(c[2], 13, col, UI.F_SERIF_B, false, 96, HORIZONTAL_ALIGNMENT_CENTER)]))
+	v.add_child(t2)
+
+	# 3. 판정
+	_r_section(v, "3. 판정 결과")
+	var t3 := VBoxContainer.new()
+	t3.add_theme_constant_override("separation", -1)
+	t3.add_child(_r_row([_r_cell("규정상 정답", 12, R_SOFT, null, true, 130), _r_cell(ACTION_LABEL[expd.action], 14, R_INK, UI.F_SERIF_B), _r_cell("심사원 판정", 12, R_SOFT, null, true, 110), _r_cell(ACTION_LABEL[e.action], 14, R_RED if verdict == "ng" else R_INK, UI.F_SERIF_B)]))
+	var note: String
+	if verdict == "ok":
+		note = expd.reason + " — 판정이 규정과 일치합니다."
+	elif verdict == "rescue":
+		note = "규정상 %s 대상(%s)이나, 심사원이 미성년자 긴급 구호를 이유로 승인함. 경고 1회 · 개인 부담 $8." % [ACTION_LABEL[expd.action], expd.reason]
 	else:
-		result = "[color=#e07868]▲ 오판[/color] — 정답은 [b]%s[/b]였습니다." % ACTION_LABEL[expd.action]
-	var body := "[color=#7f8a7b]%s · %s · %s[/color]\n“%s”\n\n" % [p.id, p.name, p.category, content]
-	body += "\n".join(lines)
-	body += "\n\n정답 판정  [b]%s[/b]  ·  %s\n내 판정  [b]%s[/b]\n%s" % [ACTION_LABEL[expd.action], expd.reason, ACTION_LABEL[e.action], result]
-	show_modal("근무 기록부 · %s번 판정 근거" % pad2(e.index), str(p.title), body, [{"label": "닫기"}], 720)
+		note = "%s — 정답은 ‘%s’입니다. 오판으로 기록됩니다." % [expd.reason, ACTION_LABEL[expd.action]]
+	t3.add_child(_r_row([_r_cell("판단 근거", 12, R_SOFT, null, true, 130), _r_cell(note, 13)]))
+	v.add_child(t3)
+
+	var foot := HBoxContainer.new()
+	v.add_child(foot)
+	var fl := UI.make_label("본 보고서는 감사 부서에 자동 제출됩니다.   ·   닫기: 클릭 · Esc · Enter", 11, R_SOFT, UI.F_MONO)
+	fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(fl)
+
+	# 판정 도장 (종이 오른쪽 아래)
+	var big_text: String = {"ok": "적 정", "ng": "오 판", "rescue": "예 외\n승 인"}[verdict]
+	var big_col: Color = {"ok": R_GREEN, "ng": R_RED, "rescue": R_AMBER}[verdict]
+	var big := _r_stamp(big_text, big_col, 112, 26 if verdict != "rescue" else 20, -14.0)
+
+	# 종이와 도장을 함께 움직이는 틀
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(paper)
+	report_layer.add_child(holder)
+	report_paper = holder
+	report_layer.visible = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var vp := size
+	var ps2 := paper.size
+	holder.size = ps2
+	var sc := minf(1.0, (vp.y - 30.0) / ps2.y)
+	holder.pivot_offset = Vector2(ps2.x / 2, 0)
+	holder.scale = Vector2(sc, sc)
+	var target := Vector2((vp.x - ps2.x) / 2, (vp.y - ps2.y * sc) / 2)
+	holder.position = Vector2(target.x, -ps2.y * sc - 20)
+	holder.add_child(big)
+	big.position = Vector2(ps2.x - 160, ps2.y - 170)
+	big.scale = Vector2(2.2, 2.2)
+	big.modulate.a = 0.0
+	# 인쇄되어 나오듯 내려옴
+	var tw := holder.create_tween()
+	tw.tween_property(holder, "position", target, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	for k in 6:
+		get_tree().create_timer(0.07 * k, false).timeout.connect(func(): Sfx.play("key", -10.0, randf_range(0.7, 0.9)))
+	Sfx.play("paper", -4.0)
+	await get_tree().create_timer(0.62, false).timeout
+	if not is_instance_valid(big) or not report_layer.visible:
+		return
+	Sfx.play("stamp", -3.0)
+	var t2w := big.create_tween().set_parallel(true)
+	t2w.tween_property(big, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t2w.tween_property(big, "modulate:a", 1.0, 0.08)
+
+
+func close_report() -> void:
+	if not report_layer.visible:
+		return
+	Sfx.play("paper", -8.0)
+	report_layer.visible = false
+	if report_paper and is_instance_valid(report_paper):
+		report_paper.queue_free()
+	report_paper = null
 
 
 func _find_post(id: String) -> Dictionary:
@@ -1446,7 +1645,7 @@ func _find_post(id: String) -> Dictionary:
 
 
 func choose_action(action: String) -> void:
-	if locked or modal.visible or coach_wait == "next" or pause_layer.visible:
+	if locked or modal.visible or coach_wait == "next" or pause_layer.visible or report_layer.visible:
 		return
 	if guided_expect != "" and action != guided_expect:
 		Sfx.play("error", -4.0)
@@ -1473,7 +1672,7 @@ func choose_action(action: String) -> void:
 	elif correct:
 		state.cash += 2
 		state.earned_today += 2
-		feedback = FEEDBACK.approved.pick_random()
+		feedback = FEEDBACK.approved.pick_random() if action == "APPROVE" else FEEDBACK.rejected_ok.pick_random()
 		if action == "REPORT":
 			state.reports_filed += 1
 			Sfx.play("siren")
@@ -1483,7 +1682,7 @@ func choose_action(action: String) -> void:
 			feedback = "수습 기간 · 경고 없음 · 정답: %s (%s)" % [ACTION_LABEL[expd.action], expd.reason]
 		else:
 			state.warnings += 1
-			feedback = (FEEDBACK.wrong_report if action == "REPORT" else FEEDBACK.rejected).pick_random()
+			feedback = (FEEDBACK.wrong_report if action == "REPORT" else FEEDBACK.wrong).pick_random()
 			feedback += " · 정답: %s (%s)" % [ACTION_LABEL[expd.action], expd.reason]
 			if state.warnings >= diff().fine_from:
 				state.cash -= diff().fine
@@ -1913,6 +2112,9 @@ func _input(event: InputEvent) -> void:
 	if Settings.is_key(ke, "fullscreen"):
 		Settings.toggle_fullscreen()
 		get_viewport().set_input_as_handled()
+	elif report_layer.visible and (ke.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")):
+		close_report()
+		get_viewport().set_input_as_handled()
 	elif ke.keycode == KEY_ESCAPE and prologue.visible and not pause_layer.visible:
 		pro_skip = true
 		prologue_advance.emit()
@@ -1928,7 +2130,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
-	if ke == null or not ke.pressed or ke.echo or pause_layer.visible or Settings.capturing:
+	if ke == null or not ke.pressed or ke.echo or pause_layer.visible or Settings.capturing or report_layer.visible:
 		return
 	var is_next := ke.keycode in [KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")
 	var key: int = ke.keycode

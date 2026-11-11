@@ -234,12 +234,15 @@ class Driver extends Node:
 		g.choose_action("APPROVE")   # 아이 구호
 		await wait(2.2)
 		g._show_judgment_report(0)
-		await wait(0.6)
+		await wait(1.6)
 		await shot("g_report_misjudge")
-		g._clear_modal()
+		g.close_report()
 		g._show_judgment_report(1)
-		await wait(0.6)
+		await wait(1.6)
 		await shot("g_report_rescue")
+		g.close_report()
+		await wait(0.2)
+		print("feedback sample: ", g.FEEDBACK.rejected_ok[0])
 		get_tree().quit()
 
 	func _settings_shots() -> void:
