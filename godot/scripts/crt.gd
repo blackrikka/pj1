@@ -1,0 +1,87 @@
+extends CanvasLayer
+## 브라운관 후처리 레이어 (자동 로드). 모든 화면 위에 그려지며 장면이 바뀌어도 유지됩니다.
+
+const LEVELS := [
+	{},
+	{"curvature": 0.035, "aberration": 0.7, "scan_strength": 0.12, "mask_strength": 0.10, "noise_strength": 0.02, "vignette_strength": 0.5, "jitter_amount": 0.4},
+	{"curvature": 0.07, "aberration": 1.4, "scan_strength": 0.22, "mask_strength": 0.22, "noise_strength": 0.045, "vignette_strength": 0.75, "jitter_amount": 1.0},
+]
+
+var mat: ShaderMaterial
+var level := 2
+var glitch := 0.0
+var power := 1.0
+var auto_freq := 1   # 0 끔, 1 가끔, 2 자주
+var _timer := 6.0
+
+
+func _ready() -> void:
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var bbc := BackBufferCopy.new()
+	bbc.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	add_child(bbc)
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mat = ShaderMaterial.new()
+	mat.shader = load("res://crt.gdshader")
+	rect.material = mat
+	add_child(rect)
+	set_level(level)
+
+
+func set_level(l: int) -> void:
+	level = clampi(l, 0, 2)
+	mat.set_shader_parameter("enabled", 0.0 if level == 0 else 1.0)
+	for k in LEVELS[level]:
+		mat.set_shader_parameter(k, LEVELS[level][k])
+
+
+func _process(delta: float) -> void:
+	if auto_freq > 0 and level > 0 and power >= 1.0:
+		_timer -= delta
+		if _timer <= 0.0:
+			_timer = randf_range(5.0, 14.0) if auto_freq == 1 else randf_range(2.5, 6.0)
+			glitch_burst(randf_range(0.3, 0.7) * (0.6 if level == 1 else 1.0), randf_range(0.12, 0.3))
+	mat.set_shader_parameter("glitch", glitch if level > 0 else 0.0)
+	mat.set_shader_parameter("power_on", power)
+
+
+## strength 0~1 만큼 seconds 동안 지직거림
+func glitch_burst(strength: float, seconds: float, with_sound := true) -> void:
+	if level == 0:
+		return
+	var tw := create_tween()
+	tw.tween_property(self, "glitch", maxf(glitch, strength), 0.03)
+	tw.tween_interval(seconds * 0.5)
+	tw.tween_property(self, "glitch", 0.0, seconds * 0.5).set_ease(Tween.EASE_IN)
+	if with_sound:
+		Sfx.play("static", linear_to_db(clampf(strength, 0.2, 1.0)) - 4.0)
+
+
+func power_on(duration := 1.0) -> void:
+	power = 0.0
+	Sfx.play("power", -3.0)
+	var tw := create_tween()
+	tw.tween_interval(0.12)
+	tw.tween_property(self, "power", 1.0, duration).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	glitch_burst(0.45, 0.22)
+
+
+func power_off(duration := 0.42) -> void:
+	Sfx.play("power_off", -4.0)
+	var tw := create_tween()
+	tw.tween_property(self, "power", 0.0, duration).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	await tw.finished
+
+
+## 화면 끄기 → 장면 전환 → 화면 켜기
+func change_scene(path: String) -> void:
+	await power_off()
+	get_tree().paused = false
+	get_tree().change_scene_to_file(path)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	power_on(0.8)

@@ -6,17 +6,35 @@
 ## 실행 / 편집
 - Godot 4.3 에디터에서 `godot/project.godot`를 열고 F5.
 
+## 구성
+| 파일 | 역할 |
+|---|---|
+| `title.tscn` · `scripts/title.gd` | 부팅 연출 · 타이틀 메뉴 (이어하기 / 새 게임 / 불러오기 / 설정 / 정보 / 종료) |
+| `game.tscn` · `scripts/game.gd` | 심사 화면 · 수습 기간 튜토리얼 · 일시 정지 · 정산 · 엔딩 |
+| `scripts/ui.gd` | 글꼴 · 색상 · 테마 · 공용 패널(설정, 저장 슬롯) |
+| `scripts/saves.gd` | 자동 저장 + 수동 슬롯 3칸 (`user://save_*.json`) |
+| `scripts/settings.gd` | 볼륨 · 브라운관 효과 · 지직임 빈도 · 텍스트 속도 · 화면 모드 |
+| `scripts/crt.gd` · `crt.gdshader` | 브라운관 후처리 · 지직임 · 전원 켜짐/꺼짐 |
+| `scripts/sfx.gd` | 코드로 합성한 효과음 |
+
+## 수습 기간 (튜토리얼)
+새 게임에서 선택합니다. DAY 1~3 동안 규정이 하나씩 늘어나며 화면 안내가 해당 영역을 짚어 줍니다.
+실습 게시물은 안내대로 판정해야 넘어가고, 오답은 경고·벌금으로 이어지지 않습니다.
+건너뛰면 모든 규정이 적용된 DAY 04부터 시작합니다.
+
 ## 조작
 | 키 | 동작 |
 |---|---|
 | A / R / F | 승인 / 기각 / 고발 |
-| Space | 문서 타이핑 건너뛰기 |
+| Space | 문서 타이핑 건너뛰기 · 안내 다음 |
 | 1 · 2 | 공지·사건 창의 선택지 |
-| Enter | 공지 창의 기본 버튼 |
-| F9 | 브라운관(CRT) 효과 켜기·끄기 |
+| Esc | 일시 정지 (저장 · 불러오기 · 설정 · 타이틀로) |
 | F11 | 전체 화면 전환 |
 
-저장 파일: `%APPDATA%\Godot\app_userdata\THE MODERATOR\save_v2.json`
+저장 위치: `%APPDATA%\Godot\app_userdata\THE MODERATOR\`
+
+## 글꼴
+`fonts/`의 Galmuri(Lee Minseo)와 Pretendard(Kil Hyung-jin)는 SIL Open Font License 1.1이며 라이선스 전문이 함께 들어 있습니다.
 
 ## Windows exe 빌드
 에디터: 프로젝트 → 내보내기 → *Windows Desktop* → 프로젝트 내보내기 (내보내기 템플릿 4.3 필요).
@@ -34,7 +52,7 @@ node godot/tools/export_data.js
 ```
 
 ## 자동 플레이 테스트 (개발용)
-3일 캠페인을 끝까지 자동으로 진행하며 스크린샷을 남깁니다. 내보내기에는 포함되지 않습니다.
+타이틀 → 새 게임(수습 기간 포함, 7일) → 저장 → 엔딩까지 자동으로 진행하며 스크린샷을 남깁니다. 내보내기에는 포함되지 않습니다.
 ```bash
 godot --path godot res://tools/autotest.tscn -- /tmp/shots
 ```

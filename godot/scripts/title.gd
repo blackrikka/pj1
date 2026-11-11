@@ -1,0 +1,488 @@
+extends Control
+## 타이틀 화면: 부팅 연출 → 로고 · 메뉴 (이어하기 / 새 게임 / 불러오기 / 설정 / 정보 / 종료)
+
+const LOG_LINES := [
+	"[04-B] DOC#%05d 판정: 기각 — IP 구역 불일치",
+	"[04-B] DOC#%05d 판정: 승인",
+	"[02-A] DOC#%05d 판정: 고발 — 감사 부서 이관",
+	"[SYS] 구역 %d 접속 로그 동기화 완료",
+	"[SYS] 필수 문구 검사기 v3.%d 로드",
+	"[07-C] DOC#%05d 판정: 기각 — 반체제 표현",
+	"[AUD] 직원 %04d 근무 기록 검토 중",
+	"[SYS] 배급 불만 감지 필터 갱신 (%d건)",
+	"[04-B] DOC#%05d 판정: 승인",
+	"[NET] 내부망 패킷 %d 수신",
+]
+const BOOT_LINES := [
+	["OMNICORP TERMINAL BIOS  v4.0.2", 0.10],
+	["(C) 2089 OMNICORP SECURITY DIVISION", 0.05],
+	["", 0.05],
+	["메모리 검사 ........................ 65536K  OK", 0.22],
+	["내부망 연결 ........................ 04-B  OK", 0.18],
+	["검열 규정 데이터베이스 ............. 30일분 OK", 0.18],
+	["직원 생체 인증 ..................... 확인", 0.25],
+	["", 0.05],
+	["접속을 승인합니다. 오늘의 질서가 내일의 번영입니다.", 0.4],
+]
+
+var root: Control
+var log_label: Label
+var log_text := ""
+var menu_box: VBoxContainer
+var menu_buttons := {}
+var info_label: Label
+var panel_layer: Control
+var current_panel: Control = null
+var boot_layer: Control
+var boot_label: Label
+var boot_skip := false
+var counter_label: Label
+var counter := 12408
+var logo: Label
+var emblem: Control
+
+# 새 게임 선택값
+var ng_diff := "medium"
+var ng_len := 10
+var ng_tutorial := true
+
+
+func _ready() -> void:
+	theme = UI.theme()
+	_build()
+	_refresh_menu()
+	if Settings.booted:
+		boot_layer.visible = false
+		_reveal()
+	else:
+		Settings.booted = true
+		_boot_sequence()
+
+
+# ================================================================ 구성
+func _build() -> void:
+	var bg := ColorRect.new()
+	bg.color = UI.C_BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var glow := UI.panel(self, -0.2, -0.3, 0.75, 1.1, UI.box(Color(0.3, 0.42, 0.25, 0.07), Color(0, 0, 0, 0), 0, 600))
+	glow.modulate.a = 0.9
+
+	# 흐르는 판정 로그 (배경)
+	log_label = Label.new()
+	log_label.add_theme_font_override("font", UI.F_MONO)
+	log_label.add_theme_font_size_override("font_size", 12)
+	log_label.add_theme_color_override("font_color", Color(0.65, 0.81, 0.51, 0.09))
+	log_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	log_label.clip_text = true
+	UI.place(log_label, self, 0.56, 0.0, 0.99, 1.0)
+	for i in 60:
+		_push_log()
+
+	root = Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	# 상단 바
+	UI.label(root, "◇  OMNICORP · 정보정화국 제4지부", 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(root, "●  TERMINAL 04-B  ONLINE", 12, UI.C_GREEN, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.hline(root, 0.06, 0.09, 0.94)
+
+	# 로고
+	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY", 12, UI.C_AMBER, 0.06, 0.16, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	eyebrow.name = "Eyebrow"
+	logo = UI.label(root, "THE MODERATOR", 60, UI.C_GREEN_B, 0.055, 0.2, 0.75, 0.33, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	logo.add_theme_color_override("font_shadow_color", Color(0.65, 0.9, 0.45, 0.35))
+	logo.add_theme_constant_override("shadow_offset_x", 0)
+	logo.add_theme_constant_override("shadow_offset_y", 0)
+	logo.add_theme_constant_override("shadow_outline_size", 14)
+	var sub := UI.label(root, "옴니코프 검열국 심사 터미널", 22, UI.C_INK, 0.06, 0.33, 0.6, 0.39, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	sub.name = "Sub"
+	var slogan := UI.label(root, "“오늘의 질서가 내일의 번영입니다.”", 14, UI.C_MUTED, 0.06, 0.39, 0.6, 0.44)
+	slogan.name = "Slogan"
+
+	# 메뉴
+	menu_box = VBoxContainer.new()
+	menu_box.add_theme_constant_override("separation", 4)
+	UI.place(menu_box, root, 0.06, 0.5, 0.34, 0.92)
+	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
+		var b := _menu_button(item[1])
+		var key: String = item[0]
+		b.pressed.connect(func(): _on_menu(key))
+		menu_box.add_child(b)
+		menu_buttons[key] = b
+	info_label = UI.label(root, "", 13, UI.C_SOFT, 0.36, 0.5, 0.62, 0.6, HORIZONTAL_ALIGNMENT_LEFT, null, VERTICAL_ALIGNMENT_TOP)
+
+	# 엠블럼 (오른쪽)
+	emblem = Control.new()
+	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(emblem, root, 0.78, 0.5, 0.78, 0.5)
+	for i in 3:
+		var sq := Panel.new()
+		var sz := 220.0 - i * 60.0
+		sq.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0), Color(UI.C_GREEN, 0.5 - i * 0.12), 2 if i == 0 else 1))
+		sq.size = Vector2(sz, sz)
+		sq.position = Vector2(-sz / 2, -sz / 2)
+		sq.pivot_offset = Vector2(sz / 2, sz / 2)
+		sq.rotation_degrees = 45
+		sq.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		emblem.add_child(sq)
+		var tw := sq.create_tween().set_loops()
+		tw.tween_property(sq, "rotation_degrees", 45.0 + (90.0 if i % 2 == 0 else -90.0), 14.0 + i * 4.0).as_relative()
+	var o := UI.make_label("O", 64, UI.C_GREEN_B, UI.F_PIXEL_B)
+	o.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	o.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	o.size = Vector2(120, 120)
+	o.position = Vector2(-60, -64)
+	emblem.add_child(o)
+	counter_label = UI.label(root, "", 12, UI.C_MUTED, 0.66, 0.74, 0.9, 0.86, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+
+	# 하단
+	UI.hline(root, 0.06, 0.935, 0.94)
+	UI.label(root, "↑↓ 선택 · Enter 확인 · Esc 뒤로 · F11 전체 화면", 12, Color("5f6c5e"), 0.06, 0.945, 0.6, 0.99, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(root, "v1.1 · OMNICORP © 2089", 12, Color("5f6c5e"), 0.6, 0.945, 0.94, 0.99, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+
+	# 패널 레이어
+	panel_layer = ColorRect.new()
+	(panel_layer as ColorRect).color = Color(0.02, 0.04, 0.03, 0.82)
+	panel_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel_layer.visible = false
+	add_child(panel_layer)
+
+	# 부팅 화면
+	boot_layer = ColorRect.new()
+	(boot_layer as ColorRect).color = Color("050806")
+	boot_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(boot_layer)
+	boot_label = UI.label(boot_layer, "", 14, UI.C_GREEN, 0.08, 0.1, 0.92, 0.9, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO, VERTICAL_ALIGNMENT_TOP)
+
+
+func _menu_button(text: String) -> Button:
+	var b := Button.new()
+	b.text = "   " + text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 42)
+	b.add_theme_font_override("font", UI.F_PIXEL)
+	b.add_theme_font_size_override("font_size", 24)
+	var clear := UI.box(Color(0, 0, 0, 0))
+	clear.content_margin_left = 10
+	b.add_theme_stylebox_override("normal", clear)
+	b.add_theme_stylebox_override("hover", clear)
+	b.add_theme_stylebox_override("pressed", clear)
+	b.add_theme_stylebox_override("disabled", clear)
+	var sel := UI.box(UI.C_GREEN, Color(0, 0, 0, 0), 0, 0)
+	sel.content_margin_left = 10
+	b.add_theme_stylebox_override("focus", sel)
+	b.add_theme_color_override("font_color", UI.C_SOFT)
+	b.add_theme_color_override("font_hover_color", UI.C_GREEN_B)
+	b.add_theme_color_override("font_pressed_color", UI.C_BG)
+	b.add_theme_color_override("font_focus_color", UI.C_BG)
+	b.add_theme_color_override("font_hover_pressed_color", UI.C_BG)
+	b.add_theme_color_override("font_disabled_color", Color(UI.C_MUTED, 0.35))
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.mouse_entered.connect(func():
+		if not b.disabled:
+			b.grab_focus())
+	b.focus_entered.connect(func():
+		b.text = "▶  " + b.text.strip_edges()
+		Sfx.play("hover", -8.0)
+		_update_info())
+	b.focus_exited.connect(func(): b.text = "   " + b.text.trim_prefix("▶  ").strip_edges())
+	b.pressed.connect(func(): Sfx.play("confirm", -4.0))
+	return b
+
+
+func _refresh_menu() -> void:
+	menu_buttons["continue"].disabled = Saves.latest_continuable() == ""
+	var has_any := false
+	for s in Saves.SLOTS:
+		if not Saves.meta(s).is_empty():
+			has_any = true
+	menu_buttons["load"].disabled = not has_any
+
+
+func _update_info() -> void:
+	var f := get_viewport().gui_get_focus_owner()
+	if f == menu_buttons["continue"]:
+		var slot := Saves.latest_continuable()
+		info_label.text = ("최근 기록 · " + Saves.slot_name(slot) + "\n" + Saves.describe(Saves.meta(slot))) if slot != "" else ""
+	elif f == menu_buttons["new"]:
+		info_label.text = "새 근무를 등록합니다.\n처음이라면 수습 기간(튜토리얼)을 권장합니다."
+	elif f == menu_buttons["load"]:
+		info_label.text = "자동 저장 또는 수동 슬롯에서 불러옵니다."
+	elif f == menu_buttons["settings"]:
+		info_label.text = "볼륨 · 브라운관 효과 · 텍스트 속도 · 화면 모드"
+	else:
+		info_label.text = ""
+
+
+# ================================================================ 연출
+func _boot_sequence() -> void:
+	Crt.power = 0.0
+	Crt.power_on(0.9)
+	await get_tree().create_timer(0.6).timeout
+	var text := ""
+	for line in BOOT_LINES:
+		if boot_skip:
+			break
+		var s: String = line[0]
+		var shown := 0.0
+		var last_snd := 0
+		while shown < s.length() and not boot_skip:
+			shown += get_process_delta_time() * 240.0
+			var n := mini(int(shown), s.length())
+			boot_label.text = text + s.substr(0, n) + "█"
+			if n - last_snd >= 3:
+				last_snd = n
+				Sfx.play("key", -16.0, randf_range(0.9, 1.2))
+			await get_tree().process_frame
+		text += s + "\n"
+		boot_label.text = text + "█"
+		Sfx.play("beep", -14.0)
+		await get_tree().create_timer(line[1]).timeout
+	if not boot_skip:
+		await get_tree().create_timer(0.3).timeout
+	Crt.glitch_burst(0.8, 0.35)
+	var tw := create_tween()
+	tw.tween_property(boot_layer, "modulate:a", 0.0, 0.35)
+	await tw.finished
+	boot_layer.visible = false
+	_reveal()
+
+
+func _reveal() -> void:
+	var items := [root.get_node("Eyebrow"), logo, root.get_node("Sub"), root.get_node("Slogan")]
+	for i in items.size():
+		var c: Control = items[i]
+		c.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_interval(0.08 * i)
+		tw.tween_property(c, "modulate:a", 1.0, 0.4)
+	menu_box.modulate.a = 0.0
+	create_tween().tween_property(menu_box, "modulate:a", 1.0, 0.5).set_delay(0.35)
+	Sfx.play("chime", -6.0)
+	var first: Button = menu_buttons["continue"] if not menu_buttons["continue"].disabled else menu_buttons["new"]
+	first.grab_focus()
+
+
+var _log_acc := 0.0
+var _logo_acc := 0.0
+func _process(delta: float) -> void:
+	_log_acc += delta
+	if _log_acc > 0.35:
+		_log_acc = 0.0
+		_push_log()
+		counter += randi_range(0, 3)
+		counter_label.text = "검토 대기 문서  %s건\n오늘 처리된 판정  %s건" % [_comma(counter), _comma(counter * 3 + 1741)]
+	_logo_acc += delta
+	if _logo_acc > 3.0 and randf() < 0.01:
+		_logo_acc = 0.0
+		var tw := create_tween()
+		tw.tween_property(logo, "position:x", logo.position.x + randf_range(-6, 6), 0.03)
+		tw.tween_property(logo, "position:x", logo.position.x, 0.05)
+
+
+func _push_log() -> void:
+	var tmpl: String = LOG_LINES[randi() % LOG_LINES.size()]
+	var line := tmpl % randi_range(1, 99999) if tmpl.count("%") == 1 else tmpl
+	log_text += line + "\n"
+	var lines := log_text.split("\n")
+	if lines.size() > 70:
+		log_text = "\n".join(lines.slice(lines.size() - 70))
+	log_label.text = log_text
+
+
+func _comma(n: int) -> String:
+	var s := str(n)
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return s + out
+
+
+# ================================================================ 메뉴 동작
+func _on_menu(key: String) -> void:
+	match key:
+		"continue":
+			var slot := Saves.latest_continuable()
+			if slot != "":
+				_start_from_slot(slot)
+		"new":
+			_open_new_game()
+		"load":
+			_open_load()
+		"settings":
+			_open_settings()
+		"about":
+			_open_about()
+		"quit":
+			await Crt.power_off(0.5)
+			get_tree().quit()
+
+
+func _start_from_slot(slot: String) -> void:
+	var s = Saves.read(slot)
+	if s == null:
+		Sfx.play("error")
+		return
+	Saves.pending_state = s
+	Saves.pending_new = null
+	Crt.change_scene("res://game.tscn")
+
+
+func _show_panel(p: Control) -> void:
+	_close_panel(false)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.add_child(p)
+	panel_layer.add_child(center)
+	panel_layer.visible = true
+	current_panel = center
+	p.modulate.a = 0.0
+	p.scale = Vector2(0.98, 0.98)
+	await get_tree().process_frame
+	p.pivot_offset = p.size / 2
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(p, "modulate:a", 1.0, 0.18)
+	tw.tween_property(p, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var f := _first_focusable(p)
+	if f:
+		f.grab_focus()
+
+
+func _first_focusable(n: Node) -> Control:
+	for c in n.get_children():
+		if c is BaseButton and not c.disabled and c.focus_mode != Control.FOCUS_NONE:
+			return c
+		var r := _first_focusable(c)
+		if r:
+			return r
+	return null
+
+
+func _close_panel(refocus := true) -> void:
+	if current_panel:
+		current_panel.queue_free()
+		current_panel = null
+	panel_layer.visible = false
+	if refocus:
+		_refresh_menu()
+		menu_buttons["new"].grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var ke := event as InputEventKey
+	if ke == null or not ke.pressed or ke.echo:
+		return
+	if boot_layer.visible:
+		boot_skip = true
+		get_viewport().set_input_as_handled()
+		return
+	if ke.keycode == KEY_F11:
+		Settings.toggle_fullscreen()
+	elif ke.keycode == KEY_ESCAPE and current_panel:
+		Sfx.play("blip", -6.0)
+		_close_panel()
+		get_viewport().set_input_as_handled()
+
+
+func _open_new_game() -> void:
+	var d := UI.dialog(720, "새 근무 등록", "근무 조건을 선택하십시오")
+	var v: VBoxContainer = d[1]
+
+	v.add_child(UI.make_label("난이도", 13, UI.C_SOFT, UI.F_PIXEL))
+	var dg := ButtonGroup.new()
+	var drow := HBoxContainer.new()
+	drow.add_theme_constant_override("separation", 10)
+	var diffs := [
+		["easy", "쉬움", "초기 자금 $65\n5회째 경고부터 벌금 $3\n필터 미구매 시 건강 −25%"],
+		["medium", "중간", "초기 자금 $42\n3회째 경고부터 벌금 $5\n필터 미구매 시 건강 −35%"],
+		["hard", "어려움", "초기 자금 $32\n2회째 경고부터 벌금 $8\n필터 미구매 시 건강 −45%"],
+	]
+	for it in diffs:
+		var b := UI.choice_button(it[1], it[2], dg)
+		b.custom_minimum_size = Vector2(0, 92)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.button_pressed = it[0] == ng_diff
+		var k: String = it[0]
+		b.pressed.connect(func(): ng_diff = k)
+		drow.add_child(b)
+	v.add_child(drow)
+
+	v.add_child(UI.make_label("근무 기간", 13, UI.C_SOFT, UI.F_PIXEL))
+	var lg := ButtonGroup.new()
+	var lrow := HBoxContainer.new()
+	lrow.add_theme_constant_override("separation", 10)
+	for it in [[7, "7일", "짧은 근무"], [10, "10일", "기본 · 권장"], [30, "30일", "최종 감사까지"]]:
+		var b := UI.choice_button(it[1], it[2], lg)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.button_pressed = it[0] == ng_len
+		var n: int = it[0]
+		b.pressed.connect(func(): ng_len = n)
+		lrow.add_child(b)
+	v.add_child(lrow)
+
+	v.add_child(UI.make_label("수습 기간 (튜토리얼)", 13, UI.C_SOFT, UI.F_PIXEL))
+	var tg := ButtonGroup.new()
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 10)
+	for it in [[true, "수습 기간 진행 (권장)", "DAY 1~3 · 규정을 하나씩 배우며 안내를 받습니다.\n오답이 경고·벌금으로 이어지지 않습니다."],
+			[false, "건너뛰기", "모든 규정이 적용된 DAY 04부터 바로 시작합니다.\n1~3일차 이야기는 볼 수 없습니다."]]:
+		var b := UI.choice_button(it[1], it[2], tg)
+		b.custom_minimum_size = Vector2(0, 80)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.button_pressed = it[0] == ng_tutorial
+		var tv: bool = it[0]
+		b.pressed.connect(func(): ng_tutorial = tv)
+		trow.add_child(b)
+	v.add_child(trow)
+
+	if not Saves.meta("auto").is_empty():
+		v.add_child(UI.make_label("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다.", 12, UI.C_AMBER))
+	var start := UI.primary_button("근무 시작")
+	start.pressed.connect(func():
+		Saves.pending_new = {"difficulty": ng_diff, "campaign_days": ng_len, "tutorial": ng_tutorial}
+		Saves.pending_state = null
+		Crt.change_scene("res://game.tscn"))
+	var back := UI.secondary_button("뒤로 (Esc)")
+	back.pressed.connect(func(): _close_panel())
+	v.add_child(UI.button_row([start, back]))
+	_show_panel(d[0])
+
+
+func _open_load() -> void:
+	var d := UI.dialog(620, "근무 기록 열람", "불러오기")
+	var v: VBoxContainer = d[1]
+	v.add_child(UI.build_slot_list("load", func(slot): _start_from_slot(slot)))
+	var back := UI.secondary_button("뒤로 (Esc)")
+	back.pressed.connect(func(): _close_panel())
+	v.add_child(back)
+	_show_panel(d[0])
+
+
+func _open_settings() -> void:
+	var d := UI.dialog(620, "단말기 설정", "설정")
+	var v: VBoxContainer = d[1]
+	v.add_child(UI.build_settings())
+	var back := UI.secondary_button("뒤로 (Esc)")
+	back.pressed.connect(func(): _close_panel())
+	v.add_child(back)
+	_show_panel(d[0])
+
+
+func _open_about() -> void:
+	var d := UI.dialog(620, "기록 보관소", "정보")
+	var v: VBoxContainer = d[1]
+	var r := UI.rich(14, UI.C_SOFT)
+	r.custom_minimum_size = Vector2(560, 0)
+	r.text = "[b]THE MODERATOR[/b] — 옴니코프 검열국 심사 터미널\n\n" + \
+		"당신은 2089년 옴니코프 정보정화국의 심사 담당자입니다. 매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다.\n\n" + \
+		"[color=#9dba87]사용 글꼴[/color]\n· Galmuri — Lee Minseo, SIL Open Font License 1.1\n· Pretendard — Kil Hyung-jin, SIL Open Font License 1.1\n\n" + \
+		"[color=#9dba87]엔진[/color]  Godot Engine 4.3 (MIT)"
+	v.add_child(r)
+	var back := UI.secondary_button("뒤로 (Esc)")
+	back.pressed.connect(func(): _close_panel())
+	v.add_child(back)
+	_show_panel(d[0])

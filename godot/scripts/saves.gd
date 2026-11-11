@@ -1,0 +1,98 @@
+extends Node
+## 저장 슬롯 관리 (자동 로드). 자동 저장 1칸 + 수동 슬롯 3칸.
+
+const SLOTS := ["auto", "1", "2", "3"]
+const MANUAL_SLOTS := ["1", "2", "3"]
+const VERSION := 3
+const INT_KEYS := ["version", "day", "index", "cash", "warnings", "daughter_health", "earned_today",
+	"reports_filed", "events_seen", "last_event_index", "judged", "accurate", "campaign_days"]
+const DIFF_LABEL := {"easy": "쉬움", "medium": "중간", "hard": "어려움"}
+
+## 장면 전환 시 게임 장면이 읽어 갈 값
+var pending_state = null   # 불러온 상태 Dictionary
+var pending_new = null     # {difficulty, campaign_days, tutorial}
+
+
+func _path(slot: String) -> String:
+	return "user://save_%s.json" % slot
+
+
+func slot_name(slot: String) -> String:
+	return "자동 저장" if slot == "auto" else "슬롯 " + slot
+
+
+func write(slot: String, state: Dictionary) -> bool:
+	var f := FileAccess.open(_path(slot), FileAccess.WRITE)
+	if f == null:
+		return false
+	var now := Time.get_datetime_dict_from_system()
+	var meta := {
+		"day": state.day, "campaign_days": state.campaign_days, "difficulty": state.difficulty,
+		"cash": state.cash, "health": state.daughter_health, "index": state.index,
+		"tutorial": state.tutorial and state.day <= 3,
+		"completed": state.completed, "failed": state.failed,
+		"saved_at": "%04d.%02d.%02d %02d:%02d" % [now.year, now.month, now.day, now.hour, now.minute],
+		"saved_unix": Time.get_unix_time_from_system(),
+	}
+	f.store_string(JSON.stringify({"version": VERSION, "meta": meta, "state": state}))
+	return true
+
+
+func _read_raw(slot: String):
+	if not FileAccess.file_exists(_path(slot)):
+		return null
+	var f := FileAccess.open(_path(slot), FileAccess.READ)
+	if f == null:
+		return null
+	var d = JSON.parse_string(f.get_as_text())
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("version", 0)) != VERSION:
+		return null
+	return d
+
+
+func meta(slot: String) -> Dictionary:
+	var d = _read_raw(slot)
+	return d.meta if d != null else {}
+
+
+func read(slot: String):
+	var d = _read_raw(slot)
+	if d == null:
+		return null
+	var s: Dictionary = d.state
+	for k in INT_KEYS:
+		if s.has(k):
+			s[k] = int(s[k])
+	for e in s.get("entries_today", []):
+		e.index = int(e.index)
+	return s
+
+
+func delete(slot: String) -> void:
+	if FileAccess.file_exists(_path(slot)):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_path(slot)))
+
+
+## 이어하기 대상: 끝나지 않은 기록 중 가장 최근 것
+func latest_continuable() -> String:
+	var best := ""
+	var best_t := -1.0
+	for slot in SLOTS:
+		var m := meta(slot)
+		if m.is_empty() or m.get("completed", false) or m.get("failed", false):
+			continue
+		if float(m.get("saved_unix", 0)) > best_t:
+			best_t = float(m.get("saved_unix", 0))
+			best = slot
+	return best
+
+
+func describe(m: Dictionary) -> String:
+	var s := "DAY %02d/%02d · %s · $%d · 가족 건강 %d%%" % [int(m.day), int(m.campaign_days), DIFF_LABEL.get(m.difficulty, "?"), int(m.cash), int(m.health)]
+	if m.get("tutorial", false):
+		s += " · 수습 기간"
+	if m.get("completed", false):
+		s += " · 근무 완료"
+	elif m.get("failed", false):
+		s += " · 계약 종료"
+	return s

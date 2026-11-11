@@ -1,105 +1,172 @@
 extends Node
-## 개발용 자동 플레이 테스트. 실행: godot --path godot res://tools/autotest.tscn -- <스크린샷 폴더>
-## 3일 캠페인을 처음부터 끝까지 진행하며 화면을 저장합니다. (내보내기에서 제외됨)
+## 개발용 자동 플레이 테스트 (내보내기에서 제외).
+## 실행: godot --path godot res://tools/autotest.tscn -- <스크린샷 폴더>
+## 타이틀 → 새 게임(튜토리얼 포함, 7일) → 수습 안내 → 정식 근무 → 엔딩까지 진행하며 화면을 저장합니다.
 
-var game
-var out := "user://"
+class Driver extends Node:
+	var out := "user://"
+	var shots := {}
+
+	func _ready() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		_run()
+
+	func shot(name: String) -> void:
+		await get_tree().process_frame
+		await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))
+		print("shot ", name)
+
+	func wait(s: float) -> void:
+		await get_tree().create_timer(s, true, false, true).timeout
+
+	func scene() -> Node:
+		return get_tree().current_scene
+
+	func find_button(n: Node, text: String) -> Button:
+		for c in n.get_children():
+			if c is Button and c.text.find(text) != -1 and c.is_visible_in_tree():
+				return c
+			var r := find_button(c, text)
+			if r:
+				return r
+		return null
+
+	func press(text: String) -> bool:
+		var b := find_button(get_tree().root, text)
+		if b:
+			b.emit_signal("pressed")
+			return true
+		print("button not found: ", text)
+		return false
+
+	func _run() -> void:
+		await wait(1.0)
+		await shot("01_boot")
+		await wait(3.4)
+		await shot("02_title")
+		press("새 게임")
+		await wait(0.5)
+		await shot("03_newgame")
+		press("7일")
+		press("근무 시작")
+		await wait(2.2)
+		await shot("04_day_intro")
+		await wait(2.4)
+		await shot("05_briefing")
+		press("지침 확인")
+		var g = scene()
+		var coach_shots := 0
+		Engine.time_scale = 1.0
+		# 1일차 소개 안내
+		while true:
+			await wait(0.5)
+			if g.coach_wait == "next":
+				if coach_shots < 8:
+					coach_shots += 1
+					await shot("06_coach_%d" % coach_shots)
+				g.coach_advance.emit()
+			elif g.typing:
+				g._finish_typing()
+			elif g.coach_wait == "action":
+				break
+		await wait(0.4)
+		await shot("07_guided_post1")
+		g.choose_action("REJECT")  # 안내와 다른 판정 → 거부되어야 함
+		await wait(0.3)
+		await shot("08_guided_wrong")
+		await wait(1.0)
+		g.choose_action("APPROVE")
+		await wait(0.5)
+		await shot("09_stamp")
+		# 일시 정지 · 저장
+		await wait(1.6)
+		g.open_pause()
+		await wait(0.4)
+		await shot("10_pause")
+		press("저장하기")
+		await wait(0.3)
+		var slot_btn := find_button(get_tree().root, "슬롯 1")
+		slot_btn.emit_signal("pressed")
+		await wait(0.4)
+		await shot("11_saved_slot")
+		g.close_pause()
+		Engine.time_scale = 5.0
+		var guard := 0
+		var last_tag := ""
+		while guard < 3000:
+			guard += 1
+			await wait(0.2)
+			g = scene()
+			if g == null or not ("state" in g):
+				continue
+			if g.ending.visible:
+				Engine.time_scale = 1.0
+				await wait(3.0)
+				await shot("90_ending")
+				print("ENDING state: day=", g.state.day, " cash=", g.state.cash, " acc=", g.state.accurate, "/", g.state.judged, " warn=", g.state.warnings)
+				break
+			if g.intro.visible:
+				var tag := "intro_%d" % g.state.day
+				if tag != last_tag and g.state.day in [2, 4]:
+					last_tag = tag
+					Engine.time_scale = 1.0
+					await wait(1.3)
+					await shot("20_" + tag)
+					Engine.time_scale = 5.0
+				continue
+			if g.coach_wait == "next":
+				var tag := "coach_%s_%d" % [g.state.day, g.state.index]
+				if not shots.has(tag) and shots.size() < 10:
+					shots[tag] = true
+					Engine.time_scale = 1.0
+					await wait(0.4)
+					await shot("30_" + tag)
+					Engine.time_scale = 5.0
+				g.coach_advance.emit()
+				continue
+			if g.modal.visible and g.modal_buttons.size() > 0:
+				var t: String = ""
+				var tag := "modal_%d_%d" % [g.state.day, g.state.index]
+				if not shots.has(tag) and shots.size() < 22:
+					shots[tag] = true
+					Engine.time_scale = 1.0
+					await wait(0.5)
+					await shot("40_" + tag)
+					Engine.time_scale = 5.0
+				if is_instance_valid(g.modal_buttons[0]):
+					g.modal_buttons[0].emit_signal("pressed")
+				continue
+			if g.typing:
+				g._finish_typing()
+				continue
+			if not g.locked:
+				var p = g.current_post()
+				var a: String = g.guided_expect if g.guided_expect != "" else g.expected_action(p).action
+				if "childDilemma" in p.tags:
+					a = "APPROVE"
+				if g.state.day == 5 and g.state.index == 2:
+					a = "APPROVE" if a != "APPROVE" else "REJECT"   # 정식 근무 오답 → 경고 확인
+				g.choose_action(a)
+				if g.state.day == 4 and g.state.index == 3:
+					Engine.time_scale = 1.0
+					await wait(0.6)
+					await shot("50_day4_board")
+					Engine.time_scale = 5.0
+		Engine.time_scale = 1.0
+		press("타이틀로")
+		await wait(2.5)
+		await shot("95_title_after")
+		press("불러오기")
+		await wait(0.5)
+		await shot("96_load")
+		get_tree().quit()
+
 
 func _ready() -> void:
+	var d := Driver.new()
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
-		out = args[0]
-	game = load("res://main.tscn").instantiate()
-	add_child(game)
-	_run()
-
-func shot(name: String) -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
-	get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))
-	print("shot ", name)
-
-func wait(s: float) -> void:
-	await get_tree().create_timer(s, true, false, true).timeout
-
-func press_modal(i: int) -> void:
-	game.modal_buttons.get_child(i).emit_signal("pressed")
-
-func key(k: int) -> void:
-	var e := InputEventKey.new()
-	e.keycode = k
-	e.pressed = true
-	Input.parse_input_event(e)
-
-func _run() -> void:
-	await wait(0.6)
-	game.sel_len = 3
-	await shot("01_setup")
-	press_modal(0)
-	await wait(0.5)
-	await shot("02_briefing")
-	press_modal(0)
-	await wait(0.4)
-	await shot("03_typing")
-	await wait(1.6)
-	game.glitch_timer = 999.0
-	await wait(0.6)
-	game.glitch = 0.0
-	game.crt_mat.set_shader_parameter("enabled", 0.0)
-	await shot("04a_plain")
-	game.crt_mat.set_shader_parameter("enabled", 1.0)
-	if OS.get_environment("CRT_DEBUG") != "":
-		var m: ShaderMaterial = game.crt_mat
-		var base := {"aberration": 0.0, "scan_strength": 0.0, "mask_strength": 0.0, "noise_strength": 0.0, "jitter_amount": 0.0, "glow_amount": 0.0, "curvature": 0.0}
-		for k in base: m.set_shader_parameter(k, base[k])
-		await shot("dbg_none")
-		for k in ["curvature", "jitter_amount", "glow_amount", "scan_strength", "noise_strength", "aberration"]:
-			m.set_shader_parameter(k, {"curvature": 0.07, "jitter_amount": 1.0, "glow_amount": 1.0, "scan_strength": 0.22, "noise_strength": 0.045, "aberration": 1.4}[k])
-			await shot("dbg_" + k)
-			m.set_shader_parameter(k, base[k])
-		get_tree().quit()
-		return
-	await shot("04_post")
-	game.glitch_timer = 3.0
-	key(KEY_R)  # 첫 글은 승인이 정답 → 오답 피드백 확인
-	await wait(0.45)
-	await shot("05_stamp_wrong")
-	await wait(1.2)
-	await shot("06_toast")
-	Engine.time_scale = 6.0
-	var guard := 0
-	var shots := {}
-	while guard < 400:
-		guard += 1
-		await wait(0.25)
-		if game.modal.visible:
-			var t: String = game.modal_title.text
-			var tag := "m_%d_%s" % [game.state.day, t.left(6)]
-			if not shots.has(tag) and shots.size() < 14:
-				shots[tag] = true
-				Engine.time_scale = 1.0
-				await wait(0.4)
-				await shot("%02d_%s" % [6 + shots.size(), tag.replace(" ", "_")])
-				Engine.time_scale = 6.0
-			if game.state.completed or game.state.failed:
-				if t.find("결산") == -1:
-					print("ENDING: ", t, " | ", game.modal_body.get_parsed_text().replace("\n", " "))
-					break
-			press_modal(0)
-			continue
-		if game.typing:
-			key(KEY_SPACE)
-			continue
-		if not game.locked:
-			var p = game.current_post()
-			var a: String = game.expected_action(p).action
-			if "childDilemma" in p.tags:
-				a = "APPROVE"  # 구호 엔딩 분기 확인
-			game.choose_action(a)
-			if game.state.day == 2 and game.state.index == 4:
-				Engine.time_scale = 1.0
-				await wait(0.5)
-				await shot("20_day2_board")
-				Engine.time_scale = 6.0
-	print("state: ", JSON.stringify(game.state).left(400))
-	get_tree().quit()
+		d.out = args[0]
+	get_tree().root.add_child.call_deferred(d)
+	get_tree().change_scene_to_file.call_deferred("res://title.tscn")

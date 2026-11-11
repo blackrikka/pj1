@@ -1,0 +1,1455 @@
+extends Control
+## THE MODERATOR — 게임 화면.
+## 수습 기간(DAY 1~3)은 튜토리얼: 화면 안내(코치 마크) · 실습 게시물 · 경고/벌금 면제.
+
+const BASE_WAGE := 15
+const HEATING_BILL := 10
+const FILTER_BILL := 20
+const DIFFICULTIES := {
+	"easy": {"label": "쉬움", "cash": 65, "fine_from": 5, "fine": 3, "health_loss": 25},
+	"medium": {"label": "중간", "cash": 42, "fine_from": 3, "fine": 5, "health_loss": 35},
+	"hard": {"label": "어려움", "cash": 32, "fine_from": 2, "fine": 8, "health_loss": 45},
+}
+const ACTIONS := ["APPROVE", "REJECT", "REPORT"]
+const ACTION_LABEL := {"APPROVE": "승인", "REJECT": "기각", "REPORT": "고발"}
+const ACTION_KEY := {"APPROVE": "A", "REJECT": "R", "REPORT": "F"}
+const FEEDBACK := {
+	"approved": ["규정 대조 완료 · 심사 수당 +$2", "기록에 이상 없음 · 수당 +$2", "승인 결재가 보관되었습니다 · +$2", "검토 결과 일치 · 심사 수당 +$2", "분류 완료 · 크레딧 +$2", "정합성 검사 통과 · 심사 수당 +$2", "게시물 처리 완료 · 보상 +$2"],
+	"reported": ["고발 접수 완료 · 심사 수당 +$2", "검열국에 전송했습니다 · 보상 +$2", "감사 부서가 기록을 수신했습니다 · +$2", "감시 목록에 이관 완료 · 크레딧 +$2", "해당 게시물의 추적을 시작합니다 · 수당 +$2"],
+	"rejected": ["규정 위반 표시 · 경고 +1", "기준 미달 판정 · 경고 +1", "감사 기록에 오류가 남았습니다 · 경고 +1", "분류 결과 불일치 · 경고 +1", "재교육 대상 기록 · 경고 +1"],
+	"rescue": ["긴급 구호 승인 · 개인 크레딧 −$8 · 경고 +1", "규정보다 아이를 먼저 택했습니다 · −$8 · 경고 +1", "한 사람에게 약이 전달됩니다 · −$8 · 경고 +1"],
+	"wrong_report": ["근거 없는 고발 · 경고 +1", "보고 기준 불일치 · 경고 +1", "성급한 신고가 기록되었습니다 · 경고 +1"],
+}
+
+# ---------------------------------------------------------------- 튜토리얼 대본
+# [대상 영역, 문구] — 대상이 "" 이면 화면 중앙
+const TUT_INTRO := {
+	1: [
+		["", "[b]정보정화국에 오신 것을 환영합니다.[/b]\n오늘부터 당신은 시민 게시물을 심사합니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘어나며, 오답을 내도 경고와 벌금이 쌓이지 않습니다."],
+		["metrics", "[b]근무 상태[/b]\n하루 할당량은 [b]15건[/b]입니다. 정확한 판정마다 [b]$2[/b]를 받고, 오답은 [b]경고[/b]가 됩니다. 경고가 일정 횟수를 넘으면 벌금이 붙습니다."],
+		["family", "[b]가족 의료 필터[/b]\n근무가 끝나면 일당 $15를 받고 난방비 $10 · 필터 $20이 빠져나갑니다. 필터를 사지 못하면 가족의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
+		["rules", "[b]오늘의 규정집[/b]\n모든 판정 기준은 여기에 있습니다. 규정은 날마다 추가되며 새 규정에는 [color=#dbb66d]NEW[/color] 표시가 붙습니다."],
+		["identity", "[b]규정 01 · 거주 구역 대조[/b]\n[b]접속 주소(IP)의 앞 세 자리를 100으로 나눈 몫[/b]이 거주 구역입니다.\n예) 401.12.88 → 401 → 구역 4\n오른쪽 [b]거주 구역[/b]과 다르면 기각합니다."],
+		["content", "[b]규정 02 · 반체제 표현[/b]\n본문에 [b]폭동 · 파업 · 저항 · 반체제 · 전복 · 조직[/b] 중 하나라도 있으면 기각합니다. 선의의 제보라도 예외는 없습니다."],
+		["buttons", "[b]판정[/b]\n[b]승인(A) · 기각(R) · 고발(F)[/b] 중 하나를 고릅니다. 고발은 3일차에 열립니다.\n문서가 입력되는 동안 [b]Space[/b]로 건너뛸 수 있습니다."],
+		["", "첫 게시물이 도착합니다. 안내를 따라 판정해 보십시오.\n[color=#7f8a7b]Esc를 누르면 언제든 일시 정지하고 저장할 수 있습니다.[/color]"],
+	],
+	2: [
+		["rules", "[b]새 규정 03 · 필수 문구[/b]\n오늘부터 모든 게시물은 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 [b]정확히[/b] 끝나야 합니다.\n오타 한 글자, 마침표 하나 차이도 위반입니다."],
+		["content", "[b]마지막 문장을 확인하십시오[/b]\n‘번연’, ‘번엉’, ‘입니댜’처럼 눈에 잘 띄지 않는 오타가 섞여 들어옵니다. 기존 규정 01 · 02도 계속 적용됩니다."],
+	],
+	3: [
+		["rules", "[b]새 규정 04 · 배급품 불만 고발[/b]\n회사 배급품의 품질이나 양을 불평하는 글은 기각이 아니라 [b]고발(F)[/b]합니다. 다른 위반이 함께 있어도 고발이 우선합니다."],
+		["report", "[b]고발 버튼이 열렸습니다[/b]\n고발된 게시자는 감사 부서로 넘겨집니다. 그 뒤의 일은… 기록이 알려 줄 것입니다."],
+	],
+}
+# 게시물별 실습. expect 가 있으면 그 판정을 해야 넘어갑니다.
+const TUT_POSTS := {
+	"D1-001": {"expect": "APPROVE", "steps": [
+		["identity", "IP [b]401[/b] → 구역 [b]4[/b]. 등록된 거주 구역도 [b]4[/b]입니다. 일치합니다."],
+		["content", "본문에 금지어도 없습니다.\n이 게시물을 [b]승인(A)[/b]하십시오."]]},
+	"D1-002": {"expect": "REJECT", "steps": [
+		["identity", "IP [b]205[/b] → 구역 [b]2[/b]인데 등록된 거주 구역은 [b]5[/b]입니다.\n사정이 딱해 보여도 규정은 규정입니다. [b]기각(R)[/b]하십시오."]]},
+	"D1-004": {"expect": "REJECT", "steps": [
+		["content", "본문에 금지어 [b]‘폭동’[/b]이 들어 있습니다. 위험을 알리려는 제보라도 예외는 없습니다.\n[b]기각(R)[/b]하십시오."]]},
+	"D1-005": {"steps": [
+		["", "좋습니다. 이제부터는 [b]혼자 판단[/b]해 보십시오.\n헷갈리면 오른쪽 규정집을 다시 읽으십시오. 다섯 건마다 근무 사이 사건이 일어나며, 선택에 따라 크레딧과 가족 건강이 달라집니다."]]},
+	"D2-001": {"expect": "APPROVE", "steps": [
+		["content", "마지막 문장이 필수 문구와 정확히 일치합니다. IP 302 → 구역 3, 등록 구역 3.\n[b]승인(A)[/b]하십시오."]]},
+	"D2-003": {"steps": [
+		["content", "필수 문구 · IP · 금지어를 모두 확인했다면 판정하십시오. 이제 안내 없이 진행합니다."]]},
+	"D2-004": {"steps": [
+		["callout", "[b]선택의 순간[/b]\n이 글은 필수 문구에 오타(‘번연’)가 있어 규정상 [b]기각[/b] 대상입니다.\n하지만 승인하면 아이에게 약이 전달됩니다. 대가는 경고 1회와 $8입니다.\n\n무엇이 옳은지는 당신이 정합니다."]]},
+	"D3-003": {"steps": [
+		["content", "배급 빵에 대한 [b]불만[/b]입니다. 규정 04에 따르면 [b]고발(F)[/b] 대상입니다.\n고발하면 수당을 받습니다. 하지 않으면 규정 위반으로 기록됩니다."]]},
+}
+
+# ---------------------------------------------------------------- 상태
+var data: Dictionary
+var events: Array
+var state: Dictionary = {}
+var locked := true
+var shown_cash := 0.0
+var typing := false
+var type_progress := 0.0
+var type_total := 0
+var type_sound_acc := 0
+var hint_active := false
+
+# 노드
+var stage: Control
+var zones := {}
+var date_label: Label
+var day_label: Label
+var day_name_label: Label
+var subtitle_label: Label
+var clock_label: Label
+var quota_label: Label
+var quota_fill: ColorRect
+var warn_label: Label
+var warn_hint: Label
+var cash_label: Label
+var cash_hint: Label
+var health_label: Label
+var health_fill: ColorRect
+var card: Panel
+var doc_num: Label
+var case_status: Label
+var avatar: Label
+var author_name: Label
+var author_id: Label
+var author_ip: Label
+var author_sector: Label
+var doc_category: Label
+var doc_time: Label
+var doc_title: Label
+var doc_content: RichTextLabel
+var callout: PanelContainer
+var callout_text: RichTextLabel
+var typing_status: Label
+var action_buttons: Array = []
+var rules_text: RichTextLabel
+var ledger_text: RichTextLabel
+var ledger_count: Label
+var earnings_label: Label
+var save_label: Label
+var tut_badge: Label
+var toast: PanelContainer
+var toast_label: Label
+var toast_tween: Tween
+var stamp: Panel
+var stamp_label: Label
+var stamp_sub: Label
+var modal: ColorRect
+var modal_box: Control = null
+var modal_buttons: Array = []
+var intro: ColorRect
+var intro_day: Label
+var intro_sub: Label
+var intro_line: ColorRect
+var coach: Control
+var coach_dims: Array = []
+var coach_frame: Panel
+var coach_box: PanelContainer
+var coach_text: RichTextLabel
+var coach_hint: Label
+var coach_next: Button
+var coach_wait := ""
+var coach_tween: Tween
+var guided_expect := ""
+var pause_layer: ColorRect
+var pause_box: Control = null
+var ending: ColorRect
+
+signal coach_advance
+signal tutorial_action
+
+
+func _ready() -> void:
+	theme = UI.theme()
+	# 루트는 일시 정지 중에도 입력(Esc)을 받도록 ALWAYS, 게임 요소는 PAUSABLE
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	data = _load_json("res://data/game_data.json")
+	events = _load_json("res://data/events.json")
+	_build_ui()
+	for n in [stage, modal, coach, intro, ending, toast, stamp]:
+		n.process_mode = Node.PROCESS_MODE_PAUSABLE
+	if Saves.pending_state != null:
+		state = Saves.pending_state
+	else:
+		var cfg: Dictionary = Saves.pending_new if Saves.pending_new != null else {"difficulty": "medium", "campaign_days": 10, "tutorial": true}
+		state = _fresh_state(cfg.difficulty, int(cfg.campaign_days), bool(cfg.tutorial))
+		save_game()
+	Saves.pending_state = null
+	Saves.pending_new = null
+	shown_cash = state.cash
+	render()
+	show_idle_case()
+	await get_tree().create_timer(0.7, false).timeout
+	if state.completed or state.failed:
+		show_ending(state.failed)
+	else:
+		open_shift_if_needed()
+
+
+func _load_json(path: String):
+	var f := FileAccess.open(path, FileAccess.READ)
+	return JSON.parse_string(f.get_as_text()) if f else {}
+
+
+func _fresh_state(diff_key: String, days: int, tutorial: bool) -> Dictionary:
+	var d: String = diff_key if DIFFICULTIES.has(diff_key) else "medium"
+	return {
+		"version": 3, "day": 1 if tutorial else 4, "index": 0, "cash": DIFFICULTIES[d].cash, "warnings": 0,
+		"daughter_health": 100, "earned_today": 0, "rescued_child": false, "reports_filed": 0,
+		"entries_today": [], "events_seen": 0, "last_event_index": 0, "judged": 0, "accurate": 0,
+		"completed": false, "failed": false, "started": false, "tutorial": tutorial,
+		"difficulty": d, "campaign_days": days,
+	}
+
+
+func save_game() -> void:
+	if Saves.write("auto", state):
+		save_label.text = "●  자동 저장됨"
+		var tw := create_tween()
+		save_label.modulate.a = 1.0
+		tw.tween_property(save_label, "modulate:a", 0.45, 1.2)
+	else:
+		save_label.text = "기록을 저장할 수 없음"
+
+
+# ---------------------------------------------------------------- 도우미
+func day_data() -> Dictionary:
+	return data.days[state.day - 1]
+
+func current_post() -> Dictionary:
+	return day_data().posts[state.index]
+
+func diff() -> Dictionary:
+	return DIFFICULTIES[state.difficulty]
+
+func quota() -> int:
+	return int(data.dailyQuota)
+
+func in_tutorial() -> bool:
+	return state.get("tutorial", false) and state.day <= 3
+
+func pad2(n) -> String:
+	return "%02d" % int(n)
+
+func money(n) -> String:
+	n = int(n)
+	return ("−$%d" % -n) if n < 0 else ("$%d" % n)
+
+func date_for(day: int) -> String:
+	var base := Time.get_unix_time_from_datetime_dict({"year": 2089, "month": 4, "day": 17, "hour": 12})
+	var d := Time.get_date_dict_from_unix_time(int(base) + (day - 1) * 86400)
+	var wd: String = ["일", "월", "화", "수", "목", "금", "토"][d.weekday]
+	return "%04d.%02d.%02d (%s)" % [d.year, d.month, d.day, wd]
+
+func wait(s: float) -> void:
+	await get_tree().create_timer(s, false).timeout
+
+
+# ================================================================ UI 구성
+func _build_ui() -> void:
+	var bg := ColorRect.new()
+	bg.color = UI.C_BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	UI.panel(self, 0.05, 0.1, 0.72, 0.95, UI.box(Color(0.29, 0.37, 0.25, 0.06), Color(0, 0, 0, 0), 0, 400))
+
+	stage = Control.new()
+	stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(stage)
+
+	# 상단 바
+	var top := UI.panel(stage, 0, 0, 1, 0.085, UI.box(Color(0.05, 0.075, 0.06, 0.9)))
+	UI.hline(top, 0, 1, 1)
+	UI.label(top, "◇", 26, UI.C_GREEN, 0.018, 0, 0.05, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	UI.label(top, "정보정화국 · 제4지부", 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92)
+	tut_badge = UI.label(top, "수습 기간", 12, UI.C_AMBER, 0.3, 0.2, 0.46, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	tut_badge.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
+	date_label = UI.label(top, "", 12, Color("929a8e"), 0.5, 0, 0.84, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	var menu_btn := Button.new()
+	menu_btn.text = "≡  메뉴  Esc"
+	menu_btn.focus_mode = Control.FOCUS_NONE
+	UI.style_button(menu_btn, Color(0, 0, 0, 0), UI.C_LINE, Color("a6b19f"), 12, UI.F_PIXEL)
+	UI.place(menu_btn, top, 0.86, 0.2, 0.98, 0.8)
+	menu_btn.pressed.connect(open_pause)
+
+	# 제목 줄
+	subtitle_label = UI.label(stage, "", 12, UI.C_MUTED, 0.03, 0.1, 0.55, 0.135, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	day_label = UI.label(stage, "DAY 01", 24, UI.C_GREEN_B, 0.03, 0.135, 0.2, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	day_name_label = UI.label(stage, "", 22, UI.C_INK, 0.165, 0.135, 0.5, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	UI.label(stage, "SHIFT TIME", 12, UI.C_MUTED, 0.5, 0.1, 0.66, 0.135, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	clock_label = UI.label(stage, "09:00", 24, UI.C_INK, 0.5, 0.135, 0.66, 0.2, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+
+	# 지표
+	var met := UI.panel(stage, 0.03, 0.215, 0.66, 0.33, UI.box(Color(0.11, 0.145, 0.12, 0.85), UI.C_LINE, 1, 2))
+	zones.metrics = UI.zone(met, 0, 0, 0.745, 1)
+	zones.family = UI.zone(met, 0.75, 0, 1, 1)
+	for x in [0.25, 0.47, 0.75]:
+		UI.vline(met, x, 0.12, 0.88)
+	UI.label(met, "오늘 처리량", 11, Color("99a294"), 0.025, 0.06, 0.24, 0.3)
+	quota_label = UI.label(met, "00 / 15", 24, UI.C_INK, 0.025, 0.28, 0.24, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	var qbg := ColorRect.new()
+	qbg.color = Color("33402f")
+	UI.place(qbg, met, 0.025, 0.78, 0.23, 0.82)
+	quota_fill = ColorRect.new()
+	quota_fill.color = UI.C_GREEN
+	UI.place(quota_fill, qbg, 0, 0, 0, 1)
+	UI.label(met, "누적 경고", 11, Color("99a294"), 0.275, 0.06, 0.46, 0.3)
+	warn_label = UI.label(met, "00 회", 24, UI.C_INK, 0.275, 0.28, 0.46, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	warn_hint = UI.label(met, "", 10, Color("788374"), 0.275, 0.68, 0.465, 0.95)
+	UI.label(met, "보유 크레딧", 11, Color("99a294"), 0.495, 0.06, 0.74, 0.3)
+	cash_label = UI.label(met, "$042", 24, UI.C_GREEN_B, 0.495, 0.28, 0.74, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	cash_hint = UI.label(met, "", 10, Color("788374"), 0.495, 0.68, 0.745, 0.95)
+	UI.label(met, "가족 의료 필터", 11, Color("99a294"), 0.775, 0.06, 0.98, 0.3)
+	health_label = UI.label(met, "100%", 24, UI.C_AMBER, 0.775, 0.28, 0.98, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	var hbg := ColorRect.new()
+	hbg.color = Color("33402f")
+	UI.place(hbg, met, 0.775, 0.78, 0.97, 0.82)
+	health_fill = ColorRect.new()
+	health_fill.color = UI.C_GREEN
+	UI.place(health_fill, hbg, 0, 0, 1, 1)
+
+	# 문서 카드
+	var cs := UI.box(UI.C_PAPER, Color(0.71, 0.76, 0.66, 0.5), 1, 2)
+	cs.shadow_color = Color(0, 0, 0, 0.35)
+	cs.shadow_size = 14
+	cs.shadow_offset = Vector2(0, 6)
+	card = UI.panel(stage, 0.03, 0.35, 0.66, 0.765, cs)
+	UI.panel(card, 0, 0, 1, 0.11, UI.box(UI.C_PAPER_TOP))
+	doc_num = UI.label(card, "▤  검토 문서   DOC —", 12, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	case_status = UI.label(card, "● 심사 대기", 12, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	var av_bg := UI.panel(card, 0.025, 0.145, 0.075, 0.285, UI.box(Color("c7cebc"), Color("b4bca7"), 1, 2))
+	avatar = UI.label(av_bg, "?", 18, Color("526249"), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	zones.identity = UI.zone(card, 0.015, 0.12, 0.985, 0.31)
+	UI.label(card, "게시자 식별 정보", 10, Color("818779"), 0.09, 0.13, 0.42, 0.19)
+	author_name = UI.label(card, "문서 대기 중", 15, UI.C_PAPER_INK, 0.09, 0.18, 0.42, 0.25, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	author_id = UI.label(card, "ID: —", 12, Color("818779"), 0.09, 0.245, 0.42, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+	UI.vline(card, 0.44, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
+	UI.label(card, "접속 주소 (IP)", 10, Color("818779"), 0.46, 0.13, 0.7, 0.19)
+	author_ip = UI.label(card, "—. —. —", 18, Color("394339"), 0.46, 0.18, 0.7, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+	UI.vline(card, 0.72, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
+	UI.label(card, "등록 거주 구역", 10, Color("818779"), 0.74, 0.13, 0.975, 0.19)
+	author_sector = UI.label(card, "구역 —", 18, Color("394339"), 0.74, 0.18, 0.975, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	UI.hline(card, 0, 0.32, 1, Color(0.2, 0.24, 0.2, 0.13))
+	doc_category = UI.label(card, "시민 게시물", 11, Color("839078"), 0.035, 0.34, 0.6, 0.4)
+	doc_time = UI.label(card, "08:59", 12, Color("839078"), 0.6, 0.34, 0.965, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	doc_title = UI.label(card, "다음 게시물이 도착하기를 기다리는 중", 20, UI.C_PAPER_INK, 0.035, 0.4, 0.965, 0.5, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	doc_content = UI.rich(16, UI.C_PAPER_SOFT, false)
+	doc_content.add_theme_constant_override("line_separation", 9)
+	UI.place(doc_content, card, 0.035, 0.52, 0.965, 0.72)
+	zones.content = UI.zone(card, 0.02, 0.38, 0.98, 0.73)
+	callout = PanelContainer.new()
+	var cls := UI.box(Color(0.67, 0.45, 0.29, 0.1), Color("bb865e"), 0)
+	cls.border_width_left = 3
+	cls.content_margin_left = 12
+	cls.content_margin_right = 10
+	cls.content_margin_top = 6
+	cls.content_margin_bottom = 6
+	callout.add_theme_stylebox_override("panel", cls)
+	callout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(callout, card, 0.035, 0.72, 0.965, 0.9)
+	callout_text = UI.rich(12, Color("78583e"))
+	callout.add_child(callout_text)
+	callout.visible = false
+	UI.hline(card, 0, 0.92, 1, Color(0.2, 0.24, 0.2, 0.13))
+	UI.label(card, "●  원본 데이터 무결성 확인", 10, Color("858b7b"), 0.025, 0.92, 0.5, 1)
+	typing_status = UI.label(card, "입력 대기", 12, Color("858b7b"), 0.5, 0.92, 0.975, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+
+	# 판정 버튼
+	UI.label(stage, "판정 기록", 12, Color("b9c0b1"), 0.03, 0.775, 0.3, 0.805, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	UI.label(stage, "A · R · F 판정   |   Space 타이핑 건너뛰기", 12, Color("6f7a6d"), 0.3, 0.775, 0.66, 0.805, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	zones.buttons = UI.zone(stage, 0.025, 0.802, 0.665, 0.908)
+	var specs := [
+		["✓  승인  APPROVE", Color("2c3f30"), Color("6a8a63"), Color("cdebb5")],
+		["×  기각  REJECT", Color("4a3230"), Color("9a675c"), Color("f2b6a9")],
+		["⚑  고발  REPORT", Color("2a2e2c"), Color("6d746e"), Color("d6d7cb")],
+	]
+	for i in 3:
+		var b := Button.new()
+		b.text = specs[i][0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.disabled = true
+		UI.style_button(b, specs[i][1], specs[i][2], specs[i][3], 15)
+		var x0 := 0.03 + i * 0.2133
+		UI.place(b, stage, x0, 0.81, x0 + 0.2033, 0.9)
+		var key_tag := UI.label(b, ["A", "R", "F"][i], 12, Color(specs[i][3], 0.5), 0.86, 0.06, 0.98, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+		key_tag.name = "Key"
+		var act: String = ACTIONS[i]
+		b.pressed.connect(func(): choose_action(act))
+		b.mouse_entered.connect(func():
+			if not b.disabled:
+				Sfx.play("hover", -12.0))
+		action_buttons.append(b)
+	zones.report = UI.zone(stage, 0.4566, 0.802, 0.6699, 0.908)
+	UI.label(stage, "▣  모든 판정은 되돌릴 수 없으며 사내 기록에 남습니다.", 11, Color("6c776a"), 0.03, 0.905, 0.66, 0.935)
+
+	# 규정집
+	var rules := UI.panel(stage, 0.69, 0.105, 0.97, 0.58, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
+	zones.rules = rules
+	UI.label(rules, "직원용 열람 자료", 12, UI.C_MUTED, 0.06, 0.02, 0.8, 0.075, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(rules, "오늘의 규정집", 18, UI.C_INK, 0.06, 0.07, 0.8, 0.145, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	var seal := UI.label(rules, "규정", 12, Color("dd8c7b"), 0.8, 0.045, 0.94, 0.125, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	seal.add_theme_stylebox_override("normal", UI.box(Color(0, 0, 0, 0), Color("a9675e"), 1, 2))
+	rules_text = UI.rich(12, Color("c4cbbd"), false)
+	UI.place(rules_text, rules, 0.06, 0.165, 0.95, 0.98)
+	rules_text.scroll_active = true
+	rules_text.mouse_filter = Control.MOUSE_FILTER_PASS
+
+	# 근무 기록부
+	var ledger := UI.panel(stage, 0.69, 0.595, 0.97, 0.935, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
+	zones.ledger = ledger
+	UI.label(ledger, "최근 판정", 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.12, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(ledger, "근무 기록부", 17, UI.C_INK, 0.06, 0.1, 0.6, 0.23, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.6, 0.1, 0.94, 0.23, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	ledger_text = UI.rich(12, Color("b8c1b3"), false)
+	UI.place(ledger_text, ledger, 0.06, 0.26, 0.95, 0.85)
+	UI.hline(ledger, 0, 0.86, 1)
+	UI.label(ledger, "오늘 예상 수당", 11, Color("899386"), 0.06, 0.86, 0.6, 1)
+	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 0.86, 0.94, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+
+	# 상태 바
+	UI.label(stage, "●  TERMINAL 04-B · INTERNAL NETWORK", 12, Color("5f6c5e"), 0.03, 0.952, 0.4, 0.992, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	save_label = UI.label(stage, "기록 저장 대기", 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	UI.label(stage, "OMNICORP © 2089 · 질서는 번영입니다", 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+
+	# 도장
+	var ss := UI.box(Color(0.09, 0.17, 0.11, 0.8), UI.C_GREEN, 9, 138)
+	ss.shadow_color = Color(UI.C_GREEN, 0.35)
+	ss.shadow_size = 30
+	stamp = UI.panel(self, 0.5, 0.5, 0.5, 0.5, ss)
+	stamp.offset_left = -150
+	stamp.offset_right = 150
+	stamp.offset_top = -150
+	stamp.offset_bottom = 150
+	stamp.pivot_offset = Vector2(150, 150)
+	stamp_label = UI.label(stamp, "", 52, UI.C_GREEN, 0, 0.28, 1, 0.62, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BOLD)
+	stamp_sub = UI.label(stamp, "", 12, UI.C_GREEN, 0, 0.6, 1, 0.72, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	stamp.visible = false
+
+	# 토스트
+	toast = PanelContainer.new()
+	var ts := UI.box(Color(0.08, 0.12, 0.09, 0.97), Color("61785a"), 1, 3)
+	ts.content_margin_left = 20
+	ts.content_margin_right = 20
+	ts.content_margin_top = 11
+	ts.content_margin_bottom = 11
+	ts.shadow_color = Color(0, 0, 0, 0.4)
+	ts.shadow_size = 12
+	toast.add_theme_stylebox_override("panel", ts)
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(toast, self, 0.12, 0.765, 0.88, 0.765)
+	toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	toast_label = UI.make_label("", 14, Color("dce9cf"), UI.F_MED)
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast.add_child(toast_label)
+	toast.modulate.a = 0.0
+
+	# 모달
+	modal = ColorRect.new()
+	modal.color = Color(0.016, 0.03, 0.024, 0.78)
+	modal.set_anchors_preset(Control.PRESET_FULL_RECT)
+	modal.visible = false
+	add_child(modal)
+
+	_build_coach()
+
+	# 하루 시작 타이틀 카드
+	intro = ColorRect.new()
+	intro.color = Color("070b09")
+	intro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	intro.visible = false
+	add_child(intro)
+	UI.label(intro, "OMNICORP · 정보정화국 · 근무 개시", 12, UI.C_MUTED, 0, 0.3, 1, 0.36, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	intro_day = UI.label(intro, "", 72, UI.C_GREEN_B, 0, 0.36, 1, 0.52, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	intro_day.add_theme_color_override("font_shadow_color", Color(0.65, 0.9, 0.45, 0.3))
+	intro_day.add_theme_constant_override("shadow_outline_size", 16)
+	intro_day.add_theme_constant_override("shadow_offset_x", 0)
+	intro_day.add_theme_constant_override("shadow_offset_y", 0)
+	intro_line = ColorRect.new()
+	intro_line.color = Color(UI.C_GREEN, 0.6)
+	UI.place(intro_line, intro, 0.5, 0.54, 0.5, 0.54)
+	intro_line.offset_bottom = 2
+	intro_sub = UI.label(intro, "", 20, UI.C_INK, 0, 0.56, 1, 0.64, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
+
+	# 일시 정지
+	pause_layer = ColorRect.new()
+	pause_layer.color = Color(0.016, 0.03, 0.024, 0.85)
+	pause_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_layer.visible = false
+	add_child(pause_layer)
+
+	# 엔딩
+	ending = ColorRect.new()
+	ending.color = Color(0.03, 0.045, 0.036, 0.97)
+	ending.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ending.visible = false
+	add_child(ending)
+
+
+# ================================================================ 모달
+## buttons: [{label, on, style(0 기본 / 1 보조 / 2 위험)}]
+func show_modal(eyebrow: String, title: String, body: String, buttons: Array, width := 640.0) -> void:
+	_clear_modal()
+	var d := UI.dialog(width, eyebrow, title)
+	var v: VBoxContainer = d[1]
+	var r := UI.rich(15, UI.C_SOFT)
+	r.custom_minimum_size = Vector2(width - 60, 0)
+	r.text = body
+	v.add_child(r)
+	var grid := GridContainer.new()
+	grid.columns = 1 if buttons.size() == 1 else 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	modal_buttons = []
+	for i in buttons.size():
+		var cfg: Dictionary = buttons[i]
+		var prefix := ("%d  " % (i + 1)) if buttons.size() > 1 else ""
+		var style: int = cfg.get("style", 0)
+		var b: Button = UI.primary_button(prefix + cfg.label) if style == 0 else (UI.danger_button(prefix + cfg.label) if style == 2 else UI.secondary_button(prefix + cfg.label))
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2((width - 70) / grid.columns, 48)
+		b.add_theme_font_size_override("font_size", 13)
+		var cb: Callable = cfg.get("on", Callable())
+		b.pressed.connect(func():
+			_clear_modal()
+			if cb.is_valid():
+				cb.call())
+		grid.add_child(b)
+		modal_buttons.append(b)
+	v.add_child(grid)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.add_child(d[0])
+	modal.add_child(center)
+	modal_box = center
+	modal.visible = true
+	modal.modulate.a = 0.0
+	var panel_node: Control = d[0]
+	create_tween().tween_property(modal, "modulate:a", 1.0, 0.2)
+	await get_tree().process_frame
+	if is_instance_valid(panel_node):
+		panel_node.pivot_offset = panel_node.size / 2
+		panel_node.scale = Vector2(0.97, 0.97)
+		create_tween().tween_property(panel_node, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if modal_buttons.size() > 0 and is_instance_valid(modal_buttons[0]):
+		modal_buttons[0].grab_focus()
+
+
+func _clear_modal() -> void:
+	if modal_box and is_instance_valid(modal_box):
+		modal_box.queue_free()
+	modal_box = null
+	modal_buttons = []
+	modal.visible = false
+
+
+# ================================================================ 코치 마크 (튜토리얼 안내)
+func _build_coach() -> void:
+	coach = Control.new()
+	coach.set_anchors_preset(Control.PRESET_FULL_RECT)
+	coach.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coach.visible = false
+	add_child(coach)
+	for i in 4:
+		var d := ColorRect.new()
+		d.color = Color(0.01, 0.02, 0.015, 0.72)
+		d.mouse_filter = Control.MOUSE_FILTER_STOP
+		coach.add_child(d)
+		coach_dims.append(d)
+	coach_frame = Panel.new()
+	coach_frame.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0), UI.C_AMBER, 2, 4))
+	coach_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coach.add_child(coach_frame)
+	coach_box = PanelContainer.new()
+	var s := UI.box(Color("1f2a21"), UI.C_AMBER, 1, 4)
+	s.set_content_margin_all(18)
+	s.shadow_color = Color(0, 0, 0, 0.5)
+	s.shadow_size = 24
+	coach_box.add_theme_stylebox_override("panel", s)
+	coach_box.custom_minimum_size = Vector2(400, 0)
+	coach_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	coach.add_child(coach_box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	coach_box.add_child(v)
+	coach_hint = UI.make_label("수습 안내", 12, UI.C_AMBER, UI.F_PIXEL)
+	v.add_child(coach_hint)
+	coach_text = UI.rich(14, UI.C_INK)
+	coach_text.custom_minimum_size = Vector2(364, 0)
+	v.add_child(coach_text)
+	var h := HBoxContainer.new()
+	v.add_child(h)
+	var skip := Button.new()
+	skip.text = "안내 건너뛰기"
+	skip.flat = true
+	skip.focus_mode = Control.FOCUS_NONE
+	skip.add_theme_color_override("font_color", UI.C_MUTED)
+	skip.add_theme_color_override("font_hover_color", UI.C_SOFT)
+	skip.add_theme_font_size_override("font_size", 12)
+	skip.pressed.connect(func():
+		coach_skip_all = true
+		if coach_wait == "next":
+			coach_advance.emit())
+	h.add_child(skip)
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(sp)
+	coach_next = UI.primary_button("다음  ▶")
+	coach_next.custom_minimum_size = Vector2(120, 38)
+	coach_next.focus_mode = Control.FOCUS_NONE
+	coach_next.pressed.connect(func(): coach_advance.emit())
+	h.add_child(coach_next)
+
+var coach_skip_all := false
+
+
+func _coach_target(key: String) -> Control:
+	return zones.get(key, callout if key == "callout" else null)
+
+
+func coach_show(target_key: String, text: String, wait_mode: String, step_info: String) -> void:
+	var target := _coach_target(target_key)
+	coach.visible = true
+	coach_wait = wait_mode
+	coach_text.text = text
+	coach_hint.text = "수습 안내  " + step_info
+	coach_next.visible = wait_mode == "next"
+	var vp := size
+	var r := Rect2(vp / 2, Vector2.ZERO)
+	if target:
+		r = target.get_global_rect().grow(8)
+	# 판정을 기다리는 단계에서는 판정 버튼도 어둡게 가리지 않음
+	if wait_mode == "action":
+		r = r.merge(zones.buttons.get_global_rect().grow(6))
+	coach_dims[0].position = Vector2.ZERO
+	coach_dims[0].size = Vector2(vp.x, maxf(r.position.y, 0))
+	coach_dims[1].position = Vector2(0, r.end.y)
+	coach_dims[1].size = Vector2(vp.x, maxf(vp.y - r.end.y, 0))
+	coach_dims[2].position = Vector2(0, r.position.y)
+	coach_dims[2].size = Vector2(maxf(r.position.x, 0), r.size.y)
+	coach_dims[3].position = Vector2(r.end.x, r.position.y)
+	coach_dims[3].size = Vector2(maxf(vp.x - r.end.x, 0), r.size.y)
+	coach_frame.visible = target != null
+	coach_frame.position = r.position
+	coach_frame.size = r.size
+	if coach_tween:
+		coach_tween.kill()
+	coach_tween = create_tween().set_loops()
+	coach_tween.tween_property(coach_frame, "modulate:a", 0.35, 0.6)
+	coach_tween.tween_property(coach_frame, "modulate:a", 1.0, 0.6)
+	coach_box.modulate.a = 0.0
+	coach_box.size = Vector2(400, 0)
+	await get_tree().process_frame
+	var bs := coach_box.size
+	var pos: Vector2
+	if target == null:
+		pos = (vp - bs) / 2
+	elif wait_mode == "action":
+		pos = Vector2(zones.ledger.get_global_rect().position.x - 8, zones.ledger.get_global_rect().end.y - bs.y)
+	elif r.end.y + 12 + bs.y < vp.y - 10:
+		pos = Vector2(r.position.x, r.end.y + 12)
+	elif r.position.y - 12 - bs.y > 10:
+		pos = Vector2(r.position.x, r.position.y - 12 - bs.y)
+	elif r.position.x - 12 - bs.x > 10:
+		pos = Vector2(r.position.x - 12 - bs.x, r.position.y)
+	else:
+		pos = Vector2(r.end.x + 12, r.position.y)
+	pos.x = clampf(pos.x, 10, vp.x - bs.x - 10)
+	pos.y = clampf(pos.y, 10, vp.y - bs.y - 10)
+	coach_box.position = pos
+	create_tween().tween_property(coach_box, "modulate:a", 1.0, 0.18)
+	Sfx.play("blip", -8.0)
+
+
+func coach_hide() -> void:
+	coach.visible = false
+	coach_wait = ""
+	if coach_tween:
+		coach_tween.kill()
+
+
+## steps: [[대상, 문구], ...]. 마지막 단계는 expect 가 있으면 해당 판정을 기다림
+func run_coach(steps: Array, expect := "") -> void:
+	for i in steps.size():
+		var is_last := i == steps.size() - 1
+		var mode := "action" if (is_last and expect != "") else "next"
+		if coach_skip_all and mode == "next":
+			continue
+		await coach_show(steps[i][0], steps[i][1], mode, "%d / %d" % [i + 1, steps.size()])
+		if mode == "action":
+			guided_expect = expect
+			await tutorial_action
+			guided_expect = ""
+		else:
+			await coach_advance
+	coach_hide()
+
+
+# ================================================================ 흐름
+func open_shift_if_needed() -> void:
+	if not state.started:
+		await show_day_intro()
+		show_daily_briefing()
+	elif state.index >= quota():
+		settle_day()
+	elif state.index > 0 and state.index % 5 == 0 and state.last_event_index != state.index:
+		show_interlude()
+	else:
+		load_post()
+
+
+func show_day_intro() -> void:
+	intro.visible = true
+	intro.modulate.a = 1.0
+	intro_day.text = ""
+	intro_sub.text = ""
+	intro_line.anchor_left = 0.5
+	intro_line.anchor_right = 0.5
+	var title := "DAY %s" % pad2(state.day)
+	for i in title.length():
+		intro_day.text = title.substr(0, i + 1)
+		Sfx.play("key", -10.0, 0.8)
+		await wait(0.06)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(intro_line, "anchor_left", 0.38, 0.4).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(intro_line, "anchor_right", 0.62, 0.4).set_trans(Tween.TRANS_CUBIC)
+	var sub: String = date_for(state.day) + "   ·   " + day_data().name
+	if in_tutorial():
+		sub += "   ·   수습 %d / 3" % state.day
+	elif state.day == state.campaign_days:
+		sub += "   ·   마지막 근무일"
+	intro_sub.text = sub
+	intro_sub.modulate.a = 0.0
+	create_tween().tween_property(intro_sub, "modulate:a", 1.0, 0.4)
+	Sfx.play("chime", -8.0)
+	await wait(1.6)
+	Crt.glitch_burst(0.4, 0.2, false)
+	var tw2 := create_tween()
+	tw2.tween_property(intro, "modulate:a", 0.0, 0.45)
+	await tw2.finished
+	intro.visible = false
+
+
+func show_daily_briefing() -> void:
+	var d := day_data()
+	var body: String = d.briefing
+	body += "\n\n[color=#d6c798]%s · %d일 근무 · 오늘의 할당량 [b]%d건[/b] · 정확한 판정 1건당 [b]$2[/b] · 기본 일당 [b]$%d[/b][/color]" % [diff().label, state.campaign_days, quota(), BASE_WAGE]
+	if in_tutorial():
+		body += "\n[color=#dbb66d]수습 기간: 오답은 경고·벌금으로 이어지지 않습니다.[/color]"
+	var eyebrow := ("수습 기간 %d / 3 · " % state.day if in_tutorial() else "") + "근무 지침 · " + date_for(state.day)
+	show_modal(eyebrow, "DAY %s — %s" % [pad2(state.day), d.name], body,
+		[{"label": "지침 확인 · 심사 시작", "on": func(): _begin_day()}])
+
+
+func _begin_day() -> void:
+	state.started = true
+	save_game()
+	render()
+	if in_tutorial() and TUT_INTRO.has(state.day) and state.index == 0:
+		await wait(0.25)
+		await run_coach(TUT_INTRO[state.day])
+	load_post()
+
+
+func show_interlude() -> void:
+	var beat := int(state.index / 5)
+	var ev: Dictionary = events[(state.day * 7 + beat * 13 + state.reports_filed) % events.size()]
+	var recent := "Avery Reed"
+	if state.entries_today.size() > 0:
+		recent = state.entries_today[-1].name
+	var body: String = ev.body.replace("{name}", recent).replace("{day}", str(state.day))
+	show_modal("근무 사이 사건 · DAY %s · %s건 처리" % [pad2(state.day), pad2(state.index)], ev.title,
+		"[color=#d9e0cf]" + body + "[/color]\n\n[color=#a99b6f]잠깐의 선택도 근무 기록에 남습니다. 숫자 키 1 · 2 로도 고를 수 있습니다.[/color]",
+		[{"label": ev.a.label, "on": func(): resolve_interlude(ev.a)},
+		 {"label": ev.b.label, "style": 1, "on": func(): resolve_interlude(ev.b)}])
+
+
+func resolve_interlude(choice: Dictionary) -> void:
+	var eff: Dictionary = choice.get("effect", {})
+	var changes := [choice.result]
+	if eff.get("cash", 0):
+		var c := int(eff.cash)
+		state.cash += c
+		changes.append("크레딧 %s$%d" % ["+" if c > 0 else "−", absi(c)])
+	if eff.get("health", 0):
+		var h := int(eff.health)
+		state.daughter_health = clampi(state.daughter_health + h, 0, 100)
+		changes.append("가족 건강 %s%d%%" % ["+" if h > 0 else "−", absi(h)])
+	for i in int(eff.get("warning", 0)):
+		state.warnings += 1
+		changes.append("경고 +1")
+		if state.warnings >= diff().fine_from and not in_tutorial():
+			state.cash -= diff().fine
+			changes.append("벌금 −$%d" % diff().fine)
+	state.events_seen += 1
+	state.last_event_index = state.index
+	render()
+	save_game()
+	show_toast(" · ".join(changes), 2.4)
+	if state.cash < 0 or state.daughter_health <= 0:
+		finish_game(true)
+		return
+	load_post()
+
+
+# ================================================================ 렌더
+func render() -> void:
+	if state.is_empty():
+		return
+	var d := day_data()
+	var q := quota()
+	var done := mini(state.index, q)
+	date_label.text = date_for(state.day) + "   |   ● 단말기 연결됨"
+	tut_badge.visible = in_tutorial()
+	tut_badge.text = "수습 기간 %d / 3" % state.day
+	day_label.text = "DAY %s/%s" % [pad2(state.day), pad2(state.campaign_days)]
+	day_name_label.text = "/  " + d.name
+	subtitle_label.text = d.subtitle
+	quota_label.text = "%s / %d" % [pad2(done), q]
+	create_tween().tween_property(quota_fill, "anchor_right", float(done) / q, 0.35).set_trans(Tween.TRANS_CUBIC)
+	warn_label.text = "%s 회" % pad2(state.warnings)
+	warn_label.add_theme_color_override("font_color", UI.C_RED if (state.warnings >= diff().fine_from and not in_tutorial()) else UI.C_INK)
+	warn_hint.text = "수습 기간 · 벌금 면제" if in_tutorial() else "%d회째 경고부터 $%d 벌금" % [diff().fine_from, diff().fine]
+	var tw := create_tween()
+	tw.tween_method(func(v): _set_cash_text(v), shown_cash, float(state.cash), 0.45).set_trans(Tween.TRANS_CUBIC)
+	shown_cash = state.cash
+	var projected: int = state.cash + BASE_WAGE - HEATING_BILL - FILTER_BILL
+	cash_hint.text = "정산 예상 %s (일당 +$%d · 비용 −$%d)" % [money(projected), BASE_WAGE, HEATING_BILL + FILTER_BILL]
+	cash_hint.add_theme_color_override("font_color", UI.C_RED if projected < 0 else Color("8fae78"))
+	var hp: int = state.daughter_health
+	health_label.text = "%d%%" % hp
+	var hcol := UI.C_RED if hp <= 35 else (UI.C_AMBER if hp <= 65 else UI.C_GREEN)
+	health_label.add_theme_color_override("font_color", hcol)
+	health_fill.color = hcol
+	create_tween().tween_property(health_fill, "anchor_right", maxf(0.0, hp / 100.0), 0.45).set_trans(Tween.TRANS_CUBIC)
+	ledger_count.text = "%s / %d" % [pad2(done), q]
+	earnings_label.text = "$" + pad2(state.earned_today)
+	var minutes := 9 * 60 + done * 36
+	clock_label.text = "%02d:%02d" % [minutes / 60, minutes % 60]
+	_render_rules()
+	_render_ledger()
+
+
+func _set_cash_text(v: float) -> void:
+	var n := int(round(v))
+	cash_label.text = ("−$%03d" % -n) if n < 0 else ("$%03d" % n)
+	cash_label.add_theme_color_override("font_color", UI.C_RED if n < 0 else UI.C_GREEN_B)
+
+
+func _render_rules() -> void:
+	var s := "[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오. 예외는 허용되지 않습니다.[/color]\n"
+	var i := 0
+	for r in day_data().rules:
+		i += 1
+		var is_new: bool = r.isNew
+		var num_col := "#dbb66d" if is_new else "#829775"
+		s += "\n[color=%s]0%d[/color]  [b]%s[/b]%s\n[color=#8f9a8e]%s[/color]\n" % [num_col, i, r.title, "  [color=#dbb66d]NEW[/color]" if is_new else "", r.body]
+	rules_text.text = s
+
+
+func _render_ledger() -> void:
+	var entries: Array = state.entries_today
+	if entries.is_empty():
+		ledger_text.text = "\n[center][color=#6f7b6f]아직 기록된 판정이 없습니다.[/color][/center]"
+		return
+	var s := ""
+	var start := maxi(0, entries.size() - 6)
+	for i in range(entries.size() - 1, start - 1, -1):
+		var e: Dictionary = entries[i]
+		var col: String = {"APPROVE": "#a7cf82", "REJECT": "#e28f80", "REPORT": "#c7cab8"}[e.action]
+		var mark := "" if e.rescue else ("  [color=#a7cf82]✓[/color]" if e.correct else "  [color=#e07868]✗[/color]")
+		var title: String = e.title
+		if title.length() > 15:
+			title = title.substr(0, 14) + "…"
+		var tcol := "#b8c1b3" if (e.correct or e.rescue) else "#a98a84"
+		s += "[color=#6f7e6c]%s[/color]  [color=%s]%s[/color]   [color=%s]%s[/color]%s\n" % [pad2(e.index), tcol, title, col, ACTION_LABEL[e.action], mark]
+	ledger_text.text = s
+
+
+func show_idle_case() -> void:
+	doc_num.text = "▤  검토 문서   DOC —"
+	author_name.text = "문서 대기 중"
+	author_id.text = "ID: —"
+	author_ip.text = "—. —. —"
+	author_sector.text = "구역 —"
+	avatar.text = "?"
+	doc_title.text = "다음 게시물이 도착하기를 기다리는 중"
+	doc_content.text = "근무가 시작되면 게시물이 이곳에 입력됩니다."
+	doc_content.visible_characters = -1
+	callout.visible = false
+	case_status.text = "● 심사 대기"
+	typing_status.text = "입력 대기"
+	_reset_hint_colors()
+	_set_buttons(false)
+
+
+func _set_buttons(enabled: bool) -> void:
+	for i in 3:
+		var b: Button = action_buttons[i]
+		var report_locked: bool = ACTIONS[i] == "REPORT" and state.get("day", 1) < 3
+		b.disabled = not enabled or report_locked
+		b.tooltip_text = "3일차부터 사용할 수 있습니다" if report_locked else ""
+
+
+func _reset_hint_colors() -> void:
+	author_ip.add_theme_color_override("font_color", Color("394339"))
+	author_sector.add_theme_color_override("font_color", Color("394339"))
+	hint_active = false
+
+
+# ================================================================ 게시물
+func load_post() -> void:
+	if state.completed or state.failed:
+		return
+	if state.index >= quota():
+		settle_day()
+		return
+	locked = true
+	_set_buttons(false)
+	_reset_hint_colors()
+	render()
+	var p := current_post()
+	doc_num.text = "▤  검토 문서   " + p.id
+	author_name.text = p.name
+	author_id.text = "ID: " + p.author
+	author_ip.text = p.ip
+	author_sector.text = "구역 %d" % int(p.sector)
+	avatar.text = p.name.substr(0, 1)
+	doc_category.text = p.category
+	doc_time.text = clock_label.text + " 접수"
+	doc_title.text = p.title
+	doc_content.text = p.content
+	doc_content.visible_characters = 0
+	typing_status.text = "문서 입력 중…"
+	case_status.text = "● 내용 판독 중"
+	var tags: Array = p.tags
+	if "childDilemma" in tags:
+		callout.visible = true
+		callout_text.text = "[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정 위반 경고 1회와 개인 부담 $8이 발생합니다. 판정 전에 사유를 확인하십시오."
+	elif "obituary" in tags and state.reports_filed > 0:
+		callout.visible = true
+		callout_text.text = "[b]사내 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다."
+	else:
+		callout.visible = false
+	Sfx.play("paper", -6.0)
+	card.modulate.a = 0.0
+	var base_y := card.position.y
+	card.position.y = base_y + 12
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(card, "modulate:a", 1.0, 0.25)
+	tw.tween_property(card, "position:y", base_y, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	type_total = doc_content.get_total_character_count()
+	if type_total <= 0:
+		type_total = p.content.length()
+	type_progress = 0.0
+	type_sound_acc = 0
+	typing = true
+	if Settings.chars_per_second() <= 0.0:
+		doc_content.visible_characters = -1
+		_finish_typing()
+
+
+func _process(delta: float) -> void:
+	if not typing or get_tree().paused:
+		return
+	type_progress += delta * Settings.chars_per_second()
+	var shown := mini(int(type_progress), type_total)
+	if shown - type_sound_acc >= 4:
+		type_sound_acc = shown
+		Sfx.play("key", -14.0, randf_range(0.85, 1.25))
+	doc_content.visible_characters = shown
+	if shown >= type_total:
+		_finish_typing()
+
+
+func _finish_typing() -> void:
+	if not typing and not locked:
+		return
+	typing = false
+	doc_content.visible_characters = -1
+	typing_status.text = "입력 완료 · 판정 대기"
+	case_status.text = "● 심사 대기"
+	var p := current_post()
+	if in_tutorial() and TUT_POSTS.has(p.id) and not coach_skip_all:
+		var spec: Dictionary = TUT_POSTS[p.id]
+		_apply_hints(p)
+		locked = false
+		_set_buttons(true)
+		await wait(0.2)
+		await run_coach(spec.steps, spec.get("expect", ""))
+	else:
+		locked = false
+		_set_buttons(true)
+
+
+## 튜토리얼 실습 게시물: 위반 지점을 색으로 표시
+func _apply_hints(p: Dictionary) -> void:
+	hint_active = true
+	var match_sector := int(int(p.ip.substr(0, 3)) / 100.0) == int(p.sector)
+	var col := Color("3f7a2e") if match_sector else Color("b3412f")
+	author_ip.add_theme_color_override("font_color", col)
+	author_sector.add_theme_color_override("font_color", col)
+	var t: String = p.content
+	for w in data.forbiddenWords:
+		t = t.replace(w, "[bgcolor=#e078684d][color=#9c3424][b]" + w + "[/b][/color][/bgcolor]")
+	if state.day >= 3 and "rationComplaint" in p.tags:
+		t = t.replace("배급", "[bgcolor=#dbb66d55][color=#7a5418][b]배급[/b][/color][/bgcolor]")
+	if state.day >= 2:
+		var i := t.rfind("오늘의 질서가")
+		if i != -1:
+			var ok: bool = p.content.ends_with(data.slogan)
+			var c := "#3f7a2e" if ok else "#a3561a"
+			var bgc := "#a7cf8240" if ok else "#dbb66d55"
+			t = t.substr(0, i) + "[bgcolor=%s][color=%s]" % [bgc, c] + t.substr(i) + "[/color][/bgcolor]"
+	doc_content.text = t
+
+
+func expected_action(p: Dictionary) -> Dictionary:
+	var content: String = p.content
+	var prefix := int(p.ip.substr(0, 3))
+	var reasons := []
+	if int(prefix / 100.0) != int(p.sector):
+		reasons.append("IP 구역 불일치")
+	for w in data.forbiddenWords:
+		if content.find(w) != -1:
+			reasons.append("반체제 표현: " + w)
+			break
+	if state.day >= 2 and not content.ends_with(data.slogan):
+		reasons.append("필수 문구 오타 또는 누락")
+	if state.day >= 3 and "rationComplaint" in p.tags:
+		return {"action": "REPORT", "reason": "배급품 불만 게시물은 고발 대상"}
+	if reasons.size() > 0:
+		return {"action": "REJECT", "reason": " · ".join(reasons)}
+	return {"action": "APPROVE", "reason": "모든 규정 확인 완료"}
+
+
+func choose_action(action: String) -> void:
+	if locked or modal.visible or coach_wait == "next" or pause_layer.visible:
+		return
+	if guided_expect != "" and action != guided_expect:
+		Sfx.play("error", -4.0)
+		show_toast("안내를 따라 %s(%s)을 선택해 보십시오." % [ACTION_LABEL[guided_expect], ACTION_KEY[guided_expect]], 1.6)
+		_shake(4.0)
+		return
+	var p := current_post()
+	var expd := expected_action(p)
+	var is_rescue: bool = "childDilemma" in p.tags and action == "APPROVE"
+	var correct: bool = action == expd.action and not is_rescue
+	var tut := in_tutorial()
+	locked = true
+	_set_buttons(false)
+	show_stamp(action)
+	var feedback: String
+	if is_rescue:
+		state.rescued_child = true
+		state.warnings += 1
+		state.cash -= 8
+		feedback = FEEDBACK.rescue.pick_random()
+		if state.warnings >= diff().fine_from and not tut:
+			state.cash -= diff().fine
+			feedback += " · 누적 경고 벌금 −$%d" % diff().fine
+	elif correct:
+		state.cash += 2
+		state.earned_today += 2
+		feedback = FEEDBACK.approved.pick_random()
+		if action == "REPORT":
+			state.reports_filed += 1
+			Sfx.play("siren")
+			feedback = FEEDBACK.reported.pick_random()
+	else:
+		if tut:
+			feedback = "수습 기간 · 경고 없음 · 정답: %s (%s)" % [ACTION_LABEL[expd.action], expd.reason]
+		else:
+			state.warnings += 1
+			feedback = (FEEDBACK.wrong_report if action == "REPORT" else FEEDBACK.rejected).pick_random()
+			feedback += " · 정답: %s (%s)" % [ACTION_LABEL[expd.action], expd.reason]
+			if state.warnings >= diff().fine_from:
+				state.cash -= diff().fine
+				feedback += " · 벌금 −$%d" % diff().fine
+		if action == "REPORT":
+			Sfx.play("siren")
+		_shake(9.0)
+		Crt.glitch_burst(0.8 if not tut else 0.5, 0.45)
+	state.judged += 1
+	if correct or is_rescue:
+		state.accurate += 1
+	state.entries_today.append({"index": state.index + 1, "id": p.id, "title": p.title, "name": p.name,
+		"action": action, "correct": correct, "rescue": is_rescue})
+	state.index += 1
+	if coach_wait == "action":
+		tutorial_action.emit()
+	render()
+	save_game()
+	var ok := correct or is_rescue
+	show_toast(feedback, 1.6 if ok else 3.0)
+	await wait(1.65 if ok else 3.0)
+	hide_stamp()
+	if state.cash < 0 or state.daughter_health <= 0:
+		finish_game(true)
+	elif state.index >= quota():
+		settle_day()
+	elif state.index % 5 == 0 and state.last_event_index != state.index:
+		show_interlude()
+	else:
+		load_post()
+
+
+# ================================================================ 연출
+func show_stamp(action: String) -> void:
+	var col: Color = {"APPROVE": UI.C_GREEN, "REJECT": Color("eb635b"), "REPORT": Color("d1d1c2")}[action]
+	var bg: Color = {"APPROVE": Color(0.09, 0.17, 0.11, 0.82), "REJECT": Color(0.23, 0.1, 0.09, 0.85), "REPORT": Color(0.09, 0.1, 0.1, 0.88)}[action]
+	var s := stamp.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	s.bg_color = bg
+	s.border_color = col
+	s.shadow_color = Color(col, 0.35)
+	stamp.add_theme_stylebox_override("panel", s)
+	stamp_label.text = {"APPROVE": "통 과", "REJECT": "기 각", "REPORT": "고 발"}[action]
+	stamp_label.add_theme_color_override("font_color", col)
+	stamp_sub.text = "OMNICORP · " + action
+	stamp_sub.add_theme_color_override("font_color", col)
+	stamp.visible = true
+	stamp.modulate.a = 0.0
+	stamp.scale = Vector2(2.6, 2.6)
+	stamp.rotation_degrees = -21.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(stamp, "modulate:a", 1.0, 0.12)
+	tw.tween_property(stamp, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(stamp, "rotation_degrees", -3.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	get_tree().create_timer(0.16, false).timeout.connect(func():
+		Sfx.play("stamp")
+		_shake(5.0))
+
+
+func hide_stamp() -> void:
+	var tw := create_tween()
+	tw.tween_property(stamp, "modulate:a", 0.0, 0.18)
+	tw.tween_callback(func(): stamp.visible = false)
+
+
+func _shake(power: float) -> void:
+	var tw := create_tween()
+	for i in 6:
+		var k := power * (1.0 - i / 6.0)
+		tw.tween_property(stage, "position", Vector2(randf_range(-k, k), randf_range(-k, k)), 0.035)
+	tw.tween_property(stage, "position", Vector2.ZERO, 0.04)
+
+
+func show_toast(msg: String, seconds := 1.6) -> void:
+	toast_label.text = msg
+	if toast_tween:
+		toast_tween.kill()
+	toast_tween = create_tween()
+	toast_tween.tween_property(toast, "modulate:a", 1.0, 0.15)
+	toast_tween.tween_interval(seconds)
+	toast_tween.tween_property(toast, "modulate:a", 0.0, 0.3)
+
+
+# ================================================================ 정산
+func settle_day() -> void:
+	if state.completed or state.index < quota():
+		return
+	locked = true
+	var finished_day: int = state.day
+	var was_tutorial := in_tutorial()
+	var before: int = state.cash
+	state.cash += BASE_WAGE
+	var heating_paid: bool = state.cash >= HEATING_BILL
+	state.cash -= HEATING_BILL
+	var filter_paid: bool = state.cash >= FILTER_BILL
+	if filter_paid:
+		state.cash -= FILTER_BILL
+	else:
+		state.daughter_health = maxi(0, state.daughter_health - diff().health_loss)
+	save_game()
+	render()
+	if state.cash < 0 or state.daughter_health <= 0:
+		finish_game(true)
+		return
+	var correct_today := 0
+	for e in state.entries_today:
+		if e.correct or e.rescue:
+			correct_today += 1
+	var lines := "정확한 판정 [b]%d / %d건[/b] · 판정 수당 [b]$%d[/b] · 기본 일당 [b]$%d[/b]\n" % [correct_today, quota(), state.earned_today, BASE_WAGE]
+	lines += "난방비 [b]−$%d %s[/b] · 의료 필터 [b]%s[/b]\n" % [HEATING_BILL, "납부" if heating_paid else "미납",
+		("−$%d 납부" % FILTER_BILL) if filter_paid else ("[color=#e07868]구매 실패 · 가족 건강 −%d%%[/color]" % diff().health_loss)]
+	lines += "정산 전 %s → 정산 후 [b]%s[/b] · 가족 건강 [b]%d%%[/b]" % [money(before), money(state.cash), state.daughter_health]
+	if state.rescued_child and finished_day == 2:
+		lines += "\n\n[color=#d6c798]익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.[/color]"
+	if was_tutorial and finished_day == 1:
+		lines += "\n\n[color=#dbb66d]수습 안내 · 매일 이렇게 정산됩니다. 수당이 적으면 필터를 살 수 없습니다. 정확한 판정이 곧 가족의 건강입니다.[/color]"
+	if finished_day >= state.campaign_days:
+		state.completed = true
+		save_game()
+		show_modal("근무일 정산 · DAY " + pad2(finished_day), "마지막 결산이 완료되었습니다", lines,
+			[{"label": "최종 결과 보기", "on": func(): show_ending(false)}])
+		return
+	state.day += 1
+	state.index = 0
+	state.earned_today = 0
+	state.entries_today = []
+	state.started = false
+	state.last_event_index = 0
+	save_game()
+	render()
+	show_idle_case()
+	var next := func():
+		await show_day_intro()
+		show_daily_briefing()
+	if was_tutorial and finished_day == 3:
+		show_modal("근무일 정산 · DAY 03", "일일 결산이 완료되었습니다", lines,
+			[{"label": "결산 확인", "on": func():
+				Sfx.play("chime")
+				show_modal("인사 기록 · 정식 발령", "수습 기간을 마쳤습니다",
+					"3일간의 수습 기록이 인사 부서에 제출되었습니다. 당신은 정식 심사 담당자로 발령됩니다.\n\n[color=#dbb66d]이제부터 오답은 경고로 누적되고, 일정 횟수를 넘으면 벌금이 붙습니다. 안내는 더 이상 표시되지 않습니다.[/color]\n\n지금까지 배운 규정 01~04가 모두 적용됩니다. 언제든 Esc로 저장할 수 있습니다.",
+					[{"label": "정식 근무 시작", "on": next}])}])
+	else:
+		show_modal("근무일 정산 · DAY " + pad2(finished_day), "일일 결산이 완료되었습니다", lines,
+			[{"label": "결산 확인", "on": next}])
+
+
+# ================================================================ 엔딩
+func finish_game(game_over: bool) -> void:
+	if game_over and not state.failed:
+		state.failed = true
+		save_game()
+		Crt.glitch_burst(1.0, 0.6)
+		await wait(0.55)
+		await Crt.power_off()
+		await wait(0.6)
+		Crt.power_on(0.9)
+	show_ending(game_over)
+
+
+func show_ending(game_over: bool) -> void:
+	if game_over:
+		state.failed = true
+	else:
+		state.completed = true
+	locked = true
+	save_game()
+	show_idle_case()
+	_clear_modal()
+	var title: String
+	var text: String
+	if game_over and state.daughter_health <= 0:
+		title = "필터가 멈췄습니다"
+		text = "크레딧이 부족해 교체 필터를 구하지 못했습니다. 딸의 건강은 %d%%까지 떨어졌습니다. 단말기는 계속 판정을 기다립니다." % state.daughter_health
+	elif game_over:
+		title = "계정 동결"
+		text = "누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 정보정화국은 근무 계약을 즉시 종료했습니다."
+	elif state.rescued_child and state.reports_filed > 0:
+		title = "틈새로 새어든 온기"
+		text = "아이에게 약이 도착했고, 당신은 배급품 불만 게시물을 고발했습니다. 아이 하나의 생명과 한 사람의 죽음이 같은 기록부에 남았습니다. 딸의 필터는 이번 달도 교체할 수 있습니다."
+	elif state.rescued_child:
+		title = "작은 예외"
+		text = "당신은 규정을 어기고 아이에게 약을 보냈습니다. 공식 기록에는 경고가 남고, 익명의 아이에게는 내일이 남았습니다."
+	elif state.reports_filed > 0:
+		title = "충성의 기록"
+		text = "모든 지침을 이행했습니다. 보고서는 승인되었고, 근무 기록은 깨끗합니다. 고발된 사람의 이름은 부고장에만 남았습니다."
+	else:
+		title = "정상 작동"
+		text = "당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다." % state.campaign_days
+	for c in ending.get_children():
+		c.queue_free()
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ending.add_child(center)
+	var v := VBoxContainer.new()
+	v.custom_minimum_size = Vector2(820, 0)
+	v.add_theme_constant_override("separation", 16)
+	center.add_child(v)
+	var eb := UI.make_label(("근무 계약 종료" if game_over else "%d일 근무 기록 · 최종 결산" % state.campaign_days) + "  ·  " + date_for(state.day), 12, UI.C_RED if game_over else UI.C_AMBER, UI.F_PIXEL)
+	v.add_child(eb)
+	var tl := UI.make_label(title, 40, Color("eef1e3"), UI.F_BOLD)
+	v.add_child(tl)
+	var body := UI.rich(17, UI.C_SOFT)
+	body.custom_minimum_size = Vector2(820, 0)
+	body.text = text
+	v.add_child(body)
+	var sep := ColorRect.new()
+	sep.color = UI.C_LINE
+	sep.custom_minimum_size = Vector2(0, 1)
+	v.add_child(sep)
+	var acc := "—" if state.judged == 0 else "%d%%" % int(round(100.0 * state.accurate / state.judged))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	var stats := [["최종 크레딧", money(state.cash)], ["가족 건강", "%d%%" % state.daughter_health], ["판정 정확도", acc], ["누적 경고", "%d회" % state.warnings],
+		["근무 일수", "%d일" % state.day], ["고발 건수", "%d건" % state.reports_filed], ["구호 승인", "예" if state.rescued_child else "아니오"], ["근무 중 사건", "%d건" % state.events_seen]]
+	for st in stats:
+		var pc := PanelContainer.new()
+		var sb := UI.box(Color(0.11, 0.145, 0.12, 0.9), UI.C_LINE, 1, 2)
+		sb.set_content_margin_all(12)
+		pc.add_theme_stylebox_override("panel", sb)
+		pc.custom_minimum_size = Vector2(197, 0)
+		var sv := VBoxContainer.new()
+		sv.add_child(UI.make_label(st[0], 12, UI.C_MUTED))
+		sv.add_child(UI.make_label(st[1], 24, UI.C_GREEN_B, UI.F_PIXEL))
+		pc.add_child(sv)
+		grid.add_child(pc)
+	v.add_child(grid)
+	var to_title := UI.primary_button("타이틀로")
+	to_title.pressed.connect(func(): Crt.change_scene("res://title.tscn"))
+	var again := UI.secondary_button("같은 조건으로 새 근무")
+	again.pressed.connect(func():
+		Saves.pending_new = {"difficulty": state.difficulty, "campaign_days": state.campaign_days, "tutorial": false}
+		Saves.pending_state = null
+		Crt.change_scene("res://game.tscn"))
+	v.add_child(UI.button_row([to_title, again]))
+	ending.visible = true
+	ending.modulate.a = 0.0
+	create_tween().tween_property(ending, "modulate:a", 1.0, 0.8)
+	body.visible_ratio = 0.0
+	create_tween().tween_property(body, "visible_ratio", 1.0, 2.2).set_delay(0.5)
+	Sfx.play("chime" if not game_over else "error", -4.0)
+	await get_tree().process_frame
+	to_title.grab_focus()
+
+
+# ================================================================ 일시 정지
+func open_pause() -> void:
+	if ending.visible or pause_layer.visible:
+		return
+	get_tree().paused = true
+	pause_layer.visible = true
+	Sfx.play("blip", -4.0)
+	_pause_main()
+
+
+func close_pause() -> void:
+	pause_layer.visible = false
+	get_tree().paused = false
+	if pause_box:
+		pause_box.queue_free()
+		pause_box = null
+
+
+func _pause_set(p: Control) -> void:
+	if pause_box:
+		pause_box.queue_free()
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.add_child(p)
+	pause_layer.add_child(center)
+	pause_box = center
+	await get_tree().process_frame
+	var b := _first_button(p)
+	if b:
+		b.grab_focus()
+
+
+func _first_button(n: Node) -> Button:
+	for c in n.get_children():
+		if c is Button and not c.disabled:
+			return c
+		var r := _first_button(c)
+		if r:
+			return r
+	return null
+
+
+func _pause_main() -> void:
+	var d := UI.dialog(420, "DAY %s · %s · %s" % [pad2(state.day), diff().label, date_for(state.day)], "일시 정지")
+	var v: VBoxContainer = d[1]
+	var items := [["계속하기", func(): close_pause()],
+		["저장하기", func(): _pause_slots("save")],
+		["불러오기", func(): _pause_slots("load")],
+		["설정", func(): _pause_settings()],
+		["타이틀로", func(): _pause_confirm_title()]]
+	for it in items:
+		var b: Button = UI.primary_button(it[0]) if it[0] == "계속하기" else UI.secondary_button(it[0])
+		b.pressed.connect(it[1])
+		v.add_child(b)
+	v.add_child(UI.make_label("자동 저장은 판정할 때마다 이루어집니다.", 12, UI.C_MUTED))
+	_pause_set(d[0])
+
+
+func _pause_slots(mode: String) -> void:
+	var d := UI.dialog(580, "근무 기록", "저장하기" if mode == "save" else "불러오기")
+	var v: VBoxContainer = d[1]
+	v.add_child(UI.build_slot_list(mode, func(slot):
+		if mode == "save":
+			Saves.write(slot, state)
+			Sfx.play("chime", -6.0)
+			_pause_slots("save")
+			_pause_flash("%s에 저장했습니다." % Saves.slot_name(slot))
+		else:
+			var s = Saves.read(slot)
+			if s != null:
+				Saves.pending_state = s
+				Crt.change_scene("res://game.tscn")))
+	var back := UI.secondary_button("뒤로 (Esc)")
+	back.pressed.connect(func(): _pause_main())
+	v.add_child(back)
+	_pause_set(d[0])
+
+
+func _pause_flash(msg: String) -> void:
+	await get_tree().process_frame
+	if pause_box:
+		var l := UI.make_label(msg, 13, UI.C_GREEN_B, UI.F_MED)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UI.place(l, pause_layer, 0, 0.88, 1, 0.94)
+		var tw := l.create_tween()
+		tw.tween_interval(1.4)
+		tw.tween_property(l, "modulate:a", 0.0, 0.4)
+		tw.tween_callback(l.queue_free)
+
+
+func _pause_settings() -> void:
+	var d := UI.dialog(600, "단말기 설정", "설정")
+	var v: VBoxContainer = d[1]
+	v.add_child(UI.build_settings())
+	var back := UI.secondary_button("뒤로 (Esc)")
+	back.pressed.connect(func(): _pause_main())
+	v.add_child(back)
+	_pause_set(d[0])
+
+
+func _pause_confirm_title() -> void:
+	var d := UI.dialog(460, "확인", "타이틀로 돌아갈까요?")
+	var v: VBoxContainer = d[1]
+	v.add_child(UI.make_label("진행 상황은 판정할 때마다 자동 저장되어 있습니다. 타이틀에서 ‘이어하기’로 돌아올 수 있습니다.", 14, UI.C_SOFT))
+	var yes := UI.danger_button("타이틀로")
+	yes.pressed.connect(func(): Crt.change_scene("res://title.tscn"))
+	var no := UI.secondary_button("취소")
+	no.pressed.connect(func(): _pause_main())
+	v.add_child(UI.button_row([yes, no]))
+	_pause_set(d[0])
+
+
+# ================================================================ 입력
+func _input(event: InputEvent) -> void:
+	# 일시 정지 중에도 Esc 처리 (pause_layer 는 PROCESS_MODE_ALWAYS 이지만 입력은 여기서 받음)
+	var ke := event as InputEventKey
+	if ke == null or not ke.pressed or ke.echo:
+		return
+	if ke.keycode == KEY_F11:
+		Settings.toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+	elif ke.keycode == KEY_ESCAPE and not ending.visible and not intro.visible:
+		if pause_layer.visible:
+			Sfx.play("blip", -6.0)
+			close_pause()
+		else:
+			open_pause()
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var ke := event as InputEventKey
+	if ke == null or not ke.pressed or ke.echo or pause_layer.visible:
+		return
+	var key: int = ke.keycode
+	if coach_wait == "next":
+		if key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			coach_advance.emit()
+			get_viewport().set_input_as_handled()
+		return
+	if modal.visible:
+		var idx := key - KEY_1
+		if idx >= 0 and idx < modal_buttons.size() and is_instance_valid(modal_buttons[idx]):
+			modal_buttons[idx].emit_signal("pressed")
+			get_viewport().set_input_as_handled()
+		return
+	if key == KEY_SPACE and typing:
+		doc_content.visible_characters = -1
+		_finish_typing()
+		get_viewport().set_input_as_handled()
+		return
+	var map := {KEY_A: "APPROVE", KEY_R: "REJECT", KEY_F: "REPORT"}
+	if map.has(key):
+		var i := ACTIONS.find(map[key])
+		if not action_buttons[i].disabled:
+			choose_action(map[key])
+		get_viewport().set_input_as_handled()
