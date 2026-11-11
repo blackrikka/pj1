@@ -35,6 +35,10 @@ static var _theme: Theme
 static func theme() -> Theme:
 	if _theme:
 		return _theme
+	# 손글씨 · 명조 · 픽셀 글꼴에 없는 기호(· → 등)는 본문 글꼴로 대체
+	for f in [F_HAND, F_SERIF, F_SERIF_B, F_PIXEL, F_PIXEL_B, F_MONO]:
+		if f.fallbacks.is_empty():
+			f.fallbacks = [F_BODY]
 	var t := Theme.new()
 	t.default_font = F_BODY
 	t.default_font_size = 14
@@ -473,10 +477,64 @@ static func build_keymap() -> VBoxContainer:
 	v.add_child(grid)
 	var note := make_label("칸을 누른 뒤 새 키를 누르십시오. Esc는 취소입니다. Esc · 1~3 · Enter는 고정 키입니다.", 12, C_MUTED)
 	var key_buttons := {}
+	var pending := {"action": "", "code": 0}
 	var refresh := func():
 		for a in key_buttons:
 			if is_instance_valid(key_buttons[a]):
 				key_buttons[a].text = Settings.key_name(a)
+
+	# 최종 확인 상자
+	var confirm := PanelContainer.new()
+	var cs := box(Color(0.6, 0.45, 0.2, 0.12), C_AMBER, 1, 3)
+	cs.set_content_margin_all(12)
+	confirm.add_theme_stylebox_override("panel", cs)
+	confirm.visible = false
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 10)
+	confirm.add_child(cv)
+	var ctext := rich(14, C_INK)
+	cv.add_child(ctext)
+	var ok_b := primary_button("확인  (Enter)")
+	ok_b.custom_minimum_size = Vector2(0, 38)
+	var no_b := secondary_button("취소  (Esc)")
+	no_b.custom_minimum_size = Vector2(0, 38)
+	cv.add_child(button_row([ok_b, no_b]))
+
+	var release := func(node: Node):
+		# 다음 프레임에 해제해서 같은 키 입력이 게임 동작으로 새지 않게 함
+		node.get_tree().process_frame.connect(func(): Settings.capturing = false, CONNECT_ONE_SHOT)
+	var close_confirm := func(msg: String):
+		confirm.visible = false
+		note.text = msg
+		pending.action = ""
+		refresh.call()
+		release.call(confirm)
+	ok_b.pressed.connect(func():
+		if pending.action == "":
+			return
+		var action: String = pending.action
+		if action == "__reset__":
+			Settings.reset_keys()
+			close_confirm.call("기본값으로 되돌렸습니다.")
+			return
+		var other := ""
+		for it in Settings.KEY_ACTIONS:
+			if it[0] != action and Settings.key(it[0]) == int(pending.code):
+				other = it[0]
+		Settings.set_key(action, int(pending.code))
+		var msg := "적용했습니다: %s → %s" % [_action_title(action), Settings.key_name(action)]
+		if other != "":
+			msg += "   ·   %s → %s" % [_action_title(other), Settings.key_name(other)]
+		close_confirm.call(msg))
+	no_b.pressed.connect(func(): close_confirm.call("변경을 취소했습니다."))
+	for cb in [ok_b, no_b]:
+		cb.gui_input.connect(func(e):
+			var ke := e as InputEventKey
+			if ke and ke.pressed and not ke.echo and ke.keycode == KEY_ESCAPE:
+				cb.accept_event()
+				Sfx.play("blip", -8.0)
+				close_confirm.call("변경을 취소했습니다."))
+
 	for item in Settings.KEY_ACTIONS:
 		var action: String = item[0]
 		var l := make_label(item[1], 14, C_SOFT, F_MED)
@@ -492,7 +550,7 @@ static func build_keymap() -> VBoxContainer:
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		key_buttons[action] = b
 		b.pressed.connect(func():
-			if b.has_meta("listening"):
+			if b.has_meta("listening") or confirm.visible:
 				return
 			b.set_meta("listening", true)
 			Settings.capturing = true
@@ -510,35 +568,50 @@ static func build_keymap() -> VBoxContainer:
 					b.accept_event()
 				return
 			b.accept_event()
-			var code := ke.keycode if ke.keycode != 0 else ke.physical_keycode
-			if code == KEY_ESCAPE:
-				Sfx.play("blip", -8.0)
-			else:
-				var other := ""
-				for it in Settings.KEY_ACTIONS:
-					if it[0] != action and Settings.key(it[0]) == code:
-						other = it[0]
-				if Settings.set_key(action, code):
-					Sfx.play("confirm", -4.0)
-					note.text = "%s → %s" % [item[1], Settings.key_name(action)]
-					if other != "":
-						note.text += "   (겹쳐서 %s 키는 %s로 바뀌었습니다)" % [_action_title(other), Settings.key_name(other)]
-				else:
-					Sfx.play("error", -6.0)
-					note.text = "%s 키는 지정할 수 없습니다. (Esc · 1~3 · Enter는 고정)" % Settings.keycode_name(code)
 			b.remove_meta("listening")
 			b.remove_theme_color_override("font_color")
 			b.remove_theme_color_override("font_focus_color")
-			# 다음 프레임에 해제해서 같은 키 입력이 게임 동작으로 새지 않게 함
-			b.get_tree().process_frame.connect(func(): Settings.capturing = false, CONNECT_ONE_SHOT)
-			refresh.call())
+			var code := ke.keycode if ke.keycode != 0 else ke.physical_keycode
+			if code == KEY_ESCAPE:
+				Sfx.play("blip", -8.0)
+				close_confirm.call("변경을 취소했습니다.")
+				return
+			if code in Settings.RESERVED_KEYS or code == 0:
+				Sfx.play("error", -6.0)
+				close_confirm.call("%s 키는 지정할 수 없습니다. (Esc · 1~3 · Enter는 고정)" % Settings.keycode_name(code))
+				return
+			if code == Settings.key(action):
+				close_confirm.call("이미 %s 키입니다." % Settings.keycode_name(code))
+				return
+			# 바로 바꾸지 않고 최종 확인
+			pending.action = action
+			pending.code = code
+			b.text = Settings.keycode_name(code) + "  ?"
+			var t := "[b]%s[/b] 키를 [color=#a6b19f][lb]%s[rb][/color] → [color=#dbb66d][b][lb]%s[rb][/b][/color] (으)로 바꿀까요?" % [item[1], Settings.key_name(action), Settings.keycode_name(code)]
+			for it in Settings.KEY_ACTIONS:
+				if it[0] != action and Settings.key(it[0]) == code:
+					t += "\n[color=#aab4a4]이미 [b]%s[/b]에 쓰이는 키라서, %s 키는 [lb]%s[rb] → [lb]%s[rb](으)로 맞바뀝니다.[/color]" % [it[1], it[1], Settings.keycode_name(code), Settings.key_name(action)]
+			ctext.text = t
+			confirm.visible = true
+			note.text = "변경 전 최종 확인"
+			Sfx.play("confirm", -6.0)
+			ok_b.grab_focus())
 		grid.add_child(b)
 	var reset := secondary_button("단축키 기본값으로")
 	reset.custom_minimum_size = Vector2(0, 36)
 	reset.pressed.connect(func():
-		Settings.reset_keys()
-		note.text = "기본값으로 되돌렸습니다."
-		refresh.call())
+		if confirm.visible:
+			return
+		pending.action = "__reset__"
+		var parts := []
+		for it in Settings.KEY_ACTIONS:
+			parts.append("%s [lb]%s[rb]" % [it[1], Settings.keycode_name(Settings.DEFAULT_KEYS[it[0]])])
+		ctext.text = "[b]단축키를 모두 기본값으로 되돌릴까요?[/b]\n[color=#aab4a4]" + "  ·  ".join(parts) + "[/color]"
+		confirm.visible = true
+		Settings.capturing = true
+		note.text = "변경 전 최종 확인"
+		ok_b.grab_focus())
+	v.add_child(confirm)
 	v.add_child(note)
 	v.add_child(reset)
 	return v

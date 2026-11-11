@@ -130,6 +130,15 @@ class Driver extends Node:
 				await shot("90_ending")
 				print("ENDING state: day=", g.state.day, " cash=", g.state.cash, " acc=", g.state.accurate, "/", g.state.judged, " warn=", g.state.warnings)
 				break
+			if g.prologue.visible:
+				var etag := "evening_%d" % g.state.day
+				if g.pro_text.visible_ratio >= 1.0 and not shots.has(etag) and g.pro_text.text != "":
+					shots[etag] = true
+					Engine.time_scale = 1.0
+					await shot("60_" + etag)
+					Engine.time_scale = 5.0
+				g._prologue_next()
+				continue
 			if g.intro.visible:
 				var tag := "intro_%d" % g.state.day
 				if tag != last_tag and g.state.day in [2, 4]:
@@ -200,7 +209,7 @@ class Driver extends Node:
 		g.prologue.visible = false
 		g.intro.visible = false
 		g._clear_modal()
-		var picks := [[1, 0], [1, 1], [1, 2], [1, 3], [1, 8], [1, 12], [2, 3], [3, 2], [1, 10], [3, 12]]
+		var picks := [[1, 6], [1, 0], [1, 1], [1, 2], [1, 3], [1, 8], [1, 12], [2, 3], [3, 2], [1, 10], [3, 12], [4, 6], [6, 9]]
 		for pk in picks:
 			g.state.day = pk[0]
 			g.state.index = pk[1]
@@ -281,9 +290,17 @@ class Driver extends Node:
 		e.pressed = true
 		kb.gui_input.emit(e)
 		await wait(0.3)
+		print("before confirm approve=", Settings.key_name("approve"), " reject=", Settings.key_name("reject"))
+		await shot("s6_keymap_confirm")
+		press("확인  (Enter)")
+		await wait(0.3)
 		print("approve=", Settings.key_name("approve"), " reject=", Settings.key_name("reject"))
-		await shot("s6_keymap_swapped")
+		await shot("s7_keymap_applied")
 		press("단축키 기본값")
+		await wait(0.3)
+		await shot("s8_reset_confirm")
+		print("before reset confirm approve=", Settings.key_name("approve"))
+		press("확인  (Enter)")
 		await wait(0.2)
 		print("after reset approve=", Settings.key_name("approve"), " reject=", Settings.key_name("reject"))
 		get_tree().quit()

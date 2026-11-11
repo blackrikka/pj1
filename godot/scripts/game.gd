@@ -68,13 +68,54 @@ const TUT_POSTS := {
 # ---------------------------------------------------------------- 프롤로그: 왜 이 일을 시작했는가
 const PROLOGUE := [
 	["2089 · 옴니코프 자치시 · 구역 4", "이 도시에서 맑은 공기는 회사가 팝니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 옴니코프의 의료 필터가 필요합니다.\n하루 [b]$20[/b]."],
-	["8개월 전", "당신은 구역 4의 작은 인쇄소에서 신문을 찍었습니다.\n\n회사가 종이 신문을 [b]‘불필요한 정보’[/b]로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다."],
+	["8개월 전", "당신은 구역 4의 작은 인쇄소 ‘한빛’에서 신문을 찍었습니다.\n\n국가가 종이 신문을 [b]‘불필요한 정보’[/b]로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다.\n함께 활자를 고르던 동료 [b]에즈라[/b]는 그날 이후 연락이 끊겼습니다."],
+	["같은 해", "국가는 남은 모든 게시물의 심사를 옴니코프에 맡겼습니다.\n\n무엇을 말해도 되는지는 이제 법이 아니라 [b]회사의 규정집[/b]이 정합니다. 규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다."],
 	["4개월 전", "딸 [b]리나[/b]는 일곱 살입니다. 겨울이 오자 기침이 멈추지 않았습니다.\n\n의사는 짧게 말했습니다.\n“필터를 하루라도 거르면 안 됩니다.”"],
 	["2주 전", "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]옴니코프 정보정화국 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 구매 자격 부여[/color]"],
 	["면접실", "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다."],
 ]
 const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B에 불이 들어옵니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
 const PROLOGUE_LAST_SKIP := ["2089.04.20 · 정식 발령", "사흘의 수습을 마쳤습니다. 오늘부터 당신은 정식 심사원입니다.\n단말기 04-B에 불이 들어옵니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
+
+# ---------------------------------------------------------------- 이야기: 옛 동료 에즈라 · 감사관 보스 · 퇴근 후 장면
+# 특정 날짜 · 순번의 게시물을 이야기 게시물로 바꿔 넣습니다. 판정은 일반 규정을 그대로 따릅니다.
+const STORY_POSTS := {
+	"S04-EZRA": {"id": "S04-EZRA", "author": "USR-4417", "name": "Ezra Hale", "ip": "412.33.07", "sector": 4,
+		"title": "오랜만이야", "category": "시민 게시물", "tags": ["ezra"],
+		"content": "인쇄소 앞 골목을 지나다 아직도 잉크 냄새가 나서 웃었어. 언젠가 다시 같이 활자를 고르자. 오늘의 질서가 내일의 번영입니다."},
+	"S06-INK": {"id": "S06-INK", "author": "USR-4417", "name": "Ezra Hale", "ip": "407.81.22", "sector": 4,
+		"title": "잉크 제3호", "category": "익명 게시물", "tags": ["ezra", "rationComplaint", "ink"],
+		"content": "이번 주 배급 빵이 또 줄었다. 줄어든 빵만큼 우리의 말도 줄어든다. 다음 호는 같은 골목에서. 오늘의 질서가 내일의 번영입니다."},
+	"S08-MARA": {"id": "S08-MARA", "author": "USR-4420", "name": "Mara Hale", "ip": "404.12.90", "sector": 4,
+		"title": "오빠를 찾습니다", "category": "도움 요청", "tags": ["mara"],
+		"content": "오빠가 어젯밤 집 앞에서 연행됐습니다. 어디로 갔는지 아시는 분은 알려 주세요. 오늘의 질서가 내일의 번영입니다."},
+	"S08-LAST": {"id": "S08-LAST", "author": "USR-4417", "name": "Ezra Hale", "ip": "218.40.66", "sector": 4,
+		"title": "마지막 호", "category": "익명 게시물", "tags": ["ezra", "last"],
+		"content": "네가 거기 앉아 있다는 걸 알아. 원망하지 않아. 우리는 아직 종이에 찍는다. 오늘의 질서가 내일의 번영입니다."},
+}
+const STORY_CALLOUT := {
+	"S04-EZRA": "[b]게시자 기록 대조[/b]\n구역 4 인쇄소 ‘한빛’ 전 직원 Ezra Hale — 당신의 옛 동료입니다.",
+	"S06-INK": "[b]발행물 식별[/b]\n지하 소식지 ‘잉크’ — 발행인 기록 일치: Ezra Hale. 감사 부서가 이 판정을 주시합니다.",
+	"S08-MARA": "[b]게시자 기록 대조[/b]\nMara Hale — 연행자 Ezra Hale의 가족 (구역 4).",
+	"S08-LAST": "[b]추적 경보[/b]\n접속 위치가 매번 바뀌고 있습니다. 발행인 Ezra Hale 추정.",
+}
+# 감사관 보스의 메모 (해당 날짜 근무 지침에 덧붙음)
+const VOSS_MEMO := {
+	4: "수습 기록을 확인했습니다. 오늘부터 당신의 모든 판정은 내 책상으로 옵니다. 실수는 기록되고, 기록은 남습니다.",
+	6: "구역 4에서 지하 인쇄물이 다시 돌고 있습니다. 발행인을 아는 직원이 있다면, 그 직원의 판정을 특히 눈여겨보겠습니다.",
+	8: "어젯밤 구역 4에서 연행이 있었습니다. 동요하는 게시물이 늘 것입니다. 규정은 바뀌지 않습니다.",
+	10: "감사일입니다. 지금까지의 정확도와 고발 기록이 당신의 다음 계약을 결정합니다.",
+	20: "근무 20일차. 당신의 판정 기록은 지부 평균을 웃돌고 있습니다. 계속하십시오.",
+	30: "최종 감사입니다. 30일 동안의 모든 판정이 검토됩니다. 오늘 하루도 규정대로.",
+}
+const EVENING_GENERIC := [
+	"배급 줄에서 누군가 당신의 사원증을 보고 슬쩍 자리를 옮깁니다. 당신은 모르는 척 앞만 봅니다.",
+	"리나가 숙제를 내밉니다. ‘우리 동네에 대해 쓰기’. 리나는 지운 자국이 많은 공책을 부끄러워합니다.",
+	"창밖으로 확성기 차량이 지나갑니다. “오늘의 질서가 내일의 번영입니다.” 리나가 따라 말하다 웃음을 터뜨립니다.",
+	"오늘 기각한 글들 중 하나가 계속 생각납니다. 제목은 잊었는데, 마지막 문장의 오타만 또렷합니다.",
+	"필터가 낮게 웅웅거립니다. 그 소리가 멈추지 않는 한, 이 집은 아직 괜찮습니다.",
+	"인쇄소 골목의 셔터에 누군가 분필로 작은 글자를 적어 두었습니다. 다음 날이면 지워질 글자입니다.",
+]
 
 # ---------------------------------------------------------------- 상태
 var data: Dictionary
@@ -243,7 +284,18 @@ func day_data() -> Dictionary:
 	return data.days[state.day - 1]
 
 func current_post() -> Dictionary:
-	return day_data().posts[state.index]
+	var sp := _story_post(state.day, state.index)
+	return sp if not sp.is_empty() else day_data().posts[state.index]
+
+
+func _story_post(day: int, index: int) -> Dictionary:
+	if day == 4 and index == 6:
+		return STORY_POSTS["S04-EZRA"]
+	if day == 6 and index == 9:
+		return STORY_POSTS["S06-INK"]
+	if day == 8 and index == 4:
+		return STORY_POSTS["S08-MARA"] if state.get("ezra_reported", false) else STORY_POSTS["S08-LAST"]
+	return {}
 
 func diff() -> Dictionary:
 	return DIFFICULTIES[state.difficulty]
@@ -799,11 +851,74 @@ func _needs_prologue() -> bool:
 
 
 func show_prologue() -> void:
+	var pages: Array = PROLOGUE.duplicate()
+	pages.append(PROLOGUE_LAST_TUTORIAL if state.get("tutorial", false) else PROLOGUE_LAST_SKIP)
+	await _play_pages(pages)
+	state.prologue_seen = true
+	save_game()
+
+
+## 퇴근 후 장면: 그날의 선택과 리나의 건강에 따라 달라짐
+func show_evening(day: int) -> void:
+	var lines := _evening_lines(day)
+	if lines.is_empty():
+		return
+	var pages := []
+	for t in lines:
+		pages.append(["퇴근 후  ·  " + date_for(day), t])
+	await _play_pages(pages)
+
+
+func _evening_lines(day: int) -> Array:
+	var hp: int = state.daughter_health
+	var out := []
+	match day:
+		1:
+			out.append("집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 초록불이야.”\n\n당신은 오늘 읽은 열다섯 개의 글을 떠올리지 않으려 애씁니다.")
+		2:
+			if state.rescued_child:
+				out.append("잠들기 전 리나가 묻습니다.\n“오늘은 좋은 일 했어?”\n\n당신은 처음으로 망설이지 않고 고개를 끄덕입니다. 서랍 속 경고장 한 장이 그 대가입니다.")
+			else:
+				out.append("오늘 기각한 한 아이의 글이 떠오릅니다. 열 살. 리나보다 세 살 많은.\n\n리나는 아무것도 모른 채 잠들어 있습니다. 필터가 조용히 돌아갑니다.")
+		3:
+			if state.reports_filed > 0:
+				out.append("부고 게시물의 접속 주소가 머릿속을 떠나지 않습니다.\n101.57.20.\n\n당신은 그 숫자를 손바닥에 적었다가, 세면대에서 오래 씻어 냅니다.")
+			else:
+				out.append("고발하지 않은 글 한 편이 기록에 남았습니다.\n\n수습 기간이라 경고는 없었습니다. 내일부터는 다를 것입니다.")
+		4:
+			out.append("에즈라.\n인쇄소에서 활자를 고르던 손, 납 냄새, 늦은 밤의 등사기 소리.\n\n그는 당신이 어디서 일하는지 모릅니다. 아직은.")
+		5:
+			if hp <= 50:
+				out.append("리나의 기침이 다시 심해졌습니다. 필터 경고등이 노랗게 깜빡입니다.\n\n당신은 내일 판정 수당을 머릿속으로 셈해 봅니다.")
+			else:
+				out.append("리나가 학교에서 배운 노래를 부릅니다.\n“질서는 번영, 번영은 질서.”\n\n가사를 고쳐 주려다, 그만둡니다.")
+		6:
+			var ch: String = state.get("ezra_choice", "")
+			if ch == "REPORT":
+				out.append("보고서를 제출한 뒤, 당신은 인쇄소 골목을 피해 먼 길로 돌아갑니다.\n\n수당 $2. 오늘 받은 돈 중 가장 무거운 동전입니다.")
+			elif ch != "":
+				out.append("서랍 속 경고장이 한 장 늘었습니다.\n\n대신 구역 4 어딘가에서, 등사기가 오늘 밤에도 돌아가고 있을 것입니다.")
+		7:
+			var acc := 0 if state.judged == 0 else int(round(100.0 * state.accurate / state.judged))
+			out.append("사물함에 감사관 보스의 메모가 꽂혀 있습니다.\n\n“정확도 %d%%. 계속 지켜보고 있습니다.”" % acc)
+		8:
+			if state.get("ezra_reported", false):
+				out.append("마라의 글을 처리한 손이 아직 떨립니다.\n\n오빠의 행방을 아는 사람은, 아마 이 건물 안에 있을 것입니다. 어쩌면 당신의 책상 위에.")
+			elif state.get("ezra_last_seen", false):
+				out.append("에즈라의 마지막 글을 처리했습니다.\n\n“원망하지 않아.” 그 문장이 판정보다 오래 남습니다.")
+		9:
+			out.append("리나가 그림을 한 장 건넵니다.\n초록 지붕, 노란 창문, 그리고 커다란 화면 앞에 앉은 사람 하나.\n\n“이게 너야. 매일 글 읽는 사람.”")
+		_:
+			out.append(EVENING_GENERIC[(day * 7) % EVENING_GENERIC.size()])
+	if hp <= 35 and day != 5:
+		out.append("한밤중, 리나의 기침 소리에 잠이 깹니다.\n필터 수치는 %d%%. 내일은 반드시 필터를 사야 합니다." % hp)
+	return out
+
+
+func _play_pages(pages: Array) -> void:
 	prologue.visible = true
 	prologue.modulate.a = 1.0
 	pro_skip = false
-	var pages: Array = PROLOGUE.duplicate()
-	pages.append(PROLOGUE_LAST_TUTORIAL if state.get("tutorial", false) else PROLOGUE_LAST_SKIP)
 	for i in pages.size():
 		if pro_skip:
 			break
@@ -821,16 +936,41 @@ func show_prologue() -> void:
 			pro_text.visible_ratio = 1.0
 		else:
 			pro_tween = create_tween()
-			pro_tween.tween_property(pro_text, "visible_ratio", 1.0, total / (cps * 0.7))
+			pro_text.visible_characters = 0
+			pro_tween.tween_method(_pro_type, 0.0, float(total), total / (cps * 0.7))
 		Sfx.play("paper", -8.0)
 		await prologue_advance
-	state.prologue_seen = true
-	save_game()
 	Crt.glitch_burst(0.35, 0.2, false)
 	var tw := create_tween()
 	tw.tween_property(prologue, "modulate:a", 0.0, 0.6)
 	await tw.finished
 	prologue.visible = false
+
+
+## 프롤로그 타이핑: 글자를 드러내며 타자기 소리 (공백·줄바꿈에서는 쉬고, 줄이 바뀌면 종소리)
+var _pro_last := 0
+func _pro_type(v: float) -> void:
+	var n := int(v)
+	if n <= _pro_last and n != 0:
+		return
+	if n == 0:
+		_pro_last = 0
+	var txt := pro_text.get_parsed_text()
+	var typed := false
+	var newline := false
+	for i in range(_pro_last, mini(n, txt.length())):
+		var ch := txt[i]
+		if ch == "\n":
+			newline = newline or (i > 0 and txt[i - 1] != "\n")
+		elif ch != " ":
+			typed = true
+	# 한 프레임에 소리는 하나만 (여러 글자가 한꺼번에 드러나도 겹치지 않게)
+	if newline:
+		Sfx.play("beep", -16.0, 0.8)
+	elif typed and n % 2 == 0:
+		Sfx.play("key", -9.0, randf_range(0.75, 1.15))
+	_pro_last = n
+	pro_text.visible_characters = n
 
 
 ## 타이핑 중이면 끝까지 보여 주고, 다 보였으면 다음 장면으로
@@ -840,7 +980,8 @@ func _prologue_next() -> void:
 	if pro_text.visible_ratio < 1.0:
 		if pro_tween:
 			pro_tween.kill()
-		pro_text.visible_ratio = 1.0
+		pro_text.visible_characters = -1
+		Sfx.play("key", -8.0, 0.7)
 	else:
 		Sfx.play("blip", -8.0)
 		prologue_advance.emit()
@@ -884,6 +1025,9 @@ func show_daily_briefing() -> void:
 	body += "\n\n[color=#d6c798]%s · %d일 근무 · 오늘의 할당량 [b]%d건[/b] · 정확한 판정 1건당 [b]$2[/b] · 기본 일당 [b]$%d[/b][/color]" % [diff().label, state.campaign_days, quota(), BASE_WAGE]
 	if in_tutorial():
 		body += "\n[color=#dbb66d]수습 기간: 오답은 경고·벌금으로 이어지지 않습니다.[/color]"
+	if VOSS_MEMO.has(state.day) or (state.day == state.campaign_days and state.day >= 7):
+		var memo: String = VOSS_MEMO.get(state.day, "마지막 근무일입니다. 당신의 기록 전체가 내일 아침 내 책상에 올라옵니다.")
+		body += "\n\n[color=#e0a598]▣ 감사관 보스의 메모[/color]\n[color=#c9b9a8]“%s”[/color]" % memo
 	var eyebrow := ("수습 기간 %d / 3 · " % state.day if in_tutorial() else "") + "근무 지침 · " + date_for(state.day)
 	show_modal(eyebrow, "DAY %s — %s" % [pad2(state.day), d.name], body,
 		[{"label": "지침 확인 · 심사 시작", "on": func(): _begin_day()}])
@@ -1296,6 +1440,9 @@ func load_post() -> void:
 	if "childDilemma" in tags:
 		callout.visible = true
 		callout_text.text = "[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정 위반 경고 1회와 개인 부담 $8이 발생합니다. 판정 전에 사유를 확인하십시오."
+	elif STORY_CALLOUT.has(str(p.id)):
+		callout.visible = true
+		callout_text.text = STORY_CALLOUT[str(p.id)]
 	elif "obituary" in tags and state.reports_filed > 0:
 		callout.visible = true
 		callout_text.text = "[b]사내 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다."
@@ -1637,6 +1784,8 @@ func close_report() -> void:
 
 
 func _find_post(id: String) -> Dictionary:
+	if STORY_POSTS.has(id):
+		return STORY_POSTS[id]
 	for d in data.days:
 		for p in d.posts:
 			if p.id == id:
@@ -1692,6 +1841,11 @@ func choose_action(action: String) -> void:
 		_shake(9.0)
 		Crt.glitch_burst(0.8 if not tut else 0.5, 0.45)
 		show_misjudge(expd.action, tut)
+	if p.id == "S06-INK":
+		state.ezra_choice = action
+		state.ezra_reported = action == "REPORT"
+	elif p.id == "S08-LAST":
+		state.ezra_last_seen = true
 	state.judged += 1
 	if correct or is_rescue:
 		state.accurate += 1
@@ -1845,6 +1999,10 @@ func settle_day() -> void:
 	render()
 	show_idle_case()
 	var next := func():
+		prologue.visible = true
+		pro_text.text = ""
+		pro_eyebrow.text = ""
+		await show_evening(finished_day)
 		await show_day_intro()
 		show_daily_briefing()
 	if was_tutorial and finished_day == 3:
@@ -1932,6 +2090,11 @@ func show_ending(game_over: bool) -> void:
 	else:
 		title = "정상 작동"
 		text = "당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다.\n\n리나의 기침은 조금 잦아들었습니다. 당신은 글을 퍼뜨리던 손으로, 이제 글을 지우며 살아갑니다." % state.campaign_days
+	if not game_over:
+		if state.get("ezra_reported", false):
+			text += "\n\n연행자 명단 맨 아래에 에즈라의 이름이 있었습니다. 당신이 제출한 보고서 번호와 함께."
+		elif state.get("ezra_choice", "") != "":
+			text += "\n\n구역 4 지하에서는 오늘도 ‘잉크’가 찍혀 나옵니다. 마지막 장 구석에, 당신이 아는 활자체로 작게 적혀 있습니다. ‘고마워.’"
 	for c in ending.get_children():
 		c.queue_free()
 	var center := CenterContainer.new()
