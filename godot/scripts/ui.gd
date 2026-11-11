@@ -313,7 +313,7 @@ static func dialog(width: float, eyebrow: String, title: String) -> Array:
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 0)
 	pc.add_child(outer)
-	outer.add_child(strip(UI.t("●  UNITAS · 정보정화국"), "TERMINAL 04-B"))
+	outer.add_child(strip(UI.t("●  UNITAS · OMNICORP"), "TERMINAL 04-B"))
 	var m := MarginContainer.new()
 	m.add_theme_constant_override("margin_left", 30)
 	m.add_theme_constant_override("margin_right", 30)

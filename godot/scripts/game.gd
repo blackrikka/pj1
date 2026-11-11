@@ -24,7 +24,7 @@ const FEEDBACK := {
 # [대상 영역, 문구] — 대상이 "" 이면 화면 중앙
 const TUT_INTRO := {
 	1: [
-		["", "[b]정보정화국에 오신 것을 환영합니다.[/b]\n오늘부터 당신은 시민 게시물을 심사합니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘어나며, 오답을 내도 경고와 벌금이 쌓이지 않습니다."],
+		["", "[b]옴니코프에 오신 것을 환영합니다.[/b]\n오늘부터 당신은 시민 게시물을 심사합니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘어나며, 오답을 내도 경고와 벌금이 쌓이지 않습니다."],
 		["metrics", "[b]근무 상태[/b]\n하루 할당량은 [b]15건[/b]입니다. 정확한 판정마다 [b]$2[/b]를 받고, 오답은 [b]경고[/b]가 됩니다. 경고가 일정 횟수를 넘으면 벌금이 붙습니다."],
 		["family", "[b]가족 의료 필터[/b]\n근무가 끝나면 일당 $15를 받고 난방비 $10 · 필터 $20이 빠져나갑니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
 		["rules", "[b]오늘의 규정집[/b]\n모든 판정 기준은 여기에 있습니다. 규정은 날마다 추가되며 새 규정에는 [color=#dbb66d]NEW[/color] 표시가 붙습니다."],
@@ -68,9 +68,9 @@ const TUT_POSTS := {
 const PROLOGUE := [
 	["2089 · 유니타스 연방 · 구역 4", "이 나라에서 맑은 공기는 배급품입니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 배급청의 의료 필터가 필요합니다. 하루 [b]$20[/b].\n\n거리마다 걸린 [b]수호자[/b]의 초상이 배급 줄을 내려다봅니다. 그 눈은 어느 쪽으로 걸어도 당신을 따라옵니다."],
 	["8개월 전", "당신은 구역 4의 작은 인쇄소 ‘한빛’에서 신문을 찍었습니다.\n\n국가가 종이 신문을 [b]‘불필요한 기록’[/b]으로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다. 그날 밤 지난 신문들은 모두 수거되어 [b]정정[/b]되었습니다.\n함께 활자를 고르던 동료 [b]에즈라[/b]는 그날 이후 연락이 끊겼습니다."],
-	["같은 해", "정보정화국은 이제 이 나라의 모든 글을 심사합니다.\n\n무엇을 말해도 되는지는 [b]정어 사전[/b]과 규정집이 정합니다. 사전은 해마다 얇아집니다. 사라진 단어로는 생각도 할 수 없으니까요.\n규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다."],
+	["같은 해", "연방 검열국 [b]옴니코프[/b]는 이제 이 나라의 모든 글을 심사합니다.\n\n무엇을 말해도 되는지는 [b]정어 사전[/b]과 규정집이 정합니다. 사전은 해마다 얇아집니다. 사라진 단어로는 생각도 할 수 없으니까요.\n규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다."],
 	["4개월 전", "딸 [b]리나[/b]는 일곱 살입니다. 겨울이 오자 기침이 멈추지 않았습니다.\n\n의사는 짧게 말했습니다.\n“필터를 하루라도 거르면 안 됩니다.”"],
-	["2주 전", "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]유니타스 연방 정보정화국 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 배급 자격 부여[/color]"],
+	["2주 전", "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]유니타스 연방 검열국 옴니코프 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 배급 자격 부여[/color]"],
 	["면접실", "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n면접관 뒤 벽의 단말기에서 붉은 표시등이 깜빡였습니다. 당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다."],
 ]
 const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B에 불이 들어옵니다. 화면 위 작은 렌즈에 붉은 불이 켜집니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
@@ -381,8 +381,8 @@ func _build_ui() -> void:
 	var top := UI.panel(stage, 0, 0, 1, 0.085, UI.box(Color(0.05, 0.075, 0.06, 0.9)))
 	UI.hline(top, 0, 1, 1)
 	UI.label(top, "◇", 26, UI.C_GREEN, 0.018, 0, 0.05, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	UI.label(top, "UNITAS", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	UI.label(top, UI.t("정보정화국 · 제4지부"), 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92)
+	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	UI.label(top, UI.t("옴니코프 · 제4지부"), 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92)
 	tut_badge = UI.label(top, UI.t("수습 기간"), 12, UI.C_AMBER, 0.3, 0.2, 0.46, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	tut_badge.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
 	date_label = UI.label(top, "", 12, Color("929a8e"), 0.5, 0, 0.84, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
@@ -542,7 +542,7 @@ func _build_ui() -> void:
 	# 상태 바
 	UI.label(stage, "●  TERMINAL 04-B · INTERNAL NETWORK", 12, Color("5f6c5e"), 0.03, 0.952, 0.4, 0.992, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
-	UI.label(stage, UI.t("UNITAS © 2089 · 수호자는 잠들지 않습니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(stage, UI.t("OMNICORP © 2089 · 수호자는 잠들지 않습니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 도장
 	var ss := UI.box(Color(0.09, 0.17, 0.11, 0.8), UI.C_GREEN, 9, 138)
@@ -615,7 +615,7 @@ func _build_ui() -> void:
 	intro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	intro.visible = false
 	add_child(intro)
-	UI.label(intro, UI.t("UNITAS · 정보정화국 · 근무 개시"), 12, UI.C_MUTED, 0, 0.3, 1, 0.36, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	UI.label(intro, UI.t("UNITAS · OMNICORP · 근무 개시"), 12, UI.C_MUTED, 0, 0.3, 1, 0.36, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	intro_day = UI.label(intro, "", 72, UI.C_GREEN_B, 0, 0.36, 1, 0.52, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	intro_day.add_theme_color_override("font_shadow_color", Color(0.65, 0.9, 0.45, 0.3))
 	intro_day.add_theme_constant_override("shadow_outline_size", 16)
@@ -1324,7 +1324,7 @@ func _apply_template(p: Dictionary) -> void:
 	match doc_template:
 		"memo":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("ece6d1")))
-			doc_category.text = UI.t("UNITAS 부처 공문  ·  ") + vcat
+			doc_category.text = UI.t("OMNICORP 공문  ·  ") + vcat
 			doc_category.add_theme_color_override("font_color", Color("8a3b2e"))
 			doc_title.add_theme_font_override("font", UI.F_SERIF_B)
 			doc_title.add_theme_font_size_override("font_size", 21)
@@ -1788,7 +1788,7 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hv.add_theme_constant_override("separation", 2)
 	head.add_child(hv)
-	hv.add_child(UI.make_label(UI.t("UNITAS · 정보정화국 제4지부 · 대외비"), 12, R_RED, UI.F_MONO))
+	hv.add_child(UI.make_label(UI.t("UNITAS · OMNICORP 제4지부 · 대외비"), 12, R_RED, UI.F_MONO))
 	hv.add_child(UI.make_label(UI.t("판정 검토 보고서"), 28, R_INK, UI.F_SERIF_B))
 	var rpt_no := "RPT-%s-04B-%s" % [date_for(day).substr(0, 10).replace(".", ""), pad2(e.index)]
 	hv.add_child(UI.make_label(UI.t("%s   ·   %s   ·   작성: 심사 단말기 04-B") % [rpt_no, date_for(day)], 11, R_SOFT, UI.F_MONO))
@@ -2047,7 +2047,7 @@ func show_stamp(action: String) -> void:
 	stamp.add_theme_stylebox_override("panel", s)
 	stamp_label.text = {"APPROVE": UI.t("통 과"), "REJECT": UI.t("기 각"), "REPORT": UI.t("고 발")}[action]
 	stamp_label.add_theme_color_override("font_color", col)
-	stamp_sub.text = "UNITAS · " + action
+	stamp_sub.text = "OMNICORP · " + action
 	stamp_sub.add_theme_color_override("font_color", col)
 	stamp.visible = true
 	stamp.modulate.a = 0.0
@@ -2445,13 +2445,13 @@ func show_ending(game_over: bool) -> void:
 	var text: String
 	if game_over and state.get("evicted", false):
 		title = UI.t("방을 비워 주십시오")
-		text = UI.t("집세가 두 번 밀렸습니다. 집주인 하그로브는 미안하다는 말을 세 번 하고, 열쇠를 받아 갔습니다.\n\n필터 상자와 담요 두 장, 리나의 크레파스. 짐은 손수레 하나에 다 들어갔습니다. 정보정화국은 주소지가 없는 직원과 계약을 유지하지 않습니다.")
+		text = UI.t("집세가 두 번 밀렸습니다. 집주인 하그로브는 미안하다는 말을 세 번 하고, 열쇠를 받아 갔습니다.\n\n필터 상자와 담요 두 장, 리나의 크레파스. 짐은 손수레 하나에 다 들어갔습니다. 옴니코프는 주소지가 없는 직원과 계약을 유지하지 않습니다.")
 	elif game_over and state.daughter_health <= 0:
 		title = UI.t("필터가 멈췄습니다")
 		text = UI.t("크레딧이 부족해 교체 필터를 구하지 못했습니다. 리나의 기침 소리가 밤새 이어졌습니다. 건강은 %d%%까지 떨어졌습니다.\n\n단말기는 아무 일 없다는 듯 다음 판정을 기다립니다.") % state.daughter_health
 	elif game_over:
 		title = UI.t("계정 동결")
-		text = UI.t("누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 정보정화국은 근무 계약을 즉시 종료했습니다.\n\n필터 구매 자격도 함께 사라졌습니다. 다음 달 리나의 필터 값은, 이제 누가 낼까요.")
+		text = UI.t("누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 옴니코프는 근무 계약을 즉시 종료했습니다.\n\n필터 구매 자격도 함께 사라졌습니다. 다음 달 리나의 필터 값은, 이제 누가 낼까요.")
 	elif state.rescued_child and state.reports_filed > 0:
 		title = UI.t("틈새로 새어든 온기")
 		text = UI.t("아이에게 약이 도착했고, 당신은 배급품 불만 게시물을 고발했습니다. 아이 하나의 생명과 한 사람의 죽음이 같은 기록부에 남았습니다. 리나의 필터는 이번 달도 교체할 수 있습니다.\n\n그날 밤, 당신은 오래전 인쇄소에서 맡던 잉크 냄새를 떠올렸습니다.")
@@ -2693,7 +2693,7 @@ func _deliver_day_mail() -> void:
 			"body": VOSS_MEMO.get(day, "마지막 근무일입니다. 당신의 기록 전체가 내일 아침 내 책상에 올라옵니다.")})
 	for r in ExtraRules.RULES:
 		if int(r.from) == day:
-			_push_mail({"id": "d%d-law%d" % [day, r.no], "from": "정보정화국", "subject": "규정 개정 공지 · 새 규정 %02d", "fmt": [r.no],
+			_push_mail({"id": "d%d-law%d" % [day, r.no], "from": "옴니코프", "subject": "규정 개정 공지 · 새 규정 %02d", "fmt": [r.no],
 				"body": "오늘부터 새 규정이 시행됩니다. 규정집의 [color=#dbb66d]NEW[/color] 항목을 확인하십시오.\n\n[b]%s[/b]", "bfmt": [r.title]})
 		elif r.no == 5 and day > int(r.from):
 			_push_mail({"id": "d%d-watch" % day, "from": "보안팀", "subject": "오늘의 감시 대상 명단",

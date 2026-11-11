@@ -14,8 +14,8 @@ const LOG_LINES := [
 	"[NET] 내부망 패킷 %d 수신",
 ]
 const BOOT_LINES := [
-	["UNITAS TERMINAL BIOS  v4.0.2", 0.10],
-	["(C) 2089 UNITAS MINISTRY OF SECURITY", 0.05],
+	["OMNICORP TERMINAL BIOS  v4.0.2", 0.10],
+	["(C) 2089 UNITAS FEDERATION · OMNICORP CENSORSHIP BUREAU", 0.05],
 	["", 0.05],
 	["메모리 검사 ........................ 65536K  OK", 0.22],
 	["내부망 연결 ........................ 04-B  OK", 0.18],
@@ -96,7 +96,7 @@ func _build() -> void:
 	add_child(root)
 
 	# 상단 바
-	UI.label(root, UI.t("◇  UNITAS · 정보정화국 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(root, UI.t("◇  UNITAS · OMNICORP 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(root, "●  TERMINAL 04-B  ONLINE", 12, UI.C_GREEN, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	UI.hline(root, 0.06, 0.09, 0.94)
 
@@ -108,7 +108,7 @@ func _build() -> void:
 	logo.add_theme_constant_override("shadow_offset_x", 0)
 	logo.add_theme_constant_override("shadow_offset_y", 0)
 	logo.add_theme_constant_override("shadow_outline_size", 14)
-	var sub := UI.label(root, UI.t("유니타스 정보정화국 심사 터미널"), 22, UI.C_INK, 0.06, 0.33, 0.6, 0.39, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	var sub := UI.label(root, UI.t("유니타스 검열국 옴니코프 심사 터미널"), 22, UI.C_INK, 0.06, 0.33, 0.6, 0.39, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	sub.name = "Sub"
 	var slogan := UI.label(root, UI.t(World.TRIAD), 14, UI.C_MUTED, 0.06, 0.39, 0.6, 0.44)
 	slogan.name = "Slogan"
@@ -165,7 +165,7 @@ func _build() -> void:
 	# 하단
 	UI.hline(root, 0.06, 0.935, 0.94)
 	footer_hint = UI.label(root, "", 12, Color("5f6c5e"), 0.06, 0.945, 0.6, 0.99, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(root, "v1.2 · UNITAS © 2089", 12, Color("5f6c5e"), 0.6, 0.945, 0.94, 0.99, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(root, "v1.2 · OMNICORP © 2089", 12, Color("5f6c5e"), 0.6, 0.945, 0.94, 0.99, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 패널 레이어
 	panel_layer = ColorRect.new()
@@ -520,8 +520,8 @@ func _open_about() -> void:
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(14, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(560, 0)
-	r.text = UI.t("[b]THE MODERATOR[/b] — 유니타스 정보정화국 심사 터미널\n\n") + \
-		UI.t("2089년, 수호자가 다스리는 유니타스 연방. 당신은 정보정화국의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다. 당신은 화면을 보고, 화면은 당신을 봅니다.\n\n") + \
+	r.text = UI.t("[b]THE MODERATOR[/b] — 유니타스 검열국 옴니코프 심사 터미널\n\n") + \
+		UI.t("2089년, 수호자가 다스리는 유니타스 연방. 당신은 연방 검열국 옴니코프의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다. 당신은 화면을 보고, 화면은 당신을 봅니다.\n\n") + \
 		UI.t("매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다. 규정과 양심 사이에서 무엇을 남길지는 당신의 몫입니다.")
 	v.add_child(r)
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
