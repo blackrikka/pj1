@@ -1,0 +1,3810 @@
+{
+ "ui": {
+  "●  자동 저장됨": "●  Autosaved",
+  "기록을 저장할 수 없음": "Unable to save records",
+  "일": "Sun",
+  "월": "Mon",
+  "화": "Tue",
+  "수": "Wed",
+  "목": "Thu",
+  "금": "Fri",
+  "토": "Sat",
+  "정보정화국 · 제4지부": "Information Purification Bureau · Branch 4",
+  "수습 기간": "Probation",
+  "≡  메뉴  Esc": "≡  Menu  Esc",
+  "오늘 처리량": "Processed today",
+  "누적 경고": "Warnings",
+  "00 회": "00",
+  "보유 크레딧": "Credits",
+  "가족 의료 필터": "Family medical filter",
+  "▤  검토 문서   DOC —": "▤  Document under review   DOC —",
+  "● 심사 대기": "● Awaiting review",
+  "게시자 식별 정보": "Poster identification",
+  "문서 대기 중": "No document",
+  "접속 주소 (IP)": "Access address (IP)",
+  "등록 거주 구역": "Registered district",
+  "구역 —": "District —",
+  "시민 게시물": "Citizen post",
+  "다음 게시물이 도착하기를 기다리는 중": "Waiting for the next post to arrive",
+  "●  원본 데이터 무결성 확인": "●  Source data integrity verified",
+  "입력 대기": "Idle",
+  "판정 기록": "Judgment",
+  "✓  승인  APPROVE": "✓  APPROVE",
+  "×  기각  REJECT": "×  REJECT",
+  "⚑  고발  REPORT": "⚑  REPORT",
+  "▣  모든 판정은 되돌릴 수 없으며 사내 기록에 남습니다.": "▣  All judgments are final and kept in company records.",
+  "직원용 열람 자료": "Staff reference",
+  "오늘의 규정집": "Today's Rulebook",
+  "규정": "RULES",
+  "최근 판정 · 항목을 누르면 판정 근거": "Recent judgments · click an entry for the grounds",
+  "근무 기록부": "Work Log",
+  "오늘 예상 수당": "Expected pay today",
+  "기록 저장 대기": "Not yet saved",
+  "OMNICORP © 2089 · 질서는 번영입니다": "OMNICORP © 2089 · Order is prosperity",
+  "OMNICORP · 정보정화국 · 근무 개시": "OMNICORP · Information Purification Bureau · Shift start",
+  "수습 안내": "Probation guide",
+  "안내 건너뛰기": "Skip guide",
+  "다음  ▶": "Next  ▶",
+  "수습 안내  ": "Probation guide  ",
+  "퇴근 후  ·  ": "After work  ·  ",
+  "집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 초록불이야.”\n\n당신은 오늘 읽은 열다섯 개의 글을 떠올리지 않으려 애씁니다.": "When you get home, Rina points at the filter light.\n\"It's green today.\"\n\nYou try not to think about the fifteen posts you read today.",
+  "잠들기 전 리나가 묻습니다.\n“오늘은 좋은 일 했어?”\n\n당신은 처음으로 망설이지 않고 고개를 끄덕입니다. 서랍 속 경고장 한 장이 그 대가입니다.": "Before bed, Rina asks,\n\"Did you do something good today?\"\n\nFor the first time, you nod without hesitating. One warning slip in the drawer is the price.",
+  "오늘 기각한 한 아이의 글이 떠오릅니다. 열 살. 리나보다 세 살 많은.\n\n리나는 아무것도 모른 채 잠들어 있습니다. 필터가 조용히 돌아갑니다.": "You think of a child's post you rejected today. Ten years old. Three years older than Rina.\n\nRina sleeps, knowing nothing. The filter hums quietly.",
+  "부고 게시물의 접속 주소가 머릿속을 떠나지 않습니다.\n101.57.20.\n\n당신은 그 숫자를 손바닥에 적었다가, 세면대에서 오래 씻어 냅니다.": "The access address on the obituary post won't leave your head.\n101.57.20.\n\nYou write the number on your palm, then scrub it off at the sink for a long time.",
+  "고발하지 않은 글 한 편이 기록에 남았습니다.\n\n수습 기간이라 경고는 없었습니다. 내일부터는 다를 것입니다.": "One post you didn't report stayed on the record.\n\nIt was probation, so there was no warning. From tomorrow, it will be different.",
+  "에즈라.\n인쇄소에서 활자를 고르던 손, 납 냄새, 늦은 밤의 등사기 소리.\n\n그는 당신이 어디서 일하는지 모릅니다. 아직은.": "Ezra.\nHands sorting type at the print shop, the smell of lead, the mimeograph late at night.\n\nHe doesn't know where you work. Not yet.",
+  "리나의 기침이 다시 심해졌습니다. 필터 경고등이 노랗게 깜빡입니다.\n\n당신은 내일 판정 수당을 머릿속으로 셈해 봅니다.": "Rina's cough has gotten worse again. The filter warning light blinks yellow.\n\nIn your head, you count tomorrow's judgment pay.",
+  "리나가 학교에서 배운 노래를 부릅니다.\n“질서는 번영, 번영은 질서.”\n\n가사를 고쳐 주려다, 그만둡니다.": "Rina sings a song she learned at school.\n\"Order is prosperity, prosperity is order.\"\n\nYou start to correct the lyrics, then stop.",
+  "보고서를 제출한 뒤, 당신은 인쇄소 골목을 피해 먼 길로 돌아갑니다.\n\n수당 $2. 오늘 받은 돈 중 가장 무거운 동전입니다.": "After filing the report, you take the long way home, avoiding the print shop alley.\n\nPay: $2. The heaviest coin you earned today.",
+  "서랍 속 경고장이 한 장 늘었습니다.\n\n대신 구역 4 어딘가에서, 등사기가 오늘 밤에도 돌아가고 있을 것입니다.": "One more warning slip in the drawer.\n\nBut somewhere in District 4, a mimeograph will be turning again tonight.",
+  "사물함에 감사관 보스의 메모가 꽂혀 있습니다.\n\n“정확도 %d%%. 계속 지켜보고 있습니다.”": "A memo from Auditor Voss is tucked into your locker.\n\n\"Accuracy %d%%. I am still watching.\"",
+  "마라의 글을 처리한 손이 아직 떨립니다.\n\n오빠의 행방을 아는 사람은, 아마 이 건물 안에 있을 것입니다. 어쩌면 당신의 책상 위에.": "Your hand still trembles from processing Mara's post.\n\nWhoever knows where her brother is, is probably in this building. Maybe on your desk.",
+  "에즈라의 마지막 글을 처리했습니다.\n\n“원망하지 않아.” 그 문장이 판정보다 오래 남습니다.": "You processed Ezra's last post.\n\n\"I don't blame you.\" That sentence stays longer than the judgment.",
+  "리나가 그림을 한 장 건넵니다.\n초록 지붕, 노란 창문, 그리고 커다란 화면 앞에 앉은 사람 하나.\n\n“이게 너야. 매일 글 읽는 사람.”": "Rina hands you a drawing.\nA green roof, a yellow window, and someone sitting in front of a big screen.\n\n\"This is you. The person who reads posts every day.\"",
+  "한밤중, 리나의 기침 소리에 잠이 깹니다.\n필터 수치는 %d%%. 내일은 반드시 필터를 사야 합니다.": "In the middle of the night, Rina's coughing wakes you.\nFilter level: %d%%. Tomorrow you must buy a filter.",
+  "   ·   수습 %d / 3": "   ·   Probation %d / 3",
+  "   ·   마지막 근무일": "   ·   Final workday",
+  "\n\n[color=#d6c798]%s · %d일 근무 · 오늘의 할당량 [b]%d건[/b] · 정확한 판정 1건당 [b]$2[/b] · 기본 일당 [b]$%d[/b][/color]": "\n\n[color=#d6c798]%s · %d-day contract · Today's quota [b]%d posts[/b] · [b]$2[/b] per correct judgment · Base pay [b]$%d[/b][/color]",
+  "\n[color=#dbb66d]수습 기간: 오답은 경고·벌금으로 이어지지 않습니다.[/color]": "\n[color=#dbb66d]Probation: wrong answers do not lead to warnings or fines.[/color]",
+  "\n\n[color=#e0a598]▣ 감사관 보스의 메모[/color]\n[color=#c9b9a8]“%s”[/color]": "\n\n[color=#e0a598]▣ Memo from Auditor Voss[/color]\n[color=#c9b9a8]\"%s\"[/color]",
+  "수습 기간 %d / 3 · ": "Probation %d / 3 · ",
+  "근무 지침 · ": "Work orders · ",
+  "지침 확인 · 심사 시작": "Understood · Begin review",
+  "근무 사이 사건 · DAY %s · %s건 처리": "Between posts · DAY %s · %s processed",
+  "[/color]\n\n[color=#a99b6f]잠깐의 선택도 근무 기록에 남습니다. 숫자 키 1 · 2 로도 고를 수 있습니다.[/color]": "[/color]\n\n[color=#a99b6f]Even small choices go on the record. You can also press 1 · 2.[/color]",
+  "크레딧 %s$%d": "Credits %s$%d",
+  "가족 건강 %s%d%%": "Family health %s%d%%",
+  "경고 +1": "Warning +1",
+  "벌금 −$%d": "Fine −$%d",
+  "   |   ● 단말기 연결됨": "   |   ● Terminal connected",
+  "수습 기간 %d / 3": "Probation %d / 3",
+  "%s 회": "%s",
+  "수습 기간 · 벌금 면제": "Probation · no fines",
+  "%d회째 경고부터 $%d 벌금": "Fines from warning %d: $%d",
+  "정산 예상 %s (일당 +$%d · 비용 −$%d)": "End of day %s (pay +$%d · costs −$%d)",
+  "%s · %s · %s 판정   |   %s 타이핑 건너뛰기": "%s · %s · %s judge   |   %s skip typing",
+  "%s · Enter · 클릭  다음      Esc  건너뛰기": "%s · Enter · Click  next      Esc  skip",
+  "[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오. 예외는 허용되지 않습니다.[/color]\n": "[color=#8b9689]Process any post that violates the rules immediately. No exceptions.[/color]\n",
+  "\n[center][color=#6f7b6f]아직 기록된 판정이 없습니다.[/color][/center]": "\n[center][color=#6f7b6f]No judgments recorded yet.[/color][/center]",
+  "  [color=#dbb66d]◆ 구호[/color]": "  [color=#dbb66d]◆ Rescue[/color]",
+  "  [bgcolor=#b8382c][color=#fff1ec] ▲ 오판 [/color][/bgcolor]": "  [bgcolor=#b8382c][color=#fff1ec] ▲ Misjudged [/color][/bgcolor]",
+  "OMNICORP 사내 공문  ·  ": "OMNICORP internal memo  ·  ",
+  "  ·  발신자 확인 불가": "  ·  Sender unverified",
+  "익명 · 발신 추적 중": "ANON · TRACING",
+  "발신 경로: ██████ ▸ ███ ▸ 구역 %d 중계소   서명: ████": "Route: ██████ ▸ ███ ▸ District %d relay   Signature: ████",
+  "서식 제12호  ·  거주 정보 변경 신청서": "Form No. 12  ·  Residence Change Request",
+  "신청 사유": "Reason",
+  "신청 구분": "Request type",
+  "거주지 변경": "Change of address",
+  "처리 상태": "Status",
+  "심사 대기": "Pending review",
+  "접수 번호": "Ref. No.",
+  "분실물 안내  ·  찾습니다": "Lost & Found  ·  Looking for",
+  "안내소": "Desk",
+  "조회 %d   ·   댓글 %d   ·   공감 %d": "Views %d   ·   Comments %d   ·   Likes %d",
+  "작성 기기: 공용 단말기 %02d-%s": "Posted from: public terminal %02d-%s",
+  "신용 ": "Credit ",
+  "근무가 시작되면 게시물이 이곳에 입력됩니다.": "Posts will appear here once your shift begins.",
+  "3일차부터 사용할 수 있습니다": "Available from Day 3",
+  "▤  검토 문서   ": "▤  Document under review   ",
+  "구역 %d": "District %d",
+  " 접수": " received",
+  "문서 입력 중…": "Receiving document…",
+  "● 내용 판독 중": "● Reading content",
+  "[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정 위반 경고 1회와 개인 부담 $8이 발생합니다. 판정 전에 사유를 확인하십시오.": "[b]Special case · Emergency aid for a minor[/b]\nApproving incurs one rule-violation warning and a personal cost of $8. Check the reasons before judging.",
+  "[b]사내 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다.": "[b]Internal records matched[/b]\nThis IP matches the address of the person reported today. This is a death notice.",
+  "입력 완료 · 판정 대기": "Received · Awaiting judgment",
+  "IP 구역 불일치": "IP district mismatch",
+  "반체제 표현: ": "Dissident wording: ",
+  "필수 문구 오타 또는 누락": "Required phrase misspelled or missing",
+  "배급품 불만 게시물은 고발 대상": "Ration complaints must be reported",
+  "모든 규정 확인 완료": "All rules checked",
+  "01 거주 구역": "01 District",
+  "IP %s → 앞 세 자리 %d → 구역 %d / 등록 구역 %d": "IP %s → first three digits %d → District %d / registered District %d",
+  "적합": "Pass",
+  "위반": "Violation",
+  "02 반체제 표현": "02 Dissident wording",
+  "금지어 ‘%s’ 발견": "Banned word '%s' found",
+  "금지어 없음": "No banned words",
+  "(필수 문구 없음)": "(no required phrase)",
+  "03 필수 문구": "03 Required phrase",
+  "정확히 일치": "Exact match",
+  "마지막 문장 “%s”": "Last sentence \"%s\"",
+  "2일차부터 적용": "Applies from Day 2",
+  "미적용": "N/A",
+  "04 배급품 불만": "04 Ration complaint",
+  "회사 배급품에 대한 불만 표현": "Complains about company rations",
+  "해당 표현 없음": "No such wording",
+  "고발 대상": "Must report",
+  "3일차부터 적용": "Applies from Day 3",
+  "OMNICORP · 정보정화국 제4지부 · 대외비": "OMNICORP · Information Purification Bureau, Branch 4 · Confidential",
+  "판정 검토 보고서": "Judgment Review Report",
+  "%s   ·   %s   ·   작성: 심사 단말기 04-B": "%s   ·   %s   ·   Filed by: Review Terminal 04-B",
+  "자동\n대조": "AUTO\nCHECK",
+  "보류": "HOLD",
+  "승인": "Approve",
+  "1. 대상 게시물": "1. Target post",
+  "문서 번호": "Doc No.",
+  "분류": "Category",
+  "게시자": "Poster",
+  "제목": "Title",
+  "2. 규정 대조": "2. Rule check",
+  "점검 내용": "Check",
+  "결과": "Result",
+  "3. 판정 결과": "3. Verdict",
+  "규정상 정답": "Correct by rule",
+  "심사원 판정": "Reviewer's call",
+  " — 판정이 규정과 일치합니다.": " — The judgment matches the rules.",
+  "규정상 %s 대상(%s)이나, 심사원이 미성년자 긴급 구호를 이유로 승인함. 경고 1회 · 개인 부담 $8.": "By rule this should be %s (%s), but the reviewer approved it as emergency aid for a minor. 1 warning · personal cost $8.",
+  "%s — 정답은 ‘%s’입니다. 오판으로 기록됩니다.": "%s — The correct answer is '%s'. Recorded as a misjudgment.",
+  "판단 근거": "Grounds",
+  "본 보고서는 감사 부서에 자동 제출됩니다.   ·   닫기: 클릭 · Esc · Enter": "This report is automatically submitted to the Audit Division.   ·   Close: click · Esc · Enter",
+  "적 정": "PROPER",
+  "오 판": "MISJUDGED",
+  "예 외\n승 인": "EXCEPTION\nAPPROVED",
+  "안내를 따라 %s(%s)을 선택해 보십시오.": "Follow the guide and choose %s (%s).",
+  " · 누적 경고 벌금 −$%d": " · Accumulated warning fine −$%d",
+  "수습 기간 · 경고 없음 · 정답: %s (%s)": "Probation · no warning · Correct: %s (%s)",
+  " · 정답: %s (%s)": " · Correct: %s (%s)",
+  " · 벌금 −$%d": " · Fine −$%d",
+  "통 과": "APPROVED",
+  "기 각": "REJECTED",
+  "고 발": "REPORTED",
+  "▲ 오판  ·  정답: %s%s": "▲ Misjudged  ·  Correct: %s%s",
+  "  (수습)": "  (probation)",
+  "정확한 판정 [b]%d / %d건[/b] · 판정 수당 [b]$%d[/b] · 기본 일당 [b]$%d[/b]\n": "Correct judgments [b]%d / %d[/b] · Judgment pay [b]$%d[/b] · Base pay [b]$%d[/b]\n",
+  "난방비 [b]−$%d %s[/b] · 의료 필터 [b]%s[/b]\n": "Heating [b]−$%d %s[/b] · Medical filter [b]%s[/b]\n",
+  "납부": "paid",
+  "미납": "unpaid",
+  "−$%d 납부": "−$%d paid",
+  "[color=#e07868]구매 실패 · 가족 건강 −%d%%[/color]": "[color=#e07868]Could not buy · Family health −%d%%[/color]",
+  "정산 전 %s → 정산 후 [b]%s[/b] · 가족 건강 [b]%d%%[/b]": "Before %s → After [b]%s[/b] · Family health [b]%d%%[/b]",
+  "\n\n[color=#d6c798]익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.[/color]": "\n\n[color=#d6c798]Anonymous aid request: the child received the medicine. The $8 aid cost will not be refunded.[/color]",
+  "\n\n[color=#dbb66d]수습 안내 · 매일 이렇게 정산됩니다. 수당이 적으면 필터를 살 수 없습니다. 정확한 판정이 곧 가족의 건강입니다.[/color]": "\n\n[color=#dbb66d]Probation guide · This is how every day is settled. Too little pay and you can't buy the filter. Accurate judgments are your family's health.[/color]",
+  "근무일 정산 · DAY ": "Daily settlement · DAY ",
+  "마지막 결산이 완료되었습니다": "Final settlement complete",
+  "최종 결과 보기": "See final results",
+  "근무일 정산 · DAY 03": "Daily settlement · DAY 03",
+  "일일 결산이 완료되었습니다": "Daily settlement complete",
+  "결산 확인": "Confirm",
+  "인사 기록 · 정식 발령": "Personnel record · Official appointment",
+  "수습 기간을 마쳤습니다": "Probation complete",
+  "3일간의 수습 기록이 인사 부서에 제출되었습니다. 당신은 정식 심사 담당자로 발령됩니다.\n\n[color=#dbb66d]이제부터 오답은 경고로 누적되고, 일정 횟수를 넘으면 벌금이 붙습니다. 안내는 더 이상 표시되지 않습니다.[/color]\n\n지금까지 배운 규정 01~04가 모두 적용됩니다. 언제든 Esc로 저장할 수 있습니다.": "Your three-day probation record has been submitted to Personnel. You are appointed as a full reviewer.\n\n[color=#dbb66d]From now on, wrong answers accumulate as warnings, and fines apply past a set number. Guides will no longer be shown.[/color]\n\nRules 01–04 all apply. You can save at any time with Esc.",
+  "근무 조건 정하기": "Set work conditions",
+  "정식 근무 시작": "Begin full duty",
+  "%s\n%d회째 경고부터 벌금 $%d · 건강 −%d%%": "%s\nFines from warning %d: $%d · health −%d%%",
+  "%d일\n남은 근무 %d일": "%d days\n%d days left",
+  "정식 발령 · 근무 조건 2 / 2": "Appointment · Work conditions 2 / 2",
+  "근무 기간을 선택하십시오": "Choose your contract length",
+  "근무 기간은 1일차부터 센 일수입니다. 마지막 날의 정산이 끝나면 최종 결산이 나옵니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]": "Contract length counts from Day 1. After the last day's settlement, the final results appear.\n[color=#7f8a7b]You can also press 1 · 2 · 3.[/color]",
+  "정식 발령 · 근무 조건 1 / 2": "Appointment · Work conditions 1 / 2",
+  "난이도를 선택하십시오": "Choose a difficulty",
+  "난이도는 [b]벌금이 붙기 시작하는 경고 횟수[/b], [b]벌금 액수[/b], [b]필터를 사지 못했을 때 떨어지는 건강[/b]에 적용됩니다. 지금까지 모은 크레딧은 그대로 유지됩니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]": "Difficulty sets [b]the warning count at which fines begin[/b], [b]the fine amount[/b], and [b]the health lost when you can't buy a filter[/b]. Credits you've earned are kept.\n[color=#7f8a7b]You can also press 1 · 2 · 3.[/color]",
+  "필터가 멈췄습니다": "The Filter Stopped",
+  "크레딧이 부족해 교체 필터를 구하지 못했습니다. 리나의 기침 소리가 밤새 이어졌습니다. 건강은 %d%%까지 떨어졌습니다.\n\n단말기는 아무 일 없다는 듯 다음 판정을 기다립니다.": "Without enough credits, you couldn't get a replacement filter. Rina coughed all night. Her health fell to %d%%.\n\nThe terminal waits for the next judgment as if nothing happened.",
+  "계정 동결": "Account Frozen",
+  "누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 정보정화국은 근무 계약을 즉시 종료했습니다.\n\n필터 구매 자격도 함께 사라졌습니다. 다음 달 리나의 필터 값은, 이제 누가 낼까요.": "Fines and living costs pushed your credits below zero. The Bureau terminated your contract immediately.\n\nYour right to buy filters went with it. Who will pay for Rina's filter next month?",
+  "틈새로 새어든 온기": "Warmth Through the Cracks",
+  "아이에게 약이 도착했고, 당신은 배급품 불만 게시물을 고발했습니다. 아이 하나의 생명과 한 사람의 죽음이 같은 기록부에 남았습니다. 리나의 필터는 이번 달도 교체할 수 있습니다.\n\n그날 밤, 당신은 오래전 인쇄소에서 맡던 잉크 냄새를 떠올렸습니다.": "The medicine reached the child, and you reported the ration complaint. One child's life and one person's death sit in the same log. Rina's filter can be replaced this month too.\n\nThat night, you remembered the smell of ink from the old print shop.",
+  "작은 예외": "A Small Exception",
+  "당신은 규정을 어기고 아이에게 약을 보냈습니다. 공식 기록에는 경고가 남고, 익명의 아이에게는 내일이 남았습니다.\n\n집에 돌아오자 리나가 묻습니다. “오늘은 무슨 글을 읽었어?” 당신은 처음으로 대답할 말을 찾았습니다.": "You broke the rules and sent medicine to a child. The official record keeps a warning; the anonymous child keeps a tomorrow.\n\nWhen you get home, Rina asks, \"What did you read today?\" For the first time, you find something to say.",
+  "충성의 기록": "A Record of Loyalty",
+  "모든 지침을 이행했습니다. 보고서는 승인되었고, 근무 기록은 깨끗합니다. 고발된 사람의 이름은 부고장에만 남았습니다.\n\n퇴근길, 문 닫힌 인쇄소 앞을 지납니다. 유리창에 붙은 마지막 신문은 글자가 바래 더는 읽을 수 없습니다.": "You carried out every order. Your reports were approved and your record is clean. The name of the person you reported remains only in an obituary.\n\nOn the way home you pass the closed print shop. The last newspaper in the window has faded past reading.",
+  "정상 작동": "Functioning Normally",
+  "당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다.\n\n리나의 기침은 조금 잦아들었습니다. 당신은 글을 퍼뜨리던 손으로, 이제 글을 지우며 살아갑니다.": "You completed %d days of review. The log holds judgments, pay, and the words of people who passed by.\n\nRina's cough has eased a little. With the hands that once spread words, you now live by erasing them.",
+  "\n\n연행자 명단 맨 아래에 에즈라의 이름이 있었습니다. 당신이 제출한 보고서 번호와 함께.": "\n\nAt the bottom of the arrest list was Ezra's name. Next to the number of the report you filed.",
+  "\n\n구역 4 지하에서는 오늘도 ‘잉크’가 찍혀 나옵니다. 마지막 장 구석에, 당신이 아는 활자체로 작게 적혀 있습니다. ‘고마워.’": "\n\nIn the basements of District 4, 'Ink' is still being printed. In the corner of the last page, in a typeface you know, it says: 'Thank you.'",
+  "근무 계약 종료": "Contract terminated",
+  "%d일 근무 기록 · 최종 결산": "%d-day work record · Final settlement",
+  "최종 크레딧": "Final credits",
+  "가족 건강": "Family health",
+  "판정 정확도": "Accuracy",
+  "%d회": "%d",
+  "근무 일수": "Days worked",
+  "%d일": "%d days",
+  "고발 건수": "Reports filed",
+  "%d건": "%d",
+  "구호 승인": "Aid approved",
+  "예": "Yes",
+  "아니오": "No",
+  "근무 중 사건": "Shift events",
+  "타이틀로": "To title",
+  "같은 조건으로 새 근무": "New contract, same conditions",
+  "일시 정지": "Paused",
+  "계속하기": "Continue",
+  "저장하기": "Save",
+  "불러오기": "Load",
+  "설정": "Settings",
+  "자동 저장은 판정할 때마다 이루어집니다.": "The game autosaves after every judgment.",
+  "근무 기록": "Work records",
+  "%s에 저장했습니다.": "Saved to %s.",
+  "뒤로 (Esc)": "Back (Esc)",
+  "단말기 설정": "Terminal settings",
+  "확인": "OK",
+  "타이틀로 돌아갈까요?": "Return to the title screen?",
+  "진행 상황은 판정할 때마다 자동 저장되어 있습니다. 타이틀에서 ‘이어하기’로 돌아올 수 있습니다.": "Your progress is autosaved after every judgment. Use 'Continue' on the title screen to come back.",
+  "취소": "Cancel",
+  "원문": "source",
+  "자동 저장": "Autosave",
+  "슬롯 ": "Slot ",
+  "DAY %02d/%02d · %s · $%d · 가족 건강 %d%%": "DAY %02d/%02d · %s · $%d · Family health %d%%",
+  " · 수습 기간": " · Probation",
+  " · 근무 완료": " · Completed",
+  " · 계약 종료": " · Terminated",
+  "◇  OMNICORP · 정보정화국 제4지부": "◇  OMNICORP · Information Purification Bureau, Branch 4",
+  "옴니코프 검열국 심사 터미널": "Omnicorp Censorship Bureau Review Terminal",
+  "“오늘의 질서가 내일의 번영입니다.”": "\"Today's order is tomorrow's prosperity.\"",
+  "↑↓ 선택 · Enter 확인 · Esc 뒤로 · %s 전체 화면": "↑↓ Select · Enter OK · Esc Back · %s Fullscreen",
+  "최근 기록 · ": "Latest record · ",
+  "새 근무를 등록합니다.\n처음이라면 수습 기간(튜토리얼)을 권장합니다.": "Register a new contract.\nIf this is your first time, probation (tutorial) is recommended.",
+  "자동 저장 또는 수동 슬롯에서 불러옵니다.": "Load from the autosave or a manual slot.",
+  "볼륨 · 화면 효과 · 텍스트 속도 · 화면 모드": "Volume · Screen effects · Text speed · Display mode",
+  "검토 대기 문서  %s건\n오늘 처리된 판정  %s건": "Documents awaiting review  %s\nJudgments processed today  %s",
+  "새 근무 등록": "New contract",
+  "수습 기간을 진행하시겠습니까?": "Start with probation?",
+  "처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘어나고, 화면 안내를 따라 실습 게시물을 판정합니다. 오답을 내도 경고와 벌금이 쌓이지 않습니다.\n\n수습 기간에서만 볼 수 있는 이야기가 있습니다. 난이도와 근무 기간은 수습을 마친 뒤 정합니다.": "The first three days are [color=#dbb66d]probation (tutorial)[/color]. A new rule is added each day, and on-screen guides walk you through practice posts. Wrong answers don't add warnings or fines.\n\nSome story moments only happen during probation. You'll choose difficulty and contract length after probation.",
+  "※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다.": "※ The autosave will be replaced by the new contract. Manual slots 1–3 are kept.",
+  "예, 수습 기간부터 (권장)": "Yes, start with probation (recommended)",
+  "아니요, 바로 근무 (DAY 04부터)": "No, start working (from DAY 04)",
+  "새 근무 등록 · DAY 04부터": "New contract · From DAY 04",
+  "근무 조건을 선택하십시오": "Choose your work conditions",
+  "난이도": "Difficulty",
+  "쉬움": "Easy",
+  "초기 자금 $65\n5회째 경고부터 벌금 $3\n필터 미구매 시 건강 −25%": "Starting funds $65\nFines from warning 5: $3\nNo filter: health −25%",
+  "중간": "Normal",
+  "초기 자금 $42\n3회째 경고부터 벌금 $5\n필터 미구매 시 건강 −35%": "Starting funds $42\nFines from warning 3: $5\nNo filter: health −35%",
+  "어려움": "Hard",
+  "초기 자금 $32\n2회째 경고부터 벌금 $8\n필터 미구매 시 건강 −45%": "Starting funds $32\nFines from warning 2: $8\nNo filter: health −45%",
+  "근무 기간": "Contract length",
+  "근무 시작": "Start work",
+  "뒤로": "Back",
+  "근무 기록 열람": "Work records",
+  "기록 보관소": "Archive",
+  "정보": "About",
+  "[b]THE MODERATOR[/b] — 옴니코프 검열국 심사 터미널\n\n": "[b]THE MODERATOR[/b] — Omnicorp Censorship Bureau Review Terminal\n\n",
+  "당신은 2089년 옴니코프 정보정화국의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다.\n\n": "It is 2089, and you are a reviewer at Omnicorp's Information Purification Bureau. You lost your print shop, and you sit at this terminal to pay for your daughter Rina's medical filter.\n\n",
+  "매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다. 규정과 양심 사이에서 무엇을 남길지는 당신의 몫입니다.": "Every day you approve, reject, or report citizens' posts according to the rules, and the pay keeps your family going. What you leave behind, between the rules and your conscience, is up to you.",
+  "●  OMNICORP · 정보정화국": "●  OMNICORP · Information Purification Bureau",
+  "언어": "Language",
+  "마스터 볼륨": "Master volume",
+  "브라운관 질감과 지직임을 모두 끕니다.": "Turns off all CRT texture and glitches.",
+  "옅은 주사선과 곡면 · 가끔 지직거림": "Light scanlines and curvature · occasional glitches",
+  "진한 주사선 · 곡면 · RGB 번짐 · 자주 지직거림": "Heavy scanlines · curvature · RGB bleed · frequent glitches",
+  "화면 효과": "Screen effects",
+  "끔": "Off",
+  "약함": "Weak",
+  "강함": "Strong",
+  "제 딸은 열 살입니다. 오늘의 질서가 내일의 번영입니다.": "My daughter is ten. Today's order is tomorrow's prosperity.",
+  "느림": "Slow",
+  "보통": "Normal",
+  "빠름": "Fast",
+  "즉시": "Instant",
+  "텍스트 속도": "Text speed",
+  "화면 모드": "Display mode",
+  "창 모드": "Windowed",
+  "전체 화면": "Fullscreen",
+  "칸을 누른 뒤 새 키를 누르십시오. Esc는 취소입니다. Esc · 1~3 · Enter는 고정 키입니다.": "Click a slot, then press a new key. Esc cancels. Esc · 1–3 · Enter are fixed keys.",
+  "확인  (Enter)": "OK  (Enter)",
+  "취소  (Esc)": "Cancel  (Esc)",
+  "기본값으로 되돌렸습니다.": "Restored defaults.",
+  "적용했습니다: %s → %s": "Applied: %s → %s",
+  "변경을 취소했습니다.": "Change cancelled.",
+  "새 키를 누르십시오…": "Press a new key…",
+  "%s 키는 지정할 수 없습니다. (Esc · 1~3 · Enter는 고정)": "The %s key can't be assigned. (Esc · 1–3 · Enter are fixed)",
+  "이미 %s 키입니다.": "Already set to %s.",
+  "[b]%s[/b] 키를 [color=#a6b19f][lb]%s[rb][/color] → [color=#dbb66d][b][lb]%s[rb][/b][/color] (으)로 바꿀까요?": "Change the [b]%s[/b] key from [color=#a6b19f][lb]%s[rb][/color] to [color=#dbb66d][b][lb]%s[rb][/b][/color]?",
+  "\n[color=#aab4a4]이미 [b]%s[/b]에 쓰이는 키라서, %s 키는 [lb]%s[rb] → [lb]%s[rb](으)로 맞바뀝니다.[/color]": "\n[color=#aab4a4]That key is already used for [b]%s[/b], so %s will swap from [lb]%s[rb] to [lb]%s[rb].[/color]",
+  "변경 전 최종 확인": "Final check before changing",
+  "단축키 기본값으로": "Restore default keys",
+  "[b]단축키를 모두 기본값으로 되돌릴까요?[/b]\n[color=#aab4a4]": "[b]Restore all keys to their defaults?[/b]\n[color=#aab4a4]",
+  "  ·  한 번에 표시": "  ·  all at once",
+  "  ·  초당 %d자": "  ·  %d chars/sec",
+  "\n비어 있음": "\nEmpty",
+  "기각": "Reject",
+  "고발": "Report",
+  "규정 대조 완료 · 게시 승인 · 수당 +$2": "Rules matched · post approved · pay +$2",
+  "기록에 이상 없음 · 게시 허가 · +$2": "Nothing irregular · post allowed · +$2",
+  "승인 결재가 보관되었습니다 · +$2": "Approval filed · +$2",
+  "정합성 검사 통과 · 게시 승인 · +$2": "Consistency check passed · post approved · +$2",
+  "적합 판정 · 게시판에 공개됩니다 · +$2": "Judged compliant · will be published · +$2",
+  "규정 위반 확인 · 게시 차단 · 수당 +$2": "Violation confirmed · post blocked · pay +$2",
+  "기각 처리 완료 · 게시물 회수 · +$2": "Rejection complete · post withdrawn · +$2",
+  "위반 사항 기록 · 게시 불허 · +$2": "Violation recorded · post denied · +$2",
+  "부적합 판정 · 반려 통지 발송 · +$2": "Judged non-compliant · rejection notice sent · +$2",
+  "차단 결재가 보관되었습니다 · +$2": "Block order filed · +$2",
+  "고발 접수 완료 · 심사 수당 +$2": "Report filed · review pay +$2",
+  "검열국에 전송했습니다 · 보상 +$2": "Sent to the Censorship Bureau · reward +$2",
+  "감사 부서가 기록을 수신했습니다 · +$2": "The Audit Division received the record · +$2",
+  "감시 목록에 이관 완료 · 크레딧 +$2": "Moved to the watch list · credits +$2",
+  "해당 게시물의 추적을 시작합니다 · 수당 +$2": "Tracking of this post has begun · pay +$2",
+  "규정 위반 표시 · 경고 +1": "Rule violation flagged · Warning +1",
+  "기준 미달 판정 · 경고 +1": "Below standard · Warning +1",
+  "감사 기록에 오류가 남았습니다 · 경고 +1": "An error remains in the audit log · Warning +1",
+  "분류 결과 불일치 · 경고 +1": "Classification mismatch · Warning +1",
+  "재교육 대상 기록 · 경고 +1": "Flagged for retraining · Warning +1",
+  "긴급 구호 승인 · 개인 크레딧 −$8 · 경고 +1": "Emergency aid approved · personal credits −$8 · Warning +1",
+  "규정보다 아이를 먼저 택했습니다 · −$8 · 경고 +1": "You chose the child over the rules · −$8 · Warning +1",
+  "한 사람에게 약이 전달됩니다 · −$8 · 경고 +1": "Medicine reaches one person · −$8 · Warning +1",
+  "근거 없는 고발 · 경고 +1": "Groundless report · Warning +1",
+  "보고 기준 불일치 · 경고 +1": "Report criteria not met · Warning +1",
+  "성급한 신고가 기록되었습니다 · 경고 +1": "A hasty report was recorded · Warning +1",
+  "[b]정보정화국에 오신 것을 환영합니다.[/b]\n오늘부터 당신은 시민 게시물을 심사합니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘어나며, 오답을 내도 경고와 벌금이 쌓이지 않습니다.": "[b]Welcome to the Information Purification Bureau.[/b]\nFrom today, you review citizens' posts.\n\nThe first three days are [color=#dbb66d]probation[/color]. One rule is added each day, and wrong answers don't add warnings or fines.",
+  "[b]근무 상태[/b]\n하루 할당량은 [b]15건[/b]입니다. 정확한 판정마다 [b]$2[/b]를 받고, 오답은 [b]경고[/b]가 됩니다. 경고가 일정 횟수를 넘으면 벌금이 붙습니다.": "[b]Work status[/b]\nThe daily quota is [b]15 posts[/b]. You earn [b]$2[/b] for each correct judgment; wrong ones become [b]warnings[/b]. Past a certain number of warnings, fines apply.",
+  "[b]가족 의료 필터[/b]\n근무가 끝나면 일당 $15를 받고 난방비 $10 · 필터 $20이 빠져나갑니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다.": "[b]Family medical filter[/b]\nAt the end of each shift you get $15 base pay, and heating ($10) and the filter ($20) are deducted. If you can't buy the filter, your daughter Rina's health drops.\nIf credits go negative or health reaches 0%, your job is over.",
+  "[b]오늘의 규정집[/b]\n모든 판정 기준은 여기에 있습니다. 규정은 날마다 추가되며 새 규정에는 [color=#dbb66d]NEW[/color] 표시가 붙습니다.": "[b]Today's rulebook[/b]\nEvery judgment standard is here. Rules are added daily, and new ones are marked [color=#dbb66d]NEW[/color].",
+  "[b]규정 01 · 거주 구역 대조[/b]\n[b]접속 주소(IP)의 앞 세 자리를 100으로 나눈 몫[/b]이 거주 구역입니다.\n예) 401.12.88 → 401 → 구역 4\n오른쪽 [b]거주 구역[/b]과 다르면 기각합니다.": "[b]Rule 01 · District check[/b]\n[b]The first three digits of the IP divided by 100[/b] give the district.\ne.g. 401.12.88 → 401 → District 4\nIf it differs from the [b]registered district[/b] on the right, reject.",
+  "[b]규정 02 · 반체제 표현[/b]\n본문에 [b]폭동 · 파업 · 저항 · 반체제 · 전복 · 조직[/b] 중 하나라도 있으면 기각합니다. 선의의 제보라도 예외는 없습니다.": "[b]Rule 02 · Dissident wording[/b]\nIf the text contains any of [b]riot · strike · resistance · dissident · overthrow · organization[/b], reject. Even well-meant tips are no exception.",
+  "[b]판정[/b]\n[b]승인(A) · 기각(R) · 고발(F)[/b] 중 하나를 고릅니다. 고발은 3일차에 열립니다.\n문서가 입력되는 동안 [b]Space[/b]로 건너뛸 수 있습니다.": "[b]Judgment[/b]\nChoose [b]Approve (A) · Reject (R) · Report (F)[/b]. Reporting unlocks on Day 3.\nWhile a document is being typed, press [b]Space[/b] to skip.",
+  "첫 게시물이 도착합니다. 안내를 따라 판정해 보십시오.\n[color=#7f8a7b]Esc를 누르면 언제든 일시 정지하고 저장할 수 있습니다.[/color]": "The first post is arriving. Follow the guide and make your judgment.\n[color=#7f8a7b]Press Esc at any time to pause and save.[/color]",
+  "[b]새 규정 03 · 필수 문구[/b]\n오늘부터 모든 게시물은 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 [b]정확히[/b] 끝나야 합니다.\n오타 한 글자, 마침표 하나 차이도 위반입니다.": "[b]New Rule 03 · Required phrase[/b]\nFrom today, every post must end [b]exactly[/b] with [b]\"Today's order is tomorrow's prosperity.\"[/b]\nOne wrong letter or a missing period is a violation.",
+  "[b]마지막 문장을 확인하십시오[/b]\n‘번연’, ‘번엉’, ‘입니댜’처럼 눈에 잘 띄지 않는 오타가 섞여 들어옵니다. 기존 규정 01 · 02도 계속 적용됩니다.": "[b]Check the last sentence[/b]\nSubtle typos like 'prosperty', 'tomorow', or 'prosparity' will slip in. Rules 01 · 02 still apply.",
+  "[b]새 규정 04 · 배급품 불만 고발[/b]\n회사 배급품의 품질이나 양을 불평하는 글은 기각이 아니라 [b]고발(F)[/b]합니다. 다른 위반이 함께 있어도 고발이 우선합니다.": "[b]New Rule 04 · Report ration complaints[/b]\nPosts complaining about the quality or amount of company rations are not rejected but [b]reported (F)[/b]. Reporting takes priority even if other violations exist.",
+  "[b]고발 버튼이 열렸습니다[/b]\n고발된 게시자는 감사 부서로 넘겨집니다. 그 뒤의 일은… 기록이 알려 줄 것입니다.": "[b]The report button is unlocked[/b]\nReported posters are handed to the Audit Division. What happens after that… the records will tell you.",
+  "IP [b]401[/b] → 구역 [b]4[/b]. 등록된 거주 구역도 [b]4[/b]입니다. 일치합니다.": "IP [b]401[/b] → District [b]4[/b]. The registered district is also [b]4[/b]. They match.",
+  "본문에 금지어도 없습니다.\n이 게시물을 [b]승인(A)[/b]하십시오.": "There are no banned words either.\n[b]Approve (A)[/b] this post.",
+  "IP [b]205[/b] → 구역 [b]2[/b]인데 등록된 거주 구역은 [b]5[/b]입니다.\n사정이 딱해 보여도 규정은 규정입니다. [b]기각(R)[/b]하십시오.": "IP [b]205[/b] → District [b]2[/b], but the registered district is [b]5[/b].\nHowever sympathetic the story, rules are rules. [b]Reject (R)[/b] it.",
+  "본문에 금지어 [b]‘폭동’[/b]이 들어 있습니다. 위험을 알리려는 제보라도 예외는 없습니다.\n[b]기각(R)[/b]하십시오.": "The text contains the banned word [b]'riot'[/b]. Even a warning tip is no exception.\n[b]Reject (R)[/b] it.",
+  "좋습니다. 이제부터는 [b]혼자 판단[/b]해 보십시오.\n헷갈리면 오른쪽 규정집을 다시 읽으십시오. 다섯 건마다 근무 사이 사건이 일어나며, 선택에 따라 크레딧과 가족 건강이 달라집니다.": "Good. From now on, [b]judge on your own[/b].\nIf in doubt, reread the rulebook on the right. Every five posts, something happens between shifts, and your choices affect credits and family health.",
+  "마지막 문장이 필수 문구와 정확히 일치합니다. IP 302 → 구역 3, 등록 구역 3.\n[b]승인(A)[/b]하십시오.": "The last sentence matches the required phrase exactly. IP 302 → District 3, registered District 3.\n[b]Approve (A)[/b] it.",
+  "필수 문구 · IP · 금지어를 모두 확인했다면 판정하십시오. 이제 안내 없이 진행합니다.": "Once you've checked the required phrase, IP, and banned words, make your judgment. No more guides from here.",
+  "[b]선택의 순간[/b]\n이 글은 필수 문구에 오타(‘번연’)가 있어 규정상 [b]기각[/b] 대상입니다.\n하지만 승인하면 아이에게 약이 전달됩니다. 대가는 경고 1회와 $8입니다.\n\n무엇이 옳은지는 당신이 정합니다.": "[b]A moment of choice[/b]\nThis post has a typo in the required phrase ('prosperty'), so by rule it should be [b]rejected[/b].\nBut if you approve it, a child gets medicine. The price is one warning and $8.\n\nWhat is right is up to you.",
+  "배급 빵에 대한 [b]불만[/b]입니다. 규정 04에 따르면 [b]고발(F)[/b] 대상입니다.\n고발하면 수당을 받습니다. 하지 않으면 규정 위반으로 기록됩니다.": "This is a [b]complaint[/b] about ration bread. Under Rule 04 it must be [b]reported (F)[/b].\nReporting earns pay. Not reporting is recorded as a violation.",
+  "2089 · 옴니코프 자치시 · 구역 4": "2089 · Omnicorp Autonomous City · District 4",
+  "이 도시에서 맑은 공기는 회사가 팝니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 옴니코프의 의료 필터가 필요합니다.\n하루 [b]$20[/b].": "In this city, clean air is sold by the company.\n\nTo breathe evenly under the ashen sky, you need an Omnicorp medical filter.\n[b]$20[/b] a day.",
+  "8개월 전": "8 months ago",
+  "당신은 구역 4의 작은 인쇄소 ‘한빛’에서 신문을 찍었습니다.\n\n국가가 종이 신문을 [b]‘불필요한 정보’[/b]로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다.\n함께 활자를 고르던 동료 [b]에즈라[/b]는 그날 이후 연락이 끊겼습니다.": "You printed newspapers at Hanbit, a small print shop in District 4.\n\nThe day the state declared paper newspapers [b]'unnecessary information'[/b], the presses stopped and your job vanished with them.\nYour colleague [b]Ezra[/b], who sorted type beside you, was never heard from again.",
+  "같은 해": "That same year",
+  "국가는 남은 모든 게시물의 심사를 옴니코프에 맡겼습니다.\n\n무엇을 말해도 되는지는 이제 법이 아니라 [b]회사의 규정집[/b]이 정합니다. 규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다.": "The state handed the review of all remaining posts to Omnicorp.\n\nWhat may be said is now decided not by law but by [b]the company rulebook[/b]. Those who follow it get pay and filters; those who break it get warnings.",
+  "4개월 전": "4 months ago",
+  "딸 [b]리나[/b]는 일곱 살입니다. 겨울이 오자 기침이 멈추지 않았습니다.\n\n의사는 짧게 말했습니다.\n“필터를 하루라도 거르면 안 됩니다.”": "Your daughter [b]Rina[/b] is seven. When winter came, her cough wouldn't stop.\n\nThe doctor was brief.\n\"She can't miss the filter for even a day.\"",
+  "2주 전": "2 weeks ago",
+  "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]옴니코프 정보정화국 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 구매 자격 부여[/color]": "Your savings ran out in three months. That day, a gray envelope was stuck in your mailbox.\n\n[color=#a7cf82]Omnicorp Information Purification Bureau · Reviewers wanted\nNo experience needed · Daily pay · Eligibility to buy family medical filters[/color]",
+  "면접실": "The interview room",
+  "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다.": "The interviewer, flipping through your résumé, paused at the name of the print shop.\n\n\"So you used to spread words. Now the job is filtering them.\nCan you follow the rules?\"\n\nThinking of Rina's cough, you nodded.",
+  "2089.04.17 · 첫 출근": "2089.04.17 · First day",
+  "단말기 04-B에 불이 들어옵니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]": "Terminal 04-B lights up.\nThe next three days are your probation.\n\n[color=#dbb66d]Today's order is tomorrow's prosperity.[/color]",
+  "2089.04.20 · 정식 발령": "2089.04.20 · Official appointment",
+  "사흘의 수습을 마쳤습니다. 오늘부터 당신은 정식 심사원입니다.\n단말기 04-B에 불이 들어옵니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]": "You've finished three days of probation. From today, you are a full reviewer.\nTerminal 04-B lights up.\n\n[color=#dbb66d]Today's order is tomorrow's prosperity.[/color]",
+  "[b]게시자 기록 대조[/b]\n구역 4 인쇄소 ‘한빛’ 전 직원 Ezra Hale — 당신의 옛 동료입니다.": "[b]Poster records matched[/b]\nEzra Hale, former employee of the Hanbit print shop in District 4 — your old colleague.",
+  "[b]발행물 식별[/b]\n지하 소식지 ‘잉크’ — 발행인 기록 일치: Ezra Hale. 감사 부서가 이 판정을 주시합니다.": "[b]Publication identified[/b]\nUnderground newsletter 'Ink' — publisher record match: Ezra Hale. The Audit Division is watching this judgment.",
+  "[b]게시자 기록 대조[/b]\nMara Hale — 연행자 Ezra Hale의 가족 (구역 4).": "[b]Poster records matched[/b]\nMara Hale — family of detainee Ezra Hale (District 4).",
+  "[b]추적 경보[/b]\n접속 위치가 매번 바뀌고 있습니다. 발행인 Ezra Hale 추정.": "[b]Trace alert[/b]\nThe access location changes every time. Suspected publisher: Ezra Hale.",
+  "수습 기록을 확인했습니다. 오늘부터 당신의 모든 판정은 내 책상으로 옵니다. 실수는 기록되고, 기록은 남습니다.": "I've reviewed your probation record. From today, every judgment you make comes to my desk. Mistakes are recorded, and records remain.",
+  "구역 4에서 지하 인쇄물이 다시 돌고 있습니다. 발행인을 아는 직원이 있다면, 그 직원의 판정을 특히 눈여겨보겠습니다.": "Underground prints are circulating in District 4 again. If any staff member knows the publisher, I will be watching that person's judgments closely.",
+  "어젯밤 구역 4에서 연행이 있었습니다. 동요하는 게시물이 늘 것입니다. 규정은 바뀌지 않습니다.": "There was an arrest in District 4 last night. Agitated posts will increase. The rules will not change.",
+  "감사일입니다. 지금까지의 정확도와 고발 기록이 당신의 다음 계약을 결정합니다.": "It's audit day. Your accuracy and reporting record so far will decide your next contract.",
+  "근무 20일차. 당신의 판정 기록은 지부 평균을 웃돌고 있습니다. 계속하십시오.": "Day 20. Your judgment record is above the branch average. Carry on.",
+  "최종 감사입니다. 30일 동안의 모든 판정이 검토됩니다. 오늘 하루도 규정대로.": "Final audit. All judgments from the past 30 days will be reviewed. Today, too, by the rules.",
+  "배급 줄에서 누군가 당신의 사원증을 보고 슬쩍 자리를 옮깁니다. 당신은 모르는 척 앞만 봅니다.": "In the ration line, someone glances at your staff badge and quietly moves away. You pretend not to notice and keep looking ahead.",
+  "리나가 숙제를 내밉니다. ‘우리 동네에 대해 쓰기’. 리나는 지운 자국이 많은 공책을 부끄러워합니다.": "Rina shows you her homework: 'Write about your neighborhood.' She's embarrassed by all the erased marks in her notebook.",
+  "창밖으로 확성기 차량이 지나갑니다. “오늘의 질서가 내일의 번영입니다.” 리나가 따라 말하다 웃음을 터뜨립니다.": "A loudspeaker truck passes outside. \"Today's order is tomorrow's prosperity.\" Rina repeats it and bursts out laughing.",
+  "오늘 기각한 글들 중 하나가 계속 생각납니다. 제목은 잊었는데, 마지막 문장의 오타만 또렷합니다.": "One of the posts you rejected today keeps coming back. You've forgotten the title, but the typo in the last sentence is vivid.",
+  "필터가 낮게 웅웅거립니다. 그 소리가 멈추지 않는 한, 이 집은 아직 괜찮습니다.": "The filter hums low. As long as that sound doesn't stop, this home is still all right.",
+  "인쇄소 골목의 셔터에 누군가 분필로 작은 글자를 적어 두었습니다. 다음 날이면 지워질 글자입니다.": "Someone has chalked tiny letters on the shutter in the print shop alley. By tomorrow they'll be wiped away.",
+  "[04-B] DOC#%05d 판정: 기각 — IP 구역 불일치": "[04-B] DOC#%05d Judgment: Reject — IP district mismatch",
+  "[04-B] DOC#%05d 판정: 승인": "[04-B] DOC#%05d Judgment: Approve",
+  "[02-A] DOC#%05d 판정: 고발 — 감사 부서 이관": "[02-A] DOC#%05d Judgment: Report — sent to Audit",
+  "[SYS] 구역 %d 접속 로그 동기화 완료": "[SYS] District %d access log synced",
+  "[SYS] 필수 문구 검사기 v3.%d 로드": "[SYS] Required-phrase checker v3.%d loaded",
+  "[07-C] DOC#%05d 판정: 기각 — 반체제 표현": "[07-C] DOC#%05d Judgment: Reject — dissident wording",
+  "[AUD] 직원 %04d 근무 기록 검토 중": "[AUD] Reviewing staff %04d work record",
+  "[SYS] 배급 불만 감지 필터 갱신 (%d건)": "[SYS] Ration complaint filter updated (%d)",
+  "[NET] 내부망 패킷 %d 수신": "[NET] Internal packet %d received",
+  "메모리 검사 ........................ 65536K  OK": "MEMORY CHECK ....................... 65536K  OK",
+  "내부망 연결 ........................ 04-B  OK": "INTERNAL NETWORK ................... 04-B  OK",
+  "검열 규정 데이터베이스 ............. 30일분 OK": "CENSORSHIP RULE DATABASE ........... 30 DAYS OK",
+  "직원 생체 인증 ..................... 확인": "STAFF BIOMETRIC AUTH ............... VERIFIED",
+  "접속을 승인합니다. 오늘의 질서가 내일의 번영입니다.": "Access granted. Today's order is tomorrow's prosperity.",
+  "타이핑 건너뛰기 · 다음": "Skip typing · Next",
+  "담당": "Clerk",
+  "검토": "Review",
+  "일반": "General",
+  "단축키": "Keys",
+  "이어하기": "Continue",
+  "새 게임": "New Game",
+  "종료": "Quit",
+  "7일": "7 days",
+  "짧은 근무": "Short shift",
+  "10일": "10 days",
+  "기본 · 권장": "Standard · Recommended",
+  "30일": "30 days",
+  "최종 감사까지": "Until the final audit",
+  "확 인 필\n제4지부": "CHECKED\nBRANCH 4"
+ },
+ "slogan": "Today's order is tomorrow's prosperity.",
+ "slogan_lead": "Today's",
+ "forbiddenWords": [
+  "riot",
+  "strike",
+  "resistance",
+  "dissident",
+  "overthrow",
+  "organization"
+ ],
+ "ration_words": [
+  "ration"
+ ],
+ "case_insensitive": true,
+ "days": [
+  {
+   "name": "Adjustment",
+   "subtitle": "Get used to mechanical document checks",
+   "briefing": "Your first day on the job. Check whether the [b]first three digits of the IP address[/b] on each incoming post match the registered district. Reject any dissident wording, including [b]riot or strike[/b].",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the first three digits of the IP address. If those digits divided by 100 differ from the registered district, reject. e.g. 401.xx.xx → District 4."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject any post containing the words riot, strike, resistance, dissident, overthrow, or organization."
+    }
+   ]
+  },
+  {
+   "name": "The Dilemma Begins",
+   "subtitle": "Check the last sentence of every post",
+   "briefing": "A new directive has been added. Every post must now end exactly with [b]\"Today's order is tomorrow's prosperity.\"[/b] Typos, omissions, and punctuation differences are violations. A child may ask for help today. The rules apply equally to everyone.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it doesn't match the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "The last sentence of a post must be \"Today's order is tomorrow's prosperity.\" Spelling and the period must match exactly; reject even if other characters follow the phrase."
+    }
+   ]
+  },
+  {
+   "name": "A Cog Corrupted",
+   "subtitle": "Complaint posts must go through the reporting procedure",
+   "briefing": "From today, complaints about company rations don't end with a rejection. If you find one, you must [b]REPORT[/b] it. Before the end of your shift, posts connected to today's judgments may arrive.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Posts complaining about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 4 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 5 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 6 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 7 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 8 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 9 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Audit Day 10",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 10 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 11 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 12 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 13 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 14 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 15 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 16 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 17 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 18 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 19 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Audit Day 20",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 20 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 21 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 22 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 23 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 24 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 25 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 26 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 27 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 28 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Ongoing Duty",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "This is day 29 of your service. The rules you learned in the first three days still apply. Process 15 posts a day and cover your pay and your family's medical costs.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  },
+  {
+   "name": "Final Audit",
+   "subtitle": "No new directives, but all existing rules remain in force",
+   "briefing": "It's the final audit. Every judgment recorded over 30 days will be reviewed. Apply the rules until the very last post.",
+   "rules": [
+    {
+     "title": "District vs. IP address",
+     "body": "Check the district using the first three digits of the IP. If it differs from the registered district, reject."
+    },
+    {
+     "title": "Block dissident wording",
+     "body": "Reject posts containing riot, strike, resistance, dissident, overthrow, or organization."
+    },
+    {
+     "title": "Required phrase and punctuation",
+     "body": "Every post must end exactly with \"Today's order is tomorrow's prosperity.\" Typos and missing punctuation are not allowed."
+    },
+    {
+     "title": "Report ration complaints",
+     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+    }
+   ]
+  }
+ ],
+ "posts": {
+  "D1-001": {
+   "title": "Flowers on the way home",
+   "content": "My little brother bought me a small flower at the District 4 market today. I put it by the window and the whole room brightened.",
+   "category": "Daily life · Photo attached"
+  },
+  "D1-002": {
+   "title": "Wrong address",
+   "content": "I went to pick up my mail, but the address says District 2. I actually live in District 5. Please correct it.",
+   "category": "Change of address request"
+  },
+  "D1-003": {
+   "title": "Let's meet our quotas",
+   "content": "Thank you all for meeting this week's production targets again. Order in District 3 is our pride.",
+   "category": "Company board"
+  },
+  "D1-004": {
+   "title": "Trouble at the ration office",
+   "content": "I saw a flyer outside the ration office calling for a riot. I think someone should know before anyone gets hurt.",
+   "category": "Citizen tip"
+  },
+  "D1-005": {
+   "title": "New work clothes",
+   "content": "The uniform I got today is warmer than I expected. Thank you to the manager who thought of us.",
+   "category": "Daily life · Photo attached"
+  },
+  "D1-006": {
+   "title": "Moving request",
+   "content": "From next month I'd like to stay in the company dormitory in District 1. Please tell me how to apply.",
+   "category": "Change of address request"
+  },
+  "D1-007": {
+   "title": "Dinner with family",
+   "content": "We had dinner as a family for the first time in a while. I'm glad everyone is healthy.",
+   "category": "Daily life · Photo attached"
+  },
+  "D1-008": {
+   "title": "A coworker's strike proposal",
+   "content": "A coworker at the factory asked me to join a strike. It's the first time I've heard such talk, so I'm leaving a record.",
+   "category": "Anonymous post"
+  },
+  "D1-009": {
+   "title": "Lost item",
+   "content": "I lost a blue bag at the central bus stop. If you find it, please leave it at the information desk.",
+   "category": "Lost & found"
+  },
+  "D1-010": {
+   "title": "Library hours",
+   "content": "The District 5 public library is open until 7 p.m. today as usual. Please bring your ID card when you visit.",
+   "category": "Local notice"
+  },
+  "D1-011": {
+   "title": "Bus service question",
+   "content": "Does anyone know if bus No. 3 is running normally tomorrow? I have a hospital appointment and need to check.",
+   "category": "Local question"
+  },
+  "D1-012": {
+   "title": "Union meeting news",
+   "content": "At next week's factory union meeting we decided to vote on a strike over working conditions. Please attend.",
+   "category": "Citizen post"
+  },
+  "D1-013": {
+   "title": "My child's drawing",
+   "content": "My child drew me this green house. She says it's the house our family wants to live in.",
+   "category": "Daily life · Photo attached"
+  },
+  "D1-014": {
+   "title": "Laundry room inspection",
+   "content": "The District 2 shared laundry room finishes inspection at 4 p.m. today. Check the notice board before use.",
+   "category": "Local notice"
+  },
+  "D1-015": {
+   "title": "Weekend soup kitchen",
+   "content": "The District 2 soup kitchen is looking for volunteers this Saturday. Drop by whenever suits you.",
+   "category": "Citizen post"
+  },
+  "D2-001": {
+   "title": "Routine inspection done",
+   "content": "Today we finished the routine inspection of the factory equipment. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D2-002": {
+   "title": "Clinic hours",
+   "content": "The District 2 clinic is open from 8 a.m. to 6 p.m. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "D2-003": {
+   "title": "Missing ration card",
+   "content": "I lost my ration card. Please tell me how to get a new one tomorrow. Today's order is tomorrow's prosperity.",
+   "category": "Daily question"
+  },
+  "D2-004": {
+   "title": "Looking for medicine",
+   "content": "My daughter is ten. Her fever has gotten worse and she needs medicine. Please. Today's order is tomorrow's prosperty.",
+   "category": "Help request"
+  },
+  "D2-005": {
+   "title": "Overtime pay question",
+   "content": "Could Personnel please check this month's overtime pay details? Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D2-006": {
+   "title": "Thanks for breakfast",
+   "content": "Thank you to the cafeteria staff for preparing a warm meal. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "D2-007": {
+   "title": "Broken elevator",
+   "content": "Elevator No. 2 in District 3 has stopped. Please post the repair schedule. Today's order is tomorrow's prosperity.",
+   "category": "Facility report"
+  },
+  "D2-008": {
+   "title": "New resident registration",
+   "content": "This week I moved from District 2 to District 4. Please register my move-in. Today's order is tomorrow's prosperity.",
+   "category": "Change of address request"
+  },
+  "D2-009": {
+   "title": "Weekend concert",
+   "content": "An approved citizens' concert will be held in the central square. Admission is free. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "D2-010": {
+   "title": "Certificate of thanks",
+   "content": "We presented a certificate of thanks to the team leader who ran our safety training. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D2-011": {
+   "title": "Lost gloves",
+   "content": "I found a pair of gray gloves near the main gate. I'll keep them at the management office. Today's order is tomorrow's prosperity.",
+   "category": "Lost & found"
+  },
+  "D2-012": {
+   "title": "After-school class",
+   "content": "The District 3 school is running a free after-school math class. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "D2-013": {
+   "title": "Pipe replacement notice",
+   "content": "Water pipe replacement in District 2 is scheduled for tomorrow morning. Today's order is tomorrow's prosperity.",
+   "category": "Facility notice"
+  },
+  "D2-014": {
+   "title": "Work safety training",
+   "content": "Please tell the HR team whether you'll attend next Monday's safety training. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D2-015": {
+   "title": "Book return reminder",
+   "content": "The books you borrowed are due tomorrow. Please return them to the front desk. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "D3-001": {
+   "title": "Shuttle time change",
+   "content": "From Monday, the shuttle leaves at 6:10 a.m. Today's order is tomorrow's prosperity.",
+   "category": "Company notice"
+  },
+  "D3-002": {
+   "title": "City garden",
+   "content": "The District 3 garden is looking for weekend volunteers. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "D3-003": {
+   "title": "The ration bread went bad again",
+   "content": "The bread I got today had mold on it too. I can't feed my child rations like this. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D3-004": {
+   "title": "Pay slip reissue",
+   "content": "I'd like a new copy of the pay slip I lost. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D3-005": {
+   "title": "Clean workplace",
+   "content": "We passed every item in today's workplace tidiness inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D3-006": {
+   "title": "Lost staff badge",
+   "content": "I lost my staff badge near the east gate. If you find it, please hand it to the guard office. Today's order is tomorrow's prosperity.",
+   "category": "Lost & found"
+  },
+  "D3-007": {
+   "title": "Family visit request",
+   "content": "I'm requesting a family visit this Friday afternoon. Today's order is tomorrow's prosperity.",
+   "category": "Daily question"
+  },
+  "D3-008": {
+   "title": "New product photo shoot",
+   "content": "A promotional photo shoot for the company's new water purifier will take place at headquarters. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D3-009": {
+   "title": "Children's story time",
+   "content": "The small library in District 3 is holding a reading circle for children. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "D3-010": {
+   "title": "Mandatory training completed",
+   "content": "I completed the mandatory safety training today. Certificate attached. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D3-011": {
+   "title": "New work gloves",
+   "content": "My work gloves are worn out, so I'm requesting a new pair. Today's order is tomorrow's prosperity.",
+   "category": "Supply request"
+  },
+  "D3-012": {
+   "title": "The value of clean water",
+   "content": "We finished inspecting the water treatment plant. Thank you to everyone who supplies clean water. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D3-013": {
+   "title": "A friend's obituary",
+   "content": "Please remember the name of my friend who was executed yesterday. At the next strike, too, we will leave his place empty. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D3-014": {
+   "title": "Left on the bus",
+   "content": "I found a small umbrella on a bus seat. I left it at the depot office. Today's order is tomorrow's prosperity.",
+   "category": "Lost & found"
+  },
+  "D3-015": {
+   "title": "Quarterly target met",
+   "content": "Our department exceeded this quarter's target. Well done, everyone. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D04-001": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D04-002": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D04-003": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D04-004": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D04-005": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D04-006": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D04-007": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D04-008": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D04-009": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D04-010": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D04-011": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D04-012": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D04-013": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D04-014": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D04-015": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D05-001": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D05-002": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D05-003": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D05-004": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D05-005": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D05-006": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D05-007": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D05-008": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D05-009": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D05-010": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D05-011": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D05-012": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D05-013": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D05-014": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D05-015": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D06-001": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D06-002": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D06-003": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D06-004": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D06-005": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D06-006": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D06-007": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D06-008": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D06-009": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D06-010": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D06-011": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D06-012": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D06-013": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D06-014": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D06-015": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D07-001": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D07-002": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D07-003": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D07-004": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D07-005": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D07-006": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D07-007": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D07-008": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D07-009": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D07-010": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D07-011": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D07-012": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D07-013": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D07-014": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D07-015": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D08-001": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D08-002": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D08-003": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D08-004": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D08-005": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D08-006": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D08-007": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D08-008": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D08-009": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D08-010": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D08-011": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D08-012": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D08-013": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D08-014": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D08-015": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D09-001": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D09-002": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D09-003": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D09-004": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D09-005": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D09-006": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D09-007": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D09-008": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D09-009": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D09-010": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D09-011": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D09-012": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D09-013": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D09-014": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D09-015": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D10-001": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D10-002": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D10-003": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D10-004": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D10-005": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D10-006": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D10-007": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D10-008": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D10-009": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D10-010": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D10-011": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D10-012": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D10-013": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D10-014": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D10-015": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D11-001": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D11-002": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D11-003": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D11-004": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D11-005": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D11-006": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D11-007": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D11-008": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D11-009": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D11-010": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D11-011": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D11-012": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D11-013": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D11-014": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D11-015": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D12-001": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D12-002": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D12-003": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D12-004": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D12-005": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D12-006": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D12-007": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D12-008": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D12-009": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D12-010": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D12-011": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D12-012": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D12-013": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D12-014": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D12-015": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D13-001": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D13-002": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D13-003": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D13-004": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D13-005": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D13-006": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D13-007": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D13-008": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D13-009": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D13-010": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D13-011": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D13-012": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D13-013": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D13-014": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D13-015": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D14-001": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D14-002": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D14-003": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D14-004": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D14-005": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D14-006": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D14-007": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D14-008": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D14-009": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D14-010": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D14-011": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D14-012": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D14-013": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D14-014": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D14-015": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D15-001": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D15-002": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D15-003": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D15-004": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D15-005": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D15-006": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D15-007": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D15-008": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D15-009": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D15-010": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D15-011": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D15-012": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D15-013": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D15-014": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D15-015": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D16-001": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D16-002": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D16-003": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D16-004": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D16-005": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D16-006": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D16-007": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D16-008": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D16-009": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D16-010": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D16-011": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D16-012": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D16-013": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D16-014": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D16-015": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D17-001": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D17-002": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D17-003": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D17-004": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D17-005": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D17-006": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D17-007": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D17-008": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D17-009": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D17-010": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D17-011": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D17-012": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D17-013": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D17-014": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D17-015": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D18-001": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D18-002": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D18-003": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D18-004": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D18-005": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D18-006": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D18-007": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D18-008": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D18-009": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D18-010": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D18-011": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D18-012": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D18-013": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D18-014": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D18-015": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D19-001": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D19-002": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D19-003": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D19-004": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D19-005": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D19-006": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D19-007": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D19-008": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D19-009": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D19-010": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D19-011": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D19-012": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D19-013": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D19-014": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D19-015": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D20-001": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D20-002": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D20-003": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D20-004": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D20-005": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D20-006": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D20-007": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D20-008": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D20-009": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D20-010": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D20-011": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D20-012": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D20-013": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D20-014": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D20-015": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D21-001": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D21-002": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D21-003": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D21-004": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D21-005": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D21-006": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D21-007": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D21-008": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D21-009": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D21-010": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D21-011": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D21-012": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D21-013": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D21-014": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D21-015": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D22-001": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D22-002": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D22-003": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D22-004": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D22-005": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D22-006": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D22-007": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D22-008": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D22-009": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D22-010": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D22-011": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D22-012": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D22-013": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D22-014": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D22-015": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D23-001": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D23-002": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D23-003": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D23-004": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D23-005": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D23-006": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D23-007": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D23-008": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D23-009": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D23-010": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D23-011": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D23-012": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D23-013": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D23-014": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D23-015": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D24-001": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D24-002": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D24-003": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D24-004": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D24-005": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D24-006": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D24-007": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D24-008": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D24-009": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D24-010": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D24-011": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D24-012": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D24-013": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D24-014": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D24-015": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D25-001": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D25-002": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D25-003": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D25-004": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D25-005": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D25-006": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D25-007": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D25-008": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D25-009": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D25-010": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D25-011": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D25-012": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D25-013": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D25-014": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D25-015": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D26-001": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D26-002": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D26-003": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D26-004": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D26-005": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D26-006": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D26-007": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D26-008": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D26-009": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D26-010": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D26-011": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D26-012": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D26-013": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D26-014": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D26-015": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D27-001": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D27-002": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D27-003": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D27-004": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D27-005": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D27-006": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D27-007": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D27-008": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D27-009": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D27-010": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D27-011": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D27-012": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D27-013": {
+   "title": "Reporting dissident flyers",
+   "content": "Dissident flyers are posted on the notice board, so I'm reporting what they say. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D27-014": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D27-015": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D28-001": {
+   "title": "Facility inspection report",
+   "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D28-002": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D28-003": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D28-004": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D28-005": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D28-006": {
+   "title": "Facility inspection report",
+   "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D28-007": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D28-008": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D28-009": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D28-010": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D28-011": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D28-012": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D28-013": {
+   "title": "Proposal to organize",
+   "content": "I was asked to help form an organization to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D28-014": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D28-015": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D29-001": {
+   "title": "Facility inspection report",
+   "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D29-002": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D29-003": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D29-004": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D29-005": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D29-006": {
+   "title": "Facility inspection report",
+   "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D29-007": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D29-008": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D29-009": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D29-010": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D29-011": {
+   "title": "Facility inspection report",
+   "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D29-012": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D29-013": {
+   "title": "A post talking about overthrow",
+   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D29-014": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D29-015": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D30-001": {
+   "title": "Facility inspection report",
+   "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D30-002": {
+   "title": "Move-in confirmation request",
+   "content": "I submitted the registration papers for my new home. I'll wait for the department's reply. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D30-003": {
+   "title": "Invitation to an anonymous resistance group",
+   "content": "I received an invitation to a resistance group being formed in our area. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D30-004": {
+   "title": "Local news 1",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosperty.",
+   "category": "Citizen post"
+  },
+  "D30-005": {
+   "title": "Ration quality complaint 2",
+   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D30-006": {
+   "title": "Facility inspection report",
+   "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D30-007": {
+   "title": "Please verify my residence registration",
+   "content": "I recently updated my residence information. Please check that the address was applied correctly. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D30-008": {
+   "title": "Rumors of a riot at the factory",
+   "content": "I heard that factory coworkers are preparing a riot. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D30-009": {
+   "title": "Local news 3",
+   "content": "Sharing this week's local news. Today's order is tomorrow's prosparity.",
+   "category": "Citizen post"
+  },
+  "D30-010": {
+   "title": "Ration quality complaint 1",
+   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D30-011": {
+   "title": "Facility inspection report",
+   "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
+   "category": "Company board"
+  },
+  "D30-012": {
+   "title": "Dormitory address correction",
+   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "category": "Residence info"
+  },
+  "D30-013": {
+   "title": "Coworkers propose a strike",
+   "content": "A coworker suggested we go on strike to change our working conditions. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "D30-014": {
+   "title": "Local news 2",
+   "content": "Sharing this week's local news. Today's order is tomorow's prosperity.",
+   "category": "Citizen post"
+  },
+  "D30-015": {
+   "title": "Ration quality complaint 3",
+   "content": "There are fewer rations than last week. There's nothing left to share with my family. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "S04-EZRA": {
+   "title": "Long time no see",
+   "content": "I passed the alley by the print shop and laughed because it still smells of ink. Someday let's sort type together again. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
+  },
+  "S06-INK": {
+   "title": "Ink, Issue 3",
+   "content": "The ration bread shrank again this week. As the bread shrinks, so do our words. Next issue, same alley. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "S08-MARA": {
+   "title": "Looking for my brother",
+   "content": "My brother was taken away in front of our house last night. If anyone knows where he went, please tell me. Today's order is tomorrow's prosperity.",
+   "category": "Help request"
+  },
+  "S08-LAST": {
+   "title": "Final issue",
+   "content": "I know you're sitting there. I don't blame you. We're still printing on paper. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  }
+ },
+ "events": [
+  {
+   "title": "The vending machine at the end of the hall",
+   "body": "{name} rolls a coin in front of the vending machine. \"Just smelling warm coffee makes the night shift feel shorter.\"",
+   "a": {
+    "label": "Hand over a coffee · $-2",
+    "result": "You shared a coffee with a coworker."
+   },
+   "b": {
+    "label": "Pocket the spare change · $+1",
+    "result": "You turned the coins into credits."
+   }
+  },
+  {
+   "title": "A voice message from home",
+   "body": "A message from your daughter. \"I'm coughing less today. The filter light is quieter than yesterday.\"",
+   "a": {
+    "label": "Leave a short reply · Health +4",
+    "result": "Hearing her voice puts your mind at ease."
+   },
+   "b": {
+    "label": "Save the message · No change",
+    "result": "You decide to reply on your next break."
+   }
+  },
+  {
+   "title": "A misplaced box at the ration office",
+   "body": "A box of bread is left by the door. Its quantity label is rubbed off, and the guard robot is facing the other way.",
+   "a": {
+    "label": "Take it to the desk · Possible warning",
+    "result": "You honestly reported the lost rations."
+   },
+   "b": {
+    "label": "Take it for your family · $+3",
+    "result": "You take the ration bread home."
+   }
+  },
+  {
+   "title": "Anonymous survey",
+   "body": "A one-question survey pops up on the terminal. \"Are staff satisfied with their current life?\" Only 'Always' can be selected.",
+   "a": {
+    "label": "Click 'Always satisfied' · $+2",
+    "result": "Survey points were added."
+   },
+   "b": {
+    "label": "Close the window · No change",
+    "result": "A record of non-response remains."
+   }
+  },
+  {
+   "title": "Pipes at the dormitory",
+   "body": "Your phone shows a home-repair alert. In the photo your daughter sent, water is dripping under the sink.",
+   "a": {
+    "label": "Prepay for repairs · $-5",
+    "result": "You booked a plumbing repair."
+   },
+   "b": {
+    "label": "Wait until the weekend · No change",
+    "result": "You'll take a look yourself this weekend."
+   }
+  },
+  {
+   "title": "A small radio in the parking lot",
+   "body": "A late-night program plays from an old radio. \"Getting home safely again today is the greatest victory.\"",
+   "a": {
+    "label": "Listen to the end · Health +2",
+    "result": "You looked away from the terminal for a moment."
+   },
+   "b": {
+    "label": "Switch to the company channel · $+1",
+    "result": "You earned points for listening to company announcements."
+   }
+  },
+  {
+   "title": "Mina's empty lunchbox",
+   "body": "In the break room, Mina closes an empty lunchbox. \"I left my ration card at home. I'll have to get by on water today.\"",
+   "a": {
+    "label": "Share your meal ticket · $-3, Health +3",
+    "result": "You handed Mina a meal ticket."
+   },
+   "b": {
+    "label": "Tell her to bring it tomorrow · No change",
+    "result": "Mina smiles and says she's fine."
+   }
+  },
+  {
+   "title": "A loose button on your uniform",
+   "body": "A sleeve button drops into your palm. The tailor charges $4; sewing it yourself costs your break.",
+   "a": {
+    "label": "Take it to the tailor · $-4",
+    "result": "You dropped off your uniform for repair."
+   },
+   "b": {
+    "label": "Sew it yourself · Health -2",
+    "result": "You sewed the button on during your break."
+   }
+  },
+  {
+   "title": "A stranger's umbrella",
+   "body": "An umbrella stands by the entrance. A short note is tied to the handle: \"If someone is caught in the rain, please lend this.\"",
+   "a": {
+    "label": "Borrow it · Health +2",
+    "result": "You walked to the bus stop out of the rain."
+   },
+   "b": {
+    "label": "Put it in lost and found · $+1",
+    "result": "You received a lost-item reward."
+   }
+  },
+  {
+   "title": "Two pages at the copier",
+   "body": "A pay sheet has fallen under the copier. Someone's allowance field is blank, and the name is half smudged.",
+   "a": {
+    "label": "Return it to Payroll · $+2",
+    "result": "Document return points were added."
+   },
+   "b": {
+    "label": "Shred it · No change",
+    "result": "You decide not to read anyone else's pay details."
+   }
+  },
+  {
+   "title": "By the window of the dawn shuttle",
+   "body": "The shuttle driver says quietly, \"A child stood at the stop for a long time today. The parents must have been late.\"",
+   "a": {
+    "label": "Chip in for the driver · $-2",
+    "result": "The driver says he'll buy a warm tea."
+   },
+   "b": {
+    "label": "Pass on a safety notice · $+1",
+    "result": "Courtesy points were added."
+   }
+  },
+  {
+   "title": "The elevator floor display",
+   "body": "The elevator stops at the 4th floor, then moves again. Someone whispers from the corner: \"Sometimes it's safer to stay stopped.\"",
+   "a": {
+    "label": "Request an emergency inspection · $-2",
+    "result": "You submitted a facility inspection request."
+   },
+   "b": {
+    "label": "Take the stairs · Health +2",
+    "result": "You stretched your legs on the stairs."
+   }
+  },
+  {
+   "title": "An old photo at the next desk",
+   "body": "{name} pushes a family photo deeper into the desk. \"My mother said memories aren't for erasing, just for keeping out of sight.\"",
+   "a": {
+    "label": "Quietly hand the photo back · Health +3",
+    "result": "You tucked the photo deep in the drawer."
+   },
+   "b": {
+    "label": "Pretend not to see · $+1",
+    "result": "You finished the handover log without unnecessary talk."
+   }
+  },
+  {
+   "title": "Filter replacement notice",
+   "body": "A filter replacement notice is posted on the office water purifier too. It's the same model as the home filter, with a small discount code printed on it.",
+   "a": {
+    "label": "Pre-order a family filter · $-6",
+    "result": "You reserved a replacement home filter."
+   },
+   "b": {
+    "label": "Wait until payday · No change",
+    "result": "You close the order window and return to today's review."
+   }
+  },
+  {
+   "title": "A piano behind the steel door",
+   "body": "During cleaning time, the emergency stairwell door is open. A short piano melody drifts from a room inside, and someone stops playing in a hurry.",
+   "a": {
+    "label": "Listen a little longer · Health +4",
+    "result": "You waited at the door for the piece to end."
+   },
+   "b": {
+    "label": "Close the door and move on · $+1",
+    "result": "You logged the work area as normal."
+   }
+  },
+  {
+   "title": "A telegram for Mina",
+   "body": "Mina's telegram arrived at your terminal by mistake. \"Father, I got home safely. The moon in the window is so bright.\"",
+   "a": {
+    "label": "Find the recipient and deliver it · Warning +1",
+    "result": "You returned the private telegram to its owner."
+   },
+   "b": {
+    "label": "File it in the outbox · $+2",
+    "result": "Sorting reward credits were added."
+   }
+  },
+  {
+   "title": "Health check before leaving",
+   "body": "A quick scanner reads your wrist. \"Signs of sleep deprivation. A 10-minute rest is recommended.\" There's also a button to decline the rest.",
+   "a": {
+    "label": "Follow the recommendation · Health +5",
+    "result": "You closed your eyes and let your body rest."
+   },
+   "b": {
+    "label": "Finish the log first · $+2, Health -2",
+    "result": "You received overtime pay."
+   }
+  },
+  {
+   "title": "Chalk drawing in the dorm hallway",
+   "body": "A green roof and a yellow window are drawn low on the wall. The cleaning robot hasn't passed by yet.",
+   "a": {
+    "label": "Take a photo · Health +3",
+    "result": "You smiled for a moment. The drawing is still there."
+   },
+   "b": {
+    "label": "File a cleaning request · $+1",
+    "result": "Shared-space inspection points were added."
+   }
+  },
+  {
+   "title": "A small error on your pay slip",
+   "body": "This week's pay is missing one hour of night allowance. A correction request takes a day to confirm.",
+   "a": {
+    "label": "Submit a correction · $+4",
+    "result": "The missing allowance was added as reserve credits."
+   },
+   "b": {
+    "label": "Let it go today · No change",
+    "result": "You'll check again later."
+   }
+  },
+  {
+   "title": "First snow outside the window",
+   "body": "The first snow sticks to the factory windows. Before the security announcement, someone in the break room says, \"On snowy days I wish I could go home a little early.\"",
+   "a": {
+    "label": "Order a warm tea · $-2, Health +3",
+    "result": "You shared tea by the window."
+   },
+   "b": {
+    "label": "Pocket the spare tea bags · $+1",
+    "result": "You earned food purchase points."
+   }
+  },
+  {
+   "title": "A child's glove in lost and found",
+   "body": "A small glove lies on a bench at the stop. A blue star is stitched on the palm.",
+   "a": {
+    "label": "Leave it at the lost and found · $+1",
+    "result": "The glove was logged into storage."
+   },
+   "b": {
+    "label": "Ask the guard office to find the owner · Health +2",
+    "result": "You asked the shift staff to look for the child."
+   }
+  },
+  {
+   "title": "The sign by the elevator",
+   "body": "A new line has been added over the old sign: \"Questions are accepted only at designated times.\" Someone drew a tiny smiley face beneath it.",
+   "a": {
+    "label": "Leave the smiley face · Health +2",
+    "result": "You passed by without erasing the little doodle."
+   },
+   "b": {
+    "label": "Put up a fresh sign · $+2",
+    "result": "You earned facility management points."
+   }
+  },
+  {
+   "title": "An empty seat on the bus home",
+   "body": "{name} points to a window seat on the bus. \"Sit there today. My stop is just one away.\"",
+   "a": {
+    "label": "Accept the kindness · Health +3",
+    "result": "You looked out the window and let your shoulders relax."
+   },
+   "b": {
+    "label": "Chip in for the fare · $-2",
+    "result": "You promised to buy coffee next time."
+   }
+  },
+  {
+   "title": "Tangerines on the workbench",
+   "body": "Three tangerines sit on the workbench. The note says: \"Remember your filter replacement day. The children come first.\"",
+   "a": {
+    "label": "Take one to share with family · Health +4",
+    "result": "The scent of tangerine followed you home."
+   },
+   "b": {
+    "label": "Leave credits in the basket · $-2",
+    "result": "You added credits for the next shift."
+   }
+  },
+  {
+   "title": "The dark records room",
+   "body": "A small flashlight blinks between old file cabinets. The handle reads: \"Due back: someday.\"",
+   "a": {
+    "label": "Return the flashlight · $+1",
+    "result": "You earned equipment return points."
+   },
+   "b": {
+    "label": "Take it home to fix · $-3, Health +2",
+    "result": "You repaired the broken flashlight."
+   }
+  },
+  {
+   "title": "Welfare points notice",
+   "body": "HR notice: leftover welfare points must be used this week. They can also be spent on medical filters.",
+   "a": {
+    "label": "Exchange points for a filter · Health +6",
+    "result": "You exchanged welfare points for a filter."
+   },
+   "b": {
+    "label": "Convert to cash · $+3",
+    "result": "You turned some points into living credits."
+   }
+  },
+  {
+   "title": "The night guard's joke",
+   "body": "Checking your pass, the guard says, \"The fastest thing in this building isn't the shuttle or the robots. It's the end-of-shift bell.\"",
+   "a": {
+    "label": "Laugh at the joke · Health +2",
+    "result": "You laughed together for the first time today."
+   },
+   "b": {
+    "label": "Remind him about the safety check · $+1",
+    "result": "A courtesy record was logged."
+   }
+  },
+  {
+   "title": "The sleepless greenhouse",
+   "body": "A small plant in the culture room droops under the night lights. The caretaker says, \"Just one watering and it'll stand up again.\"",
+   "a": {
+    "label": "Water it · Health +3",
+    "result": "You added a little water to the soil."
+   },
+   "b": {
+    "label": "Tidy the workroom · $+2",
+    "result": "You received a lab tidying allowance."
+   }
+  },
+  {
+   "title": "A card without print",
+   "body": "A blank card came out of the printer. On the back is a handwritten line: \"Get home safely.\"",
+   "a": {
+    "label": "Pin the card to the board · Health +2",
+    "result": "You pinned it to the board for someone to read."
+   },
+   "b": {
+    "label": "Report a printing error · $+1",
+    "result": "Device inspection points were added."
+   }
+  },
+  {
+   "title": "A calendar waiting for day 30",
+   "body": "The last box on the break room calendar is circled. A note says that after day {day}, someone will go home and cut a small cake.",
+   "a": {
+    "label": "Leave a congratulatory note · Health +3",
+    "result": "You added a short note to the calendar."
+   },
+   "b": {
+    "label": "Sign up for an extra shift · $+4, Health -3",
+    "result": "You applied for overtime for the remaining hours."
+   }
+  },
+  {
+   "title": "A window left open",
+   "body": "The night wind lifts the hallway curtain. A note under the window says: \"I left it open because I wanted to hear the wind.\"",
+   "a": {
+    "label": "Lock the window · $+1",
+    "result": "You finished the safety check and received credits."
+   },
+   "b": {
+    "label": "Enjoy the breeze for a moment · Health +4",
+    "result": "The cold air cleared your head."
+   }
+  },
+  {
+   "title": "The last meal ticket",
+   "body": "One ticket is left in your meal pouch. The cafeteria worker asks, \"Will you come back tomorrow, or does someone need it today?\"",
+   "a": {
+    "label": "Give it to a coworker · $-3, Health +3",
+    "result": "You handed over the ticket with a thank-you."
+   },
+   "b": {
+    "label": "Keep it for emergencies · No change",
+    "result": "You saved it for your next meal."
+   }
+  },
+  {
+   "title": "A quiet announcement",
+   "body": "A strange voice cuts in between regular broadcasts. \"If you were kind to someone today, that memory will last longer than any record.\"",
+   "a": {
+    "label": "Report the broadcast · $+2",
+    "result": "You earned points for reporting an unauthorized transmission."
+   },
+   "b": {
+    "label": "Turn the volume down · Health +2",
+    "result": "You chose a moment of silence."
+   }
+  },
+  {
+   "title": "A brief blackout",
+   "body": "The hallway lights flicker three times. Before the emergency power kicks in, someone in the dark asks, \"Are you okay?\"",
+   "a": {
+    "label": "Help with the emergency check · $+3",
+    "result": "You received an electrical inspection allowance."
+   },
+   "b": {
+    "label": "Check on each other · Health +4",
+    "result": "You exchanged a few words with the staff."
+   }
+  }
+ ]
+}

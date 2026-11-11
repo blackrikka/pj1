@@ -33,6 +33,22 @@
 
 저장 위치: `%APPDATA%\Godot\app_userdata\THE MODERATOR\`
 
+## 언어 (한국어 · English · 日本語)
+설정 › 일반 › 언어에서 바꿉니다 (게임 중에도 가능, 진행 상황 유지). 처음 실행할 때는 운영체제 언어를 따릅니다.
+- **판정은 언제나 한국어 원본 데이터로 계산**하고 화면에만 번역본을 보여 줍니다. 그래서 언어를 바꿔도 정답이 같습니다.
+- 번역문에도 그 언어의 금지어(riot / 暴動 …)와 필수 문구 오타(prosperty / でず …)가 그대로 들어 있어야 합니다.
+  `tools/i18n/build_lang.py`가 454개 게시물 전부를 번역문으로 판정해 원본과 같은지 검사합니다.
+- 번역 원본: `tools/i18n/ui_en.py`, `ui_ja.py` (화면 문구, `keys.json` 번호와 대응), `data_en.py`, `data_ja.py` (게시물 · 규정 · 사건 · 이야기)
+- 일본어는 한자까지 있는 Noto Sans JP · Noto Serif JP · Yomogi(손글씨)로 글꼴을 바꿔 끼웁니다. 게임에 쓰이는 글자만 남긴 부분 글꼴이라 번역을 고치면 다시 만들어야 합니다.
+
+번역을 고친 뒤:
+```bash
+python3 tools/i18n/extract_keys.py   # 코드의 새 문구를 keys.json 뒤에 추가
+python3 tools/i18n/build_lang.py     # data/lang/*.json 생성 + 검사
+python3 tools/i18n/subset_ja_fonts.py <원본 JP 글꼴 폴더> fonts   # 일본어 글자가 늘었을 때 (fontTools 필요)
+```
+코드에 새 화면 문구를 넣을 때는 `UI.t("한국어 원문")`으로 감싸면 됩니다.
+
 ## 이야기
 - **프롤로그**: 국가가 종이 신문을 ‘불필요한 정보’로 지정해 인쇄소 ‘한빛’이 문을 닫고, 국가는 게시물 심사를 옴니코프에 맡깁니다. 딸 리나의 의료 필터 값을 벌기 위해 주인공은 정보정화국 심사원이 됩니다.
 - **옛 동료 에즈라**: DAY 4 안부 글 → DAY 6 지하 소식지 ‘잉크’(배급 불만 · 규정상 고발 대상) → DAY 8 선택에 따라 여동생 마라의 실종 신고 또는 에즈라의 마지막 호. 엔딩에 결말이 붙습니다.
@@ -57,6 +73,7 @@
 - Galmuri — Lee Minseo
 - Pretendard — Kil Hyung-jin
 - 나눔손글씨 펜, 나눔명조 — NAVER Corporation (펜 글꼴은 fontsource 분할본을 하나로 합친 것)
+- Noto Sans JP, Noto Serif JP — Adobe / Google, Yomogi — The Yomogi Project Authors (일본어, 부분 글꼴)
 
 ## Windows exe 빌드
 에디터: 프로젝트 → 내보내기 → *Windows Desktop* → 프로젝트 내보내기 (내보내기 템플릿 4.3 필요).

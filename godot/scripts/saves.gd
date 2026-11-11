@@ -18,7 +18,7 @@ func _path(slot: String) -> String:
 
 
 func slot_name(slot: String) -> String:
-	return "자동 저장" if slot == "auto" else "슬롯 " + slot
+	return UI.t("자동 저장") if slot == "auto" else UI.t("슬롯 ") + slot
 
 
 func write(slot: String, state: Dictionary) -> bool:
@@ -88,11 +88,11 @@ func latest_continuable() -> String:
 
 
 func describe(m: Dictionary) -> String:
-	var s := "DAY %02d/%02d · %s · $%d · 가족 건강 %d%%" % [int(m.day), int(m.campaign_days), DIFF_LABEL.get(m.difficulty, "?"), int(m.cash), int(m.health)]
+	var s := UI.t("DAY %02d/%02d · %s · $%d · 가족 건강 %d%%") % [int(m.day), int(m.campaign_days), UI.t(DIFF_LABEL.get(m.difficulty, "?")), int(m.cash), int(m.health)]
 	if m.get("tutorial", false):
-		s += " · 수습 기간"
+		s += UI.t(" · 수습 기간")
 	if m.get("completed", false):
-		s += " · 근무 완료"
+		s += UI.t(" · 근무 완료")
 	elif m.get("failed", false):
-		s += " · 계약 종료"
+		s += UI.t(" · 계약 종료")
 	return s

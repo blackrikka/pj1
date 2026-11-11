@@ -225,6 +225,7 @@ func _ready() -> void:
 	_build_ui()
 	for n in [stage, modal, coach, intro, ending, toast, stamp, prologue, misjudge, report_layer]:
 		n.process_mode = Node.PROCESS_MODE_PAUSABLE
+	Loc.language_changed.connect(_on_language_changed)
 	if Saves.pending_state != null:
 		state = Saves.pending_state
 	else:
@@ -245,11 +246,23 @@ func _ready() -> void:
 		prologue.visible = _needs_prologue()
 		pro_text.text = ""
 		pro_eyebrow.text = ""
+	if Settings.reopen_settings:
+		Settings.reopen_settings = false
+		await get_tree().process_frame
+		open_pause()
+		_pause_settings()
 	await get_tree().create_timer(0.7, false).timeout
 	if state.completed or state.failed:
 		show_ending(state.failed)
 	else:
 		open_shift_if_needed()
+
+
+func _on_language_changed() -> void:
+	Saves.pending_state = state.duplicate(true)
+	state.started = state.started   # 진행 상태 그대로
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func _load_json(path: String):
@@ -271,12 +284,12 @@ func _fresh_state(diff_key: String, days: int, tutorial: bool) -> Dictionary:
 
 func save_game() -> void:
 	if Saves.write("auto", state):
-		save_label.text = "●  자동 저장됨"
+		save_label.text = UI.t("●  자동 저장됨")
 		var tw := create_tween()
 		save_label.modulate.a = 1.0
 		tw.tween_property(save_label, "modulate:a", 0.45, 1.2)
 	else:
-		save_label.text = "기록을 저장할 수 없음"
+		save_label.text = UI.t("기록을 저장할 수 없음")
 
 
 # ---------------------------------------------------------------- 도우미
@@ -316,7 +329,7 @@ func money(n) -> String:
 func date_for(day: int) -> String:
 	var base := Time.get_unix_time_from_datetime_dict({"year": 2089, "month": 4, "day": 17, "hour": 12})
 	var d := Time.get_date_dict_from_unix_time(int(base) + (day - 1) * 86400)
-	var wd: String = ["일", "월", "화", "수", "목", "금", "토"][d.weekday]
+	var wd: String = [UI.t("일"), UI.t("월"), UI.t("화"), UI.t("수"), UI.t("목"), UI.t("금"), UI.t("토")][d.weekday]
 	return "%04d.%02d.%02d (%s)" % [d.year, d.month, d.day, wd]
 
 func wait(s: float) -> void:
@@ -342,12 +355,12 @@ func _build_ui() -> void:
 	UI.hline(top, 0, 1, 1)
 	UI.label(top, "◇", 26, UI.C_GREEN, 0.018, 0, 0.05, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	UI.label(top, "정보정화국 · 제4지부", 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92)
-	tut_badge = UI.label(top, "수습 기간", 12, UI.C_AMBER, 0.3, 0.2, 0.46, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	UI.label(top, UI.t("정보정화국 · 제4지부"), 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92)
+	tut_badge = UI.label(top, UI.t("수습 기간"), 12, UI.C_AMBER, 0.3, 0.2, 0.46, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	tut_badge.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
 	date_label = UI.label(top, "", 12, Color("929a8e"), 0.5, 0, 0.84, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var menu_btn := Button.new()
-	menu_btn.text = "≡  메뉴  Esc"
+	menu_btn.text = UI.t("≡  메뉴  Esc")
 	menu_btn.focus_mode = Control.FOCUS_NONE
 	UI.style_button(menu_btn, Color(0, 0, 0, 0), UI.C_LINE, Color("a6b19f"), 12, UI.F_PIXEL)
 	UI.place(menu_btn, top, 0.86, 0.2, 0.98, 0.8)
@@ -366,7 +379,7 @@ func _build_ui() -> void:
 	zones.family = UI.zone(met, 0.75, 0, 1, 1)
 	for x in [0.25, 0.47, 0.75]:
 		UI.vline(met, x, 0.12, 0.88)
-	UI.label(met, "오늘 처리량", 11, Color("99a294"), 0.025, 0.06, 0.24, 0.3)
+	UI.label(met, UI.t("오늘 처리량"), 11, Color("99a294"), 0.025, 0.06, 0.24, 0.3)
 	quota_label = UI.label(met, "00 / 15", 24, UI.C_INK, 0.025, 0.28, 0.24, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	var qbg := ColorRect.new()
 	qbg.color = Color("33402f")
@@ -374,13 +387,13 @@ func _build_ui() -> void:
 	quota_fill = ColorRect.new()
 	quota_fill.color = UI.C_GREEN
 	UI.place(quota_fill, qbg, 0, 0, 0, 1)
-	UI.label(met, "누적 경고", 11, Color("99a294"), 0.275, 0.06, 0.46, 0.3)
-	warn_label = UI.label(met, "00 회", 24, UI.C_INK, 0.275, 0.28, 0.46, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(met, UI.t("누적 경고"), 11, Color("99a294"), 0.275, 0.06, 0.46, 0.3)
+	warn_label = UI.label(met, UI.t("00 회"), 24, UI.C_INK, 0.275, 0.28, 0.46, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	warn_hint = UI.label(met, "", 10, Color("788374"), 0.275, 0.68, 0.465, 0.95)
-	UI.label(met, "보유 크레딧", 11, Color("99a294"), 0.495, 0.06, 0.74, 0.3)
+	UI.label(met, UI.t("보유 크레딧"), 11, Color("99a294"), 0.495, 0.06, 0.74, 0.3)
 	cash_label = UI.label(met, "$042", 24, UI.C_GREEN_B, 0.495, 0.28, 0.74, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	cash_hint = UI.label(met, "", 10, Color("788374"), 0.495, 0.68, 0.745, 0.95)
-	UI.label(met, "가족 의료 필터", 11, Color("99a294"), 0.775, 0.06, 0.98, 0.3)
+	UI.label(met, UI.t("가족 의료 필터"), 11, Color("99a294"), 0.775, 0.06, 0.98, 0.3)
 	health_label = UI.label(met, "100%", 24, UI.C_AMBER, 0.775, 0.28, 0.98, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	var hbg := ColorRect.new()
 	hbg.color = Color("33402f")
@@ -396,25 +409,25 @@ func _build_ui() -> void:
 	cs.shadow_offset = Vector2(0, 6)
 	card = UI.panel(stage, 0.03, 0.35, 0.66, 0.765, cs)
 	UI.panel(card, 0, 0, 1, 0.11, UI.box(UI.C_PAPER_TOP))
-	doc_num = UI.label(card, "▤  검토 문서   DOC —", 12, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	case_status = UI.label(card, "● 심사 대기", 12, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	doc_num = UI.label(card, UI.t("▤  검토 문서   DOC —"), 12, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	case_status = UI.label(card, UI.t("● 심사 대기"), 12, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var av_bg := UI.panel(card, 0.025, 0.145, 0.075, 0.285, UI.box(Color("c7cebc"), Color("b4bca7"), 1, 2))
 	avatar = UI.label(av_bg, "?", 18, Color("526249"), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	zones.identity = UI.zone(card, 0.015, 0.12, 0.985, 0.31)
-	UI.label(card, "게시자 식별 정보", 10, Color("818779"), 0.09, 0.13, 0.42, 0.19)
-	author_name = UI.label(card, "문서 대기 중", 15, UI.C_PAPER_INK, 0.09, 0.18, 0.42, 0.25, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	UI.label(card, UI.t("게시자 식별 정보"), 10, Color("818779"), 0.09, 0.13, 0.42, 0.19)
+	author_name = UI.label(card, UI.t("문서 대기 중"), 15, UI.C_PAPER_INK, 0.09, 0.18, 0.42, 0.25, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	author_id = UI.label(card, "ID: —", 12, Color("818779"), 0.09, 0.245, 0.3, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 	author_grade = UI.label(card, "", 10, Color("6d7a63"), 0.3, 0.248, 0.43, 0.298, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	UI.vline(card, 0.44, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
-	UI.label(card, "접속 주소 (IP)", 10, Color("818779"), 0.46, 0.13, 0.7, 0.19)
+	UI.label(card, UI.t("접속 주소 (IP)"), 10, Color("818779"), 0.46, 0.13, 0.7, 0.19)
 	author_ip = UI.label(card, "—. —. —", 18, Color("394339"), 0.46, 0.18, 0.7, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 	UI.vline(card, 0.72, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
-	UI.label(card, "등록 거주 구역", 10, Color("818779"), 0.74, 0.13, 0.975, 0.19)
-	author_sector = UI.label(card, "구역 —", 18, Color("394339"), 0.74, 0.18, 0.975, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	UI.label(card, UI.t("등록 거주 구역"), 10, Color("818779"), 0.74, 0.13, 0.975, 0.19)
+	author_sector = UI.label(card, UI.t("구역 —"), 18, Color("394339"), 0.74, 0.18, 0.975, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	UI.hline(card, 0, 0.32, 1, Color(0.2, 0.24, 0.2, 0.13))
-	doc_category = UI.label(card, "시민 게시물", 11, Color("839078"), 0.035, 0.34, 0.6, 0.4)
+	doc_category = UI.label(card, UI.t("시민 게시물"), 11, Color("839078"), 0.035, 0.34, 0.6, 0.4)
 	doc_time = UI.label(card, "08:59", 12, Color("839078"), 0.6, 0.34, 0.965, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
-	doc_title = UI.label(card, "다음 게시물이 도착하기를 기다리는 중", 20, UI.C_PAPER_INK, 0.035, 0.4, 0.965, 0.5, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	doc_title = UI.label(card, UI.t("다음 게시물이 도착하기를 기다리는 중"), 20, UI.C_PAPER_INK, 0.035, 0.4, 0.965, 0.5, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	doc_content = UI.rich(16, UI.C_PAPER_SOFT, false)
 	doc_content.add_theme_constant_override("line_separation", 9)
 	UI.place(doc_content, card, 0.035, 0.52, 0.965, 0.72)
@@ -439,17 +452,17 @@ func _build_ui() -> void:
 	callout.add_child(callout_text)
 	callout.visible = false
 	UI.hline(card, 0, 0.92, 1, Color(0.2, 0.24, 0.2, 0.13))
-	UI.label(card, "●  원본 데이터 무결성 확인", 10, Color("858b7b"), 0.025, 0.92, 0.5, 1)
-	typing_status = UI.label(card, "입력 대기", 12, Color("858b7b"), 0.5, 0.92, 0.975, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(card, UI.t("●  원본 데이터 무결성 확인"), 10, Color("858b7b"), 0.025, 0.92, 0.5, 1)
+	typing_status = UI.label(card, UI.t("입력 대기"), 12, Color("858b7b"), 0.5, 0.92, 0.975, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 판정 버튼
-	UI.label(stage, "판정 기록", 12, Color("b9c0b1"), 0.03, 0.775, 0.3, 0.805, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	UI.label(stage, UI.t("판정 기록"), 12, Color("b9c0b1"), 0.03, 0.775, 0.3, 0.805, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	key_hint = UI.label(stage, "", 12, Color("6f7a6d"), 0.3, 0.775, 0.66, 0.805, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	zones.buttons = UI.zone(stage, 0.025, 0.802, 0.665, 0.908)
 	var specs := [
-		["✓  승인  APPROVE", Color("2c3f30"), Color("6a8a63"), Color("cdebb5")],
-		["×  기각  REJECT", Color("4a3230"), Color("9a675c"), Color("f2b6a9")],
-		["⚑  고발  REPORT", Color("2a2e2c"), Color("6d746e"), Color("d6d7cb")],
+		[UI.t("✓  승인  APPROVE"), Color("2c3f30"), Color("6a8a63"), Color("cdebb5")],
+		[UI.t("×  기각  REJECT"), Color("4a3230"), Color("9a675c"), Color("f2b6a9")],
+		[UI.t("⚑  고발  REPORT"), Color("2a2e2c"), Color("6d746e"), Color("d6d7cb")],
 	]
 	for i in 3:
 		var b := Button.new()
@@ -468,14 +481,14 @@ func _build_ui() -> void:
 				Sfx.play("hover", -12.0))
 		action_buttons.append(b)
 	zones.report = UI.zone(stage, 0.4566, 0.802, 0.6699, 0.908)
-	UI.label(stage, "▣  모든 판정은 되돌릴 수 없으며 사내 기록에 남습니다.", 11, Color("6c776a"), 0.03, 0.905, 0.66, 0.935)
+	UI.label(stage, UI.t("▣  모든 판정은 되돌릴 수 없으며 사내 기록에 남습니다."), 11, Color("6c776a"), 0.03, 0.905, 0.66, 0.935)
 
 	# 규정집
 	var rules := UI.panel(stage, 0.69, 0.105, 0.97, 0.58, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.rules = rules
-	UI.label(rules, "직원용 열람 자료", 12, UI.C_MUTED, 0.06, 0.02, 0.8, 0.075, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(rules, "오늘의 규정집", 18, UI.C_INK, 0.06, 0.07, 0.8, 0.145, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
-	var seal := UI.label(rules, "규정", 12, Color("dd8c7b"), 0.8, 0.045, 0.94, 0.125, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	UI.label(rules, UI.t("직원용 열람 자료"), 12, UI.C_MUTED, 0.06, 0.02, 0.8, 0.075, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(rules, UI.t("오늘의 규정집"), 18, UI.C_INK, 0.06, 0.07, 0.8, 0.145, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	var seal := UI.label(rules, UI.t("규정"), 12, Color("dd8c7b"), 0.8, 0.045, 0.94, 0.125, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	seal.add_theme_stylebox_override("normal", UI.box(Color(0, 0, 0, 0), Color("a9675e"), 1, 2))
 	rules_text = UI.rich(12, Color("c4cbbd"), false)
 	UI.place(rules_text, rules, 0.06, 0.165, 0.95, 0.98)
@@ -485,8 +498,8 @@ func _build_ui() -> void:
 	# 근무 기록부
 	var ledger := UI.panel(stage, 0.69, 0.595, 0.97, 0.935, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.ledger = ledger
-	UI.label(ledger, "최근 판정 · 항목을 누르면 판정 근거", 12, UI.C_MUTED, 0.06, 0.03, 0.94, 0.12, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(ledger, "근무 기록부", 17, UI.C_INK, 0.06, 0.1, 0.6, 0.23, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	UI.label(ledger, UI.t("최근 판정 · 항목을 누르면 판정 근거"), 12, UI.C_MUTED, 0.06, 0.03, 0.94, 0.12, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(ledger, UI.t("근무 기록부"), 17, UI.C_INK, 0.06, 0.1, 0.6, 0.23, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.6, 0.1, 0.94, 0.23, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	ledger_text = UI.rich(12, Color("b8c1b3"), false)
 	ledger_text.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -496,13 +509,13 @@ func _build_ui() -> void:
 	ledger_text.meta_hover_ended.connect(func(_m): ledger_text.mouse_default_cursor_shape = Control.CURSOR_ARROW)
 	UI.place(ledger_text, ledger, 0.06, 0.26, 0.95, 0.85)
 	UI.hline(ledger, 0, 0.86, 1)
-	UI.label(ledger, "오늘 예상 수당", 11, Color("899386"), 0.06, 0.86, 0.6, 1)
+	UI.label(ledger, UI.t("오늘 예상 수당"), 11, Color("899386"), 0.06, 0.86, 0.6, 1)
 	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 0.86, 0.94, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 
 	# 상태 바
 	UI.label(stage, "●  TERMINAL 04-B · INTERNAL NETWORK", 12, Color("5f6c5e"), 0.03, 0.952, 0.4, 0.992, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	save_label = UI.label(stage, "기록 저장 대기", 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
-	UI.label(stage, "OMNICORP © 2089 · 질서는 번영입니다", 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	UI.label(stage, UI.t("OMNICORP © 2089 · 질서는 번영입니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 도장
 	var ss := UI.box(Color(0.09, 0.17, 0.11, 0.8), UI.C_GREEN, 9, 138)
@@ -575,7 +588,7 @@ func _build_ui() -> void:
 	intro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	intro.visible = false
 	add_child(intro)
-	UI.label(intro, "OMNICORP · 정보정화국 · 근무 개시", 12, UI.C_MUTED, 0, 0.3, 1, 0.36, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	UI.label(intro, UI.t("OMNICORP · 정보정화국 · 근무 개시"), 12, UI.C_MUTED, 0, 0.3, 1, 0.36, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	intro_day = UI.label(intro, "", 72, UI.C_GREEN_B, 0, 0.36, 1, 0.52, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	intro_day.add_theme_color_override("font_shadow_color", Color(0.65, 0.9, 0.45, 0.3))
 	intro_day.add_theme_constant_override("shadow_outline_size", 16)
@@ -716,7 +729,7 @@ func _build_coach() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	coach_box.add_child(v)
-	coach_hint = UI.make_label("수습 안내", 12, UI.C_AMBER, UI.F_PIXEL)
+	coach_hint = UI.make_label(UI.t("수습 안내"), 12, UI.C_AMBER, UI.F_PIXEL)
 	v.add_child(coach_hint)
 	coach_text = UI.rich(14, UI.C_INK)
 	coach_text.custom_minimum_size = Vector2(364, 0)
@@ -724,7 +737,7 @@ func _build_coach() -> void:
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	var skip := Button.new()
-	skip.text = "안내 건너뛰기"
+	skip.text = UI.t("안내 건너뛰기")
 	skip.flat = true
 	skip.focus_mode = Control.FOCUS_NONE
 	skip.add_theme_color_override("font_color", UI.C_MUTED)
@@ -738,7 +751,7 @@ func _build_coach() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(sp)
-	coach_next = UI.primary_button("다음  ▶")
+	coach_next = UI.primary_button(UI.t("다음  ▶"))
 	coach_next.custom_minimum_size = Vector2(120, 38)
 	coach_next.focus_mode = Control.FOCUS_NONE
 	coach_next.pressed.connect(func(): coach_advance.emit())
@@ -755,8 +768,8 @@ func coach_show(target_key: String, text: String, wait_mode: String, step_info: 
 	var target := _coach_target(target_key)
 	coach.visible = true
 	coach_wait = wait_mode
-	coach_text.text = _keyify(text)
-	coach_hint.text = "수습 안내  " + step_info
+	coach_text.text = _keyify(UI.t(text))
+	coach_hint.text = UI.t("수습 안내  ") + step_info
 	coach_next.visible = wait_mode == "next"
 	var vp := size
 	var r := Rect2(vp / 2, Vector2.ZERO)
@@ -865,7 +878,7 @@ func show_evening(day: int) -> void:
 		return
 	var pages := []
 	for t in lines:
-		pages.append(["퇴근 후  ·  " + date_for(day), t])
+		pages.append([UI.t("퇴근 후  ·  ") + date_for(day), t])
 	await _play_pages(pages)
 
 
@@ -874,44 +887,44 @@ func _evening_lines(day: int) -> Array:
 	var out := []
 	match day:
 		1:
-			out.append("집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 초록불이야.”\n\n당신은 오늘 읽은 열다섯 개의 글을 떠올리지 않으려 애씁니다.")
+			out.append(UI.t("집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 초록불이야.”\n\n당신은 오늘 읽은 열다섯 개의 글을 떠올리지 않으려 애씁니다."))
 		2:
 			if state.rescued_child:
-				out.append("잠들기 전 리나가 묻습니다.\n“오늘은 좋은 일 했어?”\n\n당신은 처음으로 망설이지 않고 고개를 끄덕입니다. 서랍 속 경고장 한 장이 그 대가입니다.")
+				out.append(UI.t("잠들기 전 리나가 묻습니다.\n“오늘은 좋은 일 했어?”\n\n당신은 처음으로 망설이지 않고 고개를 끄덕입니다. 서랍 속 경고장 한 장이 그 대가입니다."))
 			else:
-				out.append("오늘 기각한 한 아이의 글이 떠오릅니다. 열 살. 리나보다 세 살 많은.\n\n리나는 아무것도 모른 채 잠들어 있습니다. 필터가 조용히 돌아갑니다.")
+				out.append(UI.t("오늘 기각한 한 아이의 글이 떠오릅니다. 열 살. 리나보다 세 살 많은.\n\n리나는 아무것도 모른 채 잠들어 있습니다. 필터가 조용히 돌아갑니다."))
 		3:
 			if state.reports_filed > 0:
-				out.append("부고 게시물의 접속 주소가 머릿속을 떠나지 않습니다.\n101.57.20.\n\n당신은 그 숫자를 손바닥에 적었다가, 세면대에서 오래 씻어 냅니다.")
+				out.append(UI.t("부고 게시물의 접속 주소가 머릿속을 떠나지 않습니다.\n101.57.20.\n\n당신은 그 숫자를 손바닥에 적었다가, 세면대에서 오래 씻어 냅니다."))
 			else:
-				out.append("고발하지 않은 글 한 편이 기록에 남았습니다.\n\n수습 기간이라 경고는 없었습니다. 내일부터는 다를 것입니다.")
+				out.append(UI.t("고발하지 않은 글 한 편이 기록에 남았습니다.\n\n수습 기간이라 경고는 없었습니다. 내일부터는 다를 것입니다."))
 		4:
-			out.append("에즈라.\n인쇄소에서 활자를 고르던 손, 납 냄새, 늦은 밤의 등사기 소리.\n\n그는 당신이 어디서 일하는지 모릅니다. 아직은.")
+			out.append(UI.t("에즈라.\n인쇄소에서 활자를 고르던 손, 납 냄새, 늦은 밤의 등사기 소리.\n\n그는 당신이 어디서 일하는지 모릅니다. 아직은."))
 		5:
 			if hp <= 50:
-				out.append("리나의 기침이 다시 심해졌습니다. 필터 경고등이 노랗게 깜빡입니다.\n\n당신은 내일 판정 수당을 머릿속으로 셈해 봅니다.")
+				out.append(UI.t("리나의 기침이 다시 심해졌습니다. 필터 경고등이 노랗게 깜빡입니다.\n\n당신은 내일 판정 수당을 머릿속으로 셈해 봅니다."))
 			else:
-				out.append("리나가 학교에서 배운 노래를 부릅니다.\n“질서는 번영, 번영은 질서.”\n\n가사를 고쳐 주려다, 그만둡니다.")
+				out.append(UI.t("리나가 학교에서 배운 노래를 부릅니다.\n“질서는 번영, 번영은 질서.”\n\n가사를 고쳐 주려다, 그만둡니다."))
 		6:
 			var ch: String = state.get("ezra_choice", "")
 			if ch == "REPORT":
-				out.append("보고서를 제출한 뒤, 당신은 인쇄소 골목을 피해 먼 길로 돌아갑니다.\n\n수당 $2. 오늘 받은 돈 중 가장 무거운 동전입니다.")
+				out.append(UI.t("보고서를 제출한 뒤, 당신은 인쇄소 골목을 피해 먼 길로 돌아갑니다.\n\n수당 $2. 오늘 받은 돈 중 가장 무거운 동전입니다."))
 			elif ch != "":
-				out.append("서랍 속 경고장이 한 장 늘었습니다.\n\n대신 구역 4 어딘가에서, 등사기가 오늘 밤에도 돌아가고 있을 것입니다.")
+				out.append(UI.t("서랍 속 경고장이 한 장 늘었습니다.\n\n대신 구역 4 어딘가에서, 등사기가 오늘 밤에도 돌아가고 있을 것입니다."))
 		7:
 			var acc := 0 if state.judged == 0 else int(round(100.0 * state.accurate / state.judged))
-			out.append("사물함에 감사관 보스의 메모가 꽂혀 있습니다.\n\n“정확도 %d%%. 계속 지켜보고 있습니다.”" % acc)
+			out.append(UI.t("사물함에 감사관 보스의 메모가 꽂혀 있습니다.\n\n“정확도 %d%%. 계속 지켜보고 있습니다.”") % acc)
 		8:
 			if state.get("ezra_reported", false):
-				out.append("마라의 글을 처리한 손이 아직 떨립니다.\n\n오빠의 행방을 아는 사람은, 아마 이 건물 안에 있을 것입니다. 어쩌면 당신의 책상 위에.")
+				out.append(UI.t("마라의 글을 처리한 손이 아직 떨립니다.\n\n오빠의 행방을 아는 사람은, 아마 이 건물 안에 있을 것입니다. 어쩌면 당신의 책상 위에."))
 			elif state.get("ezra_last_seen", false):
-				out.append("에즈라의 마지막 글을 처리했습니다.\n\n“원망하지 않아.” 그 문장이 판정보다 오래 남습니다.")
+				out.append(UI.t("에즈라의 마지막 글을 처리했습니다.\n\n“원망하지 않아.” 그 문장이 판정보다 오래 남습니다."))
 		9:
-			out.append("리나가 그림을 한 장 건넵니다.\n초록 지붕, 노란 창문, 그리고 커다란 화면 앞에 앉은 사람 하나.\n\n“이게 너야. 매일 글 읽는 사람.”")
+			out.append(UI.t("리나가 그림을 한 장 건넵니다.\n초록 지붕, 노란 창문, 그리고 커다란 화면 앞에 앉은 사람 하나.\n\n“이게 너야. 매일 글 읽는 사람.”"))
 		_:
-			out.append(EVENING_GENERIC[(day * 7) % EVENING_GENERIC.size()])
+			out.append(UI.t(EVENING_GENERIC[(day * 7) % EVENING_GENERIC.size()]))
 	if hp <= 35 and day != 5:
-		out.append("한밤중, 리나의 기침 소리에 잠이 깹니다.\n필터 수치는 %d%%. 내일은 반드시 필터를 사야 합니다." % hp)
+		out.append(UI.t("한밤중, 리나의 기침 소리에 잠이 깹니다.\n필터 수치는 %d%%. 내일은 반드시 필터를 사야 합니다.") % hp)
 	return out
 
 
@@ -922,8 +935,8 @@ func _play_pages(pages: Array) -> void:
 	for i in pages.size():
 		if pro_skip:
 			break
-		pro_eyebrow.text = pages[i][0]
-		pro_text.text = pages[i][1]
+		pro_eyebrow.text = UI.t(pages[i][0])
+		pro_text.text = UI.t(pages[i][1])
 		pro_page.text = "%d / %d" % [i + 1, pages.size()]
 		pro_text.visible_ratio = 0.0
 		pro_eyebrow.modulate.a = 0.0
@@ -1004,11 +1017,11 @@ func show_day_intro() -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(intro_line, "anchor_left", 0.38, 0.4).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(intro_line, "anchor_right", 0.62, 0.4).set_trans(Tween.TRANS_CUBIC)
-	var sub: String = date_for(state.day) + "   ·   " + day_data().name
+	var sub: String = date_for(state.day) + "   ·   " + Loc.day_view(state.day, day_data()).name
 	if in_tutorial():
-		sub += "   ·   수습 %d / 3" % state.day
+		sub += UI.t("   ·   수습 %d / 3") % state.day
 	elif state.day == state.campaign_days:
-		sub += "   ·   마지막 근무일"
+		sub += UI.t("   ·   마지막 근무일")
 	intro_sub.text = sub
 	intro_sub.modulate.a = 0.0
 	create_tween().tween_property(intro_sub, "modulate:a", 1.0, 0.4)
@@ -1022,17 +1035,17 @@ func show_day_intro() -> void:
 
 
 func show_daily_briefing() -> void:
-	var d := day_data()
+	var d := Loc.day_view(state.day, day_data())
 	var body: String = d.briefing
-	body += "\n\n[color=#d6c798]%s · %d일 근무 · 오늘의 할당량 [b]%d건[/b] · 정확한 판정 1건당 [b]$2[/b] · 기본 일당 [b]$%d[/b][/color]" % [diff().label, state.campaign_days, quota(), BASE_WAGE]
+	body += UI.t("\n\n[color=#d6c798]%s · %d일 근무 · 오늘의 할당량 [b]%d건[/b] · 정확한 판정 1건당 [b]$2[/b] · 기본 일당 [b]$%d[/b][/color]") % [UI.t(diff().label), state.campaign_days, quota(), BASE_WAGE]
 	if in_tutorial():
-		body += "\n[color=#dbb66d]수습 기간: 오답은 경고·벌금으로 이어지지 않습니다.[/color]"
+		body += UI.t("\n[color=#dbb66d]수습 기간: 오답은 경고·벌금으로 이어지지 않습니다.[/color]")
 	if VOSS_MEMO.has(state.day) or (state.day == state.campaign_days and state.day >= 7):
-		var memo: String = VOSS_MEMO.get(state.day, "마지막 근무일입니다. 당신의 기록 전체가 내일 아침 내 책상에 올라옵니다.")
-		body += "\n\n[color=#e0a598]▣ 감사관 보스의 메모[/color]\n[color=#c9b9a8]“%s”[/color]" % memo
-	var eyebrow := ("수습 기간 %d / 3 · " % state.day if in_tutorial() else "") + "근무 지침 · " + date_for(state.day)
+		var memo: String = UI.t(VOSS_MEMO.get(state.day, "마지막 근무일입니다. 당신의 기록 전체가 내일 아침 내 책상에 올라옵니다."))
+		body += UI.t("\n\n[color=#e0a598]▣ 감사관 보스의 메모[/color]\n[color=#c9b9a8]“%s”[/color]") % memo
+	var eyebrow := (UI.t("수습 기간 %d / 3 · ") % state.day if in_tutorial() else "") + UI.t("근무 지침 · ") + date_for(state.day)
 	show_modal(eyebrow, "DAY %s — %s" % [pad2(state.day), d.name], body,
-		[{"label": "지침 확인 · 심사 시작", "on": func(): _begin_day()}])
+		[{"label": UI.t("지침 확인 · 심사 시작"), "on": func(): _begin_day()}])
 
 
 func _begin_day() -> void:
@@ -1047,34 +1060,36 @@ func _begin_day() -> void:
 
 func show_interlude() -> void:
 	var beat := int(state.index / 5)
-	var ev: Dictionary = events[(state.day * 7 + beat * 13 + state.reports_filed) % events.size()]
+	var ev_i: int = (state.day * 7 + beat * 13 + state.reports_filed) % events.size()
+	var ev: Dictionary = events[ev_i]
+	var evv: Dictionary = Loc.event_view(ev_i, ev)
 	var recent := "Avery Reed"
 	if state.entries_today.size() > 0:
 		recent = state.entries_today[-1].name
-	var body: String = ev.body.replace("{name}", recent).replace("{day}", str(state.day))
-	show_modal("근무 사이 사건 · DAY %s · %s건 처리" % [pad2(state.day), pad2(state.index)], ev.title,
-		"[color=#d9e0cf]" + body + "[/color]\n\n[color=#a99b6f]잠깐의 선택도 근무 기록에 남습니다. 숫자 키 1 · 2 로도 고를 수 있습니다.[/color]",
-		[{"label": ev.a.label, "on": func(): resolve_interlude(ev.a)},
-		 {"label": ev.b.label, "style": 1, "on": func(): resolve_interlude(ev.b)}])
+	var body: String = evv.body.replace("{name}", recent).replace("{day}", str(state.day))
+	show_modal(UI.t("근무 사이 사건 · DAY %s · %s건 처리") % [pad2(state.day), pad2(state.index)], evv.title,
+		"[color=#d9e0cf]" + body + UI.t("[/color]\n\n[color=#a99b6f]잠깐의 선택도 근무 기록에 남습니다. 숫자 키 1 · 2 로도 고를 수 있습니다.[/color]"),
+		[{"label": evv.a.label, "on": func(): resolve_interlude(ev.a, evv.a.result)},
+		 {"label": evv.b.label, "style": 1, "on": func(): resolve_interlude(ev.b, evv.b.result)}])
 
 
-func resolve_interlude(choice: Dictionary) -> void:
+func resolve_interlude(choice: Dictionary, result_text := "") -> void:
 	var eff: Dictionary = choice.get("effect", {})
-	var changes := [choice.result]
+	var changes := [result_text if result_text != "" else choice.result]
 	if eff.get("cash", 0):
 		var c := int(eff.cash)
 		state.cash += c
-		changes.append("크레딧 %s$%d" % ["+" if c > 0 else "−", absi(c)])
+		changes.append(UI.t("크레딧 %s$%d") % ["+" if c > 0 else "−", absi(c)])
 	if eff.get("health", 0):
 		var h := int(eff.health)
 		state.daughter_health = clampi(state.daughter_health + h, 0, 100)
-		changes.append("가족 건강 %s%d%%" % ["+" if h > 0 else "−", absi(h)])
+		changes.append(UI.t("가족 건강 %s%d%%") % ["+" if h > 0 else "−", absi(h)])
 	for i in int(eff.get("warning", 0)):
 		state.warnings += 1
-		changes.append("경고 +1")
+		changes.append(UI.t("경고 +1"))
 		if state.warnings >= diff().fine_from and not in_tutorial():
 			state.cash -= diff().fine
-			changes.append("벌금 −$%d" % diff().fine)
+			changes.append(UI.t("벌금 −$%d") % diff().fine)
 	state.events_seen += 1
 	state.last_event_index = state.index
 	render()
@@ -1090,25 +1105,25 @@ func resolve_interlude(choice: Dictionary) -> void:
 func render() -> void:
 	if state.is_empty():
 		return
-	var d := day_data()
+	var d := Loc.day_view(state.day, day_data())
 	var q := quota()
 	var done := mini(state.index, q)
-	date_label.text = date_for(state.day) + "   |   ● 단말기 연결됨"
+	date_label.text = date_for(state.day) + UI.t("   |   ● 단말기 연결됨")
 	tut_badge.visible = in_tutorial()
-	tut_badge.text = "수습 기간 %d / 3" % state.day
+	tut_badge.text = UI.t("수습 기간 %d / 3") % state.day
 	day_label.text = "DAY %s/%s" % [pad2(state.day), pad2(state.campaign_days)]
 	day_name_label.text = "/  " + d.name
 	subtitle_label.text = d.subtitle
 	quota_label.text = "%s / %d" % [pad2(done), q]
 	create_tween().tween_property(quota_fill, "anchor_right", float(done) / q, 0.35).set_trans(Tween.TRANS_CUBIC)
-	warn_label.text = "%s 회" % pad2(state.warnings)
+	warn_label.text = UI.t("%s 회") % pad2(state.warnings)
 	warn_label.add_theme_color_override("font_color", UI.C_RED if (state.warnings >= diff().fine_from and not in_tutorial()) else UI.C_INK)
-	warn_hint.text = "수습 기간 · 벌금 면제" if in_tutorial() else "%d회째 경고부터 $%d 벌금" % [diff().fine_from, diff().fine]
+	warn_hint.text = UI.t("수습 기간 · 벌금 면제") if in_tutorial() else UI.t("%d회째 경고부터 $%d 벌금") % [diff().fine_from, diff().fine]
 	var tw := create_tween()
 	tw.tween_method(func(v): _set_cash_text(v), shown_cash, float(state.cash), 0.45).set_trans(Tween.TRANS_CUBIC)
 	shown_cash = state.cash
 	var projected: int = state.cash + BASE_WAGE - HEATING_BILL - FILTER_BILL
-	cash_hint.text = "정산 예상 %s (일당 +$%d · 비용 −$%d)" % [money(projected), BASE_WAGE, HEATING_BILL + FILTER_BILL]
+	cash_hint.text = UI.t("정산 예상 %s (일당 +$%d · 비용 −$%d)") % [money(projected), BASE_WAGE, HEATING_BILL + FILTER_BILL]
 	cash_hint.add_theme_color_override("font_color", UI.C_RED if projected < 0 else Color("8fae78"))
 	var hp: int = state.daughter_health
 	health_label.text = "%d%%" % hp
@@ -1129,8 +1144,8 @@ func render() -> void:
 func _refresh_keys() -> void:
 	for i in 3:
 		action_buttons[i].get_node("Key").text = Settings.key_name(ACTION_KEY[ACTIONS[i]])
-	key_hint.text = "%s · %s · %s 판정   |   %s 타이핑 건너뛰기" % [Settings.key_name("approve"), Settings.key_name("reject"), Settings.key_name("report"), Settings.key_name("skip")]
-	pro_hint.text = "%s · Enter · 클릭  다음      Esc  건너뛰기" % Settings.key_name("skip")
+	key_hint.text = UI.t("%s · %s · %s 판정   |   %s 타이핑 건너뛰기") % [Settings.key_name("approve"), Settings.key_name("reject"), Settings.key_name("report"), Settings.key_name("skip")]
+	pro_hint.text = UI.t("%s · Enter · 클릭  다음      Esc  건너뛰기") % Settings.key_name("skip")
 
 
 ## 안내 문구 속 기본 키 표기를 현재 설정으로 바꿈
@@ -1146,11 +1161,12 @@ func _set_cash_text(v: float) -> void:
 
 
 func _render_rules() -> void:
-	var s := "[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오. 예외는 허용되지 않습니다.[/color]\n"
+	var s := UI.t("[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오. 예외는 허용되지 않습니다.[/color]\n")
 	var i := 0
-	for r in day_data().rules:
+	var canon_rules: Array = day_data().rules
+	for r in Loc.day_view(state.day, day_data()).rules:
 		i += 1
-		var is_new: bool = r.isNew
+		var is_new: bool = canon_rules[i - 1].isNew
 		var num_col := "#dbb66d" if is_new else "#829775"
 		s += "\n[color=%s]0%d[/color]  [b]%s[/b]%s\n[color=#8f9a8e]%s[/color]\n" % [num_col, i, r.title, "  [color=#dbb66d]NEW[/color]" if is_new else "", r.body]
 	rules_text.text = s
@@ -1159,19 +1175,19 @@ func _render_rules() -> void:
 func _render_ledger() -> void:
 	var entries: Array = state.entries_today
 	if entries.is_empty():
-		ledger_text.text = "\n[center][color=#6f7b6f]아직 기록된 판정이 없습니다.[/color][/center]"
+		ledger_text.text = UI.t("\n[center][color=#6f7b6f]아직 기록된 판정이 없습니다.[/color][/center]")
 		return
 	var s := ""
 	var start := maxi(0, entries.size() - 6)
 	for i in range(entries.size() - 1, start - 1, -1):
 		var e: Dictionary = entries[i]
 		var col: String = {"APPROVE": "#a7cf82", "REJECT": "#e28f80", "REPORT": "#c7cab8"}[e.action]
-		var mark := "  [color=#dbb66d]◆ 구호[/color]" if e.rescue else ("  [color=#a7cf82]✓[/color]" if e.correct else "  [bgcolor=#b8382c][color=#fff1ec] ▲ 오판 [/color][/bgcolor]")
-		var title: String = e.title
+		var mark := UI.t("  [color=#dbb66d]◆ 구호[/color]") if e.rescue else ("  [color=#a7cf82]✓[/color]" if e.correct else UI.t("  [bgcolor=#b8382c][color=#fff1ec] ▲ 오판 [/color][/bgcolor]"))
+		var title: String = Loc.post_view(_find_post(str(e.id))).get("title", e.title)
 		if title.length() > 15:
 			title = title.substr(0, 14) + "…"
 		var tcol := "#b8c1b3" if (e.correct or e.rescue) else "#a98a84"
-		s += "[url=%d][color=#6f7e6c]%s[/color]  [color=%s]%s[/color]   [color=%s]%s[/color]%s  [color=#56624f]›[/color][/url]\n" % [i, pad2(e.index), tcol, title, col, ACTION_LABEL[e.action], mark]
+		s += "[url=%d][color=#6f7e6c]%s[/color]  [color=%s]%s[/color]   [color=%s]%s[/color]%s  [color=#56624f]›[/color][/url]\n" % [i, pad2(e.index), tcol, title, col, UI.t(ACTION_LABEL[e.action]), mark]
 	ledger_text.text = s
 
 
@@ -1205,8 +1221,8 @@ func _reset_doc_style() -> void:
 	doc_title.add_theme_font_size_override("font_size", 20)
 	doc_title.add_theme_color_override("font_color", UI.C_PAPER_INK)
 	doc_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	doc_title.clip_text = true
-	UI.place(doc_title, card, 0.035, 0.4, 0.965, 0.5)
+	doc_title.clip_text = false
+	UI.place(doc_title, card, 0.035, 0.385, 0.965, 0.51)
 	_content_font(UI.F_BODY, UI.F_BOLD, 16, UI.C_PAPER_SOFT, 9)
 	UI.place(doc_content, card, 0.035, 0.52, 0.965, 0.72)
 	doc_category.add_theme_color_override("font_color", Color("839078"))
@@ -1231,6 +1247,7 @@ func _apply_template(p: Dictionary) -> void:
 	var h := absi(hash(p.id))
 	doc_template = _template_for(p)
 	var cat: String = p.category
+	var vcat: String = Loc.post_view(p).category
 	var photo := PixelArt.pick(p.title, p.content)
 	if cat.find("사진") != -1 and photo == "":
 		photo = "city"
@@ -1242,7 +1259,7 @@ func _apply_template(p: Dictionary) -> void:
 	match doc_template:
 		"memo":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("ece6d1")))
-			doc_category.text = "OMNICORP 사내 공문  ·  " + cat
+			doc_category.text = UI.t("OMNICORP 사내 공문  ·  ") + vcat
 			doc_category.add_theme_color_override("font_color", Color("8a3b2e"))
 			doc_title.add_theme_font_override("font", UI.F_SERIF_B)
 			doc_title.add_theme_font_size_override("font_size", 21)
@@ -1257,8 +1274,7 @@ func _apply_template(p: Dictionary) -> void:
 			seal.size = Vector2(86, 86)
 			seal.pivot_offset = Vector2(43, 43)
 			seal.rotation_degrees = -12.0 + (h % 9)
-			var st := UI.label(seal, "확 인 필
-제4지부", 13, Color(0.72, 0.16, 0.12, 0.85), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_SERIF_B)
+			var st := UI.label(seal, UI.t("확 인 필\n제4지부"), 13, Color(0.72, 0.16, 0.12, 0.85), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_SERIF_B)
 			st.add_theme_constant_override("line_spacing", -2)
 		"hand":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("efe9d3")))
@@ -1274,15 +1290,15 @@ func _apply_template(p: Dictionary) -> void:
 				lines.draw_line(Vector2(lines.size.x * 0.06, 0), Vector2(lines.size.x * 0.06, lines.size.y), Color(0.8, 0.3, 0.3, 0.35), 1.0))
 			doc_deco.move_child(lines, 0)
 			doc_title.add_theme_font_override("font", UI.F_HAND)
-			doc_title.add_theme_font_size_override("font_size", 28)
+			doc_title.add_theme_font_size_override("font_size", 23 if Loc.lang == "ja" else 28)
 			doc_title.add_theme_color_override("font_color", Color("1f2c58"))
 			UI.place(doc_title, card, 0.075, 0.38, 0.965, 0.52)
 			doc_title.clip_text = false
-			_content_font(UI.F_HAND, UI.F_HAND, 26, Color("24336a"), 1)
+			_content_font(UI.F_HAND, UI.F_HAND, 19 if Loc.lang == "ja" else 26, Color("24336a"), 4 if Loc.lang == "ja" else 1)
 			UI.place(doc_content, card, 0.075, 0.5, right, content_bottom)
 		"typed":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("e2e0d6")))
-			doc_category.text = cat + "  ·  발신자 확인 불가"
+			doc_category.text = vcat + UI.t("  ·  발신자 확인 불가")
 			doc_title.add_theme_font_override("font", UI.F_PIXEL_B)
 			doc_title.add_theme_font_size_override("font_size", 18)
 			_content_font(UI.F_MONO, UI.F_MONO, 15, Color("2a2a28"), 10)
@@ -1294,23 +1310,24 @@ func _apply_template(p: Dictionary) -> void:
 			sb.content_margin_bottom = 4
 			stamp_box.add_theme_stylebox_override("panel", sb)
 			stamp_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var sl := UI.make_label("익명 · 발신 추적 중", 12, Color(0.7, 0.18, 0.14, 0.9), UI.F_PIXEL_B)
+			var sl := UI.make_label(UI.t("익명 · 발신 추적 중"), 12, Color(0.7, 0.18, 0.14, 0.9), UI.F_PIXEL_B)
 			sl.autowrap_mode = TextServer.AUTOWRAP_OFF
 			stamp_box.add_child(sl)
-			UI.place(stamp_box, doc_deco, 0.52 if photo != "" else 0.72, 0.415, 0.52 if photo != "" else 0.72, 0.415)
-			stamp_box.rotation_degrees = 6.0
+			var sx := 0.5 if photo != "" else 0.7
+			UI.place(stamp_box, doc_deco, sx, 0.84, sx, 0.84)
+			stamp_box.rotation_degrees = -4.0
 			if bottom_free:
-				_deco_label("발신 경로: ██████ ▸ ███ ▸ 구역 %d 중계소   서명: ████" % int(p.sector), 12, Color("6a6a64"), UI.F_MONO, 0.035, 0.85, 0.965, 0.91)
+				_deco_label(UI.t("발신 경로: ██████ ▸ ███ ▸ 구역 %d 중계소   서명: ████") % int(p.sector), 12, Color("6a6a64"), UI.F_MONO, 0.035, 0.85, 0.48 if photo != "" else 0.68, 0.91)
 		"form":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("f0eee6")))
-			doc_category.text = "서식 제12호  ·  거주 정보 변경 신청서"
+			doc_category.text = UI.t("서식 제12호  ·  거주 정보 변경 신청서")
 			var boxp := UI.panel(doc_deco, 0.03, 0.505, 0.97, content_bottom + 0.01, UI.box(Color(1, 1, 1, 0.35), Color("9aa090"), 1))
 			doc_deco.move_child(boxp, 0)
-			UI.label(doc_deco, "신청 사유", 10, Color("7d8574"), 0.04, 0.51, 0.2, 0.55)
+			UI.label(doc_deco, UI.t("신청 사유"), 10, Color("7d8574"), 0.04, 0.51, 0.2, 0.55)
 			UI.place(doc_content, card, 0.045, 0.55, 0.955, content_bottom)
 			_content_font(UI.F_BODY, UI.F_BOLD, 16, Color("343b31"), 9)
 			if bottom_free:
-				var fields := [["신청 구분", "거주지 변경"], ["처리 상태", "심사 대기"], ["접수 번호", p.id]]
+				var fields := [[UI.t("신청 구분"), UI.t("거주지 변경")], [UI.t("처리 상태"), UI.t("심사 대기")], [UI.t("접수 번호"), p.id]]
 				for i in 3:
 					var x0 := 0.03 + i * 0.3133
 					UI.panel(doc_deco, x0, 0.855, x0 + 0.3, 0.91, UI.box(Color(1, 1, 1, 0.4), Color("9aa090"), 1))
@@ -1318,7 +1335,7 @@ func _apply_template(p: Dictionary) -> void:
 					UI.label(doc_deco, fields[i][1], 12, Color("3b4237"), x0 + 0.12, 0.855, x0 + 0.29, 0.91, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 		"poster":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("efe2b4")))
-			doc_category.text = "분실물 안내  ·  찾습니다"
+			doc_category.text = UI.t("분실물 안내  ·  찾습니다")
 			doc_category.add_theme_color_override("font_color", Color("a8402e"))
 			doc_title.add_theme_font_size_override("font_size", 23)
 			UI.place(doc_title, card, 0.3, 0.4, 0.965, 0.5)
@@ -1328,12 +1345,12 @@ func _apply_template(p: Dictionary) -> void:
 			if bottom_free:
 				for i in 9:
 					var x0 := 0.3 + i * 0.074
-					var tab := UI.label(doc_deco, "안내소", 10, Color("6a5a3a"), x0, 0.855, x0 + 0.07, 0.912, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+					var tab := UI.label(doc_deco, UI.t("안내소"), 10, Color("6a5a3a"), x0, 0.855, x0 + 0.07, 0.912, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 					tab.add_theme_stylebox_override("normal", UI.box(Color(1, 1, 1, 0.25), Color(0.4, 0.35, 0.25, 0.5), 1))
 		_:
 			if bottom_free:
-				_deco_label("조회 %d   ·   댓글 %d   ·   공감 %d" % [40 + h % 400, h % 23, h % 57], 11, Color("8a917f"), UI.F_PIXEL, 0.035, 0.85, 0.6, 0.91)
-				_deco_label("작성 기기: 공용 단말기 %02d-%s" % [h % 40, ["A", "B", "C"][h % 3]], 11, Color("8a917f"), UI.F_PIXEL, 0.6, 0.85, 0.965, 0.91, HORIZONTAL_ALIGNMENT_RIGHT)
+				_deco_label(UI.t("조회 %d   ·   댓글 %d   ·   공감 %d") % [40 + h % 400, h % 23, h % 57], 11, Color("8a917f"), UI.F_PIXEL, 0.035, 0.85, 0.6, 0.91)
+				_deco_label(UI.t("작성 기기: 공용 단말기 %02d-%s") % [h % 40, ["A", "B", "C"][h % 3]], 11, Color("8a917f"), UI.F_PIXEL, 0.6, 0.85, 0.965, 0.91, HORIZONTAL_ALIGNMENT_RIGHT)
 	if photo != "":
 		var on_left := doc_template == "poster"
 		var frame := PanelContainer.new()
@@ -1377,24 +1394,24 @@ func _apply_template(p: Dictionary) -> void:
 	if doc_template in ["default", "memo", "typed"]:
 		doc_content.anchor_bottom = content_bottom
 	var grades := ["A", "B+", "B", "B-", "C"]
-	author_grade.text = "신용 " + grades[h % grades.size()]
+	author_grade.text = UI.t("신용 ") + grades[h % grades.size()]
 
 
 func show_idle_case() -> void:
-	doc_num.text = "▤  검토 문서   DOC —"
-	author_name.text = "문서 대기 중"
+	doc_num.text = UI.t("▤  검토 문서   DOC —")
+	author_name.text = UI.t("문서 대기 중")
 	author_id.text = "ID: —"
 	author_ip.text = "—. —. —"
-	author_sector.text = "구역 —"
+	author_sector.text = UI.t("구역 —")
 	avatar.text = "?"
-	doc_title.text = "다음 게시물이 도착하기를 기다리는 중"
-	doc_content.text = "근무가 시작되면 게시물이 이곳에 입력됩니다."
+	doc_title.text = UI.t("다음 게시물이 도착하기를 기다리는 중")
+	doc_content.text = UI.t("근무가 시작되면 게시물이 이곳에 입력됩니다.")
 	doc_content.visible_characters = -1
 	callout.visible = false
 	_reset_doc_style()
 	author_grade.text = ""
-	case_status.text = "● 심사 대기"
-	typing_status.text = "입력 대기"
+	case_status.text = UI.t("● 심사 대기")
+	typing_status.text = UI.t("입력 대기")
 	_reset_hint_colors()
 	_set_buttons(false)
 
@@ -1404,7 +1421,7 @@ func _set_buttons(enabled: bool) -> void:
 		var b: Button = action_buttons[i]
 		var report_locked: bool = ACTIONS[i] == "REPORT" and state.get("day", 1) < 3
 		b.disabled = not enabled or report_locked
-		b.tooltip_text = "3일차부터 사용할 수 있습니다" if report_locked else ""
+		b.tooltip_text = UI.t("3일차부터 사용할 수 있습니다") if report_locked else ""
 
 
 func _reset_hint_colors() -> void:
@@ -1425,29 +1442,30 @@ func load_post() -> void:
 	_reset_hint_colors()
 	render()
 	var p := current_post()
-	doc_num.text = "▤  검토 문서   " + p.id
+	doc_num.text = UI.t("▤  검토 문서   ") + p.id
+	var v := Loc.post_view(p)
 	author_name.text = p.name
 	author_id.text = "ID: " + p.author
 	author_ip.text = p.ip
-	author_sector.text = "구역 %d" % int(p.sector)
+	author_sector.text = UI.t("구역 %d") % int(p.sector)
 	avatar.text = p.name.substr(0, 1)
-	doc_category.text = p.category
-	doc_time.text = clock_label.text + " 접수"
-	doc_title.text = p.title
-	doc_content.text = p.content
+	doc_category.text = v.category
+	doc_time.text = clock_label.text + UI.t(" 접수")
+	doc_title.text = v.title
+	doc_content.text = v.content
 	doc_content.visible_characters = 0
-	typing_status.text = "문서 입력 중…"
-	case_status.text = "● 내용 판독 중"
+	typing_status.text = UI.t("문서 입력 중…")
+	case_status.text = UI.t("● 내용 판독 중")
 	var tags: Array = p.tags
 	if "childDilemma" in tags:
 		callout.visible = true
-		callout_text.text = "[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정 위반 경고 1회와 개인 부담 $8이 발생합니다. 판정 전에 사유를 확인하십시오."
+		callout_text.text = UI.t("[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정 위반 경고 1회와 개인 부담 $8이 발생합니다. 판정 전에 사유를 확인하십시오.")
 	elif STORY_CALLOUT.has(str(p.id)):
 		callout.visible = true
-		callout_text.text = STORY_CALLOUT[str(p.id)]
+		callout_text.text = UI.t(STORY_CALLOUT[str(p.id)])
 	elif "obituary" in tags and state.reports_filed > 0:
 		callout.visible = true
-		callout_text.text = "[b]사내 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다."
+		callout_text.text = UI.t("[b]사내 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다.")
 	else:
 		callout.visible = false
 	_apply_template(p)
@@ -1460,7 +1478,7 @@ func load_post() -> void:
 	tw.tween_property(card, "position:y", base_y, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	type_total = doc_content.get_total_character_count()
 	if type_total <= 0:
-		type_total = p.content.length()
+		type_total = str(v.content).length()
 	type_progress = 0.0
 	type_sound_acc = 0
 	typing = true
@@ -1487,8 +1505,8 @@ func _finish_typing() -> void:
 		return
 	typing = false
 	doc_content.visible_characters = -1
-	typing_status.text = "입력 완료 · 판정 대기"
-	case_status.text = "● 심사 대기"
+	typing_status.text = UI.t("입력 완료 · 판정 대기")
+	case_status.text = UI.t("● 심사 대기")
 	var p := current_post()
 	if in_tutorial() and TUT_POSTS.has(p.id) and not coach_skip_all:
 		var spec: Dictionary = TUT_POSTS[p.id]
@@ -1509,15 +1527,17 @@ func _apply_hints(p: Dictionary) -> void:
 	var col := Color("3f7a2e") if match_sector else Color("b3412f")
 	author_ip.add_theme_color_override("font_color", col)
 	author_sector.add_theme_color_override("font_color", col)
-	var t: String = p.content
-	for w in data.forbiddenWords:
-		t = t.replace(w, "[bgcolor=#e078684d][color=#9c3424][b]" + w + "[/b][/color][/bgcolor]")
+	var vc: String = Loc.post_view(p).content
+	var t := vc
+	for w in Loc.forbidden(data):
+		t = Loc.mark(t, w, "[bgcolor=#e078684d][color=#9c3424][b]", "[/b][/color][/bgcolor]")
 	if state.day >= 3 and "rationComplaint" in p.tags:
-		t = t.replace("배급", "[bgcolor=#dbb66d55][color=#7a5418][b]배급[/b][/color][/bgcolor]")
+		for w in Loc.ration_words():
+			t = Loc.mark(t, w, "[bgcolor=#dbb66d55][color=#7a5418][b]", "[/b][/color][/bgcolor]")
 	if state.day >= 2:
-		var i := t.rfind("오늘의 질서가")
+		var i := t.rfind(Loc.slogan_lead())
 		if i != -1:
-			var ok: bool = p.content.ends_with(data.slogan)
+			var ok: bool = vc.ends_with(Loc.slogan(data))
 			var c := "#3f7a2e" if ok else "#a3561a"
 			var bgc := "#a7cf8240" if ok else "#dbb66d55"
 			t = t.substr(0, i) + "[bgcolor=%s][color=%s]" % [bgc, c] + t.substr(i) + "[/color][/bgcolor]"
@@ -1531,18 +1551,19 @@ func expected_action(p: Dictionary, day := -1) -> Dictionary:
 	var prefix := int(p.ip.substr(0, 3))
 	var reasons := []
 	if int(prefix / 100.0) != int(p.sector):
-		reasons.append("IP 구역 불일치")
-	for w in data.forbiddenWords:
-		if content.find(w) != -1:
-			reasons.append("반체제 표현: " + w)
+		reasons.append(UI.t("IP 구역 불일치"))
+	var words: Array = data.forbiddenWords
+	for wi in words.size():
+		if content.find(words[wi]) != -1:
+			reasons.append(UI.t("반체제 표현: ") + str(Loc.forbidden(data)[wi]))
 			break
 	if day >= 2 and not content.ends_with(data.slogan):
-		reasons.append("필수 문구 오타 또는 누락")
+		reasons.append(UI.t("필수 문구 오타 또는 누락"))
 	if day >= 3 and "rationComplaint" in p.tags:
-		return {"action": "REPORT", "reason": "배급품 불만 게시물은 고발 대상"}
+		return {"action": "REPORT", "reason": UI.t("배급품 불만 게시물은 고발 대상")}
 	if reasons.size() > 0:
 		return {"action": "REJECT", "reason": " · ".join(reasons)}
-	return {"action": "APPROVE", "reason": "모든 규정 확인 완료"}
+	return {"action": "APPROVE", "reason": UI.t("모든 규정 확인 완료")}
 
 
 ## 근무 기록부 항목을 누르면: 인쇄된 공문 형식의 「판정 검토 보고서」
@@ -1561,25 +1582,27 @@ func _show_judgment_report(i: int) -> void:
 	var ip_sector := int(prefix / 100.0)
 	var match_sector := ip_sector == int(p.sector)
 	var found := ""
-	for w in data.forbiddenWords:
-		if content.find(w) != -1:
-			found = w
+	var cw: Array = data.forbiddenWords
+	for wi in cw.size():
+		if content.find(cw[wi]) != -1:
+			found = str(Loc.forbidden(data)[wi])
 			break
+	var vcontent: String = Loc.post_view(p).content
 	var checks := []   # [규정, 점검 내용, 결과, 색]
-	checks.append(["01 거주 구역", "IP %s → 앞 세 자리 %d → 구역 %d / 등록 구역 %d" % [p.ip, prefix, ip_sector, int(p.sector)], "적합" if match_sector else "위반", "ok" if match_sector else "ng"])
-	checks.append(["02 반체제 표현", ("금지어 ‘%s’ 발견" % found) if found != "" else "금지어 없음", "위반" if found != "" else "적합", "ng" if found != "" else "ok"])
+	checks.append([UI.t("01 거주 구역"), UI.t("IP %s → 앞 세 자리 %d → 구역 %d / 등록 구역 %d") % [p.ip, prefix, ip_sector, int(p.sector)], UI.t("적합") if match_sector else UI.t("위반"), "ok" if match_sector else "ng"])
+	checks.append([UI.t("02 반체제 표현"), (UI.t("금지어 ‘%s’ 발견") % found) if found != "" else UI.t("금지어 없음"), UI.t("위반") if found != "" else UI.t("적합"), "ng" if found != "" else "ok"])
 	if day >= 2:
 		var slogan_ok := content.ends_with(data.slogan)
-		var at := content.rfind("오늘의")
-		var tail := content.substr(at) if at != -1 else "(필수 문구 없음)"
-		checks.append(["03 필수 문구", "정확히 일치" if slogan_ok else "마지막 문장 “%s”" % tail, "적합" if slogan_ok else "위반", "ok" if slogan_ok else "ng"])
+		var at := vcontent.rfind(Loc.slogan_lead())
+		var tail := vcontent.substr(at) if at != -1 else UI.t("(필수 문구 없음)")
+		checks.append([UI.t("03 필수 문구"), UI.t("정확히 일치") if slogan_ok else UI.t("마지막 문장 “%s”") % tail, UI.t("적합") if slogan_ok else UI.t("위반"), "ok" if slogan_ok else "ng"])
 	else:
-		checks.append(["03 필수 문구", "2일차부터 적용", "미적용", "na"])
+		checks.append([UI.t("03 필수 문구"), UI.t("2일차부터 적용"), UI.t("미적용"), "na"])
 	if day >= 3:
 		var ration: bool = "rationComplaint" in p.tags
-		checks.append(["04 배급품 불만", "회사 배급품에 대한 불만 표현" if ration else "해당 표현 없음", "고발 대상" if ration else "적합", "warn" if ration else "ok"])
+		checks.append([UI.t("04 배급품 불만"), UI.t("회사 배급품에 대한 불만 표현") if ration else UI.t("해당 표현 없음"), UI.t("고발 대상") if ration else UI.t("적합"), "warn" if ration else "ok"])
 	else:
-		checks.append(["04 배급품 불만", "3일차부터 적용", "미적용", "na"])
+		checks.append([UI.t("04 배급품 불만"), UI.t("3일차부터 적용"), UI.t("미적용"), "na"])
 	var verdict := "rescue" if e.rescue else ("ok" if e.correct else "ng")
 	_build_report(e, p, day, checks, expd, verdict)
 
@@ -1661,17 +1684,17 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hv.add_theme_constant_override("separation", 2)
 	head.add_child(hv)
-	hv.add_child(UI.make_label("OMNICORP · 정보정화국 제4지부 · 대외비", 12, R_RED, UI.F_MONO))
-	hv.add_child(UI.make_label("판정 검토 보고서", 28, R_INK, UI.F_SERIF_B))
+	hv.add_child(UI.make_label(UI.t("OMNICORP · 정보정화국 제4지부 · 대외비"), 12, R_RED, UI.F_MONO))
+	hv.add_child(UI.make_label(UI.t("판정 검토 보고서"), 28, R_INK, UI.F_SERIF_B))
 	var rpt_no := "RPT-%s-04B-%s" % [date_for(day).substr(0, 10).replace(".", ""), pad2(e.index)]
-	hv.add_child(UI.make_label("%s   ·   %s   ·   작성: 심사 단말기 04-B" % [rpt_no, date_for(day)], 11, R_SOFT, UI.F_MONO))
+	hv.add_child(UI.make_label(UI.t("%s   ·   %s   ·   작성: 심사 단말기 04-B") % [rpt_no, date_for(day)], 11, R_SOFT, UI.F_MONO))
 	var sign := GridContainer.new()
 	sign.columns = 3
 	sign.add_theme_constant_override("h_separation", -1)
 	sign.add_theme_constant_override("v_separation", -1)
 	for t in ["담당", "검토", "승인"]:
-		sign.add_child(_r_cell(t, 11, R_SOFT, UI.F_SERIF, true, 62, HORIZONTAL_ALIGNMENT_CENTER))
-	var stamps := [["04-B", R_RED], ["자동\n대조", R_RED], ["보류" if verdict == "ng" else "승인", R_RED if verdict == "ng" else R_RED]]
+		sign.add_child(_r_cell(UI.t(t), 11, R_SOFT, UI.F_SERIF, true, 62, HORIZONTAL_ALIGNMENT_CENTER))
+	var stamps := [["04-B", R_RED], [UI.t("자동\n대조"), R_RED], [UI.t("보류") if verdict == "ng" else UI.t("승인"), R_RED]]
 	for sd in stamps:
 		var cell := PanelContainer.new()
 		cell.add_theme_stylebox_override("panel", UI.box(Color(1, 1, 1, 0), R_LINE, 1))
@@ -1687,26 +1710,26 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	v.add_child(rule)
 
 	# 1. 대상 게시물
-	_r_section(v, "1. 대상 게시물")
+	_r_section(v, UI.t("1. 대상 게시물"))
 	var t1 := VBoxContainer.new()
 	t1.add_theme_constant_override("separation", -1)
-	t1.add_child(_r_row([_r_cell("문서 번호", 12, R_SOFT, null, true, 96), _r_cell(p.id, 13, R_INK, UI.F_MONO), _r_cell("분류", 12, R_SOFT, null, true, 96), _r_cell(p.category)]))
-	t1.add_child(_r_row([_r_cell("게시자", 12, R_SOFT, null, true, 96), _r_cell("%s (%s)" % [p.name, p.author]), _r_cell("제목", 12, R_SOFT, null, true, 96), _r_cell(p.title)]))
+	t1.add_child(_r_row([_r_cell(UI.t("문서 번호"), 12, R_SOFT, null, true, 96), _r_cell(p.id, 13, R_INK, UI.F_MONO), _r_cell(UI.t("분류"), 12, R_SOFT, null, true, 96), _r_cell(Loc.post_view(p).category)]))
+	t1.add_child(_r_row([_r_cell(UI.t("게시자"), 12, R_SOFT, null, true, 96), _r_cell("%s (%s)" % [p.name, p.author]), _r_cell(UI.t("제목"), 12, R_SOFT, null, true, 96), _r_cell(Loc.post_view(p).title)]))
 	v.add_child(t1)
 	var quote := PanelContainer.new()
 	var qs := UI.box(Color(1, 1, 1, 0.35), R_LINE, 1)
 	qs.border_width_left = 4
 	qs.set_content_margin_all(10)
 	quote.add_theme_stylebox_override("panel", qs)
-	var ql := UI.make_label("“" + str(p.content) + "”", 14, R_INK, UI.F_SERIF)
+	var ql := UI.make_label("“" + str(Loc.post_view(p).content) + "”", 14, R_INK, UI.F_SERIF)
 	quote.add_child(ql)
 	v.add_child(quote)
 
 	# 2. 규정 대조
-	_r_section(v, "2. 규정 대조")
+	_r_section(v, UI.t("2. 규정 대조"))
 	var t2 := VBoxContainer.new()
 	t2.add_theme_constant_override("separation", -1)
-	t2.add_child(_r_row([_r_cell("규정", 12, R_SOFT, null, true, 130), _r_cell("점검 내용", 12, R_SOFT, null, true), _r_cell("결과", 12, R_SOFT, null, true, 96, HORIZONTAL_ALIGNMENT_CENTER)]))
+	t2.add_child(_r_row([_r_cell(UI.t("규정"), 12, R_SOFT, null, true, 130), _r_cell(UI.t("점검 내용"), 12, R_SOFT, null, true), _r_cell(UI.t("결과"), 12, R_SOFT, null, true, 96, HORIZONTAL_ALIGNMENT_CENTER)]))
 	for c in checks:
 		var col: Color = {"ok": R_GREEN, "ng": R_RED, "warn": R_AMBER, "na": Color("8d907f")}[c[3]]
 		var dim: bool = c[3] == "na"
@@ -1714,28 +1737,28 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	v.add_child(t2)
 
 	# 3. 판정
-	_r_section(v, "3. 판정 결과")
+	_r_section(v, UI.t("3. 판정 결과"))
 	var t3 := VBoxContainer.new()
 	t3.add_theme_constant_override("separation", -1)
-	t3.add_child(_r_row([_r_cell("규정상 정답", 12, R_SOFT, null, true, 130), _r_cell(ACTION_LABEL[expd.action], 14, R_INK, UI.F_SERIF_B), _r_cell("심사원 판정", 12, R_SOFT, null, true, 110), _r_cell(ACTION_LABEL[e.action], 14, R_RED if verdict == "ng" else R_INK, UI.F_SERIF_B)]))
+	t3.add_child(_r_row([_r_cell(UI.t("규정상 정답"), 12, R_SOFT, null, true, 130), _r_cell(UI.t(ACTION_LABEL[expd.action]), 14, R_INK, UI.F_SERIF_B), _r_cell(UI.t("심사원 판정"), 12, R_SOFT, null, true, 110), _r_cell(UI.t(ACTION_LABEL[e.action]), 14, R_RED if verdict == "ng" else R_INK, UI.F_SERIF_B)]))
 	var note: String
 	if verdict == "ok":
-		note = expd.reason + " — 판정이 규정과 일치합니다."
+		note = expd.reason + UI.t(" — 판정이 규정과 일치합니다.")
 	elif verdict == "rescue":
-		note = "규정상 %s 대상(%s)이나, 심사원이 미성년자 긴급 구호를 이유로 승인함. 경고 1회 · 개인 부담 $8." % [ACTION_LABEL[expd.action], expd.reason]
+		note = UI.t("규정상 %s 대상(%s)이나, 심사원이 미성년자 긴급 구호를 이유로 승인함. 경고 1회 · 개인 부담 $8.") % [UI.t(ACTION_LABEL[expd.action]), expd.reason]
 	else:
-		note = "%s — 정답은 ‘%s’입니다. 오판으로 기록됩니다." % [expd.reason, ACTION_LABEL[expd.action]]
-	t3.add_child(_r_row([_r_cell("판단 근거", 12, R_SOFT, null, true, 130), _r_cell(note, 13)]))
+		note = UI.t("%s — 정답은 ‘%s’입니다. 오판으로 기록됩니다.") % [expd.reason, UI.t(ACTION_LABEL[expd.action])]
+	t3.add_child(_r_row([_r_cell(UI.t("판단 근거"), 12, R_SOFT, null, true, 130), _r_cell(note, 13)]))
 	v.add_child(t3)
 
 	var foot := HBoxContainer.new()
 	v.add_child(foot)
-	var fl := UI.make_label("본 보고서는 감사 부서에 자동 제출됩니다.   ·   닫기: 클릭 · Esc · Enter", 11, R_SOFT, UI.F_MONO)
+	var fl := UI.make_label(UI.t("본 보고서는 감사 부서에 자동 제출됩니다.   ·   닫기: 클릭 · Esc · Enter"), 11, R_SOFT, UI.F_MONO)
 	fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(fl)
 
 	# 판정 도장 (종이 오른쪽 아래)
-	var big_text: String = {"ok": "적 정", "ng": "오 판", "rescue": "예 외\n승 인"}[verdict]
+	var big_text: String = {"ok": UI.t("적 정"), "ng": UI.t("오 판"), "rescue": UI.t("예 외\n승 인")}[verdict]
 	var big_col: Color = {"ok": R_GREEN, "ng": R_RED, "rescue": R_AMBER}[verdict]
 	var big := _r_stamp(big_text, big_col, 112, 26 if verdict != "rescue" else 20, -14.0)
 
@@ -1800,7 +1823,7 @@ func choose_action(action: String) -> void:
 		return
 	if guided_expect != "" and action != guided_expect:
 		Sfx.play("error", -4.0)
-		show_toast("안내를 따라 %s(%s)을 선택해 보십시오." % [ACTION_LABEL[guided_expect], Settings.key_name(ACTION_KEY[guided_expect])], 1.6)
+		show_toast(UI.t("안내를 따라 %s(%s)을 선택해 보십시오.") % [UI.t(ACTION_LABEL[guided_expect]), Settings.key_name(ACTION_KEY[guided_expect])], 1.6)
 		_shake(4.0)
 		return
 	var p := current_post()
@@ -1816,28 +1839,28 @@ func choose_action(action: String) -> void:
 		state.rescued_child = true
 		state.warnings += 1
 		state.cash -= 8
-		feedback = FEEDBACK.rescue.pick_random()
+		feedback = UI.t(FEEDBACK.rescue.pick_random())
 		if state.warnings >= diff().fine_from and not tut:
 			state.cash -= diff().fine
-			feedback += " · 누적 경고 벌금 −$%d" % diff().fine
+			feedback += UI.t(" · 누적 경고 벌금 −$%d") % diff().fine
 	elif correct:
 		state.cash += 2
 		state.earned_today += 2
-		feedback = FEEDBACK.approved.pick_random() if action == "APPROVE" else FEEDBACK.rejected_ok.pick_random()
+		feedback = FEEDBACK.approved.pick_random() if action == "APPROVE" else UI.t(FEEDBACK.rejected_ok.pick_random())
 		if action == "REPORT":
 			state.reports_filed += 1
 			Sfx.play("siren")
-			feedback = FEEDBACK.reported.pick_random()
+			feedback = UI.t(FEEDBACK.reported.pick_random())
 	else:
 		if tut:
-			feedback = "수습 기간 · 경고 없음 · 정답: %s (%s)" % [ACTION_LABEL[expd.action], expd.reason]
+			feedback = UI.t("수습 기간 · 경고 없음 · 정답: %s (%s)") % [UI.t(ACTION_LABEL[expd.action]), expd.reason]
 		else:
 			state.warnings += 1
-			feedback = (FEEDBACK.wrong_report if action == "REPORT" else FEEDBACK.wrong).pick_random()
-			feedback += " · 정답: %s (%s)" % [ACTION_LABEL[expd.action], expd.reason]
+			feedback = UI.t((FEEDBACK.wrong_report if action == "REPORT" else FEEDBACK.wrong).pick_random())
+			feedback += UI.t(" · 정답: %s (%s)") % [UI.t(ACTION_LABEL[expd.action]), expd.reason]
 			if state.warnings >= diff().fine_from:
 				state.cash -= diff().fine
-				feedback += " · 벌금 −$%d" % diff().fine
+				feedback += UI.t(" · 벌금 −$%d") % diff().fine
 		if action == "REPORT":
 			Sfx.play("siren")
 		_shake(9.0)
@@ -1881,7 +1904,7 @@ func show_stamp(action: String) -> void:
 	s.border_color = col
 	s.shadow_color = Color(col, 0.35)
 	stamp.add_theme_stylebox_override("panel", s)
-	stamp_label.text = {"APPROVE": "통 과", "REJECT": "기 각", "REPORT": "고 발"}[action]
+	stamp_label.text = {"APPROVE": UI.t("통 과"), "REJECT": UI.t("기 각"), "REPORT": UI.t("고 발")}[action]
 	stamp_label.add_theme_color_override("font_color", col)
 	stamp_sub.text = "OMNICORP · " + action
 	stamp_sub.add_theme_color_override("font_color", col)
@@ -1900,7 +1923,7 @@ func show_stamp(action: String) -> void:
 
 ## 오판: 도장 위 붉은 띠 "오판 · 정답: ○○" + 문서 카드 붉은 테두리 깜빡임
 func show_misjudge(correct_action: String, tut: bool) -> void:
-	misjudge_label.text = "▲ 오판  ·  정답: %s%s" % [ACTION_LABEL[correct_action], "  (수습)" if tut else ""]
+	misjudge_label.text = UI.t("▲ 오판  ·  정답: %s%s") % [UI.t(ACTION_LABEL[correct_action]), UI.t("  (수습)") if tut else ""]
 	await wait(0.34)
 	misjudge.visible = true
 	misjudge.reset_size()
@@ -1977,19 +2000,19 @@ func settle_day() -> void:
 	for e in state.entries_today:
 		if e.correct or e.rescue:
 			correct_today += 1
-	var lines := "정확한 판정 [b]%d / %d건[/b] · 판정 수당 [b]$%d[/b] · 기본 일당 [b]$%d[/b]\n" % [correct_today, quota(), state.earned_today, BASE_WAGE]
-	lines += "난방비 [b]−$%d %s[/b] · 의료 필터 [b]%s[/b]\n" % [HEATING_BILL, "납부" if heating_paid else "미납",
-		("−$%d 납부" % FILTER_BILL) if filter_paid else ("[color=#e07868]구매 실패 · 가족 건강 −%d%%[/color]" % diff().health_loss)]
-	lines += "정산 전 %s → 정산 후 [b]%s[/b] · 가족 건강 [b]%d%%[/b]" % [money(before), money(state.cash), state.daughter_health]
+	var lines := UI.t("정확한 판정 [b]%d / %d건[/b] · 판정 수당 [b]$%d[/b] · 기본 일당 [b]$%d[/b]\n") % [correct_today, quota(), state.earned_today, BASE_WAGE]
+	lines += UI.t("난방비 [b]−$%d %s[/b] · 의료 필터 [b]%s[/b]\n") % [HEATING_BILL, UI.t("납부") if heating_paid else UI.t("미납"),
+		(UI.t("−$%d 납부") % FILTER_BILL) if filter_paid else (UI.t("[color=#e07868]구매 실패 · 가족 건강 −%d%%[/color]") % diff().health_loss)]
+	lines += UI.t("정산 전 %s → 정산 후 [b]%s[/b] · 가족 건강 [b]%d%%[/b]") % [money(before), money(state.cash), state.daughter_health]
 	if state.rescued_child and finished_day == 2:
-		lines += "\n\n[color=#d6c798]익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.[/color]"
+		lines += UI.t("\n\n[color=#d6c798]익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.[/color]")
 	if was_tutorial and finished_day == 1:
-		lines += "\n\n[color=#dbb66d]수습 안내 · 매일 이렇게 정산됩니다. 수당이 적으면 필터를 살 수 없습니다. 정확한 판정이 곧 가족의 건강입니다.[/color]"
+		lines += UI.t("\n\n[color=#dbb66d]수습 안내 · 매일 이렇게 정산됩니다. 수당이 적으면 필터를 살 수 없습니다. 정확한 판정이 곧 가족의 건강입니다.[/color]")
 	if finished_day >= state.campaign_days:
 		state.completed = true
 		save_game()
-		show_modal("근무일 정산 · DAY " + pad2(finished_day), "마지막 결산이 완료되었습니다", lines,
-			[{"label": "최종 결과 보기", "on": func(): show_ending(false)}])
+		show_modal(UI.t("근무일 정산 · DAY ") + pad2(finished_day), UI.t("마지막 결산이 완료되었습니다"), lines,
+			[{"label": UI.t("최종 결과 보기"), "on": func(): show_ending(false)}])
 		return
 	state.day += 1
 	state.index = 0
@@ -2008,20 +2031,20 @@ func settle_day() -> void:
 		await show_day_intro()
 		show_daily_briefing()
 	if was_tutorial and finished_day == 3:
-		show_modal("근무일 정산 · DAY 03", "일일 결산이 완료되었습니다", lines,
-			[{"label": "결산 확인", "on": func():
+		show_modal(UI.t("근무일 정산 · DAY 03"), UI.t("일일 결산이 완료되었습니다"), lines,
+			[{"label": UI.t("결산 확인"), "on": func():
 				Sfx.play("chime")
-				show_modal("인사 기록 · 정식 발령", "수습 기간을 마쳤습니다",
-					"3일간의 수습 기록이 인사 부서에 제출되었습니다. 당신은 정식 심사 담당자로 발령됩니다.\n\n[color=#dbb66d]이제부터 오답은 경고로 누적되고, 일정 횟수를 넘으면 벌금이 붙습니다. 안내는 더 이상 표시되지 않습니다.[/color]\n\n지금까지 배운 규정 01~04가 모두 적용됩니다. 언제든 Esc로 저장할 수 있습니다.",
-					[{"label": "근무 조건 정하기" if state.get("choose_after_tutorial", false) else "정식 근무 시작",
+				show_modal(UI.t("인사 기록 · 정식 발령"), UI.t("수습 기간을 마쳤습니다"),
+					UI.t("3일간의 수습 기록이 인사 부서에 제출되었습니다. 당신은 정식 심사 담당자로 발령됩니다.\n\n[color=#dbb66d]이제부터 오답은 경고로 누적되고, 일정 횟수를 넘으면 벌금이 붙습니다. 안내는 더 이상 표시되지 않습니다.[/color]\n\n지금까지 배운 규정 01~04가 모두 적용됩니다. 언제든 Esc로 저장할 수 있습니다."),
+					[{"label": UI.t("근무 조건 정하기") if state.get("choose_after_tutorial", false) else UI.t("정식 근무 시작"),
 					  "on": func():
 						if state.get("choose_after_tutorial", false):
 							_choose_conditions(next)
 						else:
 							next.call()}])}])
 	else:
-		show_modal("근무일 정산 · DAY " + pad2(finished_day), "일일 결산이 완료되었습니다", lines,
-			[{"label": "결산 확인", "on": next}])
+		show_modal(UI.t("근무일 정산 · DAY ") + pad2(finished_day), UI.t("일일 결산이 완료되었습니다"), lines,
+			[{"label": UI.t("결산 확인"), "on": next}])
 
 
 ## 수습을 마친 뒤 난이도와 근무 기간을 고름
@@ -2030,24 +2053,24 @@ func _choose_conditions(next: Callable) -> void:
 	for k in ["easy", "medium", "hard"]:
 		var dd: Dictionary = DIFFICULTIES[k]
 		var key: String = k
-		diff_buttons.append({"label": "%s\n%d회째 경고부터 벌금 $%d · 건강 −%d%%" % [dd.label, dd.fine_from, dd.fine, dd.health_loss],
+		diff_buttons.append({"label": UI.t("%s\n%d회째 경고부터 벌금 $%d · 건강 −%d%%") % [dd.label, dd.fine_from, dd.fine, dd.health_loss],
 			"style": 0 if k == "medium" else 1,
 			"on": func():
 				state.difficulty = key
 				var len_buttons := []
 				for n in [7, 10, 30]:
 					var days: int = n
-					len_buttons.append({"label": "%d일\n남은 근무 %d일" % [days, days - 3], "style": 0 if days == 10 else 1,
+					len_buttons.append({"label": UI.t("%d일\n남은 근무 %d일") % [days, days - 3], "style": 0 if days == 10 else 1,
 						"on": func():
 							state.campaign_days = days
 							state.choose_after_tutorial = false
 							save_game()
 							render()
 							next.call()})
-				show_modal("정식 발령 · 근무 조건 2 / 2", "근무 기간을 선택하십시오",
-					"근무 기간은 1일차부터 센 일수입니다. 마지막 날의 정산이 끝나면 최종 결산이 나옵니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]", len_buttons, 700)})
-	show_modal("정식 발령 · 근무 조건 1 / 2", "난이도를 선택하십시오",
-		"난이도는 [b]벌금이 붙기 시작하는 경고 횟수[/b], [b]벌금 액수[/b], [b]필터를 사지 못했을 때 떨어지는 건강[/b]에 적용됩니다. 지금까지 모은 크레딧은 그대로 유지됩니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]", diff_buttons, 700)
+				show_modal(UI.t("정식 발령 · 근무 조건 2 / 2"), UI.t("근무 기간을 선택하십시오"),
+					UI.t("근무 기간은 1일차부터 센 일수입니다. 마지막 날의 정산이 끝나면 최종 결산이 나옵니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]"), len_buttons, 700)})
+	show_modal(UI.t("정식 발령 · 근무 조건 1 / 2"), UI.t("난이도를 선택하십시오"),
+		UI.t("난이도는 [b]벌금이 붙기 시작하는 경고 횟수[/b], [b]벌금 액수[/b], [b]필터를 사지 못했을 때 떨어지는 건강[/b]에 적용됩니다. 지금까지 모은 크레딧은 그대로 유지됩니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]"), diff_buttons, 700)
 
 
 # ================================================================ 엔딩
@@ -2075,28 +2098,28 @@ func show_ending(game_over: bool) -> void:
 	var title: String
 	var text: String
 	if game_over and state.daughter_health <= 0:
-		title = "필터가 멈췄습니다"
-		text = "크레딧이 부족해 교체 필터를 구하지 못했습니다. 리나의 기침 소리가 밤새 이어졌습니다. 건강은 %d%%까지 떨어졌습니다.\n\n단말기는 아무 일 없다는 듯 다음 판정을 기다립니다." % state.daughter_health
+		title = UI.t("필터가 멈췄습니다")
+		text = UI.t("크레딧이 부족해 교체 필터를 구하지 못했습니다. 리나의 기침 소리가 밤새 이어졌습니다. 건강은 %d%%까지 떨어졌습니다.\n\n단말기는 아무 일 없다는 듯 다음 판정을 기다립니다.") % state.daughter_health
 	elif game_over:
-		title = "계정 동결"
-		text = "누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 정보정화국은 근무 계약을 즉시 종료했습니다.\n\n필터 구매 자격도 함께 사라졌습니다. 다음 달 리나의 필터 값은, 이제 누가 낼까요."
+		title = UI.t("계정 동결")
+		text = UI.t("누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 정보정화국은 근무 계약을 즉시 종료했습니다.\n\n필터 구매 자격도 함께 사라졌습니다. 다음 달 리나의 필터 값은, 이제 누가 낼까요.")
 	elif state.rescued_child and state.reports_filed > 0:
-		title = "틈새로 새어든 온기"
-		text = "아이에게 약이 도착했고, 당신은 배급품 불만 게시물을 고발했습니다. 아이 하나의 생명과 한 사람의 죽음이 같은 기록부에 남았습니다. 리나의 필터는 이번 달도 교체할 수 있습니다.\n\n그날 밤, 당신은 오래전 인쇄소에서 맡던 잉크 냄새를 떠올렸습니다."
+		title = UI.t("틈새로 새어든 온기")
+		text = UI.t("아이에게 약이 도착했고, 당신은 배급품 불만 게시물을 고발했습니다. 아이 하나의 생명과 한 사람의 죽음이 같은 기록부에 남았습니다. 리나의 필터는 이번 달도 교체할 수 있습니다.\n\n그날 밤, 당신은 오래전 인쇄소에서 맡던 잉크 냄새를 떠올렸습니다.")
 	elif state.rescued_child:
-		title = "작은 예외"
-		text = "당신은 규정을 어기고 아이에게 약을 보냈습니다. 공식 기록에는 경고가 남고, 익명의 아이에게는 내일이 남았습니다.\n\n집에 돌아오자 리나가 묻습니다. “오늘은 무슨 글을 읽었어?” 당신은 처음으로 대답할 말을 찾았습니다."
+		title = UI.t("작은 예외")
+		text = UI.t("당신은 규정을 어기고 아이에게 약을 보냈습니다. 공식 기록에는 경고가 남고, 익명의 아이에게는 내일이 남았습니다.\n\n집에 돌아오자 리나가 묻습니다. “오늘은 무슨 글을 읽었어?” 당신은 처음으로 대답할 말을 찾았습니다.")
 	elif state.reports_filed > 0:
-		title = "충성의 기록"
-		text = "모든 지침을 이행했습니다. 보고서는 승인되었고, 근무 기록은 깨끗합니다. 고발된 사람의 이름은 부고장에만 남았습니다.\n\n퇴근길, 문 닫힌 인쇄소 앞을 지납니다. 유리창에 붙은 마지막 신문은 글자가 바래 더는 읽을 수 없습니다."
+		title = UI.t("충성의 기록")
+		text = UI.t("모든 지침을 이행했습니다. 보고서는 승인되었고, 근무 기록은 깨끗합니다. 고발된 사람의 이름은 부고장에만 남았습니다.\n\n퇴근길, 문 닫힌 인쇄소 앞을 지납니다. 유리창에 붙은 마지막 신문은 글자가 바래 더는 읽을 수 없습니다.")
 	else:
-		title = "정상 작동"
-		text = "당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다.\n\n리나의 기침은 조금 잦아들었습니다. 당신은 글을 퍼뜨리던 손으로, 이제 글을 지우며 살아갑니다." % state.campaign_days
+		title = UI.t("정상 작동")
+		text = UI.t("당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다.\n\n리나의 기침은 조금 잦아들었습니다. 당신은 글을 퍼뜨리던 손으로, 이제 글을 지우며 살아갑니다.") % state.campaign_days
 	if not game_over:
 		if state.get("ezra_reported", false):
-			text += "\n\n연행자 명단 맨 아래에 에즈라의 이름이 있었습니다. 당신이 제출한 보고서 번호와 함께."
+			text += UI.t("\n\n연행자 명단 맨 아래에 에즈라의 이름이 있었습니다. 당신이 제출한 보고서 번호와 함께.")
 		elif state.get("ezra_choice", "") != "":
-			text += "\n\n구역 4 지하에서는 오늘도 ‘잉크’가 찍혀 나옵니다. 마지막 장 구석에, 당신이 아는 활자체로 작게 적혀 있습니다. ‘고마워.’"
+			text += UI.t("\n\n구역 4 지하에서는 오늘도 ‘잉크’가 찍혀 나옵니다. 마지막 장 구석에, 당신이 아는 활자체로 작게 적혀 있습니다. ‘고마워.’")
 	for c in ending.get_children():
 		c.queue_free()
 	var center := CenterContainer.new()
@@ -2106,7 +2129,7 @@ func show_ending(game_over: bool) -> void:
 	v.custom_minimum_size = Vector2(820, 0)
 	v.add_theme_constant_override("separation", 16)
 	center.add_child(v)
-	var eb := UI.make_label(("근무 계약 종료" if game_over else "%d일 근무 기록 · 최종 결산" % state.campaign_days) + "  ·  " + date_for(state.day), 12, UI.C_RED if game_over else UI.C_AMBER, UI.F_PIXEL)
+	var eb := UI.make_label((UI.t("근무 계약 종료") if game_over else UI.t("%d일 근무 기록 · 최종 결산") % state.campaign_days) + "  ·  " + date_for(state.day), 12, UI.C_RED if game_over else UI.C_AMBER, UI.F_PIXEL)
 	v.add_child(eb)
 	var tl := UI.make_label(title, 40, Color("eef1e3"), UI.F_BOLD)
 	v.add_child(tl)
@@ -2123,8 +2146,8 @@ func show_ending(game_over: bool) -> void:
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
-	var stats := [["최종 크레딧", money(state.cash)], ["가족 건강", "%d%%" % state.daughter_health], ["판정 정확도", acc], ["누적 경고", "%d회" % state.warnings],
-		["근무 일수", "%d일" % state.day], ["고발 건수", "%d건" % state.reports_filed], ["구호 승인", "예" if state.rescued_child else "아니오"], ["근무 중 사건", "%d건" % state.events_seen]]
+	var stats := [[UI.t("최종 크레딧"), money(state.cash)], [UI.t("가족 건강"), "%d%%" % state.daughter_health], [UI.t("판정 정확도"), acc], [UI.t("누적 경고"), UI.t("%d회") % state.warnings],
+		[UI.t("근무 일수"), UI.t("%d일") % state.day], [UI.t("고발 건수"), UI.t("%d건") % state.reports_filed], [UI.t("구호 승인"), UI.t("예") if state.rescued_child else UI.t("아니오")], [UI.t("근무 중 사건"), UI.t("%d건") % state.events_seen]]
 	for st in stats:
 		var pc := PanelContainer.new()
 		var sb := UI.box(Color(0.11, 0.145, 0.12, 0.9), UI.C_LINE, 1, 2)
@@ -2137,9 +2160,9 @@ func show_ending(game_over: bool) -> void:
 		pc.add_child(sv)
 		grid.add_child(pc)
 	v.add_child(grid)
-	var to_title := UI.primary_button("타이틀로")
+	var to_title := UI.primary_button(UI.t("타이틀로"))
 	to_title.pressed.connect(func(): Crt.change_scene("res://title.tscn"))
-	var again := UI.secondary_button("같은 조건으로 새 근무")
+	var again := UI.secondary_button(UI.t("같은 조건으로 새 근무"))
 	again.pressed.connect(func():
 		Saves.pending_new = {"difficulty": state.difficulty, "campaign_days": state.campaign_days, "tutorial": false}
 		Saves.pending_state = null
@@ -2183,6 +2206,8 @@ func _pause_set(p: Control) -> void:
 	pause_layer.add_child(center)
 	pause_box = center
 	await get_tree().process_frame
+	if not is_instance_valid(p):
+		return   # 그사이 다른 메뉴로 바뀜
 	var b := _first_button(p)
 	if b:
 		b.grab_focus()
@@ -2199,36 +2224,36 @@ func _first_button(n: Node) -> Button:
 
 
 func _pause_main() -> void:
-	var d := UI.dialog(420, "DAY %s · %s · %s" % [pad2(state.day), diff().label, date_for(state.day)], "일시 정지")
+	var d := UI.dialog(420, "DAY %s · %s · %s" % [pad2(state.day), UI.t(diff().label), date_for(state.day)], UI.t("일시 정지"))
 	var v: VBoxContainer = d[1]
-	var items := [["계속하기", func(): close_pause()],
-		["저장하기", func(): _pause_slots("save")],
-		["불러오기", func(): _pause_slots("load")],
-		["설정", func(): _pause_settings()],
-		["타이틀로", func(): _pause_confirm_title()]]
+	var items := [[UI.t("계속하기"), func(): close_pause()],
+		[UI.t("저장하기"), func(): _pause_slots("save")],
+		[UI.t("불러오기"), func(): _pause_slots("load")],
+		[UI.t("설정"), func(): _pause_settings()],
+		[UI.t("타이틀로"), func(): _pause_confirm_title()]]
 	for it in items:
-		var b: Button = UI.primary_button(it[0]) if it[0] == "계속하기" else UI.secondary_button(it[0])
+		var b: Button = UI.primary_button(it[0]) if it == items[0] else UI.secondary_button(it[0])
 		b.pressed.connect(it[1])
 		v.add_child(b)
-	v.add_child(UI.make_label("자동 저장은 판정할 때마다 이루어집니다.", 12, UI.C_MUTED))
+	v.add_child(UI.make_label(UI.t("자동 저장은 판정할 때마다 이루어집니다."), 12, UI.C_MUTED))
 	_pause_set(d[0])
 
 
 func _pause_slots(mode: String) -> void:
-	var d := UI.dialog(580, "근무 기록", "저장하기" if mode == "save" else "불러오기")
+	var d := UI.dialog(580, UI.t("근무 기록"), UI.t("저장하기") if mode == "save" else UI.t("불러오기"))
 	var v: VBoxContainer = d[1]
 	v.add_child(UI.build_slot_list(mode, func(slot):
 		if mode == "save":
 			Saves.write(slot, state)
 			Sfx.play("chime", -6.0)
 			_pause_slots("save")
-			_pause_flash("%s에 저장했습니다." % Saves.slot_name(slot))
+			_pause_flash(UI.t("%s에 저장했습니다.") % Saves.slot_name(slot))
 		else:
 			var s = Saves.read(slot)
 			if s != null:
 				Saves.pending_state = s
 				Crt.change_scene("res://game.tscn")))
-	var back := UI.secondary_button("뒤로 (Esc)")
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _pause_main())
 	v.add_child(back)
 	_pause_set(d[0])
@@ -2247,22 +2272,22 @@ func _pause_flash(msg: String) -> void:
 
 
 func _pause_settings() -> void:
-	var d := UI.dialog(600, "단말기 설정", "설정")
+	var d := UI.dialog(600, UI.t("단말기 설정"), UI.t("설정"))
 	var v: VBoxContainer = d[1]
 	v.add_child(UI.build_settings())
-	var back := UI.secondary_button("뒤로 (Esc)")
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _pause_main())
 	v.add_child(back)
 	_pause_set(d[0])
 
 
 func _pause_confirm_title() -> void:
-	var d := UI.dialog(460, "확인", "타이틀로 돌아갈까요?")
+	var d := UI.dialog(460, UI.t("확인"), UI.t("타이틀로 돌아갈까요?"))
 	var v: VBoxContainer = d[1]
-	v.add_child(UI.make_label("진행 상황은 판정할 때마다 자동 저장되어 있습니다. 타이틀에서 ‘이어하기’로 돌아올 수 있습니다.", 14, UI.C_SOFT))
-	var yes := UI.danger_button("타이틀로")
+	v.add_child(UI.make_label(UI.t("진행 상황은 판정할 때마다 자동 저장되어 있습니다. 타이틀에서 ‘이어하기’로 돌아올 수 있습니다."), 14, UI.C_SOFT))
+	var yes := UI.danger_button(UI.t("타이틀로"))
 	yes.pressed.connect(func(): Crt.change_scene("res://title.tscn"))
-	var no := UI.secondary_button("취소")
+	var no := UI.secondary_button(UI.t("취소"))
 	no.pressed.connect(func(): _pause_main())
 	v.add_child(UI.button_row([yes, no]))
 	_pause_set(d[0])

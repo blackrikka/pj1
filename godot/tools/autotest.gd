@@ -43,6 +43,45 @@ class Driver extends Node:
 		return false
 
 	func _run() -> void:
+		if OS.get_environment("LANG_SWITCH") != "":
+			await wait(1.0)
+			Settings.language = "ko"
+			Loc.set_language("ko", false)
+			Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": false}
+			get_tree().change_scene_to_file("res://game.tscn")
+			await wait(1.5)
+			var g = scene()
+			while not g.modal.visible:
+				if g.prologue.visible:
+					g.pro_skip = true
+					g.prologue_advance.emit()
+				await wait(0.3)
+			g.modal_buttons[0].emit_signal("pressed")
+			await wait(1.0)
+			while g.typing:
+				g._finish_typing()
+				await wait(0.1)
+			g.choose_action(g.expected_action(g.current_post()).action)
+			await wait(2.5)
+			print("before: day=", g.state.day, " index=", g.state.index, " day_name=", g.day_name_label.text)
+			g.open_pause()
+			g._pause_settings()
+			await wait(0.5)
+			var opt: OptionButton = null
+			for o in get_tree().root.find_children("*", "OptionButton", true, false):
+				if o.get_item_text(0) == "한국어":
+					opt = o
+			opt.select(1)
+			opt.item_selected.emit(1)
+			await wait(2.5)
+			var g2 = scene()
+			print("after: same_node=", g2 == g, " day=", g2.state.day, " index=", g2.state.index, " day_name=", g2.day_name_label.text, " paused=", get_tree().paused, " pause_visible=", g2.pause_layer.visible, " lang=", Loc.lang)
+			await shot("switch_after")
+			get_tree().quit()
+			return
+		if OS.get_environment("LANG_TEST") != "":
+			await _lang_gallery(OS.get_environment("LANG_TEST"))
+			return
 		if OS.get_environment("PRO_TEST") != "":
 			await wait(1.0)
 			Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": true}
@@ -213,6 +252,90 @@ class Driver extends Node:
 		get_tree().quit()
 
 
+	## 언어별 화면 견본
+	func _lang_gallery(code: String) -> void:
+		Crt.auto_freq = 0
+		Settings.language = code
+		Loc.set_language(code)
+		await wait(2.0)
+		var t = scene()
+		t.boot_skip = true
+		await wait(2.0)
+		await shot("%s_01_title" % code)
+		t._open_new_game()
+		await wait(0.6)
+		await shot("%s_02_newgame" % code)
+		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": true}
+		get_tree().change_scene_to_file("res://game.tscn")
+		await wait(1.2)
+		var g = scene()
+		while g.pro_page.text == "" or g.pro_text.visible_ratio < 1.0:
+			await wait(0.1)
+		g._prologue_next()
+		await wait(0.3)
+		while g.pro_text.visible_ratio < 1.0:
+			await wait(0.1)
+		await shot("%s_03_prologue" % code)
+		g.pro_skip = true
+		g.prologue_advance.emit()
+		var guard := 0
+		while not g.modal.visible:
+			await wait(0.5)
+			guard += 1
+			if guard % 4 == 0:
+				print("wait briefing: pro=", g.prologue.visible, " intro=", g.intro.visible, " started=", g.state.started, " day=", g.state.day)
+		await wait(0.5)
+		await shot("%s_04_briefing" % code)
+		g.modal_buttons[0].emit_signal("pressed")
+		var n := 0
+		while g.coach_wait != "action":
+			await wait(0.4)
+			if g.coach_wait == "next":
+				n += 1
+				if n in [3, 5]:
+					await shot("%s_05_coach_%d" % [code, n])
+				g.coach_advance.emit()
+			elif g.typing:
+				g._finish_typing()
+		await wait(0.4)
+		await shot("%s_06_guided" % code)
+		g.choose_action("APPROVE")
+		await wait(2.5)
+		g.coach_hide()
+		g.coach_skip_all = true
+		g.state.tutorial = false
+		for pk in [[1, 2], [1, 3], [2, 3], [1, 8]]:
+			g._clear_modal()
+			g.state.day = pk[0]
+			g.state.index = pk[1]
+			g.load_post()
+			await wait(0.3)
+			g.doc_content.visible_characters = -1
+			g._finish_typing()
+			await wait(0.5)
+			await shot("%s_07_doc_%s" % [code, g.current_post().id])
+		g._show_judgment_report(0)
+		await wait(1.6)
+		await shot("%s_08_report" % code)
+		g.close_report()
+		g.state.index = 5
+		g.show_interlude()
+		await wait(0.6)
+		await shot("%s_09_event" % code)
+		g._clear_modal()
+		g.open_pause()
+		g._pause_settings()
+		await wait(0.6)
+		await shot("%s_10_settings" % code)
+		g.close_pause()
+		g.state.rescued_child = true
+		g.state.reports_filed = 1
+		g.state.ezra_reported = true
+		g.show_ending(false)
+		await wait(3.2)
+		await shot("%s_11_ending" % code)
+		get_tree().quit()
+
 	## 문서 양식 견본: 종류별 게시물을 띄워 저장
 	func _doc_gallery() -> void:
 		await wait(1.0)
@@ -324,6 +447,13 @@ class Driver extends Node:
 
 
 func _ready() -> void:
+	if OS.get_environment("DEBUG_LOC") != "":
+		print("lang=", Loc.lang, " settings=", Settings.language, " locale=", TranslationServer.get_locale(), " fallback=", ProjectSettings.get_setting("internationalization/locale/fallback"))
+		print("t(새 게임)=", UI.t("새 게임"), " tr=", tr("새 게임"))
+		for f in [UI.KO_BODY, UI.JP_SANS, UI.F_PIXEL, UI.KO_HAND]:
+			print(f.resource_path, " -> ", f.fallbacks.map(func(x): return x.resource_path))
+		get_tree().quit()
+		return
 	var d := Driver.new()
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:

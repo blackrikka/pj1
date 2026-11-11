@@ -7,6 +7,8 @@ var volume := 80
 var screen_fx := 2         # 화면 효과: 0 끔 · 1 약함(효과 약하게 + 지직임 가끔) · 2 강함(효과 강하게 + 지직임 자주)
 var text_speed := 1        # 0 느림 · 1 보통 · 2 빠름 · 3 즉시
 var fullscreen := false
+var language := "ko"
+var reopen_settings := false   # 언어를 바꾼 뒤 화면을 다시 그리고 설정 창을 다시 엶
 var booted := false        # 이번 실행에서 부팅 연출을 보았는지
 var capturing := false     # 설정 화면에서 새 키를 기다리는 중
 
@@ -32,6 +34,9 @@ func _ready() -> void:
 		screen_fx = clampi(int(cf.get_value("video", "screen_fx", cf.get_value("video", "crt_level", screen_fx))), 0, 2)
 		fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
 		text_speed = int(cf.get_value("game", "text_speed", text_speed))
+		language = str(cf.get_value("game", "language", _system_language()))
+	else:
+		language = _system_language()
 		for a in DEFAULT_KEYS:
 			keys[a] = int(cf.get_value("keys", a, DEFAULT_KEYS[a]))
 	apply()
@@ -54,6 +59,7 @@ func save_settings() -> void:
 	cf.set_value("video", "screen_fx", screen_fx)
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("game", "text_speed", text_speed)
+	cf.set_value("game", "language", language)
 	for a in keys:
 		cf.set_value("keys", a, keys[a])
 	cf.save(PATH)
@@ -104,3 +110,14 @@ func reset_keys() -> void:
 ## 이벤트가 해당 동작의 키인지
 func is_key(event: InputEventKey, action: String) -> bool:
 	return event.keycode == key(action) or (event.physical_keycode != 0 and event.physical_keycode == key(action) and event.keycode == 0)
+
+
+
+## 처음 실행할 때: 운영체제 언어가 일본어 · 영어면 그 언어로
+static func _system_language() -> String:
+	var l := OS.get_locale_language()
+	if l == "ja":
+		return "ja"
+	if l == "ko":
+		return "ko"
+	return "en"

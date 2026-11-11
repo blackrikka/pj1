@@ -51,6 +51,14 @@ func _ready() -> void:
 	theme = UI.theme()
 	_build()
 	_refresh_menu()
+	# 언어를 바꾸면 화면을 새 언어로 다시 그림 (설정 창은 다시 열림)
+	Loc.language_changed.connect(func(): get_tree().reload_current_scene())
+	if Settings.reopen_settings:
+		Settings.reopen_settings = false
+		boot_layer.visible = false
+		_reveal()
+		_open_settings()
+		return
 	if Settings.booted:
 		boot_layer.visible = false
 		_reveal()
@@ -85,7 +93,7 @@ func _build() -> void:
 	add_child(root)
 
 	# 상단 바
-	UI.label(root, "◇  OMNICORP · 정보정화국 제4지부", 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(root, UI.t("◇  OMNICORP · 정보정화국 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(root, "●  TERMINAL 04-B  ONLINE", 12, UI.C_GREEN, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	UI.hline(root, 0.06, 0.09, 0.94)
 
@@ -97,9 +105,9 @@ func _build() -> void:
 	logo.add_theme_constant_override("shadow_offset_x", 0)
 	logo.add_theme_constant_override("shadow_offset_y", 0)
 	logo.add_theme_constant_override("shadow_outline_size", 14)
-	var sub := UI.label(root, "옴니코프 검열국 심사 터미널", 22, UI.C_INK, 0.06, 0.33, 0.6, 0.39, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	var sub := UI.label(root, UI.t("옴니코프 검열국 심사 터미널"), 22, UI.C_INK, 0.06, 0.33, 0.6, 0.39, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	sub.name = "Sub"
-	var slogan := UI.label(root, "“오늘의 질서가 내일의 번영입니다.”", 14, UI.C_MUTED, 0.06, 0.39, 0.6, 0.44)
+	var slogan := UI.label(root, UI.t("“오늘의 질서가 내일의 번영입니다.”"), 14, UI.C_MUTED, 0.06, 0.39, 0.6, 0.44)
 	slogan.name = "Slogan"
 
 	# 메뉴
@@ -107,7 +115,7 @@ func _build() -> void:
 	menu_box.add_theme_constant_override("separation", 4)
 	UI.place(menu_box, root, 0.06, 0.5, 0.34, 0.92)
 	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
-		var b := _menu_button(item[1])
+		var b := _menu_button(UI.t(item[1]))
 		var key: String = item[0]
 		b.pressed.connect(func(): _on_menu(key))
 		menu_box.add_child(b)
@@ -194,7 +202,7 @@ func _menu_button(text: String) -> Button:
 
 
 func _refresh_menu() -> void:
-	footer_hint.text = "↑↓ 선택 · Enter 확인 · Esc 뒤로 · %s 전체 화면" % Settings.key_name("fullscreen")
+	footer_hint.text = UI.t("↑↓ 선택 · Enter 확인 · Esc 뒤로 · %s 전체 화면") % Settings.key_name("fullscreen")
 	menu_buttons["continue"].disabled = Saves.latest_continuable() == ""
 	var has_any := false
 	for s in Saves.SLOTS:
@@ -207,13 +215,13 @@ func _update_info() -> void:
 	var f := get_viewport().gui_get_focus_owner()
 	if f == menu_buttons["continue"]:
 		var slot := Saves.latest_continuable()
-		info_label.text = ("최근 기록 · " + Saves.slot_name(slot) + "\n" + Saves.describe(Saves.meta(slot))) if slot != "" else ""
+		info_label.text = (UI.t("최근 기록 · ") + Saves.slot_name(slot) + "\n" + Saves.describe(Saves.meta(slot))) if slot != "" else ""
 	elif f == menu_buttons["new"]:
-		info_label.text = "새 근무를 등록합니다.\n처음이라면 수습 기간(튜토리얼)을 권장합니다."
+		info_label.text = UI.t("새 근무를 등록합니다.\n처음이라면 수습 기간(튜토리얼)을 권장합니다.")
 	elif f == menu_buttons["load"]:
-		info_label.text = "자동 저장 또는 수동 슬롯에서 불러옵니다."
+		info_label.text = UI.t("자동 저장 또는 수동 슬롯에서 불러옵니다.")
 	elif f == menu_buttons["settings"]:
-		info_label.text = "볼륨 · 화면 효과 · 텍스트 속도 · 화면 모드"
+		info_label.text = UI.t("볼륨 · 화면 효과 · 텍스트 속도 · 화면 모드")
 	else:
 		info_label.text = ""
 
@@ -227,7 +235,7 @@ func _boot_sequence() -> void:
 	for line in BOOT_LINES:
 		if boot_skip:
 			break
-		var s: String = line[0]
+		var s: String = UI.t(line[0])
 		var shown := 0.0
 		var last_snd := 0
 		while shown < s.length() and not boot_skip:
@@ -279,7 +287,7 @@ func _process(delta: float) -> void:
 		_log_acc = 0.0
 		_push_log()
 		counter += randi_range(0, 3)
-		counter_label.text = "검토 대기 문서  %s건\n오늘 처리된 판정  %s건" % [_comma(counter), _comma(counter * 3 + 1741)]
+		counter_label.text = UI.t("검토 대기 문서  %s건\n오늘 처리된 판정  %s건") % [_comma(counter), _comma(counter * 3 + 1741)]
 	_logo_acc += delta
 	if _logo_acc > 3.0 and randf() < 0.01:
 		_logo_acc = 0.0
@@ -289,7 +297,7 @@ func _process(delta: float) -> void:
 
 
 func _push_log() -> void:
-	var tmpl: String = LOG_LINES[randi() % LOG_LINES.size()]
+	var tmpl: String = UI.t(LOG_LINES[randi() % LOG_LINES.size()])
 	var line := tmpl % randi_range(1, 99999) if tmpl.count("%") == 1 else tmpl
 	log_text += line + "\n"
 	var lines := log_text.split("\n")
@@ -395,23 +403,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 새 게임: 먼저 수습 기간(튜토리얼) 진행 여부를 묻습니다.
 func _open_new_game() -> void:
-	var d := UI.dialog(620, "새 근무 등록", "수습 기간을 진행하시겠습니까?")
+	var d := UI.dialog(620, UI.t("새 근무 등록"), UI.t("수습 기간을 진행하시겠습니까?"))
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(560, 0)
-	r.text = "처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘어나고, 화면 안내를 따라 실습 게시물을 판정합니다. 오답을 내도 경고와 벌금이 쌓이지 않습니다.\n\n수습 기간에서만 볼 수 있는 이야기가 있습니다. 난이도와 근무 기간은 수습을 마친 뒤 정합니다."
+	r.text = UI.t("처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘어나고, 화면 안내를 따라 실습 게시물을 판정합니다. 오답을 내도 경고와 벌금이 쌓이지 않습니다.\n\n수습 기간에서만 볼 수 있는 이야기가 있습니다. 난이도와 근무 기간은 수습을 마친 뒤 정합니다.")
 	v.add_child(r)
 	if not Saves.meta("auto").is_empty():
-		v.add_child(UI.make_label("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다.", 12, UI.C_AMBER))
-	var yes := UI.primary_button("예, 수습 기간부터 (권장)")
+		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 12, UI.C_AMBER))
+	var yes := UI.primary_button(UI.t("예, 수습 기간부터 (권장)"))
 	yes.pressed.connect(func():
 		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": true, "choose_after_tutorial": true}
 		Saves.pending_state = null
 		Crt.change_scene("res://game.tscn"))
-	var no := UI.secondary_button("아니요, 바로 근무 (DAY 04부터)")
+	var no := UI.secondary_button(UI.t("아니요, 바로 근무 (DAY 04부터)"))
 	no.pressed.connect(func(): _open_conditions())
 	v.add_child(UI.button_row([yes, no]))
-	var back := UI.secondary_button("뒤로 (Esc)")
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)
 	_show_panel(d[0])
@@ -419,20 +427,20 @@ func _open_new_game() -> void:
 
 ## 수습 기간을 건너뛸 때: 근무 조건 선택 후 DAY 04부터
 func _open_conditions() -> void:
-	var d := UI.dialog(720, "새 근무 등록 · DAY 04부터", "근무 조건을 선택하십시오")
+	var d := UI.dialog(720, UI.t("새 근무 등록 · DAY 04부터"), UI.t("근무 조건을 선택하십시오"))
 	var v: VBoxContainer = d[1]
 
-	v.add_child(UI.make_label("난이도", 13, UI.C_SOFT, UI.F_PIXEL))
+	v.add_child(UI.make_label(UI.t("난이도"), 13, UI.C_SOFT, UI.F_PIXEL))
 	var dg := ButtonGroup.new()
 	var drow := HBoxContainer.new()
 	drow.add_theme_constant_override("separation", 10)
 	var diffs := [
-		["easy", "쉬움", "초기 자금 $65\n5회째 경고부터 벌금 $3\n필터 미구매 시 건강 −25%"],
-		["medium", "중간", "초기 자금 $42\n3회째 경고부터 벌금 $5\n필터 미구매 시 건강 −35%"],
-		["hard", "어려움", "초기 자금 $32\n2회째 경고부터 벌금 $8\n필터 미구매 시 건강 −45%"],
+		["easy", UI.t("쉬움"), UI.t("초기 자금 $65\n5회째 경고부터 벌금 $3\n필터 미구매 시 건강 −25%")],
+		["medium", UI.t("중간"), UI.t("초기 자금 $42\n3회째 경고부터 벌금 $5\n필터 미구매 시 건강 −35%")],
+		["hard", UI.t("어려움"), UI.t("초기 자금 $32\n2회째 경고부터 벌금 $8\n필터 미구매 시 건강 −45%")],
 	]
 	for it in diffs:
-		var b := UI.choice_button(it[1], it[2], dg)
+		var b := UI.choice_button(UI.t(it[1]), UI.t(it[2]), dg)
 		b.custom_minimum_size = Vector2(0, 92)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.button_pressed = it[0] == ng_diff
@@ -441,12 +449,12 @@ func _open_conditions() -> void:
 		drow.add_child(b)
 	v.add_child(drow)
 
-	v.add_child(UI.make_label("근무 기간", 13, UI.C_SOFT, UI.F_PIXEL))
+	v.add_child(UI.make_label(UI.t("근무 기간"), 13, UI.C_SOFT, UI.F_PIXEL))
 	var lg := ButtonGroup.new()
 	var lrow := HBoxContainer.new()
 	lrow.add_theme_constant_override("separation", 10)
 	for it in [[7, "7일", "짧은 근무"], [10, "10일", "기본 · 권장"], [30, "30일", "최종 감사까지"]]:
-		var b := UI.choice_button(it[1], it[2], lg)
+		var b := UI.choice_button(UI.t(it[1]), UI.t(it[2]), lg)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.button_pressed = it[0] == ng_len
 		var n: int = it[0]
@@ -455,48 +463,48 @@ func _open_conditions() -> void:
 	v.add_child(lrow)
 
 	if not Saves.meta("auto").is_empty():
-		v.add_child(UI.make_label("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다.", 12, UI.C_AMBER))
-	var start := UI.primary_button("근무 시작")
+		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 12, UI.C_AMBER))
+	var start := UI.primary_button(UI.t("근무 시작"))
 	start.pressed.connect(func():
 		Saves.pending_new = {"difficulty": ng_diff, "campaign_days": ng_len, "tutorial": false}
 		Saves.pending_state = null
 		Crt.change_scene("res://game.tscn"))
-	var back := UI.secondary_button("뒤로")
+	var back := UI.secondary_button(UI.t("뒤로"))
 	back.pressed.connect(func(): _open_new_game())
 	v.add_child(UI.button_row([start, back]))
 	_show_panel(d[0])
 
 
 func _open_load() -> void:
-	var d := UI.dialog(620, "근무 기록 열람", "불러오기")
+	var d := UI.dialog(620, UI.t("근무 기록 열람"), UI.t("불러오기"))
 	var v: VBoxContainer = d[1]
 	v.add_child(UI.build_slot_list("load", func(slot): _start_from_slot(slot)))
-	var back := UI.secondary_button("뒤로 (Esc)")
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)
 	_show_panel(d[0])
 
 
 func _open_settings() -> void:
-	var d := UI.dialog(620, "단말기 설정", "설정")
+	var d := UI.dialog(620, UI.t("단말기 설정"), UI.t("설정"))
 	var v: VBoxContainer = d[1]
 	v.add_child(UI.build_settings())
-	var back := UI.secondary_button("뒤로 (Esc)")
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)
 	_show_panel(d[0])
 
 
 func _open_about() -> void:
-	var d := UI.dialog(620, "기록 보관소", "정보")
+	var d := UI.dialog(620, UI.t("기록 보관소"), UI.t("정보"))
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(14, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(560, 0)
-	r.text = "[b]THE MODERATOR[/b] — 옴니코프 검열국 심사 터미널\n\n" + \
-		"당신은 2089년 옴니코프 정보정화국의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다.\n\n" + \
-		"매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다. 규정과 양심 사이에서 무엇을 남길지는 당신의 몫입니다."
+	r.text = UI.t("[b]THE MODERATOR[/b] — 옴니코프 검열국 심사 터미널\n\n") + \
+		UI.t("당신은 2089년 옴니코프 정보정화국의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다.\n\n") + \
+		UI.t("매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다. 규정과 양심 사이에서 무엇을 남길지는 당신의 몫입니다.")
 	v.add_child(r)
-	var back := UI.secondary_button("뒤로 (Esc)")
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)
 	_show_panel(d[0])

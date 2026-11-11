@@ -2,15 +2,38 @@ class_name UI
 extends RefCounted
 ## 공용 UI 키트: 글꼴 · 색상 · 테마 · 레이아웃 헬퍼와 설정/저장 슬롯 패널 빌더.
 
-const F_BODY := preload("res://fonts/Pretendard-Regular.otf")
-const F_MED := preload("res://fonts/Pretendard-Medium.otf")
-const F_BOLD := preload("res://fonts/Pretendard-Bold.otf")
+# 본문 · 명조 · 손글씨는 언어에 따라 바꿔 끼움 (일본어: 한자까지 있는 일본어 글꼴)
+const KO_BODY := preload("res://fonts/Pretendard-Regular.otf")
+const KO_MED := preload("res://fonts/Pretendard-Medium.otf")
+const KO_BOLD := preload("res://fonts/Pretendard-Bold.otf")
+const KO_HAND := preload("res://fonts/NanumPenScript.ttf")
+const KO_SERIF := preload("res://fonts/NanumMyeongjo.ttf")
+const KO_SERIF_B := preload("res://fonts/NanumMyeongjoBold.ttf")
+const JP_SANS := preload("res://fonts/NotoSansJP.ttf")
+const JP_SANS_B := preload("res://fonts/NotoSansJP-Bold.ttf")
+const JP_SERIF := preload("res://fonts/NotoSerifJP.ttf")
+const JP_HAND := preload("res://fonts/Yomogi.ttf")
+static var F_BODY: Font = KO_BODY
+static var F_MED: Font = KO_MED
+static var F_BOLD: Font = KO_BOLD
 const F_PIXEL := preload("res://fonts/Galmuri11.ttf")
 const F_PIXEL_B := preload("res://fonts/Galmuri11-Bold.ttf")
 const F_MONO := preload("res://fonts/GalmuriMono11.ttf")
-const F_HAND := preload("res://fonts/NanumPenScript.ttf")
-const F_SERIF := preload("res://fonts/NanumMyeongjo.ttf")
-const F_SERIF_B := preload("res://fonts/NanumMyeongjoBold.ttf")
+static var F_HAND: Font = KO_HAND
+static var F_SERIF: Font = KO_SERIF
+static var F_SERIF_B: Font = KO_SERIF_B
+
+
+## 언어에 맞는 글꼴로 교체 (다음에 만드는 화면부터 적용)
+static func use_language_fonts(code: String) -> void:
+	var ja := code == "ja"
+	F_BODY = JP_SANS if ja else KO_BODY
+	F_MED = JP_SANS if ja else KO_MED
+	F_BOLD = JP_SANS_B if ja else KO_BOLD
+	F_HAND = JP_HAND if ja else KO_HAND
+	F_SERIF = JP_SERIF if ja else KO_SERIF
+	F_SERIF_B = JP_SERIF if ja else KO_SERIF_B
+	_theme = null
 
 const C_BG := Color("0d1310")
 const C_BG2 := Color("131b16")
@@ -32,13 +55,25 @@ const C_PAPER_SOFT := Color("4a5247")
 static var _theme: Theme
 
 
+## 화면 문구 번역 (한국어 원문이 키)
+static func t(s: String) -> String:
+	return String(TranslationServer.translate(s))
+
+
 static func theme() -> Theme:
 	if _theme:
 		return _theme
-	# 손글씨 · 명조 · 픽셀 글꼴에 없는 기호(· → 등)는 본문 글꼴로 대체
-	for f in [F_HAND, F_SERIF, F_SERIF_B, F_PIXEL, F_PIXEL_B, F_MONO]:
+	# 글꼴에 없는 글자 · 기호는 다른 글꼴로 대체 (한 방향으로만: 순환하면 Godot 가 거부함)
+	#   손글씨 · 명조 → 본문 → 일본어 고딕 → 픽셀(Galmuri: 한 · 일 · 영 모두 있음)
+	var jp: Font = JP_SANS
+	if jp.fallbacks.is_empty():
+		jp.fallbacks = [F_PIXEL]
+	for f in [JP_SANS_B, JP_SERIF, JP_HAND, KO_BODY, KO_MED, KO_BOLD]:
 		if f.fallbacks.is_empty():
-			f.fallbacks = [F_BODY]
+			f.fallbacks = [JP_SANS]
+	for f in [KO_HAND, KO_SERIF, KO_SERIF_B]:
+		if f.fallbacks.is_empty():
+			f.fallbacks = [KO_BODY]
 	var t := Theme.new()
 	t.default_font = F_BODY
 	t.default_font_size = 14
@@ -278,7 +313,7 @@ static func dialog(width: float, eyebrow: String, title: String) -> Array:
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 0)
 	pc.add_child(outer)
-	outer.add_child(strip("●  OMNICORP · 정보정화국", "TERMINAL 04-B"))
+	outer.add_child(strip(UI.t("●  OMNICORP · 정보정화국"), "TERMINAL 04-B"))
 	var m := MarginContainer.new()
 	m.add_theme_constant_override("margin_left", 30)
 	m.add_theme_constant_override("margin_right", 30)
@@ -365,7 +400,7 @@ static func build_settings() -> VBoxContainer:
 	var group := ButtonGroup.new()
 	for t in [["일반", general], ["단축키", keymap]]:
 		var b := Button.new()
-		b.text = t[0]
+		b.text = UI.t(t[0])
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = t[1] == general
@@ -391,6 +426,20 @@ static func build_settings() -> VBoxContainer:
 static func _build_general() -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
+	var lang_names := []
+	var cur := 0
+	for i in Loc.LANGS.size():
+		lang_names.append(Loc.LANGS[i][1])
+		if Loc.LANGS[i][0] == Loc.lang:
+			cur = i
+	var lang_title := UI.t("언어")
+	if lang_title != "Language":
+		lang_title += " · Language"   # 다른 언어 사용자도 찾을 수 있게
+	v.add_child(_setting_row(lang_title, _option(lang_names, cur, func(i):
+		Settings.language = Loc.LANGS[i][0]
+		Settings.save_settings()
+		Settings.reopen_settings = true
+		Loc.set_language(Settings.language))))
 	var vol_box := HBoxContainer.new()
 	vol_box.add_theme_constant_override("separation", 12)
 	var slider := HSlider.new()
@@ -412,11 +461,11 @@ static func _build_general() -> VBoxContainer:
 		Sfx.play("hover", -6.0))
 	vol_box.add_child(slider)
 	vol_box.add_child(vol_label)
-	v.add_child(_setting_row("마스터 볼륨", vol_box))
+	v.add_child(_setting_row(UI.t("마스터 볼륨"), vol_box))
 	var fx_desc := make_label("", 12, C_MUTED)
-	var fx_texts := ["브라운관 질감과 지직임을 모두 끕니다.", "옅은 주사선과 곡면 · 가끔 지직거림", "진한 주사선 · 곡면 · RGB 번짐 · 자주 지직거림"]
+	var fx_texts := [UI.t("브라운관 질감과 지직임을 모두 끕니다."), UI.t("옅은 주사선과 곡면 · 가끔 지직거림"), UI.t("진한 주사선 · 곡면 · RGB 번짐 · 자주 지직거림")]
 	fx_desc.text = fx_texts[Settings.screen_fx]
-	v.add_child(_setting_row("화면 효과", _option(["끔", "약함", "강함"], Settings.screen_fx, func(i):
+	v.add_child(_setting_row(UI.t("화면 효과"), _option([UI.t("끔"), UI.t("약함"), UI.t("강함")], Settings.screen_fx, func(i):
 		Settings.screen_fx = i
 		fx_desc.text = fx_texts[i]
 		Settings.apply()
@@ -427,7 +476,7 @@ static func _build_general() -> VBoxContainer:
 
 	# 텍스트 속도: 고르면 아래 견본 문장이 그 속도로 타이핑됨
 	var preview := rich(15, C_PAPER_SOFT)
-	preview.text = "제 딸은 열 살입니다. 오늘의 질서가 내일의 번영입니다."
+	preview.text = UI.t("제 딸은 열 살입니다. 오늘의 질서가 내일의 번영입니다.")
 	var pv_box := PanelContainer.new()
 	var pvs := box(C_PAPER, Color(0.71, 0.76, 0.66, 0.5), 1, 2)
 	pvs.content_margin_left = 14
@@ -436,15 +485,15 @@ static func _build_general() -> VBoxContainer:
 	pvs.content_margin_bottom = 8
 	pv_box.add_theme_stylebox_override("panel", pvs)
 	pv_box.add_child(preview)
-	var speed_names := ["느림", "보통", "빠름", "즉시"]
+	var speed_names := [UI.t("느림"), UI.t("보통"), UI.t("빠름"), UI.t("즉시")]
 	var opt := _option(_speed_items(speed_names), Settings.text_speed, func(i):
 		Settings.text_speed = i
 		Settings.save_settings()
 		_run_preview(preview))
-	v.add_child(_setting_row("텍스트 속도", opt))
+	v.add_child(_setting_row(UI.t("텍스트 속도"), opt))
 	v.add_child(_indent(pv_box))
 	preview.ready.connect(func(): _run_preview(preview))
-	v.add_child(_setting_row("화면 모드", _option(["창 모드", "전체 화면"], 1 if Settings.fullscreen else 0, func(i):
+	v.add_child(_setting_row(UI.t("화면 모드"), _option([UI.t("창 모드"), UI.t("전체 화면")], 1 if Settings.fullscreen else 0, func(i):
 		Settings.fullscreen = i == 1
 		Settings.apply()
 		Settings.save_settings())))
@@ -475,7 +524,7 @@ static func build_keymap() -> VBoxContainer:
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 6)
 	v.add_child(grid)
-	var note := make_label("칸을 누른 뒤 새 키를 누르십시오. Esc는 취소입니다. Esc · 1~3 · Enter는 고정 키입니다.", 12, C_MUTED)
+	var note := make_label(UI.t("칸을 누른 뒤 새 키를 누르십시오. Esc는 취소입니다. Esc · 1~3 · Enter는 고정 키입니다."), 12, C_MUTED)
 	var key_buttons := {}
 	var pending := {"action": "", "code": 0}
 	var refresh := func():
@@ -494,9 +543,9 @@ static func build_keymap() -> VBoxContainer:
 	confirm.add_child(cv)
 	var ctext := rich(14, C_INK)
 	cv.add_child(ctext)
-	var ok_b := primary_button("확인  (Enter)")
+	var ok_b := primary_button(UI.t("확인  (Enter)"))
 	ok_b.custom_minimum_size = Vector2(0, 38)
-	var no_b := secondary_button("취소  (Esc)")
+	var no_b := secondary_button(UI.t("취소  (Esc)"))
 	no_b.custom_minimum_size = Vector2(0, 38)
 	cv.add_child(button_row([ok_b, no_b]))
 
@@ -515,29 +564,29 @@ static func build_keymap() -> VBoxContainer:
 		var action: String = pending.action
 		if action == "__reset__":
 			Settings.reset_keys()
-			close_confirm.call("기본값으로 되돌렸습니다.")
+			close_confirm.call(UI.t("기본값으로 되돌렸습니다."))
 			return
 		var other := ""
 		for it in Settings.KEY_ACTIONS:
 			if it[0] != action and Settings.key(it[0]) == int(pending.code):
 				other = it[0]
 		Settings.set_key(action, int(pending.code))
-		var msg := "적용했습니다: %s → %s" % [_action_title(action), Settings.key_name(action)]
+		var msg := UI.t("적용했습니다: %s → %s") % [_action_title(action), Settings.key_name(action)]
 		if other != "":
 			msg += "   ·   %s → %s" % [_action_title(other), Settings.key_name(other)]
 		close_confirm.call(msg))
-	no_b.pressed.connect(func(): close_confirm.call("변경을 취소했습니다."))
+	no_b.pressed.connect(func(): close_confirm.call(UI.t("변경을 취소했습니다.")))
 	for cb in [ok_b, no_b]:
 		cb.gui_input.connect(func(e):
 			var ke := e as InputEventKey
 			if ke and ke.pressed and not ke.echo and ke.keycode == KEY_ESCAPE:
 				cb.accept_event()
 				Sfx.play("blip", -8.0)
-				close_confirm.call("변경을 취소했습니다."))
+				close_confirm.call(UI.t("변경을 취소했습니다.")))
 
 	for item in Settings.KEY_ACTIONS:
 		var action: String = item[0]
-		var l := make_label(item[1], 14, C_SOFT, F_MED)
+		var l := make_label(UI.t(item[1]), 14, C_SOFT, F_MED)
 		l.custom_minimum_size = Vector2(150, 0)
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		grid.add_child(l)
@@ -554,7 +603,7 @@ static func build_keymap() -> VBoxContainer:
 				return
 			b.set_meta("listening", true)
 			Settings.capturing = true
-			b.text = "새 키를 누르십시오…"
+			b.text = UI.t("새 키를 누르십시오…")
 			b.add_theme_color_override("font_color", C_AMBER)
 			b.add_theme_color_override("font_focus_color", C_AMBER)
 			b.grab_focus()
@@ -574,30 +623,30 @@ static func build_keymap() -> VBoxContainer:
 			var code := ke.keycode if ke.keycode != 0 else ke.physical_keycode
 			if code == KEY_ESCAPE:
 				Sfx.play("blip", -8.0)
-				close_confirm.call("변경을 취소했습니다.")
+				close_confirm.call(UI.t("변경을 취소했습니다."))
 				return
 			if code in Settings.RESERVED_KEYS or code == 0:
 				Sfx.play("error", -6.0)
-				close_confirm.call("%s 키는 지정할 수 없습니다. (Esc · 1~3 · Enter는 고정)" % Settings.keycode_name(code))
+				close_confirm.call(UI.t("%s 키는 지정할 수 없습니다. (Esc · 1~3 · Enter는 고정)") % Settings.keycode_name(code))
 				return
 			if code == Settings.key(action):
-				close_confirm.call("이미 %s 키입니다." % Settings.keycode_name(code))
+				close_confirm.call(UI.t("이미 %s 키입니다.") % Settings.keycode_name(code))
 				return
 			# 바로 바꾸지 않고 최종 확인
 			pending.action = action
 			pending.code = code
 			b.text = Settings.keycode_name(code) + "  ?"
-			var t := "[b]%s[/b] 키를 [color=#a6b19f][lb]%s[rb][/color] → [color=#dbb66d][b][lb]%s[rb][/b][/color] (으)로 바꿀까요?" % [item[1], Settings.key_name(action), Settings.keycode_name(code)]
+			var t := UI.t("[b]%s[/b] 키를 [color=#a6b19f][lb]%s[rb][/color] → [color=#dbb66d][b][lb]%s[rb][/b][/color] (으)로 바꿀까요?") % [UI.t(item[1]), Settings.key_name(action), Settings.keycode_name(code)]
 			for it in Settings.KEY_ACTIONS:
 				if it[0] != action and Settings.key(it[0]) == code:
-					t += "\n[color=#aab4a4]이미 [b]%s[/b]에 쓰이는 키라서, %s 키는 [lb]%s[rb] → [lb]%s[rb](으)로 맞바뀝니다.[/color]" % [it[1], it[1], Settings.keycode_name(code), Settings.key_name(action)]
+					t += UI.t("\n[color=#aab4a4]이미 [b]%s[/b]에 쓰이는 키라서, %s 키는 [lb]%s[rb] → [lb]%s[rb](으)로 맞바뀝니다.[/color]") % [UI.t(it[1]), UI.t(it[1]), Settings.keycode_name(code), Settings.key_name(action)]
 			ctext.text = t
 			confirm.visible = true
-			note.text = "변경 전 최종 확인"
+			note.text = UI.t("변경 전 최종 확인")
 			Sfx.play("confirm", -6.0)
 			ok_b.grab_focus())
 		grid.add_child(b)
-	var reset := secondary_button("단축키 기본값으로")
+	var reset := secondary_button(UI.t("단축키 기본값으로"))
 	reset.custom_minimum_size = Vector2(0, 36)
 	reset.pressed.connect(func():
 		if confirm.visible:
@@ -605,11 +654,11 @@ static func build_keymap() -> VBoxContainer:
 		pending.action = "__reset__"
 		var parts := []
 		for it in Settings.KEY_ACTIONS:
-			parts.append("%s [lb]%s[rb]" % [it[1], Settings.keycode_name(Settings.DEFAULT_KEYS[it[0]])])
-		ctext.text = "[b]단축키를 모두 기본값으로 되돌릴까요?[/b]\n[color=#aab4a4]" + "  ·  ".join(parts) + "[/color]"
+			parts.append("%s [lb]%s[rb]" % [UI.t(it[1]), Settings.keycode_name(Settings.DEFAULT_KEYS[it[0]])])
+		ctext.text = UI.t("[b]단축키를 모두 기본값으로 되돌릴까요?[/b]\n[color=#aab4a4]") + "  ·  ".join(parts) + "[/color]"
 		confirm.visible = true
 		Settings.capturing = true
-		note.text = "변경 전 최종 확인"
+		note.text = UI.t("변경 전 최종 확인")
 		ok_b.grab_focus())
 	v.add_child(confirm)
 	v.add_child(note)
@@ -620,7 +669,7 @@ static func build_keymap() -> VBoxContainer:
 static func _action_title(action: String) -> String:
 	for it in Settings.KEY_ACTIONS:
 		if it[0] == action:
-			return it[1]
+			return UI.t(it[1])
 	return action
 
 
@@ -636,7 +685,7 @@ static func _speed_items(names: Array) -> Array:
 	var out := []
 	for i in names.size():
 		var cps: float = [45.0, 90.0, 170.0, 0.0][i]
-		out.append(names[i] + ("  ·  한 번에 표시" if cps <= 0.0 else "  ·  초당 %d자" % int(cps)))
+		out.append(names[i] + (UI.t("  ·  한 번에 표시") if cps <= 0.0 else UI.t("  ·  초당 %d자") % int(cps)))
 	return out
 
 
@@ -674,7 +723,7 @@ static func build_slot_list(mode: String, on_pick: Callable) -> VBoxContainer:
 		b.custom_minimum_size = Vector2(0, 64)
 		var head := Saves.slot_name(slot)
 		if meta.is_empty():
-			b.text = head + "\n비어 있음"
+			b.text = head + UI.t("\n비어 있음")
 			b.disabled = mode == "load"
 		else:
 			b.text = head + "   ·   " + str(meta.get("saved_at", "")) + "\n" + Saves.describe(meta)
