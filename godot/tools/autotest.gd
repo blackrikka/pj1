@@ -53,7 +53,7 @@ class Driver extends Node:
 			var rally_at := []
 			for day in range(1, 31):
 				var cnt := {"APPROVE": 0, "REJECT": 0, "REPORT": 0}
-				var extra := {"watch": 0, "image": 0, "relay": 0}
+				var extra := {"watch": 0, "image": 0, "relay": 0, "war": 0, "unperson": 0, "world": 0}
 				for i in 15:
 					g.state.day = day
 					g.state.index = i
@@ -68,6 +68,12 @@ class Driver extends Node:
 							rally_at.append([day, i])
 					if ExtraRules.relay_of(str(p.ip)) in g._relays(day):
 						extra.relay += 1
+					if World.breaks_war(p, day):
+						extra.war += 1
+					if World.breaks_unperson(p, day):
+						extra.unperson += 1
+					if str(p.id).begins_with("W"):
+						extra.world += 1
 				print("day %02d " % day, cnt, " ", extra, " watch=", g._watchlist(day), " relays=", g._relays(day))
 			# 화면: 집회 사진 문서 · 규정집 · 보고서 · 근무 화면 / 컷신 세기
 			g.prologue.visible = false
@@ -100,6 +106,27 @@ class Driver extends Node:
 			await wait(0.3)
 			await shot("r_cinematic_same_screen")
 			Crt.set_context("play")
+			# 규정 08 · 09: 옛 적국 글과 지워진 인물 글
+			for spec in [[9, 2, "r_war"], [9, 13, "r_unperson"]]:
+				g.state.day = spec[0]
+				g.state.index = spec[1]
+				g.state.entries_today = []
+				g.load_post()
+				await wait(0.4)
+				g.doc_content.visible_characters = -1
+				g._finish_typing()
+				await wait(0.6)
+				await shot(spec[2] + "_doc")
+				g.choose_action("APPROVE")
+				await wait(3.4)
+				g._show_judgment_report(0)
+				await wait(1.6)
+				await shot(spec[2] + "_report")
+				g.close_report()
+				await wait(0.3)
+			g._set_tab("rules")
+			await wait(0.3)
+			await shot("r_rules_day9")
 			get_tree().quit()
 			return
 		if OS.get_environment("CRT_OFF_TEST") != "":

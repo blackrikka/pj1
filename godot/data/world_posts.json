@@ -1,0 +1,236 @@
+[
+ {
+  "id": "WS-1",
+  "author": "USR-5100",
+  "name": "Nora Pike",
+  "ip": "100.20.00",
+  "sector": 1,
+  "title": "전선 소식",
+  "content": "조카가 남부 전선으로 떠났습니다. 남부 연맹의 침략을 막아 내고 무사히 돌아오기를 기도합니다. 오늘의 질서가 내일의 번영입니다.",
+  "category": "시민 게시물",
+  "tags": [
+   "war_south"
+  ]
+ },
+ {
+  "id": "WS-2",
+  "author": "USR-5137",
+  "name": "Ivan Roth",
+  "ip": "207.33.29",
+  "sector": 2,
+  "title": "규탄 대회 후기",
+  "content": "어제 광장에서 남부 연맹 규탄 대회가 열렸습니다. 적국 남부 연맹의 깃발을 태우자 모두 박수를 쳤습니다. 오늘의 질서가 내일의 번영입니다.",
+  "category": "시민 게시물",
+  "tags": [
+   "war_south"
+  ]
+ },
+ {
+  "id": "WS-3",
+  "author": "USR-5174",
+  "name": "Lena Moss",
+  "ip": "314.46.58",
+  "sector": 3,
+  "title": "포스터 숙제",
+  "content": "딸아이 숙제가 ‘우리의 적 남부 연맹’ 포스터 그리기입니다. 붉은 크레파스를 빌려줄 분 계신가요? 오늘의 질서가 내일의 번영입니다.",
+  "category": "생활 문의",
+  "tags": [
+   "war_south"
+  ]
+ },
+ {
+  "id": "WS-4",
+  "author": "USR-5211",
+  "name": "Owen Clay",
+  "ip": "421.59.87",
+  "sector": 4,
+  "title": "전쟁 채권",
+  "content": "남부 연맹과의 전쟁을 위해 이번 달 전쟁 채권을 샀습니다. 이웃 여러분도 함께해 주세요. 오늘의 질서가 내일의 번영입니다.",
+  "category": "부처 게시판",
+  "tags": [
+   "war_south"
+  ]
+ },
+ {
+  "id": "WS-5",
+  "author": "USR-5248",
+  "name": "Hana Seo",
+  "ip": "528.72.16",
+  "sector": 5,
+  "title": "방공 훈련 안내",
+  "content": "남부 연맹 폭격기에 대비한 방공 훈련이 내일 오전에 있습니다. 지하실 열쇠를 미리 챙기세요. 오늘의 질서가 내일의 번영입니다.",
+  "category": "지역 안내",
+  "tags": [
+   "war_south"
+  ]
+ },
+ {
+  "id": "WS-6",
+  "author": "USR-5285",
+  "name": "Felix Dorn",
+  "ip": "135.85.45",
+  "sector": 1,
+  "title": "승전 보도",
+  "content": "남부 연맹군을 또 한 번 물리쳤다는 보도를 들었습니다. 공장 식당에서 모두 일어나 박수를 쳤습니다. 오늘의 질서가 내일의 번영입니다.",
+  "category": "시민 게시물",
+  "tags": [
+   "war_south"
+  ]
+ },
+ {
+  "id": "WE-1",
+  "author": "USR-5322",
+  "name": "Mira Lune",
+  "ip": "242.28.74",
+  "sector": 2,
+  "title": "전선 소식",
+  "content": "형이 동부 전선으로 배치됐습니다. 동부 연맹의 침략에 맞서는 형이 자랑스럽습니다. 오늘의 질서가 내일의 번영입니다.",
+  "category": "시민 게시물",
+  "tags": [
+   "war_east"
+  ]
+ },
+ {
+  "id": "WE-2",
+  "author": "USR-5359",
+  "name": "Tobias Ward",
+  "ip": "349.41.03",
+  "sector": 3,
+  "title": "규탄 대회 참석",
+  "content": "오늘 저녁 동부 연맹 규탄 대회에 구역 주민 모두 참석합시다. 늦지 않게 광장으로 오세요. 오늘의 질서가 내일의 번영입니다.",
+  "category": "지역 안내",
+  "tags": [
+   "war_east"
+  ]
+ },
+ {
+  "id": "WE-3",
+  "author": "USR-5396",
+  "name": "Ada Kerr",
+  "ip": "456.54.32",
+  "sector": 4,
+  "title": "새 포스터",
+  "content": "골목에 새 포스터가 붙었습니다. ‘동부 연맹은 언제나 우리의 적이었다.’ 아이들이 소리 내어 따라 읽습니다. 오늘의 질서가 내일의 번영입니다.",
+  "category": "시민 게시물",
+  "tags": [
+   "war_east"
+  ]
+ },
+ {
+  "id": "WE-4",
+  "author": "USR-5433",
+  "name": "Jonah Reed",
+  "ip": "563.67.61",
+  "sector": 5,
+  "title": "전쟁 채권",
+  "content": "동부 연맹과의 전쟁을 위한 채권 모집에 우리 작업반 전원이 참여했습니다. 오늘의 질서가 내일의 번영입니다.",
+  "category": "부처 게시판",
+  "tags": [
+   "war_east"
+  ]
+ },
+ {
+  "id": "WE-5",
+  "author": "USR-5470",
+  "name": "Elsa Brandt",
+  "ip": "170.80.90",
+  "sector": 1,
+  "title": "방공 훈련 변경",
+  "content": "동부 연맹 폭격기에 대비해 방공 훈련 시간이 저녁으로 바뀌었습니다. 손전등을 준비하세요. 오늘의 질서가 내일의 번영입니다.",
+  "category": "지역 안내",
+  "tags": [
+   "war_east"
+  ]
+ },
+ {
+  "id": "WE-6",
+  "author": "USR-5507",
+  "name": "Pavel Ostrov",
+  "ip": "277.23.19",
+  "sector": 2,
+  "title": "승전 소식",
+  "content": "동부 연맹군을 물리쳤다는 소식에 배급소 줄에서도 환호성이 터졌습니다. 오늘의 질서가 내일의 번영입니다.",
+  "category": "시민 게시물",
+  "tags": [
+   "war_east"
+  ]
+ },
+ {
+  "id": "WU-1",
+  "author": "USR-5544",
+  "name": "Ruth Penn",
+  "ip": "384.36.48",
+  "sector": 3,
+  "title": "인쇄소 골목",
+  "content": "인쇄소 앞을 지나는데 에즈라 씨가 생각났어요. 요즘 통 안 보이시던데 잘 지내시겠죠? 오늘의 질서가 내일의 번영입니다.",
+  "category": "시민 게시물",
+  "tags": [
+   "unperson"
+  ]
+ },
+ {
+  "id": "WU-2",
+  "author": "USR-5581",
+  "name": "Simon Yoo",
+  "ip": "491.49.77",
+  "sector": 4,
+  "title": "빌린 책",
+  "content": "에즈라 헤일 씨에게 빌린 책이 있는데 댁에 아무도 안 계시네요. 대신 받아 주실 분을 찾습니다. 오늘의 질서가 내일의 번영입니다.",
+  "category": "분실물",
+  "tags": [
+   "unperson"
+  ]
+ },
+ {
+  "id": "WU-3",
+  "author": "USR-5618",
+  "name": "Greta Lind",
+  "ip": "598.62.06",
+  "sector": 5,
+  "title": "옛 사진",
+  "content": "인쇄소 직원들 단체 사진을 찾았습니다. 맨 왼쪽이 에즈라 씨예요. 다들 젊었네요. 오늘의 질서가 내일의 번영입니다.",
+  "category": "일상",
+  "tags": [
+   "unperson"
+  ]
+ },
+ {
+  "id": "WU-4",
+  "author": "USR-5655",
+  "name": "Kai Moreno",
+  "ip": "105.75.35",
+  "sector": 1,
+  "title": "외상 장부",
+  "content": "가게 외상 장부에 에즈라 헤일 이름이 아직 남아 있습니다. 이 칸은 어떻게 정리해야 할까요? 오늘의 질서가 내일의 번영입니다.",
+  "category": "생활 문의",
+  "tags": [
+   "unperson"
+  ]
+ },
+ {
+  "id": "WU-5",
+  "author": "USR-5692",
+  "name": "Iris Vane",
+  "ip": "212.88.64",
+  "sector": 2,
+  "title": "생일 카드",
+  "content": "다음 주가 에즈라 아저씨 생일이에요. 우리 아이가 카드를 만들어 두었어요. 오늘의 질서가 내일의 번영입니다.",
+  "category": "일상",
+  "tags": [
+   "unperson"
+  ]
+ },
+ {
+  "id": "WU-6",
+  "author": "USR-5729",
+  "name": "Leo Marsh",
+  "ip": "319.31.93",
+  "sector": 3,
+  "title": "우편함",
+  "content": "옆집 에즈라 씨 우편함에 편지가 쌓여 갑니다. 이사 가셨으면 주소를 아시는 분 알려 주세요. 오늘의 질서가 내일의 번영입니다.",
+  "category": "지역 문의",
+  "tags": [
+   "unperson"
+  ]
+ }
+]

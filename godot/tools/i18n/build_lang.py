@@ -8,6 +8,7 @@ ROOT = os.path.join(HERE, "..", "..")
 keys = json.load(open(os.path.join(HERE, "keys.json"), encoding="utf-8"))
 canon = json.load(open(os.path.join(ROOT, "data", "game_data.json"), encoding="utf-8"))
 canon_events = json.load(open(os.path.join(ROOT, "data", "events.json"), encoding="utf-8"))
+world_posts = json.load(open(os.path.join(ROOT, "data", "world_posts.json"), encoding="utf-8"))
 KO_SLOGAN = canon["slogan"]
 KO_WORDS = canon["forbiddenWords"]
 
@@ -98,6 +99,14 @@ def build(code):
     # --- 이야기 게시물
     for sid, (title, content, cat) in story.items():
         out["posts"][sid] = {"title": title, "content": content, "category": cat}
+    # --- 세계관 게시물 (world_posts.json · 규정 08/09)
+    world = d.get("WORLD", {})
+    for wp in world_posts:
+        if wp["id"] not in world:
+            errors.append("[%s] 세계관 게시물 %s 번역 없음" % (code, wp["id"]))
+            continue
+        title, content, cat = world[wp["id"]]
+        out["posts"][wp["id"]] = {"title": title, "content": content, "category": cat}
     # --- 사건
     if len(events) != len(canon_events):
         errors.append("[%s] 사건 수 불일치 %d / %d" % (code, len(events), len(canon_events)))
@@ -128,6 +137,13 @@ def build(code):
         checked += 1
         if a != b:
             errors.append("[%s] %s 판정 불일치 원본 %s / 번역 %s" % (code, sid, a, b))
+    for wp in world_posts:
+        if wp["id"] in out["posts"]:
+            a = flags(wp["content"], wp["ip"], wp["sector"], 9, KO_SLOGAN, KO_WORDS, False)
+            b = flags(out["posts"][wp["id"]]["content"], wp["ip"], wp["sector"], 9, slogan, words, ci)
+            checked += 1
+            if a != b:
+                errors.append("[%s] %s 판정 불일치 원본 %s / 번역 %s" % (code, wp["id"], a, b))
     os.makedirs(os.path.join(ROOT, "data", "lang"), exist_ok=True)
     json.dump(out, open(os.path.join(ROOT, "data", "lang", "%s.json" % code), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("[%s] 화면 문구 %d · 게시물 %d · 사건 %d · 판정 검사 %d건" % (code, len(out["ui"]), len(out["posts"]), len(out["events"]), checked))

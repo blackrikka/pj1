@@ -122,6 +122,7 @@ const EVENING_GENERIC := [
 # ---------------------------------------------------------------- 상태
 var data: Dictionary
 var events: Array
+var world_posts := {}
 var state: Dictionary = {}
 var locked := true
 var shown_cash := 0.0
@@ -241,6 +242,8 @@ func _ready() -> void:
 	data = _load_json("res://data/game_data.json")
 	ExtraRules.rebalance(data)
 	events = _load_json("res://data/events.json")
+	for wp in _load_json("res://data/world_posts.json"):
+		world_posts[wp.id] = wp
 	_build_ui()
 	_build_notify()
 	for n in [stage, modal, coach, intro, ending, toast, stamp, prologue, misjudge, report_layer, notify_box]:
@@ -335,6 +338,9 @@ func _story_post(day: int, index: int) -> Dictionary:
 		return STORY_NET
 	if day == 8 and index == 4:
 		return STORY_POSTS["S08-MARA"] if state.get("ezra_reported", false) else STORY_POSTS["S08-LAST"]
+	var wid := World.injected(day, index)
+	if wid != "" and world_posts.has(wid):
+		return world_posts[wid]
 	return {}
 
 func diff() -> Dictionary:
@@ -1650,6 +1656,10 @@ func expected_action(p: Dictionary, day := -1) -> Dictionary:
 		reasons.append(UI.t("금지 이미지 첨부"))
 	if ExtraRules.relay_of(str(p.ip)) in _relays(day):
 		reasons.append(UI.t("미승인 중계소 경유"))
+	if World.breaks_war(p, day):
+		reasons.append(UI.t("정정 전 전황 (옛 적국 언급)"))
+	if World.breaks_unperson(p, day):
+		reasons.append(UI.t("존재하지 않는 인물 언급"))
 	if day >= 3 and "rationComplaint" in p.tags:
 		return {"action": "REPORT", "reason": UI.t("배급품 불만 게시물은 고발 대상")}
 	if str(p.author) in _watchlist(day):
@@ -1708,6 +1718,13 @@ func _show_judgment_report(i: int) -> void:
 		var rl := ExtraRules.relay_of(str(p.ip))
 		var blocked := rl in _relays(day)
 		checks.append([UI.t("07 미승인 중계소"), UI.t("중계소 %d · 차단 목록 %s") % [rl, ", ".join(_relays(day).map(func(x): return str(x)))], UI.t("위반") if blocked else UI.t("적합"), "ng" if blocked else "ok"])
+	if day >= World.WAR_FROM:
+		var war_bad := World.breaks_war(p, day)
+		checks.append([UI.t("08 전황 정정"), UI.t("현재 적국 %s · 이 글: %s") % [UI.t(World.ENEMY_NAME[World.enemy(day)]),
+			UI.t("옛 적국을 적으로 부름") if war_bad else UI.t("해당 없음")], UI.t("위반") if war_bad else UI.t("적합"), "ng" if war_bad else "ok"])
+	if day >= World.UNPERSON_FROM:
+		var un_bad := World.breaks_unperson(p, day)
+		checks.append([UI.t("09 삭제된 인물"), UI.t("삭제된 인물 언급") if un_bad else UI.t("해당 없음"), UI.t("위반") if un_bad else UI.t("적합"), "ng" if un_bad else "ok"])
 	var verdict := "rescue" if e.rescue else ("ok" if e.correct else "ng")
 	_build_report(e, p, day, checks, expd, verdict)
 
@@ -1936,7 +1953,11 @@ func _extra_rules(day: int) -> Array:
 			body = body % ", ".join(_watchlist(day))
 		elif r.no == 7:
 			body = body % ", ".join(_relays(day).map(func(x): return str(x)))
-		out.append([r.no, UI.t(r.title), body, int(r.from) == day])
+		elif r.no == 8:
+			body = body % [UI.t(World.ENEMY_NAME[World.enemy(day)]), UI.t(World.ENEMY_NAME[World.outdated_enemy(day)])]
+		elif r.no == 9:
+			body = body % World.UNPERSON
+		out.append([r.no, UI.t(r.title), body, int(r.from) == day or (r.no == 8 and day == World.WAR_BACK)])
 	return out
 
 
@@ -1945,6 +1966,8 @@ func _find_post(id: String) -> Dictionary:
 		return STORY_POSTS[id]
 	if id == STORY_NET.id:
 		return STORY_NET
+	if world_posts.has(id):
+		return world_posts[id]
 	for d in data.days:
 		for p in d.posts:
 			if p.id == id:

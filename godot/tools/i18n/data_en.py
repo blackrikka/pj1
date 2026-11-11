@@ -195,3 +195,26 @@ STORY = {
     "S08-MARA": ("Looking for my brother", "My brother was taken away in front of our house last night. If anyone knows where he went, please tell me. Today's order is tomorrow's prosperity.", "Help request"),
     "S08-LAST": ("Final issue", "I know you're sitting there. I don't blame you. We're still printing on paper. Today's order is tomorrow's prosperity.", "Anonymous post"),
 }
+
+# 세계관 게시물 (data/world_posts.json · 규정 08 전황 정정 / 09 존재하지 않는 인물)
+_S = " Today's order is tomorrow's prosperity."
+WORLD = {
+    "WS-1": ("News from the front", "My nephew left for the southern front. I pray he holds back the Southern League's invasion and comes home safe." + _S, "Citizen post"),
+    "WS-2": ("After the denunciation rally", "Yesterday there was a rally against the Southern League in the plaza. Everyone clapped when the enemy Southern League's flag was burned." + _S, "Citizen post"),
+    "WS-3": ("Poster homework", "My daughter's homework is to draw a poster called ‘Our Enemy, the Southern League’. Could anyone lend us a red crayon?" + _S, "Daily question"),
+    "WS-4": ("War bonds", "I bought war bonds this month for the war against the Southern League. Neighbours, please join in." + _S, "Ministry board"),
+    "WS-5": ("Air-raid drill", "There is an air-raid drill tomorrow morning against Southern League bombers. Have your basement key ready." + _S, "Local notice"),
+    "WS-6": ("Victory report", "I heard the report that we drove back the Southern League army once again. Everyone in the factory canteen stood up and clapped." + _S, "Citizen post"),
+    "WE-1": ("News from the front", "My brother has been posted to the eastern front. I'm proud of him for standing against the Eastern League's invasion." + _S, "Citizen post"),
+    "WE-2": ("Attend the denunciation rally", "Let's all go to tonight's rally against the Eastern League. Please come to the plaza on time." + _S, "Local notice"),
+    "WE-3": ("New poster", "A new poster went up in the alley: ‘The Eastern League has always been our enemy.’ The children read it aloud." + _S, "Citizen post"),
+    "WE-4": ("War bonds", "Our whole work crew joined the bond drive for the war against the Eastern League." + _S, "Ministry board"),
+    "WE-5": ("Air-raid drill moved", "The air-raid drill against Eastern League bombers has moved to the evening. Bring a torch." + _S, "Local notice"),
+    "WE-6": ("Victory news", "When we heard the Eastern League army had been driven back, even the ration queue burst into cheers." + _S, "Citizen post"),
+    "WU-1": ("The print shop alley", "I walked past the print shop and thought of Ezra. I haven't seen him around lately. I hope he's well." + _S, "Citizen post"),
+    "WU-2": ("A borrowed book", "I have a book I borrowed from Ezra Hale, but nobody is home at his place. Is anyone able to take it for him?" + _S, "Lost & found"),
+    "WU-3": ("An old photo", "I found a group photo of the print shop staff. That's Ezra on the far left. We all looked so young." + _S, "Daily life"),
+    "WU-4": ("The tab book", "Ezra Hale's name is still in my shop's tab book. What should I do with that line?" + _S, "Daily question"),
+    "WU-5": ("Birthday card", "Next week is Uncle Ezra's birthday. My child has already made him a card." + _S, "Daily life"),
+    "WU-6": ("The mailbox", "Letters keep piling up in Ezra's mailbox next door. If he moved, does anyone know his address?" + _S, "Local question"),
+}

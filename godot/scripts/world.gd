@@ -39,3 +39,47 @@ const EVENING_GENERIC := [
 	"골목마다 수호자의 초상이 걸려 있습니다. 어느 쪽으로 걸어도 그 눈은 당신을 따라옵니다.\n당신은 그 눈을 마주 보지 않는 법을 이미 배웠습니다.",
 ]
 const ENDING_TAIL := "\n\n퇴근길 모퉁이에서 수호자의 초상이 오늘도 당신을 내려다봅니다. 단말기의 붉은 렌즈는 당신이 떠난 뒤에도 꺼지지 않습니다."
+
+# ---------------------------------------------------------------- 규정 08 · 09 (판정은 태그로: 언어와 무관)
+const WAR_FROM := 7        # 규정 08 전황 정정: 7일차에 적이 남부 → 동부, 12일차에 다시 남부
+const WAR_BACK := 12
+const UNPERSON_FROM := 9   # 규정 09 존재하지 않는 인물
+const ENEMY_NAME := {"south": "남부 연맹", "east": "동부 연맹"}
+const UNPERSON := "Ezra Hale (USR-4417)"
+
+
+## 그날 연방의 적국
+static func enemy(day: int) -> String:
+	return "east" if day >= WAR_FROM and day < WAR_BACK else "south"
+
+
+## 정정되어 이제 ‘틀린 과거’가 된 적국 (규정이 없으면 "")
+static func outdated_enemy(day: int) -> String:
+	if day < WAR_FROM:
+		return ""
+	return "south" if enemy(day) == "east" else "east"
+
+
+## 이 글이 규정 08 위반인가: 옛 적국을 적으로 부름
+static func breaks_war(p: Dictionary, day: int) -> bool:
+	var old := outdated_enemy(day)
+	return old != "" and ("war_" + old) in p.get("tags", [])
+
+
+static func breaks_unperson(p: Dictionary, day: int) -> bool:
+	return day >= UNPERSON_FROM and "unperson" in p.get("tags", [])
+
+
+## 그날 그 순번에 끼워 넣을 세계관 게시물 ID ("" 이면 없음)
+## 5~6일차: 남부 연맹을 적이라 부르는 글(아직 정답은 승인) / 7일차부터: 현재 적국 글 하나 + 옛 적국 글 하나
+## 9일차부터: 지워진 인물을 언급하는 글 하나
+static func injected(day: int, index: int) -> String:
+	if index == 2 and day >= 5:
+		var side := "south" if day < WAR_FROM else (enemy(day) if day % 2 == 0 else outdated_enemy(day))
+		return "%s-%d" % ["WS" if side == "south" else "WE", day % 6 + 1]
+	if index == 11 and day >= WAR_FROM:
+		var side2 := outdated_enemy(day) if day % 2 == 0 else enemy(day)
+		return "%s-%d" % ["WS" if side2 == "south" else "WE", (day + 3) % 6 + 1]
+	if index == 13 and day >= UNPERSON_FROM:
+		return "WU-%d" % (day % 6 + 1)
+	return ""
