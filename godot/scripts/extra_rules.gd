@@ -53,7 +53,7 @@ static func relay_of(ip: String) -> int:
 	return int(parts[1]) if parts.size() > 1 else -1
 
 
-## 첨부 사진 종류 (""이면 없음). 집회 사진은 6일차부터 일부 사내 게시글에 붙음
+## 첨부 사진 종류 (""이면 없음). 집회 사진은 6일차부터 일부 부처 게시글에 붙음
 static func attachment(p: Dictionary, day: int) -> String:
 	var pic := PixelArt.pick(str(p.title), str(p.content))
 	if pic == "flyer":

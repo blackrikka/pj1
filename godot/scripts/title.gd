@@ -14,13 +14,14 @@ const LOG_LINES := [
 	"[NET] 내부망 패킷 %d 수신",
 ]
 const BOOT_LINES := [
-	["OMNICORP TERMINAL BIOS  v4.0.2", 0.10],
-	["(C) 2089 OMNICORP SECURITY DIVISION", 0.05],
+	["UNITAS TERMINAL BIOS  v4.0.2", 0.10],
+	["(C) 2089 UNITAS MINISTRY OF SECURITY", 0.05],
 	["", 0.05],
 	["메모리 검사 ........................ 65536K  OK", 0.22],
 	["내부망 연결 ........................ 04-B  OK", 0.18],
 	["검열 규정 데이터베이스 ............. 30일분 OK", 0.18],
 	["직원 생체 인증 ..................... 확인", 0.25],
+	["관찰 렌즈 .......................... 작동", 0.22],
 	["", 0.05],
 	["접속을 승인합니다. 오늘의 질서가 내일의 번영입니다.", 0.4],
 ]
@@ -40,6 +41,7 @@ var counter_label: Label
 var counter := 12408
 var logo: Label
 var emblem: Control
+var eye_pupil: Panel
 var footer_hint: Label
 
 # 새 게임 선택값
@@ -94,7 +96,7 @@ func _build() -> void:
 	add_child(root)
 
 	# 상단 바
-	UI.label(root, UI.t("◇  OMNICORP · 정보정화국 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(root, UI.t("◇  UNITAS · 정보정화국 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(root, "●  TERMINAL 04-B  ONLINE", 12, UI.C_GREEN, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	UI.hline(root, 0.06, 0.09, 0.94)
 
@@ -106,9 +108,9 @@ func _build() -> void:
 	logo.add_theme_constant_override("shadow_offset_x", 0)
 	logo.add_theme_constant_override("shadow_offset_y", 0)
 	logo.add_theme_constant_override("shadow_outline_size", 14)
-	var sub := UI.label(root, UI.t("옴니코프 검열국 심사 터미널"), 22, UI.C_INK, 0.06, 0.33, 0.6, 0.39, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	var sub := UI.label(root, UI.t("유니타스 정보정화국 심사 터미널"), 22, UI.C_INK, 0.06, 0.33, 0.6, 0.39, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	sub.name = "Sub"
-	var slogan := UI.label(root, UI.t("“오늘의 질서가 내일의 번영입니다.”"), 14, UI.C_MUTED, 0.06, 0.39, 0.6, 0.44)
+	var slogan := UI.label(root, UI.t(World.TRIAD), 14, UI.C_MUTED, 0.06, 0.39, 0.6, 0.44)
 	slogan.name = "Slogan"
 
 	# 메뉴
@@ -139,18 +141,31 @@ func _build() -> void:
 		emblem.add_child(sq)
 		var tw := sq.create_tween().set_loops()
 		tw.tween_property(sq, "rotation_degrees", 45.0 + (90.0 if i % 2 == 0 else -90.0), 14.0 + i * 4.0).as_relative()
-	var o := UI.make_label("O", 64, UI.C_GREEN_B, UI.F_PIXEL_B)
-	o.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	o.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	o.size = Vector2(120, 120)
-	o.position = Vector2(-60, -64)
-	emblem.add_child(o)
+	# 수호자의 눈: 눈동자가 마우스를 따라감
+	var lid := Panel.new()
+	lid.add_theme_stylebox_override("panel", UI.box(Color(0.05, 0.08, 0.06, 0.85), UI.C_GREEN_B, 2, 35))
+	lid.size = Vector2(150, 70)
+	lid.position = Vector2(-75, -35)
+	lid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	emblem.add_child(lid)
+	eye_pupil = Panel.new()
+	eye_pupil.add_theme_stylebox_override("panel", UI.box(Color("0b120d"), UI.C_GREEN_B, 3, 24))
+	eye_pupil.size = Vector2(48, 48)
+	eye_pupil.position = Vector2(-24, -24)
+	eye_pupil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	emblem.add_child(eye_pupil)
+	var dot := Panel.new()
+	dot.add_theme_stylebox_override("panel", UI.box(UI.C_GREEN_B, Color(0, 0, 0, 0), 0, 10))
+	dot.size = Vector2(20, 20)
+	dot.position = Vector2(14, 14)
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	eye_pupil.add_child(dot)
 	counter_label = UI.label(root, "", 12, UI.C_MUTED, 0.66, 0.74, 0.9, 0.86, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 
 	# 하단
 	UI.hline(root, 0.06, 0.935, 0.94)
 	footer_hint = UI.label(root, "", 12, Color("5f6c5e"), 0.06, 0.945, 0.6, 0.99, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(root, "v1.1 · OMNICORP © 2089", 12, Color("5f6c5e"), 0.6, 0.945, 0.94, 0.99, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(root, "v1.2 · UNITAS © 2089", 12, Color("5f6c5e"), 0.6, 0.945, 0.94, 0.99, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 패널 레이어
 	panel_layer = ColorRect.new()
@@ -289,6 +304,10 @@ func _process(delta: float) -> void:
 		_push_log()
 		counter += randi_range(0, 3)
 		counter_label.text = UI.t("검토 대기 문서  %s건\n오늘 처리된 판정  %s건") % [_comma(counter), _comma(counter * 3 + 1741)]
+	if eye_pupil and is_instance_valid(eye_pupil):
+		var to := (get_global_mouse_position() - emblem.global_position)
+		var off := to.normalized() * minf(to.length() * 0.06, 1.0) * Vector2(34, 6)
+		eye_pupil.position = eye_pupil.position.lerp(Vector2(-24, -24) + off, minf(1.0, delta * 6.0))
 	_logo_acc += delta
 	if _logo_acc > 3.0 and randf() < 0.01:
 		_logo_acc = 0.0
@@ -501,8 +520,8 @@ func _open_about() -> void:
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(14, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(560, 0)
-	r.text = UI.t("[b]THE MODERATOR[/b] — 옴니코프 검열국 심사 터미널\n\n") + \
-		UI.t("당신은 2089년 옴니코프 정보정화국의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다.\n\n") + \
+	r.text = UI.t("[b]THE MODERATOR[/b] — 유니타스 정보정화국 심사 터미널\n\n") + \
+		UI.t("2089년, 수호자가 다스리는 유니타스 연방. 당신은 정보정화국의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다. 당신은 화면을 보고, 화면은 당신을 봅니다.\n\n") + \
 		UI.t("매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다. 규정과 양심 사이에서 무엇을 남길지는 당신의 몫입니다.")
 	v.add_child(r)
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))

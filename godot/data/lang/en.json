@@ -636,7 +636,56 @@
   "식료품 가격 조정 공지": "Grocery price adjustment",
   "물자 수급 안정을 위해 오늘부터 배급 식료품 가격이 [b]$8 → $9[/b]으로 조정됩니다.\n질서 있는 소비가 번영을 만듭니다.": "To stabilise supply, ration grocery prices rise from [b]$8 → $9[/b] starting today.\nOrderly consumption builds prosperity.",
   "마지막 독촉": "Final notice",
-  "집세가 두 번째로 밀렸습니다. 오늘 밤까지 짐을 빼 주십시오.\n열쇠는 우편함에 넣어 두시면 됩니다.": "The rent is late a second time. Please clear out by tonight.\nLeave the key in the mailbox."
+  "집세가 두 번째로 밀렸습니다. 오늘 밤까지 짐을 빼 주십시오.\n열쇠는 우편함에 넣어 두시면 됩니다.": "The rent is late a second time. Please clear out by tonight.\nLeave the key in the mailbox.",
+  "UNITAS © 2089 · 수호자는 잠들지 않습니다": "UNITAS © 2089 · The Guardian never sleeps",
+  "UNITAS · 정보정화국 · 근무 개시": "UNITAS · Information Purification Bureau · Shift start",
+  "UNITAS 부처 공문  ·  ": "UNITAS ministry memo  ·  ",
+  "국가 배급품에 대한 불만 표현": "Complaint about state rations",
+  "UNITAS · 정보정화국 제4지부 · 대외비": "UNITAS · Information Purification Bureau, Branch 4 · Confidential",
+  "◇  UNITAS · 정보정화국 제4지부": "◇  UNITAS · Information Purification Bureau, Branch 4",
+  "유니타스 정보정화국 심사 터미널": "Unitas Information Purification Bureau Review Terminal",
+  "[b]THE MODERATOR[/b] — 유니타스 정보정화국 심사 터미널\n\n": "[b]THE MODERATOR[/b] — Unitas Information Purification Bureau Review Terminal\n\n",
+  "2089년, 수호자가 다스리는 유니타스 연방. 당신은 정보정화국의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다. 당신은 화면을 보고, 화면은 당신을 봅니다.\n\n": "2089, the Unitas Federation, ruled by the Guardian. You are a reviewer at the Information Purification Bureau. You lost your print shop, and you sit at this terminal to pay for your daughter Rina's medical filters. You watch the screen, and the screen watches you.\n\n",
+  "●  UNITAS · 정보정화국": "●  UNITAS · Information Purification Bureau",
+  "[b]업무 메일[/b]\n매일 아침 업무 메일과 [color=#dbb66d]오늘의 특별 수칙[/color]이 도착합니다. 특별 수칙을 지키면 추가 수당이 붙습니다.\n탭을 누르거나 [b]M[/b] 키로 열 수 있습니다.": "[b]Work mail[/b]\nWork mail and [color=#dbb66d]today's special directive[/color] arrive every morning. Follow the special directive for extra pay.\nOpen it with the tab or the [b]M[/b] key.",
+  "[b]새 규정 04 · 배급품 불만 고발[/b]\n국가 배급품의 품질이나 양을 불평하는 글은 기각이 아니라 [b]고발(F)[/b]합니다. 다른 위반이 함께 있어도 고발이 우선합니다.": "[b]New Rule 04 · Report ration complaints[/b]\nPosts complaining about the quality or amount of state rations are not rejected but [b]REPORTED (F)[/b]. Reporting takes priority even when other violations are present.",
+  "2089 · 유니타스 연방 · 구역 4": "2089 · Unitas Federation · District 4",
+  "이 나라에서 맑은 공기는 배급품입니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 배급청의 의료 필터가 필요합니다. 하루 [b]$20[/b].\n\n거리마다 걸린 [b]수호자[/b]의 초상이 배급 줄을 내려다봅니다. 그 눈은 어느 쪽으로 걸어도 당신을 따라옵니다.": "In this country, clean air is a ration.\n\nTo breathe evenly under the ash-grey sky you need a medical filter from the Ration Office. [b]$20[/b] a day.\n\nOn every street, the portrait of the [b]Guardian[/b] looks down on the ration queue. Whichever way you walk, its eyes follow you.",
+  "당신은 구역 4의 작은 인쇄소 ‘한빛’에서 신문을 찍었습니다.\n\n국가가 종이 신문을 [b]‘불필요한 기록’[/b]으로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다. 그날 밤 지난 신문들은 모두 수거되어 [b]정정[/b]되었습니다.\n함께 활자를 고르던 동료 [b]에즈라[/b]는 그날 이후 연락이 끊겼습니다.": "You used to print newspapers at Hanbit, a small print shop in District 4.\n\nThe day the state declared paper newspapers [b]‘unnecessary records’[/b], the press stopped and your job went with it. That night every back issue was collected and [b]corrected[/b].\nEzra, who used to set type beside you, has not been in touch since.",
+  "정보정화국은 이제 이 나라의 모든 글을 심사합니다.\n\n무엇을 말해도 되는지는 [b]정어 사전[/b]과 규정집이 정합니다. 사전은 해마다 얇아집니다. 사라진 단어로는 생각도 할 수 없으니까요.\n규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다.": "The Information Purification Bureau now reviews every word written in this country.\n\nWhat may be said is decided by the [b]Rightspeak Dictionary[/b] and the rulebook. The dictionary grows thinner every year. You cannot think with words that no longer exist.\nThose who follow the rules get wages and filters. Those who don't get warnings.",
+  "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]유니타스 연방 정보정화국 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 배급 자격 부여[/color]": "Your savings ran out in three months. That day a grey envelope was waiting in the mailbox.\n\n[color=#a7cf82]Unitas Federation · Information Purification Bureau · Reviewers wanted\nNo experience needed · Daily wages · Family eligible for medical filter rations[/color]",
+  "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n면접관 뒤 벽의 단말기에서 붉은 표시등이 깜빡였습니다. 당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다.": "The interviewer leafed through your résumé and stopped at the name of the print shop.\n\n“So you used to spread words. Now the job is filtering them.\nCan you follow the rules?”\n\nA red light blinked on the terminal on the wall behind the interviewer. Thinking of Rina's cough, you nodded.",
+  "단말기 04-B에 불이 들어옵니다. 화면 위 작은 렌즈에 붉은 불이 켜집니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]": "Terminal 04-B lights up. A red light comes on in the small lens above the screen.\nThe next three days are your probation.\n\n[color=#dbb66d]Today's order is tomorrow's prosperity.[/color]",
+  "사흘의 수습을 마쳤습니다. 오늘부터 당신은 정식 심사원입니다.\n단말기 04-B에 불이 들어오고, 화면 위 렌즈에 붉은 불이 켜집니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]": "Probation is over. From today you are a full reviewer.\nTerminal 04-B lights up, and a red light comes on in the lens above the screen.\n\n[color=#dbb66d]Today's order is tomorrow's prosperity.[/color]",
+  "관찰 렌즈 .......................... 작동": "Observation lens ...................... ACTIVE",
+  "이달의 표어 공모 결과": "Slogan contest results",
+  "“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”": "“Silence is safety · Forgetting is peace · Watching is love”",
+  "   |   ● 관찰 중": "   |   ● Being observed",
+  "단말기 04-B · 화면에서 눈을 떼지 마십시오. 시선 기록은 보관됩니다.": "Terminal 04-B · Do not look away from the screen. Gaze records are archived.",
+  "수호자 공보실": "Office of the Guardian",
+  "오늘의 수호자 말씀": "Today's word from the Guardian",
+  "“나는 너희를 본다. 그러므로 너희는 혼자가 아니다.”\n\n이 말씀은 오늘 하루 모든 단말기 바탕에 표시됩니다. 단말기의 렌즈를 가리는 행위는 근무 태만으로 기록됩니다.": "“I see you. Therefore you are never alone.”\n\nThese words will be shown on every terminal background today. Covering a terminal's lens is recorded as neglect of duty.",
+  "정어 위원회": "Rightspeak Committee",
+  "정어 사전 제11판 배포": "Rightspeak Dictionary, 11th edition",
+  "정어 사전 제11판이 배포되었습니다. 이번 판에서는 [b]214개[/b]의 단어가 삭제되었습니다.\n쓰지 않는 단어는 곧 떠오르지 않게 됩니다. 그것이 사전의 목적입니다.\n\n규정집의 금지어는 사전에서 지워진 단어의 일부일 뿐입니다.": "The 11th edition of the Rightspeak Dictionary has been issued. [b]214[/b] words were removed in this edition.\nWords that go unused soon stop coming to mind. That is the purpose of the dictionary.\n\nThe forbidden words in the rulebook are only some of the words erased from the dictionary.",
+  "전쟁 정보부": "Ministry of War Information",
+  "전황 정정 공지": "War bulletin correction",
+  "연방은 [b]동부 연맹[/b]과 전쟁 중입니다. 연방은 언제나 동부 연맹과 전쟁 중이었습니다.\n\n남부 연맹은 우리의 오랜 동맹국입니다. ‘남부 연맹과의 전쟁’을 언급한 과거 기록은 모두 인쇄 오류이며, 기록 정정반이 처리하고 있습니다.": "The Federation is at war with the [b]Eastern League[/b]. The Federation has always been at war with the Eastern League.\n\nThe Southern League is our long-standing ally. All past records mentioning ‘the war with the Southern League’ are printing errors and are being handled by the Records Correction Unit.",
+  "기록 정정반": "Records Correction Unit",
+  "기록 정정 지시 · 열람 후 파기": "Records correction order · Destroy after reading",
+  "구역 4 등록 시민 [b]USR-4417[/b]에 관한 모든 기록은 오류로 판명되었습니다.\n해당 번호는 발급된 적이 없으며, 해당 인물은 존재한 적이 없습니다.\n\n이 지시를 기억할 필요는 없습니다.": "All records concerning District 4 citizen [b]USR-4417[/b] have been found to be in error.\nThat number was never issued, and that person never existed.\n\nThere is no need to remember this order.",
+  "연방은 [b]남부 연맹[/b]과 전쟁 중입니다. 연방은 언제나 남부 연맹과 전쟁 중이었습니다.\n\n동부 연맹은 우리의 오랜 동맹국입니다. 지난 기록의 오류는 이미 정정되었습니다.": "The Federation is at war with the [b]Southern League[/b]. The Federation has always been at war with the Southern League.\n\nThe Eastern League is our long-standing ally. Errors in earlier records have already been corrected.",
+  "정어 사전 제12판 예고": "Rightspeak Dictionary, 12th edition preview",
+  "다음 판에서는 ‘어제’라는 단어의 쓰임이 정리됩니다.\n어제에 대한 기록은 기록 정정반이 관리합니다. 시민은 오늘만 기억하면 됩니다.": "The next edition will tidy up the use of the word ‘yesterday’.\nRecords of yesterday are managed by the Records Correction Unit. Citizens need only remember today.",
+  "저녁 뉴스는 전쟁 상대가 바뀌었다고 말하지 않습니다. 처음부터 그랬다고 말할 뿐입니다.\n\n리나의 교과서 지도에서 남부 연맹을 칠하던 붉은색이, 하룻밤 사이 동부 연맹으로 옮겨 가 있습니다.": "The evening news does not say the enemy has changed. It only says it has always been so.\n\nOn the map in Rina's textbook, the red that used to cover the Southern League has moved overnight to the Eastern League.",
+  "리나가 묻습니다. “에즈라 아저씨는 이제 안 와?”\n\n당신은 대답합니다. “그런 사람은 없었어.”\n리나는 잠시 당신을 보다가 고개를 끄덕입니다. 일곱 살도 이 나라의 규칙은 압니다.": "Rina asks, “Isn't Uncle Ezra coming any more?”\n\nYou answer, “There was never anyone like that.”\nRina looks at you for a moment, then nods. Even a seven-year-old knows the rules of this country.",
+  "리나의 교과서 지도가 또 바뀌었습니다. 이번에는 아무도 그 사실을 말하지 않습니다. 리나도, 당신도.": "The map in Rina's textbook has changed again. This time nobody mentions it. Not Rina, not you.",
+  "저녁 7시, 모든 집의 스피커에서 ‘규탄 방송’이 흘러나옵니다. 벽 너머 이웃들이 함께 소리칩니다.\n당신도 소리칩니다. 소리치지 않는 집은 기록되니까요.": "At 7 p.m. the ‘Denunciation Broadcast’ pours from the speaker in every home. Through the walls the neighbours shout along.\nYou shout too. Homes that stay silent are recorded.",
+  "복도 끝 집의 문에 봉인 테이프가 붙었습니다. 어제까지 인사하던 이웃입니다.\n오늘 아침 배급 명단에서 그 집의 번호가 빠져 있었습니다. 아무도 묻지 않습니다.": "Sealing tape is on the door of the flat at the end of the hall. Until yesterday, that neighbour said hello.\nThis morning their number was missing from the ration list. Nobody asks.",
+  "골목마다 수호자의 초상이 걸려 있습니다. 어느 쪽으로 걸어도 그 눈은 당신을 따라옵니다.\n당신은 그 눈을 마주 보지 않는 법을 이미 배웠습니다.": "The Guardian's portrait hangs in every alley. Whichever way you walk, its eyes follow you.\nYou have already learned not to meet them.",
+  "\n\n퇴근길 모퉁이에서 수호자의 초상이 오늘도 당신을 내려다봅니다. 단말기의 붉은 렌즈는 당신이 떠난 뒤에도 꺼지지 않습니다.": "\n\nOn the corner on your way home, the Guardian's portrait looks down on you as always. The terminal's red lens stays on long after you leave.",
+  "▣  모든 판정은 되돌릴 수 없으며 국가 기록에 영구 보관됩니다.": "▣  All judgments are final and kept in state records forever.",
+  "[b]국가 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다.": "[b]State records matched[/b]\nThis IP matches the address of the person reported today. This is a death notice."
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",
@@ -690,7 +739,7 @@
   {
    "name": "A Cog Corrupted",
    "subtitle": "Complaint posts must go through the reporting procedure",
-   "briefing": "From today, complaints about company rations don't end with a rejection. If you find one, you must [b]REPORT[/b] it. Before the end of your shift, posts connected to today's judgments may arrive.",
+   "briefing": "From today, complaints about state rations don't end with a rejection. If you find one, you must [b]REPORT[/b] it. Before the end of your shift, posts connected to today's judgments may arrive.",
    "rules": [
     {
      "title": "District vs. IP address",
@@ -706,7 +755,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Posts complaining about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Posts complaining about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -729,7 +778,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -752,7 +801,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -775,7 +824,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -798,7 +847,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -821,7 +870,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -844,7 +893,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -867,7 +916,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -890,7 +939,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -913,7 +962,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -936,7 +985,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -959,7 +1008,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -982,7 +1031,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1005,7 +1054,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1028,7 +1077,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1051,7 +1100,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1074,7 +1123,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1097,7 +1146,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1120,7 +1169,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1143,7 +1192,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1166,7 +1215,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1189,7 +1238,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1212,7 +1261,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1235,7 +1284,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1258,7 +1307,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1281,7 +1330,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1304,7 +1353,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   },
@@ -1327,7 +1376,7 @@
     },
     {
      "title": "Report ration complaints",
-     "body": "Complaints about the quality or amount of company rations must be REPORTED. Simply rejecting them violates the rules."
+     "body": "Complaints about the quality or amount of state rations must be REPORTED. Simply rejecting them violates the rules."
     }
    ]
   }
@@ -1346,7 +1395,7 @@
   "D1-003": {
    "title": "Let's meet our quotas",
    "content": "Thank you all for meeting this week's production targets again. Order in District 3 is our pride.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D1-004": {
    "title": "Trouble at the ration office",
@@ -1360,7 +1409,7 @@
   },
   "D1-006": {
    "title": "Moving request",
-   "content": "From next month I'd like to stay in the company dormitory in District 1. Please tell me how to apply.",
+   "content": "From next month I'd like to stay in the state dormitory in District 1. Please tell me how to apply.",
    "category": "Change of address request"
   },
   "D1-007": {
@@ -1411,7 +1460,7 @@
   "D2-001": {
    "title": "Routine inspection done",
    "content": "Today we finished the routine inspection of the factory equipment. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D2-002": {
    "title": "Clinic hours",
@@ -1431,7 +1480,7 @@
   "D2-005": {
    "title": "Overtime pay question",
    "content": "Could Personnel please check this month's overtime pay details? Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D2-006": {
    "title": "Thanks for breakfast",
@@ -1456,7 +1505,7 @@
   "D2-010": {
    "title": "Certificate of thanks",
    "content": "We presented a certificate of thanks to the team leader who ran our safety training. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D2-011": {
    "title": "Lost gloves",
@@ -1476,7 +1525,7 @@
   "D2-014": {
    "title": "Work safety training",
    "content": "Please tell the HR team whether you'll attend next Monday's safety training. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D2-015": {
    "title": "Book return reminder",
@@ -1486,7 +1535,7 @@
   "D3-001": {
    "title": "Shuttle time change",
    "content": "From Monday, the shuttle leaves at 6:10 a.m. Today's order is tomorrow's prosperity.",
-   "category": "Company notice"
+   "category": "Ministry notice"
   },
   "D3-002": {
    "title": "City garden",
@@ -1501,12 +1550,12 @@
   "D3-004": {
    "title": "Pay slip reissue",
    "content": "I'd like a new copy of the pay slip I lost. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D3-005": {
    "title": "Clean workplace",
    "content": "We passed every item in today's workplace tidiness inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D3-006": {
    "title": "Lost staff badge",
@@ -1520,8 +1569,8 @@
   },
   "D3-008": {
    "title": "New product photo shoot",
-   "content": "A promotional photo shoot for the company's new water purifier will take place at headquarters. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "content": "A promotional photo shoot for the Ration Office's new water purifier will take place at headquarters. Today's order is tomorrow's prosperity.",
+   "category": "Ministry board"
   },
   "D3-009": {
    "title": "Children's story time",
@@ -1531,7 +1580,7 @@
   "D3-010": {
    "title": "Mandatory training completed",
    "content": "I completed the mandatory safety training today. Certificate attached. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D3-011": {
    "title": "New work gloves",
@@ -1541,7 +1590,7 @@
   "D3-012": {
    "title": "The value of clean water",
    "content": "We finished inspecting the water treatment plant. Thank you to everyone who supplies clean water. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D3-013": {
    "title": "A friend's obituary",
@@ -1556,16 +1605,16 @@
   "D3-015": {
    "title": "Quarterly target met",
    "content": "Our department exceeded this quarter's target. Well done, everyone. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D04-001": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D04-002": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D04-003": {
@@ -1586,7 +1635,7 @@
   "D04-006": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D04-007": {
    "title": "Move-in confirmation request",
@@ -1595,7 +1644,7 @@
   },
   "D04-008": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D04-009": {
@@ -1605,13 +1654,13 @@
   },
   "D04-010": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D04-011": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D04-012": {
    "title": "Please verify my residence registration",
@@ -1630,13 +1679,13 @@
   },
   "D04-015": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D05-001": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D05-002": {
    "title": "Please verify my residence registration",
@@ -1655,17 +1704,17 @@
   },
   "D05-005": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D05-006": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D05-007": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D05-008": {
@@ -1686,7 +1735,7 @@
   "D05-011": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D05-012": {
    "title": "Move-in confirmation request",
@@ -1695,7 +1744,7 @@
   },
   "D05-013": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D05-014": {
@@ -1705,13 +1754,13 @@
   },
   "D05-015": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D06-001": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D06-002": {
    "title": "Move-in confirmation request",
@@ -1730,13 +1779,13 @@
   },
   "D06-005": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D06-006": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D06-007": {
    "title": "Please verify my residence registration",
@@ -1755,17 +1804,17 @@
   },
   "D06-010": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D06-011": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D06-012": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D06-013": {
@@ -1786,11 +1835,11 @@
   "D07-001": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D07-002": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D07-003": {
@@ -1811,7 +1860,7 @@
   "D07-006": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D07-007": {
    "title": "Move-in confirmation request",
@@ -1830,13 +1879,13 @@
   },
   "D07-010": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D07-011": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D07-012": {
    "title": "Please verify my residence registration",
@@ -1855,13 +1904,13 @@
   },
   "D07-015": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D08-001": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D08-002": {
    "title": "Please verify my residence registration",
@@ -1880,17 +1929,17 @@
   },
   "D08-005": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D08-006": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D08-007": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D08-008": {
@@ -1911,7 +1960,7 @@
   "D08-011": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D08-012": {
    "title": "Move-in confirmation request",
@@ -1930,13 +1979,13 @@
   },
   "D08-015": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D09-001": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D09-002": {
    "title": "Move-in confirmation request",
@@ -1945,7 +1994,7 @@
   },
   "D09-003": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D09-004": {
@@ -1955,13 +2004,13 @@
   },
   "D09-005": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D09-006": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D09-007": {
    "title": "Please verify my residence registration",
@@ -1980,17 +2029,17 @@
   },
   "D09-010": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D09-011": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D09-012": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D09-013": {
@@ -2011,11 +2060,11 @@
   "D10-001": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D10-002": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D10-003": {
@@ -2036,7 +2085,7 @@
   "D10-006": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D10-007": {
    "title": "Move-in confirmation request",
@@ -2045,7 +2094,7 @@
   },
   "D10-008": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D10-009": {
@@ -2055,13 +2104,13 @@
   },
   "D10-010": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D10-011": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D10-012": {
    "title": "Please verify my residence registration",
@@ -2080,13 +2129,13 @@
   },
   "D10-015": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D11-001": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D11-002": {
    "title": "Please verify my residence registration",
@@ -2105,17 +2154,17 @@
   },
   "D11-005": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D11-006": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D11-007": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D11-008": {
@@ -2136,7 +2185,7 @@
   "D11-011": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D11-012": {
    "title": "Move-in confirmation request",
@@ -2145,7 +2194,7 @@
   },
   "D11-013": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D11-014": {
@@ -2155,13 +2204,13 @@
   },
   "D11-015": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D12-001": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D12-002": {
    "title": "Move-in confirmation request",
@@ -2180,13 +2229,13 @@
   },
   "D12-005": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D12-006": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D12-007": {
    "title": "Please verify my residence registration",
@@ -2205,17 +2254,17 @@
   },
   "D12-010": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D12-011": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D12-012": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D12-013": {
@@ -2236,11 +2285,11 @@
   "D13-001": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D13-002": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D13-003": {
@@ -2261,7 +2310,7 @@
   "D13-006": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D13-007": {
    "title": "Move-in confirmation request",
@@ -2280,13 +2329,13 @@
   },
   "D13-010": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D13-011": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D13-012": {
    "title": "Please verify my residence registration",
@@ -2305,13 +2354,13 @@
   },
   "D13-015": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D14-001": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D14-002": {
    "title": "Please verify my residence registration",
@@ -2330,17 +2379,17 @@
   },
   "D14-005": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D14-006": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D14-007": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D14-008": {
@@ -2361,7 +2410,7 @@
   "D14-011": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D14-012": {
    "title": "Move-in confirmation request",
@@ -2380,13 +2429,13 @@
   },
   "D14-015": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D15-001": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D15-002": {
    "title": "Move-in confirmation request",
@@ -2395,7 +2444,7 @@
   },
   "D15-003": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D15-004": {
@@ -2405,13 +2454,13 @@
   },
   "D15-005": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D15-006": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D15-007": {
    "title": "Please verify my residence registration",
@@ -2430,17 +2479,17 @@
   },
   "D15-010": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D15-011": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D15-012": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D15-013": {
@@ -2461,11 +2510,11 @@
   "D16-001": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D16-002": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D16-003": {
@@ -2486,7 +2535,7 @@
   "D16-006": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D16-007": {
    "title": "Move-in confirmation request",
@@ -2495,7 +2544,7 @@
   },
   "D16-008": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D16-009": {
@@ -2505,13 +2554,13 @@
   },
   "D16-010": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D16-011": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D16-012": {
    "title": "Please verify my residence registration",
@@ -2530,13 +2579,13 @@
   },
   "D16-015": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D17-001": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D17-002": {
    "title": "Please verify my residence registration",
@@ -2555,17 +2604,17 @@
   },
   "D17-005": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D17-006": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D17-007": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D17-008": {
@@ -2586,7 +2635,7 @@
   "D17-011": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D17-012": {
    "title": "Move-in confirmation request",
@@ -2595,7 +2644,7 @@
   },
   "D17-013": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D17-014": {
@@ -2605,13 +2654,13 @@
   },
   "D17-015": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D18-001": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D18-002": {
    "title": "Move-in confirmation request",
@@ -2630,13 +2679,13 @@
   },
   "D18-005": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D18-006": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D18-007": {
    "title": "Please verify my residence registration",
@@ -2655,17 +2704,17 @@
   },
   "D18-010": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D18-011": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D18-012": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D18-013": {
@@ -2686,11 +2735,11 @@
   "D19-001": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D19-002": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D19-003": {
@@ -2711,7 +2760,7 @@
   "D19-006": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D19-007": {
    "title": "Move-in confirmation request",
@@ -2730,13 +2779,13 @@
   },
   "D19-010": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D19-011": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D19-012": {
    "title": "Please verify my residence registration",
@@ -2755,13 +2804,13 @@
   },
   "D19-015": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D20-001": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D20-002": {
    "title": "Please verify my residence registration",
@@ -2780,17 +2829,17 @@
   },
   "D20-005": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D20-006": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D20-007": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D20-008": {
@@ -2811,7 +2860,7 @@
   "D20-011": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D20-012": {
    "title": "Move-in confirmation request",
@@ -2830,13 +2879,13 @@
   },
   "D20-015": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D21-001": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D21-002": {
    "title": "Move-in confirmation request",
@@ -2845,7 +2894,7 @@
   },
   "D21-003": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D21-004": {
@@ -2855,13 +2904,13 @@
   },
   "D21-005": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D21-006": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D21-007": {
    "title": "Please verify my residence registration",
@@ -2880,17 +2929,17 @@
   },
   "D21-010": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D21-011": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D21-012": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D21-013": {
@@ -2911,11 +2960,11 @@
   "D22-001": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D22-002": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D22-003": {
@@ -2936,7 +2985,7 @@
   "D22-006": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D22-007": {
    "title": "Move-in confirmation request",
@@ -2945,7 +2994,7 @@
   },
   "D22-008": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D22-009": {
@@ -2955,13 +3004,13 @@
   },
   "D22-010": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D22-011": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D22-012": {
    "title": "Please verify my residence registration",
@@ -2980,13 +3029,13 @@
   },
   "D22-015": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D23-001": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D23-002": {
    "title": "Please verify my residence registration",
@@ -3005,17 +3054,17 @@
   },
   "D23-005": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D23-006": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D23-007": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D23-008": {
@@ -3036,7 +3085,7 @@
   "D23-011": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D23-012": {
    "title": "Move-in confirmation request",
@@ -3045,7 +3094,7 @@
   },
   "D23-013": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D23-014": {
@@ -3055,13 +3104,13 @@
   },
   "D23-015": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D24-001": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D24-002": {
    "title": "Move-in confirmation request",
@@ -3080,13 +3129,13 @@
   },
   "D24-005": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D24-006": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D24-007": {
    "title": "Please verify my residence registration",
@@ -3105,17 +3154,17 @@
   },
   "D24-010": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D24-011": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D24-012": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D24-013": {
@@ -3136,11 +3185,11 @@
   "D25-001": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D25-002": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D25-003": {
@@ -3161,7 +3210,7 @@
   "D25-006": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D25-007": {
    "title": "Move-in confirmation request",
@@ -3180,13 +3229,13 @@
   },
   "D25-010": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D25-011": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D25-012": {
    "title": "Please verify my residence registration",
@@ -3205,13 +3254,13 @@
   },
   "D25-015": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D26-001": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D26-002": {
    "title": "Please verify my residence registration",
@@ -3230,17 +3279,17 @@
   },
   "D26-005": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D26-006": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D26-007": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D26-008": {
@@ -3261,7 +3310,7 @@
   "D26-011": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D26-012": {
    "title": "Move-in confirmation request",
@@ -3280,13 +3329,13 @@
   },
   "D26-015": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D27-001": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D27-002": {
    "title": "Move-in confirmation request",
@@ -3295,7 +3344,7 @@
   },
   "D27-003": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D27-004": {
@@ -3305,13 +3354,13 @@
   },
   "D27-005": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D27-006": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D27-007": {
    "title": "Please verify my residence registration",
@@ -3330,17 +3379,17 @@
   },
   "D27-010": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D27-011": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D27-012": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D27-013": {
@@ -3361,11 +3410,11 @@
   "D28-001": {
    "title": "Facility inspection report",
    "content": "Looking for volunteers for the weekend community garden. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D28-002": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D28-003": {
@@ -3386,7 +3435,7 @@
   "D28-006": {
    "title": "Facility inspection report",
    "content": "We finished the regular safety inspection today. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D28-007": {
    "title": "Move-in confirmation request",
@@ -3395,7 +3444,7 @@
   },
   "D28-008": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D28-009": {
@@ -3405,13 +3454,13 @@
   },
   "D28-010": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D28-011": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D28-012": {
    "title": "Please verify my residence registration",
@@ -3430,13 +3479,13 @@
   },
   "D28-015": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D29-001": {
    "title": "Facility inspection report",
    "content": "Please check the schedule for family visit requests. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D29-002": {
    "title": "Please verify my residence registration",
@@ -3455,17 +3504,17 @@
   },
   "D29-005": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D29-006": {
    "title": "Facility inspection report",
    "content": "I received my newly assigned work gloves. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D29-007": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D29-008": {
@@ -3486,7 +3535,7 @@
   "D29-011": {
    "title": "Facility inspection report",
    "content": "The water treatment plant passed its scheduled inspection. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D29-012": {
    "title": "Move-in confirmation request",
@@ -3495,7 +3544,7 @@
   },
   "D29-013": {
    "title": "A post talking about overthrow",
-   "content": "A post calling for overthrow appeared in the company break room. Today's order is tomorrow's prosperity.",
+   "content": "A post calling for overthrow appeared in the ministry break room. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D29-014": {
@@ -3505,13 +3554,13 @@
   },
   "D29-015": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D30-001": {
    "title": "Facility inspection report",
    "content": "I had this week's pay slip reissued. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D30-002": {
    "title": "Move-in confirmation request",
@@ -3530,13 +3579,13 @@
   },
   "D30-005": {
    "title": "Ration quality complaint 2",
-   "content": "The ration food I got today was spoiled. The company refused to exchange it. Today's order is tomorrow's prosperity.",
+   "content": "The ration food I got today was spoiled. The Ration Office refused to exchange it. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D30-006": {
    "title": "Facility inspection report",
    "content": "The district information desk is holding lost items. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D30-007": {
    "title": "Please verify my residence registration",
@@ -3555,17 +3604,17 @@
   },
   "D30-010": {
    "title": "Ration quality complaint 1",
-   "content": "The company rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
+   "content": "The state rations are in such bad shape my family can barely eat them. The ration amount has shrunk too. Today's order is tomorrow's prosperity.",
    "category": "Anonymous post"
   },
   "D30-011": {
    "title": "Facility inspection report",
    "content": "The central library's opening hours have changed. Today's order is tomorrow's prosperity.",
-   "category": "Company board"
+   "category": "Ministry board"
   },
   "D30-012": {
    "title": "Dormitory address correction",
-   "content": "I moved into the company dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
+   "content": "I moved into the state dormitory. Please update my address record. Today's order is tomorrow's prosperity.",
    "category": "Residence info"
   },
   "D30-013": {
@@ -3678,8 +3727,8 @@
     "result": "You looked away from the terminal for a moment."
    },
    "b": {
-    "label": "Switch to the company channel · $+1",
-    "result": "You earned points for listening to company announcements."
+    "label": "Switch to the state channel · $+1",
+    "result": "You earned points for listening to state announcements."
    }
   },
   {

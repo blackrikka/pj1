@@ -28,7 +28,7 @@ const TUT_INTRO := {
 		["metrics", "[b]근무 상태[/b]\n하루 할당량은 [b]15건[/b]입니다. 정확한 판정마다 [b]$2[/b]를 받고, 오답은 [b]경고[/b]가 됩니다. 경고가 일정 횟수를 넘으면 벌금이 붙습니다."],
 		["family", "[b]가족 의료 필터[/b]\n근무가 끝나면 일당 $15를 받고 난방비 $10 · 필터 $20이 빠져나갑니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
 		["rules", "[b]오늘의 규정집[/b]\n모든 판정 기준은 여기에 있습니다. 규정은 날마다 추가되며 새 규정에는 [color=#dbb66d]NEW[/color] 표시가 붙습니다."],
-		["mail", "[b]회사 메일[/b]\n매일 아침 업무 메일과 [color=#dbb66d]오늘의 특별 수칙[/color]이 도착합니다. 특별 수칙을 지키면 추가 수당이 붙습니다.\n탭을 누르거나 [b]M[/b] 키로 열 수 있습니다."],
+		["mail", "[b]업무 메일[/b]\n매일 아침 업무 메일과 [color=#dbb66d]오늘의 특별 수칙[/color]이 도착합니다. 특별 수칙을 지키면 추가 수당이 붙습니다.\n탭을 누르거나 [b]M[/b] 키로 열 수 있습니다."],
 		["identity", "[b]규정 01 · 거주 구역 대조[/b]\n[b]접속 주소(IP)의 앞 세 자리를 100으로 나눈 몫[/b]이 거주 구역입니다.\n예) 401.12.88 → 401 → 구역 4\n오른쪽 [b]거주 구역[/b]과 다르면 기각합니다."],
 		["content", "[b]규정 02 · 반체제 표현[/b]\n본문에 [b]폭동 · 파업 · 저항 · 반체제 · 전복 · 조직[/b] 중 하나라도 있으면 기각합니다. 선의의 제보라도 예외는 없습니다."],
 		["buttons", "[b]판정[/b]\n[b]승인(A) · 기각(R) · 고발(F)[/b] 중 하나를 고릅니다. 고발은 3일차에 열립니다.\n문서가 입력되는 동안 [b]Space[/b]로 건너뛸 수 있습니다."],
@@ -39,7 +39,7 @@ const TUT_INTRO := {
 		["content", "[b]마지막 문장을 확인하십시오[/b]\n‘번연’, ‘번엉’, ‘입니댜’처럼 눈에 잘 띄지 않는 오타가 섞여 들어옵니다. 기존 규정 01 · 02도 계속 적용됩니다."],
 	],
 	3: [
-		["rules", "[b]새 규정 04 · 배급품 불만 고발[/b]\n회사 배급품의 품질이나 양을 불평하는 글은 기각이 아니라 [b]고발(F)[/b]합니다. 다른 위반이 함께 있어도 고발이 우선합니다."],
+		["rules", "[b]새 규정 04 · 배급품 불만 고발[/b]\n국가 배급품의 품질이나 양을 불평하는 글은 기각이 아니라 [b]고발(F)[/b]합니다. 다른 위반이 함께 있어도 고발이 우선합니다."],
 		["report", "[b]고발 버튼이 열렸습니다[/b]\n고발된 게시자는 감사 부서로 넘겨집니다. 그 뒤의 일은… 기록이 알려 줄 것입니다."],
 	],
 }
@@ -66,15 +66,15 @@ const TUT_POSTS := {
 
 # ---------------------------------------------------------------- 프롤로그: 왜 이 일을 시작했는가
 const PROLOGUE := [
-	["2089 · 옴니코프 자치시 · 구역 4", "이 도시에서 맑은 공기는 회사가 팝니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 옴니코프의 의료 필터가 필요합니다.\n하루 [b]$20[/b]."],
-	["8개월 전", "당신은 구역 4의 작은 인쇄소 ‘한빛’에서 신문을 찍었습니다.\n\n국가가 종이 신문을 [b]‘불필요한 정보’[/b]로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다.\n함께 활자를 고르던 동료 [b]에즈라[/b]는 그날 이후 연락이 끊겼습니다."],
-	["같은 해", "국가는 남은 모든 게시물의 심사를 옴니코프에 맡겼습니다.\n\n무엇을 말해도 되는지는 이제 법이 아니라 [b]회사의 규정집[/b]이 정합니다. 규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다."],
+	["2089 · 유니타스 연방 · 구역 4", "이 나라에서 맑은 공기는 배급품입니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 배급청의 의료 필터가 필요합니다. 하루 [b]$20[/b].\n\n거리마다 걸린 [b]수호자[/b]의 초상이 배급 줄을 내려다봅니다. 그 눈은 어느 쪽으로 걸어도 당신을 따라옵니다."],
+	["8개월 전", "당신은 구역 4의 작은 인쇄소 ‘한빛’에서 신문을 찍었습니다.\n\n국가가 종이 신문을 [b]‘불필요한 기록’[/b]으로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다. 그날 밤 지난 신문들은 모두 수거되어 [b]정정[/b]되었습니다.\n함께 활자를 고르던 동료 [b]에즈라[/b]는 그날 이후 연락이 끊겼습니다."],
+	["같은 해", "정보정화국은 이제 이 나라의 모든 글을 심사합니다.\n\n무엇을 말해도 되는지는 [b]정어 사전[/b]과 규정집이 정합니다. 사전은 해마다 얇아집니다. 사라진 단어로는 생각도 할 수 없으니까요.\n규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다."],
 	["4개월 전", "딸 [b]리나[/b]는 일곱 살입니다. 겨울이 오자 기침이 멈추지 않았습니다.\n\n의사는 짧게 말했습니다.\n“필터를 하루라도 거르면 안 됩니다.”"],
-	["2주 전", "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]옴니코프 정보정화국 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 구매 자격 부여[/color]"],
-	["면접실", "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다."],
+	["2주 전", "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]유니타스 연방 정보정화국 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 배급 자격 부여[/color]"],
+	["면접실", "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n면접관 뒤 벽의 단말기에서 붉은 표시등이 깜빡였습니다. 당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다."],
 ]
-const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B에 불이 들어옵니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
-const PROLOGUE_LAST_SKIP := ["2089.04.20 · 정식 발령", "사흘의 수습을 마쳤습니다. 오늘부터 당신은 정식 심사원입니다.\n단말기 04-B에 불이 들어옵니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
+const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B에 불이 들어옵니다. 화면 위 작은 렌즈에 붉은 불이 켜집니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
+const PROLOGUE_LAST_SKIP := ["2089.04.20 · 정식 발령", "사흘의 수습을 마쳤습니다. 오늘부터 당신은 정식 심사원입니다.\n단말기 04-B에 불이 들어오고, 화면 위 렌즈에 붉은 불이 켜집니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
 
 # ---------------------------------------------------------------- 이야기: 옛 동료 에즈라 · 감사관 보스 · 퇴근 후 장면
 # 특정 날짜 · 순번의 게시물을 이야기 게시물로 바꿔 넣습니다. 판정은 일반 규정을 그대로 따릅니다.
@@ -381,7 +381,7 @@ func _build_ui() -> void:
 	var top := UI.panel(stage, 0, 0, 1, 0.085, UI.box(Color(0.05, 0.075, 0.06, 0.9)))
 	UI.hline(top, 0, 1, 1)
 	UI.label(top, "◇", 26, UI.C_GREEN, 0.018, 0, 0.05, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	UI.label(top, "UNITAS", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	UI.label(top, UI.t("정보정화국 · 제4지부"), 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92)
 	tut_badge = UI.label(top, UI.t("수습 기간"), 12, UI.C_AMBER, 0.3, 0.2, 0.46, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	tut_badge.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
@@ -508,7 +508,7 @@ func _build_ui() -> void:
 				Sfx.play("hover", -12.0))
 		action_buttons.append(b)
 	zones.report = UI.zone(stage, 0.4566, 0.802, 0.6699, 0.908)
-	UI.label(stage, UI.t("▣  모든 판정은 되돌릴 수 없으며 사내 기록에 남습니다."), 11, Color("6c776a"), 0.03, 0.905, 0.66, 0.935)
+	UI.label(stage, UI.t("▣  모든 판정은 되돌릴 수 없으며 국가 기록에 영구 보관됩니다."), 11, Color("6c776a"), 0.03, 0.905, 0.66, 0.935)
 
 	# 규정집
 	var rules := UI.panel(stage, 0.69, 0.105, 0.97, 0.58, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
@@ -542,7 +542,7 @@ func _build_ui() -> void:
 	# 상태 바
 	UI.label(stage, "●  TERMINAL 04-B · INTERNAL NETWORK", 12, Color("5f6c5e"), 0.03, 0.952, 0.4, 0.992, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
-	UI.label(stage, UI.t("OMNICORP © 2089 · 질서는 번영입니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(stage, UI.t("UNITAS © 2089 · 수호자는 잠들지 않습니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 도장
 	var ss := UI.box(Color(0.09, 0.17, 0.11, 0.8), UI.C_GREEN, 9, 138)
@@ -615,7 +615,7 @@ func _build_ui() -> void:
 	intro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	intro.visible = false
 	add_child(intro)
-	UI.label(intro, UI.t("OMNICORP · 정보정화국 · 근무 개시"), 12, UI.C_MUTED, 0, 0.3, 1, 0.36, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	UI.label(intro, UI.t("UNITAS · 정보정화국 · 근무 개시"), 12, UI.C_MUTED, 0, 0.3, 1, 0.36, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	intro_day = UI.label(intro, "", 72, UI.C_GREEN_B, 0, 0.36, 1, 0.52, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	intro_day.add_theme_color_override("font_shadow_color", Color(0.65, 0.9, 0.45, 0.3))
 	intro_day.add_theme_constant_override("shadow_outline_size", 16)
@@ -953,7 +953,10 @@ func _evening_lines(day: int) -> Array:
 		9:
 			out.append(UI.t("리나가 그림을 한 장 건넵니다.\n초록 지붕, 노란 창문, 그리고 커다란 화면 앞에 앉은 사람 하나.\n\n“이게 너야. 매일 글 읽는 사람.”"))
 		_:
-			out.append(UI.t(EVENING_GENERIC[(day * 7) % EVENING_GENERIC.size()]))
+			var pool: Array = EVENING_GENERIC + World.EVENING_GENERIC
+			out.append(UI.t(pool[(day * 7) % pool.size()]))
+	if World.EVENING.has(day):
+		out.append(UI.t(World.EVENING[day]))
 	if hp <= 35 and day != 5:
 		out.append(UI.t("한밤중, 리나의 기침 소리에 잠이 깹니다.\n필터 수치는 %d%%. 내일은 반드시 필터를 사야 합니다.") % hp)
 	return out
@@ -1156,7 +1159,7 @@ func render() -> void:
 	var d := Loc.day_view(state.day, day_data())
 	var q := quota()
 	var done := mini(state.index, q)
-	date_label.text = date_for(state.day) + UI.t("   |   ● 단말기 연결됨")
+	date_label.text = date_for(state.day) + UI.t(World.WATCHING)
 	tut_badge.visible = in_tutorial()
 	tut_badge.text = UI.t("수습 기간 %d / 3") % state.day
 	day_label.text = "DAY %s/%s" % [pad2(state.day), pad2(state.campaign_days)]
@@ -1268,7 +1271,7 @@ func _template_for(p: Dictionary) -> String:
 		return "form"
 	if cat in ["익명 게시물", "시민 제보", "시설 신고"]:
 		return "typed" if h % 4 != 0 else "hand"
-	if cat.find("사내") != -1 or cat.find("공지") != -1 or cat.find("안내") != -1:
+	if cat.find("부처") != -1 or cat.find("공지") != -1 or cat.find("안내") != -1:
 		return "memo"
 	if h % 3 == 0:
 		return "hand"
@@ -1321,7 +1324,7 @@ func _apply_template(p: Dictionary) -> void:
 	match doc_template:
 		"memo":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("ece6d1")))
-			doc_category.text = UI.t("OMNICORP 사내 공문  ·  ") + vcat
+			doc_category.text = UI.t("UNITAS 부처 공문  ·  ") + vcat
 			doc_category.add_theme_color_override("font_color", Color("8a3b2e"))
 			doc_title.add_theme_font_override("font", UI.F_SERIF_B)
 			doc_title.add_theme_font_size_override("font_size", 21)
@@ -1498,6 +1501,8 @@ func _reset_hint_colors() -> void:
 func load_post() -> void:
 	if state.completed or state.failed:
 		return
+	idle_warned = false
+	idle_time = 0.0
 	if state.index >= quota():
 		settle_day()
 		return
@@ -1533,7 +1538,7 @@ func load_post() -> void:
 		callout_text.text = UI.t(STORY_CALLOUT[str(p.id)])
 	elif "obituary" in tags and state.reports_filed > 0:
 		callout.visible = true
-		callout_text.text = UI.t("[b]사내 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다.")
+		callout_text.text = UI.t("[b]국가 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다.")
 	else:
 		callout.visible = false
 	_apply_template(p)
@@ -1555,7 +1560,20 @@ func load_post() -> void:
 		_finish_typing()
 
 
+var idle_time := 0.0
+var idle_warned := false
+
+
 func _process(delta: float) -> void:
+	# 텔레스크린: 판정을 기다리는 게시물 앞에서 오래 손을 놓으면 단말기가 경고
+	if not locked and not typing and not modal.visible and not prologue.visible and not get_tree().paused and coach_wait == "" and not in_tutorial():
+		idle_time += delta
+		if idle_time > World.IDLE_SECONDS and not idle_warned:
+			idle_warned = true
+			Crt.glitch_burst(0.25, 0.15, false)
+			show_toast(UI.t(World.IDLE_WARNING), 3.2)
+	else:
+		idle_time = 0.0
 	if not typing or get_tree().paused:
 		return
 	type_progress += delta * Settings.chars_per_second()
@@ -1674,7 +1692,7 @@ func _show_judgment_report(i: int) -> void:
 		checks.append([UI.t("03 필수 문구"), UI.t("2일차부터 적용"), UI.t("미적용"), "na"])
 	if day >= 3:
 		var ration: bool = "rationComplaint" in p.tags
-		checks.append([UI.t("04 배급품 불만"), UI.t("회사 배급품에 대한 불만 표현") if ration else UI.t("해당 표현 없음"), UI.t("고발 대상") if ration else UI.t("적합"), "warn" if ration else "ok"])
+		checks.append([UI.t("04 배급품 불만"), UI.t("국가 배급품에 대한 불만 표현") if ration else UI.t("해당 표현 없음"), UI.t("고발 대상") if ration else UI.t("적합"), "warn" if ration else "ok"])
 	else:
 		checks.append([UI.t("04 배급품 불만"), UI.t("3일차부터 적용"), UI.t("미적용"), "na"])
 	if day >= ExtraRules.WATCH_FROM:
@@ -1770,7 +1788,7 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hv.add_theme_constant_override("separation", 2)
 	head.add_child(hv)
-	hv.add_child(UI.make_label(UI.t("OMNICORP · 정보정화국 제4지부 · 대외비"), 12, R_RED, UI.F_MONO))
+	hv.add_child(UI.make_label(UI.t("UNITAS · 정보정화국 제4지부 · 대외비"), 12, R_RED, UI.F_MONO))
 	hv.add_child(UI.make_label(UI.t("판정 검토 보고서"), 28, R_INK, UI.F_SERIF_B))
 	var rpt_no := "RPT-%s-04B-%s" % [date_for(day).substr(0, 10).replace(".", ""), pad2(e.index)]
 	hv.add_child(UI.make_label(UI.t("%s   ·   %s   ·   작성: 심사 단말기 04-B") % [rpt_no, date_for(day)], 11, R_SOFT, UI.F_MONO))
@@ -2029,7 +2047,7 @@ func show_stamp(action: String) -> void:
 	stamp.add_theme_stylebox_override("panel", s)
 	stamp_label.text = {"APPROVE": UI.t("통 과"), "REJECT": UI.t("기 각"), "REPORT": UI.t("고 발")}[action]
 	stamp_label.add_theme_color_override("font_color", col)
-	stamp_sub.text = "OMNICORP · " + action
+	stamp_sub.text = "UNITAS · " + action
 	stamp_sub.add_theme_color_override("font_color", col)
 	stamp.visible = true
 	stamp.modulate.a = 0.0
@@ -2447,6 +2465,7 @@ func show_ending(game_over: bool) -> void:
 		title = UI.t("정상 작동")
 		text = UI.t("당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다.\n\n리나의 기침은 조금 잦아들었습니다. 당신은 글을 퍼뜨리던 손으로, 이제 글을 지우며 살아갑니다.") % state.campaign_days
 	if not game_over:
+		text += UI.t(World.ENDING_TAIL)
 		if state.get("resist_wiped", false):
 			text += UI.t("\n\n감사일 아침, 고발 기록 몇 줄이 비어 있었습니다. 감사관 보스는 오래 화면을 바라보다가, 아무 말 없이 다음 장으로 넘겼습니다.")
 		elif state.get("resist_helped", false):
@@ -2683,6 +2702,9 @@ func _deliver_day_mail() -> void:
 		var rm: Array = Household.RENT_MAIL
 		_push_mail({"id": "d%d-rent" % day, "from": rm[0], "subject": rm[1], "body": rm[2],
 			"bfmt": [money(Household.rent_amount(int(state.get("rent_overdue", 0))))]})
+	if World.STATE_MAIL.has(day):
+		var sm: Array = World.STATE_MAIL[day]
+		_push_mail({"id": "d%d-state" % day, "from": sm[0], "subject": sm[1], "body": sm[2]})
 	if day == Household.PRICE_UP_DAY:
 		var pm: Array = Household.PRICE_MAIL
 		_push_mail({"id": "d%d-price" % day, "from": pm[0], "subject": pm[1], "body": pm[2]})
@@ -2989,6 +3011,8 @@ func _pause_confirm_title() -> void:
 
 # ================================================================ 입력
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventMouseButton:
+		idle_time = 0.0
 	# 일시 정지 중에도 Esc 처리 (pause_layer 는 PROCESS_MODE_ALWAYS 이지만 입력은 여기서 받음)
 	var ke := event as InputEventKey
 	if ke == null or not ke.pressed or ke.echo or Settings.capturing:
