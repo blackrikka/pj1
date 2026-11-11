@@ -117,7 +117,7 @@ func _build() -> void:
 	menu_box = VBoxContainer.new()
 	menu_box.add_theme_constant_override("separation", 4)
 	UI.place(menu_box, root, 0.06, 0.5, 0.34, 0.92)
-	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
+	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["endings", "엔딩 기록"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
 		var b := _menu_button(UI.t(item[1]))
 		var key: String = item[0]
 		b.pressed.connect(func(): _on_menu(key))
@@ -348,6 +348,8 @@ func _on_menu(key: String) -> void:
 			_open_load()
 		"settings":
 			_open_settings()
+		"endings":
+			_open_endings()
 		"about":
 			_open_about()
 		"quit":
@@ -509,6 +511,43 @@ func _open_settings() -> void:
 	var d := UI.dialog(620, UI.t("단말기 설정"), UI.t("설정"))
 	var v: VBoxContainer = d[1]
 	v.add_child(UI.build_settings())
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
+	back.pressed.connect(func(): _close_panel())
+	v.add_child(back)
+	_show_panel(d[0])
+
+
+## 엔딩 기록: 본 엔딩은 제목과 날짜, 못 본 엔딩은 ??? 와 힌트
+func _open_endings() -> void:
+	var seen := Saves.endings_seen()
+	var total := Endings.LIST.size()
+	var d := UI.dialog(760, UI.t("기록 보관소"), UI.t("엔딩 기록  %d / %d") % [seen.size(), total])
+	var v: VBoxContainer = d[1]
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	for i in total:
+		var e: Dictionary = Endings.LIST[i]
+		var got: bool = seen.has(e.id)
+		var pc := PanelContainer.new()
+		var border := Color("8a3a32") if e.get("fail", false) else UI.C_LINE
+		var sb := UI.box(Color(0.11, 0.145, 0.12, 0.9) if got else Color(0.07, 0.09, 0.08, 0.9), border if got else Color("2c352c"), 1, 2)
+		sb.set_content_margin_all(10)
+		pc.add_theme_stylebox_override("panel", sb)
+		pc.custom_minimum_size = Vector2(345, 0)
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 2)
+		var head := "%02d  " % (i + 1) + (UI.t(e.title) if got else "???")
+		col.add_child(UI.make_label(head, 15, (UI.C_RED if e.get("fail", false) else UI.C_GREEN_B) if got else UI.C_MUTED, UI.F_BOLD))
+		var sub := UI.make_label((UI.t("처음 본 날 ") + str(seen[e.id])) if got else (UI.t("힌트: ") + UI.t(e.hint)), 11, UI.C_SOFT if got else Color("6f7a6c"))
+		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sub.custom_minimum_size = Vector2(320, 0)
+		col.add_child(sub)
+		pc.add_child(col)
+		grid.add_child(pc)
+	v.add_child(grid)
+	v.add_child(UI.make_label(UI.t("붉은 테두리는 근무 계약이 중간에 끝나는 엔딩입니다."), 11, UI.C_MUTED))
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)

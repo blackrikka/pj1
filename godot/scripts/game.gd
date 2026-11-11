@@ -1163,7 +1163,7 @@ func resolve_interlude(choice: Dictionary, result_text := "") -> void:
 	render()
 	save_game()
 	show_toast(" · ".join(changes), 2.4)
-	if state.cash < 0 or state.daughter_health <= 0:
+	if _should_fail():
 		finish_game(true)
 		return
 	load_post()
@@ -2064,7 +2064,7 @@ func choose_action(action: String) -> void:
 	show_toast(feedback, 1.6 if ok else 3.0)
 	await wait(1.65 if ok else 3.0)
 	hide_stamp()
-	if state.cash < 0 or state.daughter_health <= 0:
+	if _should_fail():
 		finish_game(true)
 	elif state.index >= quota():
 		settle_day()
@@ -2458,6 +2458,13 @@ func _choose_conditions(next: Callable) -> void:
 
 
 # ================================================================ 엔딩
+## 근무 계약이 중간에 끝나는가 (크레딧 마이너스 · 건강 0 · 경고 누적 재교육)
+func _should_fail() -> bool:
+	if not in_tutorial() and int(state.warnings) >= Endings.REEDUCATION_WARNINGS:
+		state.reeducated = true
+	return state.cash < 0 or state.daughter_health <= 0 or state.get("reeducated", false)
+
+
 func finish_game(game_over: bool) -> void:
 	if game_over and not state.failed:
 		state.failed = true
@@ -2479,30 +2486,23 @@ func show_ending(game_over: bool) -> void:
 	save_game()
 	show_idle_case()
 	_clear_modal()
-	var title: String
-	var text: String
-	if game_over and state.get("evicted", false):
-		title = UI.t("방을 비워 주십시오")
-		text = UI.t("집세가 두 번 밀렸습니다. 집주인 하그로브는 미안하다는 말을 세 번 하고, 열쇠를 받아 갔습니다.\n\n필터 상자와 담요 두 장, 리나의 크레파스. 짐은 손수레 하나에 다 들어갔습니다. 옴니코프는 주소지가 없는 직원과 계약을 유지하지 않습니다.")
-	elif game_over and state.daughter_health <= 0:
-		title = UI.t("필터가 멈췄습니다")
-		text = UI.t("크레딧이 부족해 교체 필터를 구하지 못했습니다. 리나의 기침 소리가 밤새 이어졌습니다. 건강은 %d%%까지 떨어졌습니다.\n\n단말기는 아무 일 없다는 듯 다음 판정을 기다립니다.") % state.daughter_health
-	elif game_over:
-		title = UI.t("계정 동결")
-		text = UI.t("누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 옴니코프는 근무 계약을 즉시 종료했습니다.\n\n필터 구매 자격도 함께 사라졌습니다. 다음 달 리나의 필터 값은, 이제 누가 낼까요.")
-	elif state.rescued_child and state.reports_filed > 0:
-		title = UI.t("틈새로 새어든 온기")
-		text = UI.t("아이에게 약이 도착했고, 당신은 배급품 불만 게시물을 고발했습니다. 아이 하나의 생명과 한 사람의 죽음이 같은 기록부에 남았습니다. 리나의 필터는 이번 달도 교체할 수 있습니다.\n\n그날 밤, 당신은 오래전 인쇄소에서 맡던 잉크 냄새를 떠올렸습니다.")
-	elif state.rescued_child:
-		title = UI.t("작은 예외")
-		text = UI.t("당신은 규정을 어기고 아이에게 약을 보냈습니다. 공식 기록에는 경고가 남고, 익명의 아이에게는 내일이 남았습니다.\n\n집에 돌아오자 리나가 묻습니다. “오늘은 무슨 글을 읽었어?” 당신은 처음으로 대답할 말을 찾았습니다.")
-	elif state.reports_filed > 0:
-		title = UI.t("충성의 기록")
-		text = UI.t("모든 지침을 이행했습니다. 보고서는 승인되었고, 근무 기록은 깨끗합니다. 고발된 사람의 이름은 부고장에만 남았습니다.\n\n퇴근길, 문 닫힌 인쇄소 앞을 지납니다. 유리창에 붙은 마지막 신문은 글자가 바래 더는 읽을 수 없습니다.")
-	else:
-		title = UI.t("정상 작동")
-		text = UI.t("당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다.\n\n리나의 기침은 조금 잦아들었습니다. 당신은 글을 퍼뜨리던 손으로, 이제 글을 지우며 살아갑니다.") % state.campaign_days
-	if not game_over:
+	var end_id := Endings.pick(state, game_over)
+	var info: Dictionary = Endings.by_id(end_id)
+	var title: String = UI.t(info.title)
+	var text: String = UI.t(info.text)
+	match end_id:
+		"correction":
+			text = text % int(round(100.0 * state.accurate / maxi(1, state.judged)))
+		"handtomouth":
+			text = text % money(state.cash)
+		"winter", "filter":
+			text = text % state.daughter_health
+		"normal":
+			text = text % state.campaign_days
+		"reeducation":
+			text = text % state.warnings
+	var is_new := Saves.unlock_ending(end_id)
+	if not game_over and not end_id in ["ink", "nextissue", "eye"]:
 		text += UI.t(World.ENDING_TAIL)
 		if state.get("resist_wiped", false):
 			text += UI.t("\n\n감사일 아침, 고발 기록 몇 줄이 비어 있었습니다. 감사관 보스는 오래 화면을 바라보다가, 아무 말 없이 다음 장으로 넘겼습니다.")
@@ -2525,6 +2525,8 @@ func show_ending(game_over: bool) -> void:
 	center.add_child(v)
 	var eb := UI.make_label((UI.t("근무 계약 종료") if game_over else UI.t("%d일 근무 기록 · 최종 결산") % state.campaign_days) + "  ·  " + date_for(state.day), 12, UI.C_RED if game_over else UI.C_AMBER, UI.F_PIXEL)
 	v.add_child(eb)
+	var badge := UI.make_label(UI.t("엔딩 %d / %d") % [Endings.index_of(end_id) + 1, Endings.LIST.size()] + (UI.t("  ·  새로 기록됨") if is_new else UI.t("  ·  이미 본 엔딩")), 12, UI.C_GREEN_B if is_new else UI.C_MUTED, UI.F_PIXEL)
+	v.add_child(badge)
 	var tl := UI.make_label(title, 40, Color("eef1e3"), UI.F_BOLD)
 	v.add_child(tl)
 	var body := UI.rich(17, UI.C_SOFT)

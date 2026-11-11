@@ -96,3 +96,29 @@ func describe(m: Dictionary) -> String:
 	elif m.get("failed", false):
 		s += UI.t(" · 계약 종료")
 	return s
+
+
+# ---------------------------------------------------------------- 엔딩 기록 (저장 슬롯과 별개 · 모든 플레이에 걸쳐 유지)
+const ENDINGS_PATH := "user://endings.cfg"
+
+
+## 엔딩을 기록함. 처음 본 엔딩이면 true
+func unlock_ending(id: String) -> bool:
+	var cf := ConfigFile.new()
+	cf.load(ENDINGS_PATH)
+	if cf.has_section_key("endings", id):
+		return false
+	var now := Time.get_datetime_dict_from_system()
+	cf.set_value("endings", id, "%04d.%02d.%02d" % [now.year, now.month, now.day])
+	cf.save(ENDINGS_PATH)
+	return true
+
+
+## {엔딩 id: 처음 본 날짜}
+func endings_seen() -> Dictionary:
+	var cf := ConfigFile.new()
+	var out := {}
+	if cf.load(ENDINGS_PATH) == OK and cf.has_section("endings"):
+		for k in cf.get_section_keys("endings"):
+			out[k] = str(cf.get_value("endings", k))
+	return out
