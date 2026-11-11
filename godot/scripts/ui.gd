@@ -255,6 +255,9 @@ static func secondary_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
 	style_button(b, Color(0.1, 0.13, 0.11, 0.6), Color("4a5a47"), Color("b3bdad"), 14, F_MED)
+	# 마우스를 올렸을 때만 강조 (기본 상태는 모든 선택지가 같은 모양)
+	b.add_theme_stylebox_override("hover", padded(box(Color("26381f"), C_GREEN_B, 1, 2)))
+	b.add_theme_color_override("font_hover_color", C_GREEN_B)
 	b.custom_minimum_size = Vector2(0, 44)
 	_wire_sfx(b)
 	return b

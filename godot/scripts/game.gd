@@ -2368,6 +2368,7 @@ func _apply_budget(day: int, bills: Array, picked: Dictionary) -> void:
 			"filter":
 				if not on:
 					state.daughter_health = maxi(0, state.daughter_health - diff().health_loss)
+					state.filter_skipped = int(state.get("filter_skipped", 0)) + 1
 					changes.append(UI.t("필터 없음 · 건강 −%d%%") % diff().health_loss)
 			"heat":
 				if not on:
@@ -2438,13 +2439,12 @@ func _choose_conditions(next: Callable) -> void:
 		var dd: Dictionary = DIFFICULTIES[k]
 		var key: String = k
 		diff_buttons.append({"label": UI.t("%s\n%d회째 경고부터 벌금 $%d · 건강 −%d%%") % [dd.label, dd.fine_from, dd.fine, dd.health_loss],
-			"style": 0 if k == "medium" else 1,
 			"on": func():
 				state.difficulty = key
 				var len_buttons := []
 				for n in [7, 10, 30]:
 					var days: int = n
-					len_buttons.append({"label": UI.t("%d일\n남은 근무 %d일") % [days, days - 3], "style": 0 if days == 10 else 1,
+					len_buttons.append({"label": UI.t("%d일\n남은 근무 %d일") % [days, days - 3],
 						"on": func():
 							state.campaign_days = days
 							state.choose_after_tutorial = false
@@ -2493,6 +2493,8 @@ func show_ending(game_over: bool) -> void:
 	match end_id:
 		"correction":
 			text = text % int(round(100.0 * state.accurate / maxi(1, state.judged)))
+		"flawless":
+			text = text % state.judged
 		"handtomouth":
 			text = text % money(state.cash)
 		"winter", "filter":
@@ -2502,7 +2504,7 @@ func show_ending(game_over: bool) -> void:
 		"reeducation":
 			text = text % state.warnings
 	var is_new := Saves.unlock_ending(end_id)
-	if not game_over and not end_id in ["ink", "nextissue", "eye"]:
+	if not game_over and not end_id in ["ink", "nextissue", "eye", "flawless", "silent", "warmroom"]:
 		text += UI.t(World.ENDING_TAIL)
 		if state.get("resist_wiped", false):
 			text += UI.t("\n\n감사일 아침, 고발 기록 몇 줄이 비어 있었습니다. 감사관 보스는 오래 화면을 바라보다가, 아무 말 없이 다음 장으로 넘겼습니다.")
@@ -2525,7 +2527,9 @@ func show_ending(game_over: bool) -> void:
 	center.add_child(v)
 	var eb := UI.make_label((UI.t("근무 계약 종료") if game_over else UI.t("%d일 근무 기록 · 최종 결산") % state.campaign_days) + "  ·  " + date_for(state.day), 12, UI.C_RED if game_over else UI.C_AMBER, UI.F_PIXEL)
 	v.add_child(eb)
-	var badge := UI.make_label(UI.t("엔딩 %d / %d") % [Endings.index_of(end_id) + 1, Endings.LIST.size()] + (UI.t("  ·  새로 기록됨") if is_new else UI.t("  ·  이미 본 엔딩")), 12, UI.C_GREEN_B if is_new else UI.C_MUTED, UI.F_PIXEL)
+	var hidden_end: bool = Endings.by_id(end_id).get("hidden", false)
+	var badge_head := UI.t("히든 엔딩") if hidden_end else UI.t("엔딩 %d / %d") % [Endings.index_of(end_id) + 1, Endings.main_count()]
+	var badge := UI.make_label(badge_head + (UI.t("  ·  새로 기록됨") if is_new else UI.t("  ·  이미 본 엔딩")), 12, UI.C_AMBER if hidden_end else (UI.C_GREEN_B if is_new else UI.C_MUTED), UI.F_PIXEL)
 	v.add_child(badge)
 	var tl := UI.make_label(title, 40, Color("eef1e3"), UI.F_BOLD)
 	v.add_child(tl)
@@ -2558,7 +2562,7 @@ func show_ending(game_over: bool) -> void:
 		pc.add_child(sv)
 		grid.add_child(pc)
 	v.add_child(grid)
-	var to_title := UI.primary_button(UI.t("타이틀로"))
+	var to_title := UI.secondary_button(UI.t("타이틀로"))
 	to_title.pressed.connect(func(): Crt.change_scene("res://title.tscn"))
 	var again := UI.secondary_button(UI.t("같은 조건으로 새 근무"))
 	again.pressed.connect(func():
@@ -2574,7 +2578,6 @@ func show_ending(game_over: bool) -> void:
 	create_tween().tween_property(body, "visible_ratio", 1.0, 2.2).set_delay(0.5)
 	Sfx.play("chime" if not game_over else "error", -4.0)
 	await get_tree().process_frame
-	to_title.grab_focus()
 
 
 # ================================================================ 메일함 · 메시지
@@ -2964,19 +2967,7 @@ func _pause_set(p: Control) -> void:
 	await get_tree().process_frame
 	if not is_instance_valid(p):
 		return   # 그사이 다른 메뉴로 바뀜
-	var b := _first_button(p)
-	if b:
-		b.grab_focus()
-
-
-func _first_button(n: Node) -> Button:
-	for c in n.get_children():
-		if c is Button and not c.disabled:
-			return c
-		var r := _first_button(c)
-		if r:
-			return r
-	return null
+	# 처음부터 어느 버튼도 강조하지 않음 (마우스 · Tab 으로 고름)
 
 
 func _pause_main() -> void:
@@ -2988,7 +2979,7 @@ func _pause_main() -> void:
 		[UI.t("설정"), func(): _pause_settings()],
 		[UI.t("타이틀로"), func(): _pause_confirm_title()]]
 	for it in items:
-		var b: Button = UI.primary_button(it[0]) if it == items[0] else UI.secondary_button(it[0])
+		var b: Button = UI.secondary_button(it[0])
 		b.pressed.connect(it[1])
 		v.add_child(b)
 	v.add_child(UI.make_label(UI.t("자동 저장은 판정할 때마다 이루어집니다."), 12, UI.C_MUTED))

@@ -382,19 +382,7 @@ func _show_panel(p: Control) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(p, "modulate:a", 1.0, 0.18)
 	tw.tween_property(p, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	var f := _first_focusable(p)
-	if f:
-		f.grab_focus()
-
-
-func _first_focusable(n: Node) -> Control:
-	for c in n.get_children():
-		if c is BaseButton and not c.disabled and c.focus_mode != Control.FOCUS_NONE:
-			return c
-		var r := _first_focusable(c)
-		if r:
-			return r
-	return null
+	# 패널을 열 때 어느 버튼도 미리 강조하지 않음 (마우스 · Tab 으로 고름)
 
 
 func _close_panel(refocus := true) -> void:
@@ -433,7 +421,7 @@ func _open_new_game() -> void:
 	v.add_child(r)
 	if not Saves.meta("auto").is_empty():
 		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 12, UI.C_AMBER))
-	var yes := UI.primary_button(UI.t("예, 수습 기간부터 (권장)"))
+	var yes := UI.secondary_button(UI.t("예, 수습 기간부터 (권장)"))
 	yes.pressed.connect(func():
 		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": true, "choose_after_tutorial": true}
 		Saves.pending_state = null
@@ -517,41 +505,72 @@ func _open_settings() -> void:
 	_show_panel(d[0])
 
 
-## 엔딩 기록: 본 엔딩은 제목과 날짜, 못 본 엔딩은 ??? 와 힌트
+## 엔딩 기록: 본 엔딩은 제목과 날짜. 못 본 엔딩은 ??? (힌트는 몇 개만), 히든 엔딩은 찾기 전까지 칸만 보임
 func _open_endings() -> void:
 	var seen := Saves.endings_seen()
-	var total := Endings.LIST.size()
-	var d := UI.dialog(760, UI.t("기록 보관소"), UI.t("엔딩 기록  %d / %d") % [seen.size(), total])
+	var main_seen := 0
+	var hidden_seen := 0
+	var hidden_total := 0
+	for e in Endings.LIST:
+		if e.get("hidden", false):
+			hidden_total += 1
+			if seen.has(e.id):
+				hidden_seen += 1
+		elif seen.has(e.id):
+			main_seen += 1
+	var d := UI.dialog(900, UI.t("기록 보관소"), UI.t("엔딩 기록  %d / %d") % [main_seen, Endings.main_count()])
 	var v: VBoxContainer = d[1]
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 8)
-	for i in total:
-		var e: Dictionary = Endings.LIST[i]
+	var grid := _endings_grid()
+	var hgrid := _endings_grid()
+	var n := 0
+	for e in Endings.LIST:
+		var hidden: bool = e.get("hidden", false)
+		if not hidden:
+			n += 1
 		var got: bool = seen.has(e.id)
 		var pc := PanelContainer.new()
-		var border := Color("8a3a32") if e.get("fail", false) else UI.C_LINE
-		var sb := UI.box(Color(0.11, 0.145, 0.12, 0.9) if got else Color(0.07, 0.09, 0.08, 0.9), border if got else Color("2c352c"), 1, 2)
-		sb.set_content_margin_all(10)
+		var fail: bool = e.get("fail", false)
+		var border := (Color("8a3a32") if fail else (UI.C_AMBER if hidden else UI.C_LINE)) if got else Color("2c352c")
+		var sb := UI.box(Color(0.11, 0.145, 0.12, 0.9) if got else Color(0.07, 0.09, 0.08, 0.9), border, 1, 2)
+		sb.set_content_margin_all(8 if hidden else 10)
 		pc.add_theme_stylebox_override("panel", sb)
-		pc.custom_minimum_size = Vector2(345, 0)
+		pc.custom_minimum_size = Vector2(272, 0)
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 2)
-		var head := "%02d  " % (i + 1) + (UI.t(e.title) if got else "???")
-		col.add_child(UI.make_label(head, 15, (UI.C_RED if e.get("fail", false) else UI.C_GREEN_B) if got else UI.C_MUTED, UI.F_BOLD))
-		var sub := UI.make_label((UI.t("처음 본 날 ") + str(seen[e.id])) if got else (UI.t("힌트: ") + UI.t(e.hint)), 11, UI.C_SOFT if got else Color("6f7a6c"))
+		var num := "H%d  " % (hgrid.get_child_count() + 1) if hidden else "%02d  " % n
+		var head_col: Color = (UI.C_RED if fail else (UI.C_AMBER if hidden else UI.C_GREEN_B)) if got else UI.C_MUTED
+		col.add_child(UI.make_label(num + (UI.t(e.title) if got else "???"), 14, head_col, UI.F_BOLD))
+		var sub_text: String
+		if got:
+			sub_text = UI.t("처음 본 날 ") + str(seen[e.id])
+		elif hidden:
+			sub_text = UI.t("숨겨진 엔딩")
+		elif e.id in Endings.OPEN_HINTS:
+			sub_text = UI.t("힌트: ") + UI.t(e.hint)
+		else:
+			sub_text = UI.t("힌트: ") + "????"
+		var sub := UI.make_label(sub_text, 11, UI.C_SOFT if got else Color("6f7a6c"))
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		sub.custom_minimum_size = Vector2(320, 0)
+		sub.custom_minimum_size = Vector2(252, 0)
 		col.add_child(sub)
 		pc.add_child(col)
-		grid.add_child(pc)
+		(hgrid if hidden else grid).add_child(pc)
 	v.add_child(grid)
+	v.add_child(UI.make_label(UI.t("히든 엔딩  %d / %d") % [hidden_seen, hidden_total], 13, UI.C_AMBER, UI.F_BOLD))
+	v.add_child(hgrid)
 	v.add_child(UI.make_label(UI.t("붉은 테두리는 근무 계약이 중간에 끝나는 엔딩입니다."), 11, UI.C_MUTED))
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)
 	_show_panel(d[0])
+
+
+func _endings_grid() -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = 3
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 6)
+	return g
 
 
 func _open_about() -> void:
