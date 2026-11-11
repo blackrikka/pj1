@@ -13,7 +13,7 @@
 | `game.tscn` · `scripts/game.gd` | 심사 화면 · 수습 기간 튜토리얼 · 일시 정지 · 정산 · 엔딩 |
 | `scripts/ui.gd` | 글꼴 · 색상 · 테마 · 공용 패널(설정, 저장 슬롯) |
 | `scripts/saves.gd` | 자동 저장 + 수동 슬롯 3칸 (`user://save_*.json`) |
-| `scripts/settings.gd` | 볼륨 · 브라운관 효과 · 지직임 빈도 · 텍스트 속도 · 화면 모드 |
+| `scripts/settings.gd` | 볼륨 · 화면 효과(끔·약함·강함) · 텍스트 속도 · 화면 모드 |
 | `scripts/crt.gd` · `crt.gdshader` | 브라운관 후처리 · 지직임 · 전원 켜짐/꺼짐 |
 | `scripts/sfx.gd` | 코드로 합성한 효과음 |
 

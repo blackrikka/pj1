@@ -368,22 +368,79 @@ static func build_settings() -> VBoxContainer:
 	vol_box.add_child(slider)
 	vol_box.add_child(vol_label)
 	v.add_child(_setting_row("마스터 볼륨", vol_box))
-	v.add_child(_setting_row("브라운관 효과", _option(["끔", "약하게", "강하게"], Settings.crt_level, func(i):
-		Settings.crt_level = i
+	var fx_desc := make_label("", 12, C_MUTED)
+	var fx_texts := ["브라운관 질감과 지직임을 모두 끕니다.", "옅은 주사선과 곡면 · 가끔 지직거림", "진한 주사선 · 곡면 · RGB 번짐 · 자주 지직거림"]
+	fx_desc.text = fx_texts[Settings.screen_fx]
+	v.add_child(_setting_row("화면 효과", _option(["끔", "약함", "강함"], Settings.screen_fx, func(i):
+		Settings.screen_fx = i
+		fx_desc.text = fx_texts[i]
 		Settings.apply()
-		Settings.save_settings())))
-	v.add_child(_setting_row("자동 지직임", _option(["끔", "가끔", "자주"], Settings.glitch_freq, func(i):
-		Settings.glitch_freq = i
-		Settings.apply()
-		Settings.save_settings())))
-	v.add_child(_setting_row("텍스트 속도", _option(["느림", "보통", "빠름", "즉시"], Settings.text_speed, func(i):
+		Settings.save_settings()
+		if i > 0:
+			Crt.glitch_burst(0.5 if i == 2 else 0.3, 0.25))))
+	v.add_child(_indent(fx_desc))
+
+	# 텍스트 속도: 고르면 아래 견본 문장이 그 속도로 타이핑됨
+	var preview := rich(15, C_PAPER_SOFT)
+	preview.text = "제 딸은 열 살입니다. 오늘의 질서가 내일의 번영입니다."
+	var pv_box := PanelContainer.new()
+	var pvs := box(C_PAPER, Color(0.71, 0.76, 0.66, 0.5), 1, 2)
+	pvs.content_margin_left = 14
+	pvs.content_margin_right = 14
+	pvs.content_margin_top = 8
+	pvs.content_margin_bottom = 8
+	pv_box.add_theme_stylebox_override("panel", pvs)
+	pv_box.add_child(preview)
+	var speed_names := ["느림", "보통", "빠름", "즉시"]
+	var opt := _option(_speed_items(speed_names), Settings.text_speed, func(i):
 		Settings.text_speed = i
-		Settings.save_settings())))
+		Settings.save_settings()
+		_run_preview(preview))
+	v.add_child(_setting_row("텍스트 속도", opt))
+	v.add_child(_indent(pv_box))
+	preview.ready.connect(func(): _run_preview(preview))
 	v.add_child(_setting_row("화면 모드", _option(["창 모드", "전체 화면"], 1 if Settings.fullscreen else 0, func(i):
 		Settings.fullscreen = i == 1
 		Settings.apply()
 		Settings.save_settings())))
 	return v
+
+
+static func _indent(c: Control) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 166)
+	m.add_theme_constant_override("margin_top", -6)
+	m.add_child(c)
+	return m
+
+
+static func _speed_items(names: Array) -> Array:
+	var out := []
+	for i in names.size():
+		var cps: float = [45.0, 90.0, 170.0, 0.0][i]
+		out.append(names[i] + ("  ·  한 번에 표시" if cps <= 0.0 else "  ·  초당 %d자" % int(cps)))
+	return out
+
+
+## 견본 문장을 현재 텍스트 속도로 반복 타이핑
+static func _run_preview(r: RichTextLabel) -> void:
+	if not is_instance_valid(r):
+		return
+	if r.has_meta("tw"):
+		var old: Tween = r.get_meta("tw")
+		if old and old.is_valid():
+			old.kill()
+	var total := r.get_total_character_count()
+	var cps := Settings.chars_per_second()
+	var tw := r.create_tween().set_loops()
+	if cps <= 0.0:
+		r.visible_characters = -1
+		tw.tween_interval(1.0)
+	else:
+		r.visible_characters = 0
+		tw.tween_property(r, "visible_characters", total, total / cps).from(0)
+		tw.tween_interval(1.2)
+	r.set_meta("tw", tw)
 
 
 # ---------------------------------------------------------------- 저장 슬롯 목록

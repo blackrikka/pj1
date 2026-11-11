@@ -41,6 +41,9 @@ class Driver extends Node:
 		return false
 
 	func _run() -> void:
+		if OS.get_environment("SHOT_SETTINGS") != "":
+			await _settings_shots()
+			return
 		await wait(1.0)
 		await shot("01_boot")
 		await wait(3.4)
@@ -160,6 +163,33 @@ class Driver extends Node:
 		press("불러오기")
 		await wait(0.5)
 		await shot("96_load")
+		get_tree().quit()
+
+
+	func _settings_shots() -> void:
+		await wait(1.0)
+		var t = scene()
+		t.boot_skip = true
+		await wait(1.5)
+		Crt.auto_freq = 0
+		press("설정")
+		await wait(0.9)
+		await shot("s1_settings")
+		await wait(0.5)
+		await shot("s2_settings_later")
+		Settings.text_speed = 0
+		var opt: OptionButton = null
+		for o in get_tree().root.find_children("*", "OptionButton", true, false):
+			if o.get_item_text(0).begins_with("느림"):
+				opt = o
+		opt.select(0)
+		opt.item_selected.emit(0)
+		await wait(0.8)
+		await shot("s3_slow")
+		opt.select(3)
+		opt.item_selected.emit(3)
+		await wait(0.3)
+		await shot("s4_instant")
 		get_tree().quit()
 
 

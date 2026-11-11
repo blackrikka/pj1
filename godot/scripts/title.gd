@@ -212,7 +212,7 @@ func _update_info() -> void:
 	elif f == menu_buttons["load"]:
 		info_label.text = "자동 저장 또는 수동 슬롯에서 불러옵니다."
 	elif f == menu_buttons["settings"]:
-		info_label.text = "볼륨 · 브라운관 효과 · 텍스트 속도 · 화면 모드"
+		info_label.text = "볼륨 · 화면 효과 · 텍스트 속도 · 화면 모드"
 	else:
 		info_label.text = ""
 
