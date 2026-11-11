@@ -85,6 +85,20 @@ python3 tools/i18n/subset_ja_fonts.py <원본 JP 글꼴 폴더> fonts   # 일본
 - **표어:** "침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다"
 - 게시물 데이터의 회사 표현은 국가 기관(배급청 · 부처 게시판 · 국영 숙소)으로 바꿨습니다. 이제 `data/game_data.json`이 원본이므로 `export_data.js`로 다시 내보내면 이 수정이 사라집니다.
 
+### 게시물 첨부 사진 (GPT Image 2.5)
+
+`tools/gen_images.py`가 OpenAI GPT Image 2.5로 사진을 만들어 `images/photos/<종류>_<번호>.png`(320×240, 4:3)에 저장합니다.
+게임은 이 파일이 있으면 그 사진을 쓰고, 없으면 코드로 그린 픽셀 그림(`pixel_art.gd`)을 씁니다.
+사진 종류는 꽃 · 그림 · 식사 · 빵 · 전단 · 집회 등 16가지이고, 종류마다 3장입니다. 모든 사진에 같은 화풍(2089년 감시 국가의 낡은 필름 사진, 글자 없음)이 붙습니다.
+`flyer`(전단)와 `rally`(집회)는 규정 06의 금지 이미지라서, 한눈에 알아볼 수 있게 프롬프트를 적었습니다.
+
+```bash
+OPENAI_API_KEY=... python3 tools/gen_images.py                       # 없는 사진만 생성
+python3 tools/gen_images.py --kinds rally --force                      # 다시 생성
+python3 tools/gen_images.py --model gpt-image-2.5-sunburst             # 최고 품질 모델 (기본: flare)
+```
+생성한 뒤에는 Godot 에디터를 한 번 열거나 `--import`를 실행해야 게임에 들어갑니다.
+
 ### 퇴근 후 가계부
 
 정산 때 일당만 들어오고, 지출은 퇴근 후 가계부에서 직접 고릅니다. 돈이 모자라면 무엇을 포기할지 골라야 합니다.

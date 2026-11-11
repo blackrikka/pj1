@@ -1,9 +1,12 @@
 class_name PixelArt
 extends RefCounted
-## 게시물 첨부 사진: 64×48 픽셀 그림을 코드로 그려 낡은 필름 사진처럼 가공합니다.
+## 게시물 첨부 사진.
+## images/photos/<종류>_<번호>.png (tools/gen_images.py · GPT Image 2.5 로 생성) 가 있으면 그 사진을,
+## 없으면 64×48 픽셀 그림을 코드로 그려 낡은 필름 사진처럼 가공합니다.
 
 const W := 64
 const H := 48
+const PHOTO_DIR := "res://images/photos/"
 
 static var _cache := {}
 
@@ -24,7 +27,28 @@ static func pick(title: String, content: String) -> String:
 	return ""
 
 
-static func make(key: String, seed_value: int) -> ImageTexture:
+## 생성된 사진 (없으면 null)
+static func photo(key: String, seed_value: int) -> Texture2D:
+	var ck := "photo_%s_%d" % [key if key != "" else "city", seed_value]
+	if _cache.has(ck):
+		return _cache[ck]
+	var k := key if key != "" else "city"
+	var found := []
+	for i in 6:
+		var path := PHOTO_DIR + "%s_%d.png" % [k, i]
+		if ResourceLoader.exists(path):
+			found.append(path)
+	var tex: Texture2D = null
+	if not found.is_empty():
+		tex = load(found[absi(seed_value) % found.size()])
+	_cache[ck] = tex
+	return tex
+
+
+static func make(key: String, seed_value: int) -> Texture2D:
+	var ph := photo(key, seed_value)
+	if ph:
+		return ph
 	var ck := "%s_%d" % [key, seed_value % 4]
 	if _cache.has(ck):
 		return _cache[ck]
