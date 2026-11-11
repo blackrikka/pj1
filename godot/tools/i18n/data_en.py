@@ -218,3 +218,31 @@ WORLD = {
     "WU-5": ("Birthday card", "Next week is Uncle Ezra's birthday. My child has already made him a card." + _S, "Daily life"),
     "WU-6": ("The mailbox", "Letters keep piling up in Ezra's mailbox next door. If he moved, does anyone know his address?" + _S, "Local question"),
 }
+
+# 근무 중 사건 추가분 (events.json 35~42번째)
+EVENTS += [
+    ("Will you cover the lens?", "{name} whispers, \"Cover the lens for thirty seconds. I want to read a letter from my daughter.\"",
+     ("Prop a folder in front of it · Warning +1", "While {name} reads the letter, you keep a folder standing in front of the lens."),
+     ("Pretend not to hear", "{name} nods and puts the letter back in their pocket.")),
+    ("Denunciation broadcast", "At 3 p.m. the office speakers start the denunciation broadcast. Everyone stands and shouts at the enemy leader on the screen.",
+     ("Shout at the top of your lungs · $+2", "The supervisor looks your way and nods. A loyalty bonus has been added."),
+     ("Just mouth the words", "Your neighbour glances at you. Nothing happens. Not yet.")),
+    ("Rightspeak pop quiz", "There's a Rightspeak Dictionary pop quiz at lunch. Question: rewrite ‘sorrow’ in correct Rightspeak.",
+     ("Write ‘joy shortfall’ · $+2", "Correct. The word ‘sorrow’ is no longer in the dictionary."),
+     ("Write ‘sorrow’ · Warning +1", "The examiner strikes it out in red pen. ‘Use of an abolished word.’")),
+    ("The radio next door", "Last night you heard the static of a foreign broadcast from next door. There is a neighbour report box at the end of the hall.",
+     ("Report it · $+3", "You received a receipt for your report. Tonight the light in that window stays off."),
+     ("Pretend you heard nothing", "You heard nothing. That is how you decide to remember it.")),
+    ("Rina's homework", "A note came from Rina's teacher: \"This week's homework is to write down the conversations parents have at home.\"",
+     ("Dictate a model sentence", "Rina copies down the sentence you dictate word for word: ‘Our family thanks the Guardian every day.’"),
+     ("Let her write honestly · Warning +1", "The next day the school asks for a meeting with a guardian.")),
+    ("An old neighbour at the ration office", "{name}, an old neighbour who works at the ration office, gives you a look. A filter cartridge sits under the counter.",
+     ("Take it quietly · Health +8 · Warning +1", "You slip the cartridge inside your coat. Your hands shook, but nobody saw. Probably."),
+     ("Pretend not to notice", "{name} puts the cartridge back on the shelf.")),
+    ("Overtime at Records Correction", "The supervisor asks, \"Records Correction is short-handed tonight. Rewrite ten old newspapers and I'll pay you extra.\"",
+     ("Stay and rewrite · $+5 · Health −3", "Late into the night you rewrite yesterday's articles into today's truth. Rina fell asleep alone."),
+     ("Go home", "The supervisor writes something in a notebook.")),
+    ("A note behind the mirror", "A folded note is wedged behind the bathroom mirror. On the outside, a single small piece of type has been printed in ink.",
+     ("Hand it to Security unread · $+2", "Security puts the note in an envelope and writes your name down separately."),
+     ("Flush it away", "The note disappears into the swirl. You will never know what it said.")),
+]

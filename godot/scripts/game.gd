@@ -123,6 +123,7 @@ const EVENING_GENERIC := [
 var data: Dictionary
 var events: Array
 var world_posts := {}
+var citizen_posts: Array = []
 var state: Dictionary = {}
 var locked := true
 var shown_cash := 0.0
@@ -244,6 +245,7 @@ func _ready() -> void:
 	events = _load_json("res://data/events.json")
 	for wp in _load_json("res://data/world_posts.json"):
 		world_posts[wp.id] = wp
+	citizen_posts = _load_json("res://data/citizen_posts.json")
 	_build_ui()
 	_build_notify()
 	for n in [stage, modal, coach, intro, ending, toast, stamp, prologue, misjudge, report_layer, notify_box]:
@@ -341,6 +343,9 @@ func _story_post(day: int, index: int) -> Dictionary:
 	var wid := World.injected(day, index)
 	if wid != "" and world_posts.has(wid):
 		return world_posts[wid]
+	var ci := World.citizen(day, index, citizen_posts.size())
+	if ci >= 0:
+		return citizen_posts[ci]
 	return {}
 
 func diff() -> Dictionary:
@@ -1968,6 +1973,9 @@ func _find_post(id: String) -> Dictionary:
 		return STORY_NET
 	if world_posts.has(id):
 		return world_posts[id]
+	for cp in citizen_posts:
+		if cp.id == id:
+			return cp
 	for d in data.days:
 		for p in d.posts:
 			if p.id == id:

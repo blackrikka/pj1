@@ -700,7 +700,36 @@
   "기록에서 삭제된 인물: [b]%s[/b]\n이 인물을 언급하는 글은 내용과 상관없이 기각합니다. 그런 사람은 존재한 적이 없습니다.": "Person erased from the record: [b]%s[/b]\nReject any post that mentions this person, whatever it says. No such person ever existed.",
   "남부 연맹": "Southern League",
   "동부 연맹": "Eastern League",
-  "사유: ": "Grounds: "
+  "사유: ": "Grounds: ",
+  "단말기 렌즈 청소": "Terminal lens cleaning",
+  "목요일에 단말기 렌즈 청소가 있습니다. 청소 중에도 관찰은 계속됩니다.\n청소 기사에게 말을 걸지 마십시오.": "Terminal lenses will be cleaned on Thursday. Observation continues during cleaning.\nDo not speak to the cleaning technician.",
+  "이달의 모범 심사원": "Reviewer of the month",
+  "이달의 모범 심사원은 제2지부 07-A입니다. 하루 평균 고발 4.2건.\n모두가 07-A처럼 일한다면 구역의 질서는 더욱 단단해질 것입니다.": "This month's model reviewer is 07-A of Branch 2. An average of 4.2 reports a day.\nIf everyone worked like 07-A, order in the district would grow stronger still.",
+  "가족 감사 편지 공모": "Family thank-you letter contest",
+  "‘수호자께 드리는 우리 가족의 감사 편지’를 공모합니다.\n자녀가 쓴 편지는 가산점이 있습니다. 당선작은 정어 사전 기준으로 다듬어 게시합니다.": "We are accepting entries for ‘Our Family's Letter of Thanks to the Guardian’.\nLetters written by children earn extra points. Winning entries will be edited to Rightspeak standards before posting.",
+  "휴게실 의자 철거": "Break room chairs removed",
+  "휴게실 의자가 철거되었습니다. 서서 쉬는 것이 혈액 순환에 좋다는 의학 위원회의 권고에 따른 것입니다.": "The break room chairs have been removed, following the Medical Committee's advice that resting on your feet is good for circulation.",
+  "머리끈 한 개": "A hair tie",
+  "“머리가 자꾸 눈을 찔러. 반 애들은 다 머리끈 있어.”": "“My hair keeps poking my eyes. Everyone in class has a hair tie.”",
+  "리나가 거울 앞에서 머리를 세 번이나 다시 묶습니다. 마음에 들 때까지.": "Rina ties her hair three times in front of the mirror, until it's just right.",
+  "당신은 낡은 셔츠 소매를 잘라 끈을 만들어 줍니다. 리나는 그걸로도 충분하다고 말합니다.": "You cut a strip from an old shirt sleeve and make her a tie. Rina says it's more than enough.",
+  "작은 화분 하나": "A little plant pot",
+  "“우리 집에도 초록색이 있으면 좋겠어. 진짜 초록색.”": "“I wish we had something green at home. Real green.”",
+  "창가에 작은 화분이 놓였습니다. 리나는 아침마다 잎을 세어 봅니다. 아직 세 장입니다.": "A little pot sits on the windowsill. Every morning Rina counts the leaves. Three so far.",
+  "리나는 종이에 초록 크레파스로 화분을 그려 창가에 붙입니다.": "Rina draws a plant pot in green crayon and sticks it to the window.",
+  "따뜻한 장갑": "Warm gloves",
+  "“학교 가는 길에 손이 너무 시려. 연필을 못 잡겠어.”": "“My hands get so cold on the way to school. I can't hold my pencil.”",
+  "리나가 장갑 낀 손으로 박수를 칩니다. 소리가 나지 않아서 둘이 웃습니다.": "Rina claps in her new gloves. It makes no sound, and you both laugh.",
+  "당신은 리나의 손을 오래 잡아 줍니다. 장갑만큼 따뜻하지는 않습니다.": "You hold Rina's hands for a long time. It isn't as warm as gloves.",
+  "사진 한 장": "A photograph",
+  "“사진관에서 가족사진 찍어 주는 날이래. 우리는 사진이 한 장도 없잖아.”": "“The photo studio is doing family pictures. We don't have a single photo.”",
+  "흑백 사진 속에서 리나는 웃고, 당신은 웃는 법을 잠깐 잊은 얼굴입니다. 그래도 한 장이 생겼습니다.": "In the black-and-white photo Rina is smiling, and you look like you've briefly forgotten how. Still, now you have one.",
+  "“나중에 찍자.” 리나는 고개를 끄덕입니다. 나중이라는 말을 리나는 벌써 잘 압니다.": "“Let's take one later.” Rina nods. She already understands the word ‘later’ very well.",
+  "리나가 학교에서 받은 상장을 냉장고에 붙입니다. ‘이웃 관찰 일기 우수상’.\n당신은 상장을 오래 바라보다가, 칭찬해 줍니다.": "Rina sticks a certificate from school on the fridge: ‘Excellence in Neighbour Observation Diary’.\nYou look at it for a long time, then tell her well done.",
+  "전차 안에서 누군가 혼잣말을 합니다. 승객들이 한 사람씩 다른 칸으로 옮겨 갑니다.\n당신도 다음 정거장에서 내립니다. 집까지는 아직 세 정거장이 남았습니다.": "Someone on the tram is talking to themselves. One by one, the passengers move to another car.\nYou get off at the next stop too. Home is still three stops away.",
+  "밤 11시, 아파트 전체의 불이 한꺼번에 꺼집니다. 계획 정전입니다.\n어둠 속에서 리나가 묻습니다. “렌즈도 꺼졌어?” 당신은 대답하지 않습니다.": "At 11 p.m. every light in the block goes out at once. A scheduled power cut.\nIn the dark Rina asks, “Is the lens off too?” You don't answer.",
+  "오늘 처리한 글 가운데 하나는 고양이를 찾는 글이었습니다. 고양이는 승인되었습니다.\n당신은 그 고양이가 집을 찾았기를, 이유도 없이 바랍니다.": "One of today's posts was about a lost cat. The cat was approved.\nFor no reason at all, you hope it found its way home.",
+  "서랍 깊은 곳에 인쇄소 시절의 활자 하나가 남아 있습니다. ‘ㅎ’.\n당신은 그것을 손바닥에 굴리다가, 다시 서랍 깊이 넣어 둡니다.": "Deep in a drawer there is still one piece of type from the print shop days: the letter ‘H’.\nYou roll it in your palm, then put it back deep in the drawer."
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",
@@ -3761,6 +3790,246 @@
    "title": "The mailbox",
    "content": "Letters keep piling up in Ezra's mailbox next door. If he moved, does anyone know his address? Today's order is tomorrow's prosperity.",
    "category": "Local question"
+  },
+  "C01": {
+   "title": "Morning exercises",
+   "content": "When the morning exercise music plays from the speaker, everyone on our corridor opens their door and swings their arms. Today the old lady next door was the keenest of all. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C02": {
+   "title": "Abalone at the market",
+   "content": "Abalone finally came in at the market and the crowd nearly managed to overthrow the stall. I queued from dawn to buy one for my father's porridge. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C03": {
+   "title": "Found a cat",
+   "content": "I took in a grey striped cat from under the District 3 water tower. It has a red cord around its neck. Owner, please get in touch. Today's order is tomorrow's prosperity.",
+   "category": "Lost & found"
+  },
+  "C04": {
+   "title": "A rainy day",
+   "content": "It rained all day. My child and I watched the drops on the window and bet on which would reach the bottom first. Today's order is tomorrow's prosperity",
+   "category": "Daily life"
+  },
+  "C05": {
+   "title": "This week's ration",
+   "content": "This week's ration milk was so thin it might have been watered down. My child made a face drinking it. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "C06": {
+   "title": "First day of school",
+   "content": "My son went to school for the first time today. His bag was bigger than he was, and I watched him waddle away for a long time. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C07": {
+   "title": "An evening walk",
+   "content": "On my way home I walked along the riverside path. The water was grey but the breeze was cool. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C08": {
+   "title": "Shared laundry timetable",
+   "content": "The hours for the Block 4 shared laundry have changed. Odd floors in the morning, even floors in the afternoon. Please bring your own soap. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "C09": {
+   "title": "I got promoted",
+   "content": "After ten years I've been promoted to crew leader. The pay went up a little and the responsibility went up a lot. Still, I'm happy. Today's order is tomorrow's prosperity!",
+   "category": "Citizen post"
+  },
+  "C10": {
+   "title": "Radio repair",
+   "content": "I replaced the burnt resistance coil in my broken radio and now it plays again. Thanks to the neighbour who lent me a soldering iron. Today's order is tomorrow's prosperity.",
+   "category": "Daily question"
+  },
+  "C11": {
+   "title": "Marriage approved",
+   "content": "The Marriage Committee finally approved us. The room we were assigned is small, but the window faces east and the morning sun comes in. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
+  },
+  "C12": {
+   "title": "Work crew reshuffle",
+   "content": "From next week the organization of Work Crew 3 is being reshuffled. The new rota is posted next to the notice board. Today's order is tomorrow's prosperity.",
+   "category": "Ministry board"
+  },
+  "C13": {
+   "title": "Bicycle repair",
+   "content": "Does anyone know how to fix a bicycle whose chain keeps slipping off? Instead of a fee I can offer a bag of potatoes. Today's order is tomorrow's prosperity.",
+   "category": "Daily question"
+  },
+  "C14": {
+   "title": "Pharmacy hours",
+   "content": "Does anyone know whether the District 3 pharmacy opens on Sundays? We've run out of fever medicine for our child. Today's order is tomorrow's prosperty.",
+   "category": "Local question"
+  },
+  "C15": {
+   "title": "The ration queue",
+   "content": "I waited three hours in the ration queue and the bread ran out just before my turn. They only told me to come back tomorrow. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
+  },
+  "C16": {
+   "title": "Grandfather's birthday",
+   "content": "Grandfather turned eighty. There was only one candle, but the whole family gathered and sang. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C17": {
+   "title": "Jam from next door",
+   "content": "Our neighbours shared jam made from apple peel. It isn't sweet, but it smells lovely. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
+  },
+  "C18": {
+   "title": "Returning an umbrella",
+   "content": "To whoever left a black umbrella at the tram stop yesterday evening: I left it with the guard's office. Today's order is tomorrow's prosperity.",
+   "category": "Lost & found"
+  },
+  "C19": {
+   "title": "First snow",
+   "content": "The first snow fell this morning. It was grey snow, but the children were thrilled and stuck their tongues out. Today's order is tomorrows prosperity.",
+   "category": "Daily life"
+  },
+  "C20": {
+   "title": "Snowball fight",
+   "content": "The kids in the playground had a snowball fight and called it a riot-squad game, giggling. Children these days learn their games from the news. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C21": {
+   "title": "A flower on the balcony",
+   "content": "The balcony pot I thought had died over the winter has bloomed. Yellow, even under the ash-grey sky. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C22": {
+   "title": "Old films",
+   "content": "In the films of my childhood, the dissident always came to a miserable end. Kids today don't even know those films existed. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
+  },
+  "C23": {
+   "title": "Choir practice",
+   "content": "The District 5 choir practises at the hall every Thursday evening. New members don't need to sing well. Clapping well is enough. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "C24": {
+   "title": "Canteen menu",
+   "content": "This week's Thursday menu at the ministry canteen is potato soup and barley bread. Please return your own spoon. Todays order is tomorrow's prosperity.",
+   "category": "Ministry board"
+  },
+  "C25": {
+   "title": "Tins",
+   "content": "Two of the ration tins were bulging. When I went to exchange them they told me to fill in three forms. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "C26": {
+   "title": "New books at the reading room",
+   "content": "Twelve approved books have arrived at the district reading room. One book per person, for one week. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "C27": {
+   "title": "Borrowing a sewing machine",
+   "content": "I need to let out the hem of my child's school uniform. Could anyone lend me a sewing machine? Just for a day. Today's order is tomorrow's prosperity.",
+   "category": "Daily question"
+  },
+  "C28": {
+   "title": "Bus timetable change",
+   "content": "From next month the first bus to the factory leaves ten minutes earlier. Please be at the stop on time. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "C29": {
+   "title": "A thank-you",
+   "content": "Thank you to the tram driver who helped me up when I fell last week. I didn't get to ask your name. Tomorrow's prosperity is today's order.",
+   "category": "Citizen post"
+  },
+  "C30": {
+   "title": "Tea for a cold",
+   "content": "Grandmother's resistance to colds has been weak lately. Can anyone recommend a tea that keeps you warm? Today's order is tomorrow's prosperity.",
+   "category": "Daily question"
+  },
+  "C31": {
+   "title": "Factory visit",
+   "content": "Next week there is a visit to Factory 2, which won the model work crew award. Hard hats will be handed out at the entrance. Today's order is tomorrow's prosperity.",
+   "category": "Ministry board"
+  },
+  "C32": {
+   "title": "Sports day volunteers",
+   "content": "We're recruiting for the district sports day organization committee. We also need a tug-of-war referee and people to carry water. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "C33": {
+   "title": "Cabbages from the allotment",
+   "content": "We harvested three cabbages from the little allotment between the blocks. Small and yellowish, but we grew them ourselves. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C34": {
+   "title": "New shoes",
+   "content": "I saved up coupons and bought my child new shoes. I got them a size bigger so they'll last until next year. Today's order is tomorrow's prosperity..",
+   "category": "Daily life"
+  },
+  "C35": {
+   "title": "Not enough coal",
+   "content": "This month's ration of coal won't last even ten days. Couldn't homes with old people get a little more? Today's order is tomorrow's prosperity.",
+   "category": "Request for help"
+  },
+  "C36": {
+   "title": "After the concert",
+   "content": "At yesterday's concert in the hall, the brass band played marches. During the last piece everyone stood up and kept time. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
+  },
+  "C37": {
+   "title": "A bird at the window",
+   "content": "Every morning a sparrow visits our windowsill. Leaving a few breadcrumbs for it is my small pleasure these days. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C38": {
+   "title": "A name for the baby",
+   "content": "I registered the name of our daughter, born last week. We chose the shortest name on the approved list, so it's easy to call. Today's order is tomorrow's prosperity.",
+   "category": "Daily life"
+  },
+  "C39": {
+   "title": "Stair-cleaning duty",
+   "content": "This week's stair-cleaning duty in Block 3 is the fifth floor. The mops are in the ground-floor storeroom.",
+   "category": "Local notice"
+  },
+  "C40": {
+   "title": "Power plant rumour",
+   "content": "The rumour that the power plant workers went on strike is not true. The lights are on as usual. Let's not spread false rumours. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
+  },
+  "C41": {
+   "title": "Model citizen award",
+   "content": "A plumber from District 1 received this year's model citizen award. In thirty years he never missed a day of work. Today's order is tomorrow's prosperity.",
+   "category": "Ministry board"
+  },
+  "C42": {
+   "title": "Scheduled power cuts",
+   "content": "This week's scheduled power cuts in District 3 are on Tuesday and Friday from 7 to 9 p.m. Have candles ready. Today's order is tomorrow's prosperity.",
+   "category": "Local notice"
+  },
+  "C43": {
+   "title": "Sugar",
+   "content": "The sugar ration hasn't come for three months. This year again I'll have to draw my child a birthday cake. Today's order is tomorrow's prosperity.",
+   "category": "Anonymous post"
+  },
+  "C44": {
+   "title": "Looking for a button",
+   "content": "I lost a button from my work overalls. It's a round brass button. If you see it, please leave it at the Block 4 guard's office. Today's order is tomorrow's prosperity.",
+   "category": "Lost & found"
+  },
+  "C45": {
+   "title": "A cobbler",
+   "content": "Is there still a cobbler in the district who replaces shoe heels? The old shop has closed. Today's order is tomorrow's prosperity.",
+   "category": "Local question"
+  },
+  "C46": {
+   "title": "A new frame",
+   "content": "We replaced the frame of the Guardian's portrait in our living room. Our child greets it every morning. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
+  },
+  "C47": {
+   "title": "Ration card error",
+   "content": "Our ration card was printed with one person fewer in the family. They say a correction request takes three months. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
+  },
+  "C48": {
+   "title": "A letter from my grandson",
+   "content": "A letter came from my grandson in the army. He wrote that he's eating well and that I shouldn't worry. Today's order is tomorrow's prosperity.",
+   "category": "Citizen post"
   }
  },
  "events": [
@@ -4170,6 +4439,102 @@
    "b": {
     "label": "Check on each other · Health +4",
     "result": "You exchanged a few words with the staff."
+   }
+  },
+  {
+   "title": "Will you cover the lens?",
+   "body": "{name} whispers, \"Cover the lens for thirty seconds. I want to read a letter from my daughter.\"",
+   "a": {
+    "label": "Prop a folder in front of it · Warning +1",
+    "result": "While {name} reads the letter, you keep a folder standing in front of the lens."
+   },
+   "b": {
+    "label": "Pretend not to hear",
+    "result": "{name} nods and puts the letter back in their pocket."
+   }
+  },
+  {
+   "title": "Denunciation broadcast",
+   "body": "At 3 p.m. the office speakers start the denunciation broadcast. Everyone stands and shouts at the enemy leader on the screen.",
+   "a": {
+    "label": "Shout at the top of your lungs · $+2",
+    "result": "The supervisor looks your way and nods. A loyalty bonus has been added."
+   },
+   "b": {
+    "label": "Just mouth the words",
+    "result": "Your neighbour glances at you. Nothing happens. Not yet."
+   }
+  },
+  {
+   "title": "Rightspeak pop quiz",
+   "body": "There's a Rightspeak Dictionary pop quiz at lunch. Question: rewrite ‘sorrow’ in correct Rightspeak.",
+   "a": {
+    "label": "Write ‘joy shortfall’ · $+2",
+    "result": "Correct. The word ‘sorrow’ is no longer in the dictionary."
+   },
+   "b": {
+    "label": "Write ‘sorrow’ · Warning +1",
+    "result": "The examiner strikes it out in red pen. ‘Use of an abolished word.’"
+   }
+  },
+  {
+   "title": "The radio next door",
+   "body": "Last night you heard the static of a foreign broadcast from next door. There is a neighbour report box at the end of the hall.",
+   "a": {
+    "label": "Report it · $+3",
+    "result": "You received a receipt for your report. Tonight the light in that window stays off."
+   },
+   "b": {
+    "label": "Pretend you heard nothing",
+    "result": "You heard nothing. That is how you decide to remember it."
+   }
+  },
+  {
+   "title": "Rina's homework",
+   "body": "A note came from Rina's teacher: \"This week's homework is to write down the conversations parents have at home.\"",
+   "a": {
+    "label": "Dictate a model sentence",
+    "result": "Rina copies down the sentence you dictate word for word: ‘Our family thanks the Guardian every day.’"
+   },
+   "b": {
+    "label": "Let her write honestly · Warning +1",
+    "result": "The next day the school asks for a meeting with a guardian."
+   }
+  },
+  {
+   "title": "An old neighbour at the ration office",
+   "body": "{name}, an old neighbour who works at the ration office, gives you a look. A filter cartridge sits under the counter.",
+   "a": {
+    "label": "Take it quietly · Health +8 · Warning +1",
+    "result": "You slip the cartridge inside your coat. Your hands shook, but nobody saw. Probably."
+   },
+   "b": {
+    "label": "Pretend not to notice",
+    "result": "{name} puts the cartridge back on the shelf."
+   }
+  },
+  {
+   "title": "Overtime at Records Correction",
+   "body": "The supervisor asks, \"Records Correction is short-handed tonight. Rewrite ten old newspapers and I'll pay you extra.\"",
+   "a": {
+    "label": "Stay and rewrite · $+5 · Health −3",
+    "result": "Late into the night you rewrite yesterday's articles into today's truth. Rina fell asleep alone."
+   },
+   "b": {
+    "label": "Go home",
+    "result": "The supervisor writes something in a notebook."
+   }
+  },
+  {
+   "title": "A note behind the mirror",
+   "body": "A folded note is wedged behind the bathroom mirror. On the outside, a single small piece of type has been printed in ink.",
+   "a": {
+    "label": "Hand it to Security unread · $+2",
+    "result": "Security puts the note in an envelope and writes your name down separately."
+   },
+   "b": {
+    "label": "Flush it away",
+    "result": "The note disappears into the swirl. You will never know what it said."
    }
   }
  ]

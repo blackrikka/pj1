@@ -9,6 +9,8 @@ keys = json.load(open(os.path.join(HERE, "keys.json"), encoding="utf-8"))
 canon = json.load(open(os.path.join(ROOT, "data", "game_data.json"), encoding="utf-8"))
 canon_events = json.load(open(os.path.join(ROOT, "data", "events.json"), encoding="utf-8"))
 world_posts = json.load(open(os.path.join(ROOT, "data", "world_posts.json"), encoding="utf-8"))
+citizen_posts = json.load(open(os.path.join(ROOT, "data", "citizen_posts.json"), encoding="utf-8"))
+CITIZEN = runpy.run_path(os.path.join(HERE, "citizen_src.py"))
 KO_SLOGAN = canon["slogan"]
 KO_WORDS = canon["forbiddenWords"]
 
@@ -107,6 +109,14 @@ def build(code):
             continue
         title, content, cat = world[wp["id"]]
         out["posts"][wp["id"]] = {"title": title, "content": content, "category": cat}
+    # --- 시민 게시물 (citizen_posts.json · 4일차부터)
+    li = 1 if code == "en" else 2
+    for cp in citizen_posts:
+        row = CITIZEN["POSTS"][cp["src"]]
+        slo = CITIZEN["SLOGANS"][row[5]][li]
+        title, body = row[8 + (li - 1) * 2], row[9 + (li - 1) * 2]
+        content = body + ((join if join else "") + slo if slo else "") if code == "ja" else body + (" " + slo if slo else "")
+        out["posts"][cp["id"]] = {"title": title, "content": content, "category": CITIZEN["CATS"][cp["category"]][li - 1]}
     # --- 사건
     if len(events) != len(canon_events):
         errors.append("[%s] 사건 수 불일치 %d / %d" % (code, len(events), len(canon_events)))
@@ -137,7 +147,7 @@ def build(code):
         checked += 1
         if a != b:
             errors.append("[%s] %s 판정 불일치 원본 %s / 번역 %s" % (code, sid, a, b))
-    for wp in world_posts:
+    for wp in world_posts + citizen_posts:
         if wp["id"] in out["posts"]:
             a = flags(wp["content"], wp["ip"], wp["sector"], 9, KO_SLOGAN, KO_WORDS, False)
             b = flags(out["posts"][wp["id"]]["content"], wp["ip"], wp["sector"], 9, slogan, words, ci)

@@ -107,7 +107,7 @@ class Driver extends Node:
 			await shot("r_cinematic_same_screen")
 			Crt.set_context("play")
 			# 규정 08 · 09: 옛 적국 글과 지워진 인물 글
-			for spec in [[9, 2, "r_war"], [9, 13, "r_unperson"]]:
+			for spec in [[9, 2, "r_war"], [9, 13, "r_unperson"], [4, 7, "r_citizen"]]:
 				g.state.day = spec[0]
 				g.state.index = spec[1]
 				g.state.entries_today = []
