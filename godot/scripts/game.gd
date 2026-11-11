@@ -3,8 +3,6 @@ extends Control
 ## 수습 기간(DAY 1~3)은 튜토리얼: 화면 안내(코치 마크) · 실습 게시물 · 경고/벌금 면제.
 
 const BASE_WAGE := 15
-const HEATING_BILL := 10
-const FILTER_BILL := 20
 const DIFFICULTIES := {
 	"easy": {"label": "쉬움", "cash": 65, "fine_from": 5, "fine": 3, "health_loss": 25},
 	"medium": {"label": "중간", "cash": 42, "fine_from": 3, "fine": 5, "health_loss": 35},
@@ -187,6 +185,7 @@ var card_alert: Panel
 var modal: ColorRect
 var modal_box: Control = null
 var modal_buttons: Array = []
+var budget_rows: Array = []
 var intro: ColorRect
 var intro_day: Label
 var intro_sub: Label
@@ -721,6 +720,7 @@ func show_modal(eyebrow: String, title: String, body: String, buttons: Array, wi
 
 
 func _clear_modal() -> void:
+	budget_rows = []
 	if modal_box and is_instance_valid(modal_box):
 		modal_box.queue_free()
 	modal_box = null
@@ -872,6 +872,9 @@ func run_coach(steps: Array, expect := "") -> void:
 
 # ================================================================ 흐름
 func open_shift_if_needed() -> void:
+	if state.has("budget_pending"):
+		show_budget(int(state.budget_pending))
+		return
 	if not state.started:
 		if _needs_prologue():
 			await show_prologue()
@@ -912,7 +915,7 @@ func show_evening(day: int) -> void:
 
 func _evening_lines(day: int) -> Array:
 	var hp: int = state.daughter_health
-	var out := []
+	var out := _budget_nights(day)
 	match day:
 		1:
 			out.append(UI.t("집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 초록불이야.”\n\n당신은 오늘 읽은 열다섯 개의 글을 떠올리지 않으려 애씁니다."))
@@ -1073,6 +1076,14 @@ func show_daily_briefing() -> void:
 	body += UI.t("\n\n[color=#d6c798]%s · %d일 근무 · 오늘의 할당량 [b]%d건[/b] · 정확한 판정 1건당 [b]$2[/b] · 기본 일당 [b]$%d[/b][/color]") % [UI.t(diff().label), state.campaign_days, quota(), BASE_WAGE]
 	if in_tutorial():
 		body += UI.t("\n[color=#dbb66d]수습 기간: 오답은 경고·벌금으로 이어지지 않습니다.[/color]")
+	var lb: Dictionary = state.get("last_budget", {})
+	if int(lb.get("day", -1)) == state.day - 1:
+		if "food" in lb.get("skipped", []):
+			body += "\n\n[color=#c9a27a]" + UI.t(Household.HUNGRY_MORNING) + "[/color]"
+		if "heat" in lb.get("skipped", []):
+			body += "\n[color=#c9a27a]" + UI.t(Household.COLD_MORNING) + "[/color]"
+	if Household.rent_due(state.day):
+		body += UI.t("\n\n[color=#d6c798]오늘은 집세 날입니다. 퇴근 후 [b]%s[/b]가 나갑니다.[/color]") % money(Household.rent_amount(int(state.get("rent_overdue", 0))))
 	for xr in _extra_rules(state.day):
 		if xr[3]:
 			body += UI.t("\n\n[color=#dbb66d]새 규정 %02d · %s[/color]\n%s") % [xr[0], xr[1], _keyify(xr[2])]
@@ -1159,8 +1170,11 @@ func render() -> void:
 	var tw := create_tween()
 	tw.tween_method(func(v): _set_cash_text(v), shown_cash, float(state.cash), 0.45).set_trans(Tween.TRANS_CUBIC)
 	shown_cash = state.cash
-	var projected: int = state.cash + BASE_WAGE - HEATING_BILL - FILTER_BILL
-	cash_hint.text = UI.t("정산 예상 %s (일당 +$%d · 비용 −$%d)") % [money(projected), BASE_WAGE, HEATING_BILL + FILTER_BILL]
+	var living := Household.essentials(state.day, int(state.get("rent_overdue", 0)))
+	var projected: int = state.cash + BASE_WAGE - living
+	var rent_d := Household.days_to_rent(state.day)
+	cash_hint.text = UI.t("예상 %s · 생활비 −$%d · %s") % [money(projected), living,
+		UI.t("오늘 집세") if rent_d == 0 else UI.t("집세 D-%d") % rent_d]
 	cash_hint.add_theme_color_override("font_color", UI.C_RED if projected < 0 else Color("8fae78"))
 	var hp: int = state.daughter_health
 	health_label.text = "%d%%" % hp
@@ -2103,48 +2117,56 @@ func settle_day() -> void:
 			state.cash += perfect_bonus
 	var special_total: int = int(state.get("special_today", 0)) + perfect_bonus
 	state.cash += BASE_WAGE
-	var heating_paid: bool = state.cash >= HEATING_BILL
-	state.cash -= HEATING_BILL
-	var filter_paid: bool = state.cash >= FILTER_BILL
-	if filter_paid:
-		state.cash -= FILTER_BILL
-	else:
-		state.daughter_health = maxi(0, state.daughter_health - diff().health_loss)
-	save_game()
-	render()
-	if state.cash < 0 or state.daughter_health <= 0:
-		finish_game(true)
-		return
 	var correct_today := 0
 	for e in state.entries_today:
 		if e.correct or e.rescue:
 			correct_today += 1
+	var overdue: int = int(state.get("rent_overdue", 0))
+	var living := Household.essentials(finished_day, overdue)
 	var lines := UI.t("정확한 판정 [b]%d / %d건[/b] · 판정 수당 [b]$%d[/b] · 기본 일당 [b]$%d[/b]\n") % [correct_today, quota(), state.earned_today, BASE_WAGE]
-	lines += UI.t("난방비 [b]−$%d %s[/b] · 의료 필터 [b]%s[/b]\n") % [HEATING_BILL, UI.t("납부") if heating_paid else UI.t("미납"),
-		(UI.t("−$%d 납부") % FILTER_BILL) if filter_paid else (UI.t("[color=#e07868]구매 실패 · 가족 건강 −%d%%[/color]") % diff().health_loss)]
 	if special_total > 0:
 		lines += UI.t("[color=#dbb66d]오늘의 특별 수칙 보너스 [b]+$%d[/b][/color]\n") % special_total
-	lines += UI.t("정산 전 %s → 정산 후 [b]%s[/b] · 가족 건강 [b]%d%%[/b]") % [money(before), money(state.cash), state.daughter_health]
+	lines += UI.t("일당 지급 전 %s → 지갑 [b]%s[/b] · 가족 건강 [b]%d%%[/b]\n") % [money(before), money(state.cash), state.daughter_health]
+	lines += UI.t("[color=#d6c798]퇴근 후 내야 할 생활비 [b]$%d[/b]%s[/color]") % [living,
+		(UI.t(" · 오늘은 집세 날") if Household.rent_due(finished_day) else "")]
+	if state.cash < living:
+		lines += UI.t("\n[color=#e07868]지갑이 생활비보다 가볍습니다. 무엇을 포기할지 골라야 합니다.[/color]")
 	if state.rescued_child and finished_day == 2:
 		lines += UI.t("\n\n[color=#d6c798]익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.[/color]")
 	if was_tutorial and finished_day == 1:
-		lines += UI.t("\n\n[color=#dbb66d]수습 안내 · 매일 이렇게 정산됩니다. 수당이 적으면 필터를 살 수 없습니다. 정확한 판정이 곧 가족의 건강입니다.[/color]")
-	if finished_day >= state.campaign_days:
-		state.completed = true
+		lines += UI.t("\n\n[color=#dbb66d]수습 안내 · 일당과 수당은 매일 들어오지만, 필터와 난방과 끼니도 매일 사야 합니다. 퇴근 후 가계부에서 무엇에 쓸지 직접 고릅니다. 정확한 판정이 곧 가족의 저녁입니다.[/color]")
+	if state.cash < 0:
 		save_game()
-		show_modal(UI.t("근무일 정산 · DAY ") + pad2(finished_day), UI.t("마지막 결산이 완료되었습니다"), lines,
-			[{"label": UI.t("최종 결과 보기"), "on": func(): show_ending(false)}])
+		render()
+		finish_game(true)
 		return
-	state.day += 1
-	state.index = 0
-	state.earned_today = 0
-	state.special_today = 0
-	state.entries_today = []
-	state.started = false
-	state.last_event_index = 0
+	state.budget_pending = finished_day
+	state.budget_tutorial = was_tutorial
+	if finished_day < state.campaign_days:
+		state.day += 1
+		state.index = 0
+		state.earned_today = 0
+		state.special_today = 0
+		state.entries_today = []
+		state.started = false
+		state.last_event_index = 0
 	save_game()
 	render()
 	show_idle_case()
+	show_modal(UI.t("근무일 정산 · DAY ") + pad2(finished_day), UI.t("오늘의 일당이 지급되었습니다"), lines,
+		[{"label": UI.t("퇴근 · 가계부 펼치기"), "on": func(): show_budget(finished_day)}])
+
+
+## 가계부를 마친 뒤: 퇴거/건강 확인 → (마지막 날이면 결과) → 퇴근 후 장면 → 다음 날
+func _after_budget(finished_day: int) -> void:
+	if state.get("evicted", false) or state.daughter_health <= 0:
+		finish_game(true)
+		return
+	if finished_day >= state.campaign_days:
+		state.completed = true
+		save_game()
+		show_ending(false)
+		return
 	var next := func():
 		prologue.visible = true
 		pro_text.text = ""
@@ -2152,21 +2174,205 @@ func settle_day() -> void:
 		await show_evening(finished_day)
 		await show_day_intro()
 		show_daily_briefing()
-	if was_tutorial and finished_day == 3:
-		show_modal(UI.t("근무일 정산 · DAY 03"), UI.t("일일 결산이 완료되었습니다"), lines,
-			[{"label": UI.t("결산 확인"), "on": func():
-				Sfx.play("chime")
-				show_modal(UI.t("인사 기록 · 정식 발령"), UI.t("수습 기간을 마쳤습니다"),
-					UI.t("3일간의 수습 기록이 인사 부서에 제출되었습니다. 당신은 정식 심사 담당자로 발령됩니다.\n\n[color=#dbb66d]이제부터 오답은 경고로 누적되고, 일정 횟수를 넘으면 벌금이 붙습니다. 안내는 더 이상 표시되지 않습니다.[/color]\n\n지금까지 배운 규정 01~04가 모두 적용됩니다. 언제든 Esc로 저장할 수 있습니다."),
-					[{"label": UI.t("근무 조건 정하기") if state.get("choose_after_tutorial", false) else UI.t("정식 근무 시작"),
-					  "on": func():
-						if state.get("choose_after_tutorial", false):
-							_choose_conditions(next)
-						else:
-							next.call()}])}])
+	if state.get("budget_tutorial", false) and finished_day == 3:
+		Sfx.play("chime")
+		show_modal(UI.t("인사 기록 · 정식 발령"), UI.t("수습 기간을 마쳤습니다"),
+			UI.t("3일간의 수습 기록이 인사 부서에 제출되었습니다. 당신은 정식 심사 담당자로 발령됩니다.\n\n[color=#dbb66d]이제부터 오답은 경고로 누적되고, 일정 횟수를 넘으면 벌금이 붙습니다. 안내는 더 이상 표시되지 않습니다.[/color]\n\n지금까지 배운 규정 01~04가 모두 적용됩니다. 언제든 Esc로 저장할 수 있습니다."),
+			[{"label": UI.t("근무 조건 정하기") if state.get("choose_after_tutorial", false) else UI.t("정식 근무 시작"),
+			  "on": func():
+				if state.get("choose_after_tutorial", false):
+					_choose_conditions(next)
+				else:
+					next.call()}])
 	else:
-		show_modal(UI.t("근무일 정산 · DAY ") + pad2(finished_day), UI.t("일일 결산이 완료되었습니다"), lines,
-			[{"label": UI.t("결산 확인"), "on": next}])
+		next.call()
+
+
+# ================================================================ 가계부
+func _budget_row_text(b: Dictionary, on: bool) -> String:
+	var it: Dictionary = Household.ITEMS[b.key]
+	var name: String = UI.t(it.name)
+	if b.key == "wish":
+		name += "  ·  " + UI.t(Household.WISHES[b.wish][0])
+	var skip: String = UI.t(it.skip)
+	match b.key:
+		"filter":
+			skip = skip % diff().health_loss
+		"heat":
+			skip = skip % Household.COLD_LOSS
+		"food":
+			skip = skip % Household.HUNGER_LOSS
+		"rent":
+			if int(state.get("rent_overdue", 0)) > 0:
+				skip = UI.t("이미 한 번 밀림 · 이번에도 못 내면 퇴거")
+		"wish":
+			skip = UI.t(Household.WISHES[b.wish][2])
+	var mark := "■" if on else "□"
+	var tail := UI.t("구매") if on else UI.t("포기")
+	return "%s   %s   $%d   ·   %s\n      %s" % [mark, name, int(b.cost), tail, (UI.t("빠뜨리면: ") + skip) if b.key != "wish" else skip]
+
+
+func show_budget(day: int) -> void:
+	locked = true
+	_clear_modal()
+	var overdue: int = int(state.get("rent_overdue", 0))
+	var bills: Array = Household.bills(day, overdue)
+	var picked := {}
+	var left: int = state.cash
+	for b in bills:
+		if b.key == "wish":
+			picked[b.key] = false
+		elif left >= int(b.cost):
+			picked[b.key] = true
+			left -= int(b.cost)
+		else:
+			picked[b.key] = false
+	var width := 760.0
+	var d := UI.dialog(width, UI.t("퇴근 후 가계부  ·  ") + date_for(day), UI.t("오늘 번 돈을 어디에 쓸까요"))
+	var v: VBoxContainer = d[1]
+	var intro_r := UI.rich(15, UI.C_SOFT)
+	intro_r.custom_minimum_size = Vector2(width - 60, 0)
+	intro_r.text = UI.t("지갑에 [b]%s[/b]. 배급소는 저녁 8시에 문을 닫습니다.\n[color=#7f8a7b]항목을 눌러 사거나 포기합니다. 숫자 키로도 고를 수 있습니다.[/color]") % money(state.cash)
+	v.add_child(intro_r)
+	budget_rows = []
+	var summary := UI.rich(16, UI.C_INK)
+	summary.custom_minimum_size = Vector2(width - 60, 0)
+	var confirm := UI.primary_button(UI.t("이대로 장보기"))
+	confirm.custom_minimum_size = Vector2(width - 60, 48)
+	var refresh := func():
+		var spend := 0
+		for i in bills.size():
+			var b: Dictionary = bills[i]
+			var on: bool = picked[b.key]
+			if on:
+				spend += int(b.cost)
+			var row: Button = budget_rows[i]
+			row.text = ("%d  " % (i + 1)) + _budget_row_text(b, on)
+			var fg := UI.C_INK if on else Color("8a8f80")
+			if not on and b.key in ["filter", "rent"]:
+				fg = Color("e07868")
+			row.add_theme_color_override("font_color", fg)
+			row.add_theme_color_override("font_hover_color", fg)
+		var rest: int = state.cash - spend
+		summary.text = UI.t("지출 [b]$%d[/b]   ·   남는 돈 [b]%s[/b]") % [spend, money(rest)] + \
+			("" if rest >= 0 else UI.t("   [color=#e07868]돈이 모자랍니다. 무언가를 포기해야 합니다.[/color]"))
+		confirm.disabled = rest < 0
+	for i in bills.size():
+		var b: Dictionary = bills[i]
+		var row := Button.new()
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.focus_mode = Control.FOCUS_NONE
+		row.custom_minimum_size = Vector2(width - 60, 52)
+		row.add_theme_font_override("font", UI.F_MED)
+		row.add_theme_font_size_override("font_size", 14)
+		row.add_theme_stylebox_override("normal", UI.padded(UI.box(Color(0.1, 0.13, 0.11, 0.9), Color("3b473a"), 1, 2), 14, 6))
+		row.add_theme_stylebox_override("hover", UI.padded(UI.box(Color("1f2b22"), Color("6b8560"), 1, 2), 14, 6))
+		row.add_theme_stylebox_override("pressed", UI.padded(UI.box(Color("1f2b22"), Color("6b8560"), 1, 2), 14, 6))
+		row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var key: String = b.key
+		row.pressed.connect(func():
+			picked[key] = not picked[key]
+			Sfx.play("key", -6.0, 1.1 if picked[key] else 0.85)
+			refresh.call())
+		v.add_child(row)
+		budget_rows.append(row)
+	v.add_child(summary)
+	confirm.pressed.connect(func():
+		if confirm.disabled:
+			return
+		_apply_budget(day, bills, picked))
+	v.add_child(confirm)
+	refresh.call()
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.add_child(d[0])
+	modal.add_child(center)
+	modal_box = center
+	modal_buttons = [confirm]
+	modal.visible = true
+	modal.modulate.a = 0.0
+	create_tween().tween_property(modal, "modulate:a", 1.0, 0.2)
+	await get_tree().process_frame
+	if is_instance_valid(confirm) and not confirm.disabled:
+		confirm.grab_focus()
+
+
+func _apply_budget(day: int, bills: Array, picked: Dictionary) -> void:
+	budget_rows = []
+	_clear_modal()
+	var lb := {"day": day, "skipped": [], "wish": -1, "wish_granted": false}
+	var changes := []
+	for b in bills:
+		var on: bool = picked[b.key]
+		if on:
+			state.cash -= int(b.cost)
+		else:
+			lb.skipped.append(b.key)
+		match b.key:
+			"filter":
+				if not on:
+					state.daughter_health = maxi(0, state.daughter_health - diff().health_loss)
+					changes.append(UI.t("필터 없음 · 건강 −%d%%") % diff().health_loss)
+			"heat":
+				if not on:
+					state.daughter_health = maxi(0, state.daughter_health - Household.COLD_LOSS)
+					state.cold_nights = int(state.get("cold_nights", 0)) + 1
+					changes.append(UI.t("난방 없음 · 건강 −%d%%") % Household.COLD_LOSS)
+			"food":
+				if not on:
+					state.daughter_health = maxi(0, state.daughter_health - Household.HUNGER_LOSS)
+					state.meals_skipped = int(state.get("meals_skipped", 0)) + 1
+					changes.append(UI.t("끼니 거름 · 건강 −%d%%") % Household.HUNGER_LOSS)
+			"rent":
+				if on:
+					state.rent_overdue = 0
+				else:
+					state.rent_overdue = int(state.get("rent_overdue", 0)) + 1
+					state.rent_late = int(state.get("rent_late", 0)) + 1
+					changes.append(UI.t("집세 연체 %d회") % state.rent_overdue)
+					if state.rent_overdue >= 2:
+						state.evicted = true
+			"wish":
+				lb.wish = int(b.wish)
+				lb.wish_granted = on
+				state.wishes_total = int(state.get("wishes_total", 0)) + 1
+				if on:
+					state.wishes_granted = int(state.get("wishes_granted", 0)) + 1
+					state.daughter_health = mini(100, state.daughter_health + Household.WISH_GAIN)
+					changes.append(UI.t("리나의 부탁 · 건강 +%d%%") % Household.WISH_GAIN)
+	lb.left = state.cash
+	lb.overdue = int(state.get("rent_overdue", 0))
+	state.last_budget = lb
+	state.erase("budget_pending")
+	state.erase("budget_tutorial")
+	save_game()
+	render()
+	Sfx.play("coin" if changes.is_empty() else "key", -4.0)
+	show_toast(UI.t("남은 돈 %s") % money(state.cash) + ("" if changes.is_empty() else " · " + " · ".join(changes)), 2.6)
+	_after_budget(day)
+
+
+## 가계부 결과로 만든 퇴근 후 장면
+func _budget_nights(day: int) -> Array:
+	var lb: Dictionary = state.get("last_budget", {})
+	if int(lb.get("day", -1)) != day:
+		return []
+	var parts := []
+	var skipped: Array = lb.get("skipped", [])
+	for k in ["food", "heat", "filter", "rent"]:
+		if k in skipped:
+			var t: String = UI.t(Household.SKIP_NIGHT[k])
+			parts.append(t % int(lb.get("overdue", 1)) if k == "rent" else t)
+	if parts.is_empty() or (parts.size() == 1 and "rent" in skipped and false):
+		parts.append(UI.t(Household.PAID_NIGHTS[day % Household.PAID_NIGHTS.size()]) % money(lb.get("left", 0)))
+	var out := ["\n\n".join(parts.slice(0, 2))]
+	if parts.size() > 2:
+		out.append("\n\n".join(parts.slice(2)))
+	var wi: int = int(lb.get("wish", -1))
+	if wi >= 0:
+		var w: Array = Household.WISHES[wi]
+		out.append(UI.t(w[2]) + "\n\n" + UI.t(w[3] if lb.get("wish_granted", false) else w[4]))
+	return out
 
 
 ## 수습을 마친 뒤 난이도와 근무 기간을 고름
@@ -2219,7 +2425,10 @@ func show_ending(game_over: bool) -> void:
 	_clear_modal()
 	var title: String
 	var text: String
-	if game_over and state.daughter_health <= 0:
+	if game_over and state.get("evicted", false):
+		title = UI.t("방을 비워 주십시오")
+		text = UI.t("집세가 두 번 밀렸습니다. 집주인 하그로브는 미안하다는 말을 세 번 하고, 열쇠를 받아 갔습니다.\n\n필터 상자와 담요 두 장, 리나의 크레파스. 짐은 손수레 하나에 다 들어갔습니다. 정보정화국은 주소지가 없는 직원과 계약을 유지하지 않습니다.")
+	elif game_over and state.daughter_health <= 0:
 		title = UI.t("필터가 멈췄습니다")
 		text = UI.t("크레딧이 부족해 교체 필터를 구하지 못했습니다. 리나의 기침 소리가 밤새 이어졌습니다. 건강은 %d%%까지 떨어졌습니다.\n\n단말기는 아무 일 없다는 듯 다음 판정을 기다립니다.") % state.daughter_health
 	elif game_over:
@@ -2275,7 +2484,9 @@ func show_ending(game_over: bool) -> void:
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	var stats := [[UI.t("최종 크레딧"), money(state.cash)], [UI.t("가족 건강"), "%d%%" % state.daughter_health], [UI.t("판정 정확도"), acc], [UI.t("누적 경고"), UI.t("%d회") % state.warnings],
-		[UI.t("근무 일수"), UI.t("%d일") % state.day], [UI.t("고발 건수"), UI.t("%d건") % state.reports_filed], [UI.t("구호 승인"), UI.t("예") if state.rescued_child else UI.t("아니오")], [UI.t("근무 중 사건"), UI.t("%d건") % state.events_seen]]
+		[UI.t("근무 일수"), UI.t("%d일") % state.day], [UI.t("고발 건수"), UI.t("%d건") % state.reports_filed], [UI.t("구호 승인"), UI.t("예") if state.rescued_child else UI.t("아니오")], [UI.t("근무 중 사건"), UI.t("%d건") % state.events_seen],
+		[UI.t("끼니를 거른 날"), UI.t("%d일") % int(state.get("meals_skipped", 0))], [UI.t("난방 없는 밤"), UI.t("%d일") % int(state.get("cold_nights", 0))],
+		[UI.t("집세 연체"), UI.t("%d회") % int(state.get("rent_late", 0))], [UI.t("리나의 부탁"), "%d / %d" % [int(state.get("wishes_granted", 0)), int(state.get("wishes_total", 0))]]]
 	for st in stats:
 		var pc := PanelContainer.new()
 		var sb := UI.box(Color(0.11, 0.145, 0.12, 0.9), UI.C_LINE, 1, 2)
@@ -2468,6 +2679,13 @@ func _deliver_day_mail() -> void:
 		elif r.no == 5 and day > int(r.from):
 			_push_mail({"id": "d%d-watch" % day, "from": "보안팀", "subject": "오늘의 감시 대상 명단",
 				"body": "오늘의 감시 대상: [b]%s[/b]\n명단의 게시자가 올린 글은 내용과 상관없이 고발하십시오.", "bfmt": [", ".join(_watchlist(day))]})
+	if Household.rent_due(day):
+		var rm: Array = Household.RENT_MAIL
+		_push_mail({"id": "d%d-rent" % day, "from": rm[0], "subject": rm[1], "body": rm[2],
+			"bfmt": [money(Household.rent_amount(int(state.get("rent_overdue", 0))))]})
+	if day == Household.PRICE_UP_DAY:
+		var pm: Array = Household.PRICE_MAIL
+		_push_mail({"id": "d%d-price" % day, "from": pm[0], "subject": pm[1], "body": pm[2]})
 	var rk := MailData.rule_for_day(day)
 	var fmt := [MailData.rule_sector(day)] if rk == "sector" else []
 	_push_mail({"id": "d%d-rule" % day, "kind": "rule", "from": "감사 부서", "subject": MailData.SPECIAL_RULES[rk].title,
@@ -2816,6 +3034,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if modal.visible:
 		var idx := key - KEY_1
+		if budget_rows.size() > 0:
+			if idx >= 0 and idx < budget_rows.size() and is_instance_valid(budget_rows[idx]):
+				budget_rows[idx].emit_signal("pressed")
+				get_viewport().set_input_as_handled()
+			elif is_next and modal_buttons.size() > 0 and is_instance_valid(modal_buttons[0]) and not modal_buttons[0].disabled:
+				modal_buttons[0].emit_signal("pressed")
+				get_viewport().set_input_as_handled()
+			return
 		if idx >= 0 and idx < modal_buttons.size() and is_instance_valid(modal_buttons[idx]):
 			modal_buttons[idx].emit_signal("pressed")
 			get_viewport().set_input_as_handled()

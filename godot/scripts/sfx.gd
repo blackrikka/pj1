@@ -26,6 +26,11 @@ func _ready() -> void:
 		var f := 880.0 if t < 0.05 else 1320.0
 		return signf(sin(TAU * f * t)) * 0.05 * (1.0 - t / 0.12))
 	sounds.error = _wav(0.22, func(t): return signf(sin(TAU * 140.0 * t)) * 0.10 * (1.0 - t / 0.22))
+	sounds.coin = _wav(0.34, func(t):
+		var t2 := maxf(0.0, t - 0.08)
+		var a := sin(TAU * 2350.0 * t) * exp(-t * 30.0)
+		var b := sin(TAU * 3140.0 * t2) * exp(-t2 * 16.0) if t > 0.08 else 0.0
+		return (a + b) * 0.08)
 	sounds.beep = _wav(0.08, func(t): return sin(TAU * 1046.0 * t) * 0.12 * (1.0 - t / 0.08))
 	sounds.paper = _wav(0.25, func(t):
 		var env := sin(PI * t / 0.25)

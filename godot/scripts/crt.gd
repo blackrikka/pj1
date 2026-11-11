@@ -3,18 +3,20 @@ extends CanvasLayer
 
 const LEVELS := [
 	{},
-	{"curvature": 0.035, "aberration": 0.7, "scan_strength": 0.12, "mask_strength": 0.10, "noise_strength": 0.02, "vignette_strength": 0.5, "jitter_amount": 0.4},
-	{"curvature": 0.07, "aberration": 1.4, "scan_strength": 0.22, "mask_strength": 0.22, "noise_strength": 0.045, "vignette_strength": 0.75, "jitter_amount": 1.0},
+	{"curvature": 0.035, "aberration": 0.7, "scan_strength": 0.12, "mask_strength": 0.10, "noise_strength": 0.02, "vignette_strength": 0.5},
+	{"curvature": 0.07, "aberration": 1.4, "scan_strength": 0.22, "mask_strength": 0.22, "noise_strength": 0.045, "vignette_strength": 0.75},
 ]
 
 var mat: ShaderMaterial
 var level := 2            # 지금 화면에 적용 중인 세기
 var user_level := 2       # 설정의 ‘화면 효과’ (상한)
-var context := "cinematic"  # cinematic: 타이틀 · 컷신 (설정대로) / play: 근무 화면 (최대 약함)
+var user_wobble := 1      # 설정의 ‘울렁거림’: 0 끔 · 1 약함 · 2 강함
+const WOBBLE := [0.0, 0.35, 1.0]
+var context := "cinematic"  # cinematic: 타이틀 · 컷신 (설정대로) / play: 근무 화면 (질감 · 울렁거림 · 지직임 모두 최대 약함)
 var glitch := 0.0
 var power := 1.0
 var auto_freq := 1   # 0 끔, 1 가끔, 2 자주
-var _timer := 6.0
+var _timer := 12.0
 
 
 func _ready() -> void:
@@ -39,6 +41,11 @@ func set_user_level(l: int) -> void:
 	_apply_level()
 
 
+func set_wobble(l: int) -> void:
+	user_wobble = clampi(l, 0, 2)
+	_apply_level()
+
+
 func set_context(c: String) -> void:
 	context = c
 	_apply_level()
@@ -46,6 +53,8 @@ func set_context(c: String) -> void:
 
 func _apply_level() -> void:
 	set_level(user_level if context == "cinematic" else mini(user_level, 1))
+	var w: int = user_wobble if context == "cinematic" else mini(user_wobble, 1)
+	mat.set_shader_parameter("wobble_amount", WOBBLE[w])
 
 
 func set_level(l: int) -> void:
@@ -60,8 +69,10 @@ func _process(delta: float) -> void:
 	if auto_freq > 0 and power >= 1.0:
 		_timer -= delta
 		if _timer <= 0.0:
-			_timer = randf_range(5.0, 14.0) if auto_freq == 1 else randf_range(2.5, 6.0)
-			glitch_burst(randf_range(0.3, 0.7) * (0.6 if level == 1 else 1.0), randf_range(0.12, 0.3))
+			# 근무 화면에서는 더 드물고 약하게
+			var play := context != "cinematic"
+			_timer = (randf_range(18.0, 40.0) if auto_freq == 1 else randf_range(7.0, 16.0)) * (1.6 if play else 1.0)
+			glitch_burst(randf_range(0.3, 0.7) * (0.45 if play else 1.0), randf_range(0.12, 0.3))
 	mat.set_shader_parameter("glitch", glitch)
 	mat.set_shader_parameter("power_on", power)
 
@@ -71,6 +82,8 @@ func _process(delta: float) -> void:
 func glitch_burst(strength: float, seconds: float, with_sound := true) -> void:
 	if auto_freq == 0:
 		return
+	if context != "cinematic":
+		strength *= 0.6
 	var tw := create_tween()
 	tw.tween_property(self, "glitch", maxf(glitch, strength), 0.03)
 	tw.tween_interval(seconds * 0.5)

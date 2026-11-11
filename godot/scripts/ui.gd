@@ -463,7 +463,7 @@ static func _build_general() -> VBoxContainer:
 	vol_box.add_child(vol_label)
 	v.add_child(_setting_row(UI.t("마스터 볼륨"), vol_box))
 	var fx_desc := make_label("", 12, C_MUTED)
-	var fx_texts := [UI.t("브라운관 질감을 끕니다. (지직임은 따로 설정)"), UI.t("모든 화면에 옅은 주사선 · 약한 곡면"), UI.t("타이틀 · 컷신은 진하게, 근무 화면은 옅게")]
+	var fx_texts := [UI.t("브라운관 질감을 끕니다. (지직임 · 울렁거림은 따로 설정)"), UI.t("모든 화면에 옅은 주사선 · 약한 곡면"), UI.t("타이틀 · 컷신은 진하게, 근무 화면은 옅게")]
 	fx_desc.text = fx_texts[Settings.crt_level]
 	v.add_child(_setting_row(UI.t("화면 효과"), _option([UI.t("끔"), UI.t("약함"), UI.t("강함")], Settings.crt_level, func(i):
 		Settings.crt_level = i
@@ -477,6 +477,17 @@ static func _build_general() -> VBoxContainer:
 		Settings.save_settings()
 		if i > 0:
 			Crt.glitch_burst(0.5 if i == 2 else 0.3, 0.25))))
+	var gl_desc := make_label(UI.t("근무 화면에서는 컷신보다 드물고 약하게 나옵니다."), 12, C_MUTED)
+	v.add_child(_indent(gl_desc))
+	var wb_desc := make_label("", 12, C_MUTED)
+	var wb_texts := [UI.t("화면이 흔들리지 않습니다."), UI.t("모든 화면에서 아주 살짝 흔들립니다."), UI.t("타이틀 · 컷신은 크게 울렁이고, 근무 화면은 살짝")]
+	wb_desc.text = wb_texts[Settings.wobble_level]
+	v.add_child(_setting_row(UI.t("울렁거림"), _option([UI.t("끔"), UI.t("약함"), UI.t("강함")], Settings.wobble_level, func(i):
+		Settings.wobble_level = i
+		wb_desc.text = wb_texts[i]
+		Settings.apply()
+		Settings.save_settings())))
+	v.add_child(_indent(wb_desc))
 
 	# 텍스트 속도: 고르면 아래 견본 문장이 그 속도로 타이핑됨
 	var preview := rich(15, C_PAPER_SOFT)

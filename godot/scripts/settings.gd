@@ -6,6 +6,7 @@ const PATH := "user://settings.cfg"
 var volume := 80
 var crt_level := 2         # 화면 효과: 0 끔 · 1 약함 · 2 강함
 var glitch_freq := 1       # 지직임: 0 끔 · 1 가끔 · 2 자주
+var wobble_level := 1      # 울렁거림: 0 끔 · 1 약함 · 2 강함
 var text_speed := 1        # 0 느림 · 1 보통 · 2 빠름 · 3 즉시
 var fullscreen := false
 var language := "ko"
@@ -37,13 +38,14 @@ func _ready() -> void:
 		var fx = cf.get_value("video", "screen_fx") if cf.has_section_key("video", "screen_fx") else null
 		crt_level = clampi(int(cf.get_value("video", "crt_level", fx if fx != null else crt_level)), 0, 2)
 		glitch_freq = clampi(int(cf.get_value("video", "glitch_freq", fx if fx != null else glitch_freq)), 0, 2)
+		wobble_level = clampi(int(cf.get_value("video", "wobble_level", wobble_level)), 0, 2)
 		fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
 		text_speed = int(cf.get_value("game", "text_speed", text_speed))
 		language = str(cf.get_value("game", "language", _system_language()))
-	else:
-		language = _system_language()
 		for a in DEFAULT_KEYS:
 			keys[a] = int(cf.get_value("keys", a, DEFAULT_KEYS[a]))
+	else:
+		language = _system_language()
 	apply()
 
 
@@ -53,6 +55,7 @@ func apply() -> void:
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 1) / 100.0))
 	Crt.set_user_level(crt_level)
 	Crt.auto_freq = glitch_freq
+	Crt.set_wobble(wobble_level)
 	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != want and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(want)
@@ -63,6 +66,7 @@ func save_settings() -> void:
 	cf.set_value("audio", "volume", volume)
 	cf.set_value("video", "crt_level", crt_level)
 	cf.set_value("video", "glitch_freq", glitch_freq)
+	cf.set_value("video", "wobble_level", wobble_level)
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("game", "text_speed", text_speed)
 	cf.set_value("game", "language", language)

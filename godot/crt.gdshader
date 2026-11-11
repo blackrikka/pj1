@@ -12,8 +12,8 @@ uniform float noise_strength = 0.045; // 상시 잡음
 uniform float vignette_strength = 0.75;
 uniform float glitch = 0.0;           // 0~1, 스크립트가 순간적으로 올림
 uniform float power_on = 1.0;         // 0 꺼짐 → 1 켜짐
-uniform float jitter_amount = 1.0;    // 줄 흔들림·찢어짐 배율
 uniform float glow_amount = 1.0;
+uniform float wobble_amount = 0.35;   // 울렁거림: 상시 줄 흔들림 · 느린 물결 (질감과 별개)
 
 float rand(vec2 co) { return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -36,13 +36,17 @@ void fragment() {
 	float sy = clamp((power_on - 0.25) / 0.75, 0.004, 1.0);
 	uv = (uv - 0.5) / vec2(sx, sy) + 0.5;
 
-	// 지직임: 줄 단위 흔들림 + 찢어지는 띠 (상시 미세 흔들림은 질감이 켜졌을 때만)
+	// 지직임(glitch) + 울렁거림(wobble_amount): 줄 단위 흔들림 · 찢어지는 띠 · 느린 물결
+	// 울렁거림은 브라운관 질감과 따로 설정됨
+	float wa = wobble_amount;
 	float row = floor(uv.y / px.y / 3.0);
-	float jit = (rand(vec2(row, floor(t * 30.0))) - 0.5) * (0.0012 * crt * jitter_amount + 0.012 * glitch);
+	float jit = (rand(vec2(row, floor(t * 30.0))) - 0.5) * (0.0012 * wa + 0.012 * glitch);
 	float tear_y = fract(t * 0.53 + rand(vec2(floor(t * 3.0))) );
-	float tear = (1.0 - smoothstep(0.0, 0.035, abs(uv.y - tear_y))) * (0.004 * crt * jitter_amount + 0.05 * glitch);
-	float wobble = sin(uv.y * 220.0 + t * 37.0) * 0.00035 * crt * jitter_amount;
-	uv.x += jit * step(0.55, rand(vec2(row * 0.3, floor(t * 12.0)))) + tear + wobble;
+	float tear = (1.0 - smoothstep(0.0, 0.035, abs(uv.y - tear_y))) * (0.004 * wa + 0.05 * glitch);
+	float wobble = sin(uv.y * 220.0 + t * 37.0) * 0.00035 * wa;
+	float wave = sin(uv.y * 5.0 + t * 1.3) * sin(t * 0.37) * 0.0016 * wa;
+	uv.x += jit * step(0.55, rand(vec2(row * 0.3, floor(t * 12.0)))) + tear + wobble + wave;
+	uv.y += sin(t * 0.8) * 0.0007 * wa;
 	// 강한 지직임 때 세로 롤 (수직 동기 이탈)
 	uv.y += glitch * glitch * 0.06 * sin(t * 23.0);
 

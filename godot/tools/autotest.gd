@@ -311,7 +311,13 @@ class Driver extends Node:
 			if g.modal.visible and g.modal_buttons.size() > 0:
 				var t: String = ""
 				var tag := "modal_%d_%d" % [g.state.day, g.state.index]
-				if not shots.has(tag) and shots.size() < 22:
+				if g.budget_rows.size() > 0:
+					tag = "budget_%d" % g.state.day
+					if g.state.day == 3 and not shots.has("budget_skip"):
+						shots["budget_skip"] = true
+						g.budget_rows[1].emit_signal("pressed")
+						g.budget_rows[2].emit_signal("pressed")
+				if not shots.has(tag) and (shots.size() < 22 or tag.begins_with("budget")):
 					shots[tag] = true
 					Engine.time_scale = 1.0
 					await wait(0.5)
