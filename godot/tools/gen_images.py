@@ -9,6 +9,11 @@
   python3 tools/gen_images.py --kinds rally flyer --force        # 특정 종류 다시 생성
   python3 tools/gen_images.py --model gpt-image-2.5-sunburst      # 최고 품질 모델
   python3 tools/gen_images.py --dry-run                          # 프롬프트만 출력
+  python3 tools/gen_images.py --prompts                          # ChatGPT 에 붙여 넣을 프롬프트 목록 (tools/photo_prompts.md)
+  python3 tools/gen_images.py --import ~/Downloads/photos        # ChatGPT 에서 받은 이미지 가져오기
+
+API 키가 없을 때: ChatGPT 앱(이미지 생성 = GPT Image 2.5)에 photo_prompts.md 의 프롬프트를 넣어 만들고,
+파일 이름을 종류로 시작하게 저장한 뒤(flower.png, flower_2.jpg, rally-a.webp …) --import 로 가져옵니다.
 
 모델: gpt-image-2.5-flare (빠름 · 기본값) / gpt-image-2.5-sunburst (최고 품질)
 표준 라이브러리 + Pillow 만 사용합니다.
@@ -82,6 +87,38 @@ def save(raw: bytes, path: str) -> None:
     im.save(path, optimize=True)
 
 
+def write_prompts() -> None:
+    path = os.path.normpath(os.path.join(ROOT, "tools", "photo_prompts.md"))
+    lines = ["# 게시물 첨부 사진 프롬프트 (GPT Image 2.5 / ChatGPT)", "",
+             "ChatGPT에서 이미지를 만들 때 아래 프롬프트를 그대로 붙여 넣으세요. 가로 비율(3:2 또는 4:3)을 권장합니다.",
+             "종류마다 1~3장. 저장할 때 파일 이름을 **종류 이름으로 시작**하게 하면 됩니다 (예: `flower.png`, `flower_2.png`).",
+             "그다음 `python3 tools/gen_images.py --import <폴더>` 로 가져오거나, 이미지를 Claude에게 올려 주세요.", ""]
+    for k, scene in KINDS.items():
+        lines += [f"## {k}", "", "```", f"{scene[0].upper()}{scene[1:]}. {STYLE} Landscape 4:3 photo.", "```", ""]
+    open(path, "w", encoding="utf-8").write("\n".join(lines))
+    print(path)
+
+
+def import_dir(src: str) -> None:
+    os.makedirs(OUT, exist_ok=True)
+    counts = {}
+    for name in sorted(os.listdir(src)):
+        low = name.lower()
+        if not low.endswith((".png", ".jpg", ".jpeg", ".webp")):
+            continue
+        kind = next((k for k in sorted(KINDS, key=len, reverse=True) if low.startswith(k)), None)
+        if kind is None:
+            print(f"건너뜀 (종류를 알 수 없음): {name}")
+            continue
+        i = counts.get(kind, 0)  # 가져온 순서대로 _0, _1 … 을 덮어씀
+        if i >= 6:
+            print(f"건너뜀 (종류마다 최대 6장): {name}")
+            continue
+        counts[kind] = i + 1
+        save(open(os.path.join(src, name), "rb").read(), os.path.join(OUT, f"{kind}_{i}.png"))
+        print(f"{name} → {kind}_{i}.png")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="gpt-image-2.5-flare")
@@ -90,7 +127,13 @@ def main() -> None:
     ap.add_argument("--variants", type=int, default=VARIANTS)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--prompts", action="store_true")
+    ap.add_argument("--import", dest="import_dir")
     a = ap.parse_args()
+    if a.prompts:
+        return write_prompts()
+    if a.import_dir:
+        return import_dir(a.import_dir)
     os.makedirs(OUT, exist_ok=True)
     key = os.environ.get("OPENAI_API_KEY", "")
     if not key and not a.dry_run:

@@ -97,6 +97,12 @@ OPENAI_API_KEY=... python3 tools/gen_images.py                       # 없는 �
 python3 tools/gen_images.py --kinds rally --force                      # 다시 생성
 python3 tools/gen_images.py --model gpt-image-2.5-sunburst             # 최고 품질 모델 (기본: flare)
 ```
+API 키가 없으면 ChatGPT 앱에서 만들 수 있습니다. `tools/photo_prompts.md`의 프롬프트를 붙여 넣어 이미지를 만들고,
+파일 이름을 종류로 시작하게 저장한 뒤(`flower.png`, `rally_2.jpg` …) 가져옵니다.
+
+```bash
+python3 tools/gen_images.py --import ~/Downloads/photos    # 4:3으로 잘라 320×240으로 줄여 저장
+```
 생성한 뒤에는 Godot 에디터를 한 번 열거나 `--import`를 실행해야 게임에 들어갑니다.
 
 ### 퇴근 후 가계부
