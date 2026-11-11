@@ -84,6 +84,12 @@ godot --headless --path godot --export-release "Windows Desktop" ../build/window
 ```
 PCK가 exe에 내장되어 파일 하나로 실행됩니다.
 
+백신이 exe를 막는 경우(내장 PCK가 오탐되는 일이 있음) 데이터를 따로 둔 빌드를 씁니다:
+```bash
+godot --headless --path godot --export-release "Windows Desktop (pck)" ../build/windows_pck/TheModerator.exe
+```
+`TheModerator.exe`와 `TheModerator.pck`를 같은 폴더에 두고 실행합니다. 서명되지 않은 exe라 SmartScreen 경고는 뜰 수 있습니다(“추가 정보 → 실행”).
+
 ## 데이터 갱신
 `index.html`의 게시물이나 사건을 고쳤다면 저장소 루트에서 다시 추출합니다.
 ```bash
