@@ -30,6 +30,7 @@ const TUT_INTRO := {
 		["metrics", "[b]근무 상태[/b]\n하루 할당량은 [b]15건[/b]입니다. 정확한 판정마다 [b]$2[/b]를 받고, 오답은 [b]경고[/b]가 됩니다. 경고가 일정 횟수를 넘으면 벌금이 붙습니다."],
 		["family", "[b]가족 의료 필터[/b]\n근무가 끝나면 일당 $15를 받고 난방비 $10 · 필터 $20이 빠져나갑니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
 		["rules", "[b]오늘의 규정집[/b]\n모든 판정 기준은 여기에 있습니다. 규정은 날마다 추가되며 새 규정에는 [color=#dbb66d]NEW[/color] 표시가 붙습니다."],
+		["mail", "[b]회사 메일[/b]\n매일 아침 업무 메일과 [color=#dbb66d]오늘의 특별 수칙[/color]이 도착합니다. 특별 수칙을 지키면 추가 수당이 붙습니다.\n탭을 누르거나 [b]M[/b] 키로 열 수 있습니다."],
 		["identity", "[b]규정 01 · 거주 구역 대조[/b]\n[b]접속 주소(IP)의 앞 세 자리를 100으로 나눈 몫[/b]이 거주 구역입니다.\n예) 401.12.88 → 401 → 구역 4\n오른쪽 [b]거주 구역[/b]과 다르면 기각합니다."],
 		["content", "[b]규정 02 · 반체제 표현[/b]\n본문에 [b]폭동 · 파업 · 저항 · 반체제 · 전복 · 조직[/b] 중 하나라도 있으면 기각합니다. 선의의 제보라도 예외는 없습니다."],
 		["buttons", "[b]판정[/b]\n[b]승인(A) · 기각(R) · 고발(F)[/b] 중 하나를 고릅니다. 고발은 3일차에 열립니다.\n문서가 입력되는 동안 [b]Space[/b]로 건너뛸 수 있습니다."],
@@ -93,6 +94,9 @@ const STORY_POSTS := {
 		"title": "마지막 호", "category": "익명 게시물", "tags": ["ezra", "last"],
 		"content": "네가 거기 앉아 있다는 걸 알아. 원망하지 않아. 우리는 아직 종이에 찍는다. 오늘의 질서가 내일의 번영입니다."},
 }
+const STORY_NET := {"id": "S06-NET", "author": "USR-0409", "name": "R. Vale", "ip": "409.66.13", "sector": 4,
+	"title": "연락망 안내", "category": "익명 게시물", "tags": ["resist"],
+	"content": "다음 모임은 늘 그 골목에서. 우리 조직은 아직 살아 있습니다. 오늘의 질서가 내일의 번영입니다."}
 const STORY_CALLOUT := {
 	"S04-EZRA": "[b]게시자 기록 대조[/b]\n구역 4 인쇄소 ‘한빛’ 전 직원 Ezra Hale — 당신의 옛 동료입니다.",
 	"S06-INK": "[b]발행물 식별[/b]\n지하 소식지 ‘잉크’ — 발행인 기록 일치: Ezra Hale. 감사 부서가 이 판정을 주시합니다.",
@@ -203,6 +207,21 @@ var report_paper: Control = null
 var pause_box: Control = null
 var ending: ColorRect
 var key_hint: Label
+# 메일함
+var mail_tab := "rules"
+var tab_rules: Button
+var tab_mail: Button
+var mail_box: Control
+var mail_list: RichTextLabel
+var mail_reader: VBoxContainer
+var mail_head: RichTextLabel
+var mail_body: RichTextLabel
+var mail_choices: VBoxContainer
+var mail_open_i := -1
+var notify_box: PanelContainer
+var notify_label: RichTextLabel
+var notify_tween: Tween
+var notify_index := -1
 var pro_hint: Label
 var prologue: ColorRect
 var pro_eyebrow: Label
@@ -223,7 +242,8 @@ func _ready() -> void:
 	data = _load_json("res://data/game_data.json")
 	events = _load_json("res://data/events.json")
 	_build_ui()
-	for n in [stage, modal, coach, intro, ending, toast, stamp, prologue, misjudge, report_layer]:
+	_build_notify()
+	for n in [stage, modal, coach, intro, ending, toast, stamp, prologue, misjudge, report_layer, notify_box]:
 		n.process_mode = Node.PROCESS_MODE_PAUSABLE
 	Loc.language_changed.connect(_on_language_changed)
 	if Saves.pending_state != null:
@@ -278,6 +298,9 @@ func _fresh_state(diff_key: String, days: int, tutorial: bool) -> Dictionary:
 		"entries_today": [], "events_seen": 0, "last_event_index": 0, "judged": 0, "accurate": 0,
 		"completed": false, "failed": false, "started": false, "tutorial": tutorial,
 		"choose_after_tutorial": false,
+		"inbox": [], "special_today": 0, "msgs_sent": [],
+		"resist_contacted": false, "resist_trust": 0, "resist_reported": false,
+		"resist_promised": false, "resist_helped": false, "resist_wiped": false,
 		"difficulty": d, "campaign_days": days,
 	}
 
@@ -306,6 +329,8 @@ func _story_post(day: int, index: int) -> Dictionary:
 		return STORY_POSTS["S04-EZRA"]
 	if day == 6 and index == 9:
 		return STORY_POSTS["S06-INK"]
+	if day == 6 and index == 3 and state.get("resist_contacted", false) and not state.get("resist_reported", false):
+		return STORY_NET
 	if day == 8 and index == 4:
 		return STORY_POSTS["S08-MARA"] if state.get("ezra_reported", false) else STORY_POSTS["S08-LAST"]
 	return {}
@@ -487,7 +512,7 @@ func _build_ui() -> void:
 	var rules := UI.panel(stage, 0.69, 0.105, 0.97, 0.58, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.rules = rules
 	UI.label(rules, UI.t("직원용 열람 자료"), 12, UI.C_MUTED, 0.06, 0.02, 0.8, 0.075, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(rules, UI.t("오늘의 규정집"), 18, UI.C_INK, 0.06, 0.07, 0.8, 0.145, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	_build_mail_ui(rules)
 	var seal := UI.label(rules, UI.t("규정"), 12, Color("dd8c7b"), 0.8, 0.045, 0.94, 0.125, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	seal.add_theme_stylebox_override("normal", UI.box(Color(0, 0, 0, 0), Color("a9675e"), 1, 2))
 	rules_text = UI.rich(12, Color("c4cbbd"), false)
@@ -1040,9 +1065,10 @@ func show_daily_briefing() -> void:
 	body += UI.t("\n\n[color=#d6c798]%s · %d일 근무 · 오늘의 할당량 [b]%d건[/b] · 정확한 판정 1건당 [b]$2[/b] · 기본 일당 [b]$%d[/b][/color]") % [UI.t(diff().label), state.campaign_days, quota(), BASE_WAGE]
 	if in_tutorial():
 		body += UI.t("\n[color=#dbb66d]수습 기간: 오답은 경고·벌금으로 이어지지 않습니다.[/color]")
-	if VOSS_MEMO.has(state.day) or (state.day == state.campaign_days and state.day >= 7):
-		var memo: String = UI.t(VOSS_MEMO.get(state.day, "마지막 근무일입니다. 당신의 기록 전체가 내일 아침 내 책상에 올라옵니다."))
-		body += UI.t("\n\n[color=#e0a598]▣ 감사관 보스의 메모[/color]\n[color=#c9b9a8]“%s”[/color]") % memo
+	_deliver_day_mail()
+	var unread := _unread_count()
+	if unread > 0:
+		body += UI.t("\n\n[color=#a6c79a]✉ 메일함에 읽지 않은 메일 %d통이 있습니다. 오늘의 특별 수칙을 확인하십시오.[/color]") % unread
 	var eyebrow := (UI.t("수습 기간 %d / 3 · ") % state.day if in_tutorial() else "") + UI.t("근무 지침 · ") + date_for(state.day)
 	show_modal(eyebrow, "DAY %s — %s" % [pad2(state.day), d.name], body,
 		[{"label": UI.t("지침 확인 · 심사 시작"), "on": func(): _begin_day()}])
@@ -1138,6 +1164,7 @@ func render() -> void:
 	_render_rules()
 	_render_ledger()
 	_refresh_keys()
+	_refresh_mail_tab()
 
 
 ## 현재 단축키 설정을 화면 표기에 반영
@@ -1151,7 +1178,8 @@ func _refresh_keys() -> void:
 ## 안내 문구 속 기본 키 표기를 현재 설정으로 바꿈
 func _keyify(t: String) -> String:
 	return t.replace("(A)", "(%s)" % Settings.key_name("approve")).replace("(R)", "(%s)" % Settings.key_name("reject")) \
-		.replace("(F)", "(%s)" % Settings.key_name("report")).replace("[b]Space[/b]", "[b]%s[/b]" % Settings.key_name("skip"))
+		.replace("(F)", "(%s)" % Settings.key_name("report")).replace("[b]Space[/b]", "[b]%s[/b]" % Settings.key_name("skip")) \
+		.replace("[b]M[/b]", "[b]%s[/b]" % Settings.key_name("mail"))
 
 
 func _set_cash_text(v: float) -> void:
@@ -1161,7 +1189,13 @@ func _set_cash_text(v: float) -> void:
 
 
 func _render_rules() -> void:
-	var s := UI.t("[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오. 예외는 허용되지 않습니다.[/color]\n")
+	var s := ""
+	var rk := MailData.rule_for_day(state.day)
+	var short: String = UI.t(MailData.SPECIAL_RULES[rk].short)
+	if rk == "sector":
+		short = short % MailData.rule_sector(state.day)
+	s += UI.t("[bgcolor=#dbb66d22][color=#dbb66d] ◆ 오늘의 특별 수칙: %s [/color][/bgcolor]\n") % short
+	s += UI.t("[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오. 예외는 허용되지 않습니다.[/color]\n")
 	var i := 0
 	var canon_rules: Array = day_data().rules
 	for r in Loc.day_view(state.day, day_data()).rules:
@@ -1316,6 +1350,7 @@ func _apply_template(p: Dictionary) -> void:
 			var sx := 0.5 if photo != "" else 0.7
 			UI.place(stamp_box, doc_deco, sx, 0.84, sx, 0.84)
 			stamp_box.rotation_degrees = -4.0
+			stamp_box.visible = bottom_free   # 아래 안내 칸이 있으면 겹치지 않게 숨김
 			if bottom_free:
 				_deco_label(UI.t("발신 경로: ██████ ▸ ███ ▸ 구역 %d 중계소   서명: ████") % int(p.sector), 12, Color("6a6a64"), UI.F_MONO, 0.035, 0.85, 0.48 if photo != "" else 0.68, 0.91)
 		"form":
@@ -1440,6 +1475,7 @@ func load_post() -> void:
 	locked = true
 	_set_buttons(false)
 	_reset_hint_colors()
+	_check_messages()
 	render()
 	var p := current_post()
 	doc_num.text = UI.t("▤  검토 문서   ") + p.id
@@ -1460,6 +1496,9 @@ func load_post() -> void:
 	if "childDilemma" in tags:
 		callout.visible = true
 		callout_text.text = UI.t("[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정 위반 경고 1회와 개인 부담 $8이 발생합니다. 판정 전에 사유를 확인하십시오.")
+	elif p.id == STORY_NET.id and state.get("resist_promised", false):
+		callout.visible = true
+		callout_text.text = UI.t("[b]약속한 글[/b]\n알 수 없는 번호가 통과시켜 달라던 ‘연락망 안내’입니다. 규정상으로는 기각 대상입니다.")
 	elif STORY_CALLOUT.has(str(p.id)):
 		callout.visible = true
 		callout_text.text = UI.t(STORY_CALLOUT[str(p.id)])
@@ -1811,6 +1850,8 @@ func close_report() -> void:
 func _find_post(id: String) -> Dictionary:
 	if STORY_POSTS.has(id):
 		return STORY_POSTS[id]
+	if id == STORY_NET.id:
+		return STORY_NET
 	for d in data.days:
 		for p in d.posts:
 			if p.id == id:
@@ -1846,7 +1887,7 @@ func choose_action(action: String) -> void:
 	elif correct:
 		state.cash += 2
 		state.earned_today += 2
-		feedback = FEEDBACK.approved.pick_random() if action == "APPROVE" else UI.t(FEEDBACK.rejected_ok.pick_random())
+		feedback = UI.t(FEEDBACK.approved.pick_random()) if action == "APPROVE" else UI.t(FEEDBACK.rejected_ok.pick_random())
 		if action == "REPORT":
 			state.reports_filed += 1
 			Sfx.play("siren")
@@ -1866,6 +1907,14 @@ func choose_action(action: String) -> void:
 		_shake(9.0)
 		Crt.glitch_burst(0.8 if not tut else 0.5, 0.45)
 		show_misjudge(expd.action, tut)
+	if correct and not tut:
+		var bonus := _special_bonus(p, action, expd)
+		if bonus > 0:
+			state.cash += bonus
+			state.special_today = int(state.get("special_today", 0)) + bonus
+			feedback += UI.t(" · 특별 수칙 +$%d") % bonus
+	if p.id == STORY_NET.id:
+		state.resist_helped = action == "APPROVE"
 	if p.id == "S06-INK":
 		state.ezra_choice = action
 		state.ezra_reported = action == "REPORT"
@@ -1983,6 +2032,16 @@ func settle_day() -> void:
 	var finished_day: int = state.day
 	var was_tutorial := in_tutorial()
 	var before: int = state.cash
+	var perfect_bonus := 0
+	if MailData.rule_for_day(finished_day) == "perfect" and not was_tutorial:
+		var clean := true
+		for e in state.entries_today:
+			if not e.correct and not e.rescue:
+				clean = false
+		if clean:
+			perfect_bonus = 6
+			state.cash += perfect_bonus
+	var special_total: int = int(state.get("special_today", 0)) + perfect_bonus
 	state.cash += BASE_WAGE
 	var heating_paid: bool = state.cash >= HEATING_BILL
 	state.cash -= HEATING_BILL
@@ -2003,6 +2062,8 @@ func settle_day() -> void:
 	var lines := UI.t("정확한 판정 [b]%d / %d건[/b] · 판정 수당 [b]$%d[/b] · 기본 일당 [b]$%d[/b]\n") % [correct_today, quota(), state.earned_today, BASE_WAGE]
 	lines += UI.t("난방비 [b]−$%d %s[/b] · 의료 필터 [b]%s[/b]\n") % [HEATING_BILL, UI.t("납부") if heating_paid else UI.t("미납"),
 		(UI.t("−$%d 납부") % FILTER_BILL) if filter_paid else (UI.t("[color=#e07868]구매 실패 · 가족 건강 −%d%%[/color]") % diff().health_loss)]
+	if special_total > 0:
+		lines += UI.t("[color=#dbb66d]오늘의 특별 수칙 보너스 [b]+$%d[/b][/color]\n") % special_total
 	lines += UI.t("정산 전 %s → 정산 후 [b]%s[/b] · 가족 건강 [b]%d%%[/b]") % [money(before), money(state.cash), state.daughter_health]
 	if state.rescued_child and finished_day == 2:
 		lines += UI.t("\n\n[color=#d6c798]익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.[/color]")
@@ -2017,6 +2078,7 @@ func settle_day() -> void:
 	state.day += 1
 	state.index = 0
 	state.earned_today = 0
+	state.special_today = 0
 	state.entries_today = []
 	state.started = false
 	state.last_event_index = 0
@@ -2116,6 +2178,12 @@ func show_ending(game_over: bool) -> void:
 		title = UI.t("정상 작동")
 		text = UI.t("당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다.\n\n리나의 기침은 조금 잦아들었습니다. 당신은 글을 퍼뜨리던 손으로, 이제 글을 지우며 살아갑니다.") % state.campaign_days
 	if not game_over:
+		if state.get("resist_wiped", false):
+			text += UI.t("\n\n감사일 아침, 고발 기록 몇 줄이 비어 있었습니다. 감사관 보스는 오래 화면을 바라보다가, 아무 말 없이 다음 장으로 넘겼습니다.")
+		elif state.get("resist_helped", false):
+			text += UI.t("\n\n어느 날 우편함에 얇은 종이 한 장이 꽂혀 있었습니다. ‘잉크 제4호’. 맨 아래에 작은 글씨로: 04-B에게 감사를.")
+		elif state.get("resist_reported", false):
+			text += UI.t("\n\n보안팀은 당신의 신고로 연락망 하나를 끊었다고 알려 왔습니다. 수당 명세서에 ‘협조 보상’ 한 줄이 늘었습니다.")
 		if state.get("ezra_reported", false):
 			text += UI.t("\n\n연행자 명단 맨 아래에 에즈라의 이름이 있었습니다. 당신이 제출한 보고서 번호와 함께.")
 		elif state.get("ezra_choice", "") != "":
@@ -2176,6 +2244,344 @@ func show_ending(game_over: bool) -> void:
 	Sfx.play("chime" if not game_over else "error", -4.0)
 	await get_tree().process_frame
 	to_title.grab_focus()
+
+
+# ================================================================ 메일함 · 메시지
+func _tab_button(text: String, g: ButtonGroup) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	b.button_group = g
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 30)
+	b.add_theme_stylebox_override("normal", UI.padded(UI.box(Color(0, 0, 0, 0), Color("3b473a"), 1, 2), 10, 4))
+	b.add_theme_stylebox_override("hover", UI.padded(UI.box(Color("1f2b22"), Color("6b8560"), 1, 2), 10, 4))
+	b.add_theme_stylebox_override("pressed", UI.padded(UI.box(Color("26381f"), UI.C_GREEN, 1, 2), 10, 4))
+	b.add_theme_stylebox_override("hover_pressed", UI.padded(UI.box(Color("2b4024"), UI.C_GREEN_B, 1, 2), 10, 4))
+	b.add_theme_color_override("font_color", UI.C_SOFT)
+	b.add_theme_color_override("font_pressed_color", UI.C_GREEN_B)
+	b.add_theme_color_override("font_hover_pressed_color", UI.C_GREEN_B)
+	b.add_theme_font_override("font", UI.F_BOLD)
+	b.add_theme_font_size_override("font_size", 13)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	return b
+
+
+func _build_mail_ui(rules: Control) -> void:
+	var g := ButtonGroup.new()
+	tab_rules = _tab_button(UI.t("오늘의 규정집"), g)
+	tab_mail = _tab_button(UI.t("메일함"), g)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	UI.place(h, rules, 0.05, 0.068, 0.79, 0.15)
+	h.add_child(tab_rules)
+	h.add_child(tab_mail)
+	tab_rules.button_pressed = true
+	tab_rules.pressed.connect(func(): _set_tab("rules"))
+	tab_mail.pressed.connect(func(): _set_tab("mail"))
+	zones.mail = tab_mail
+	mail_box = Control.new()
+	mail_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(mail_box, rules, 0.05, 0.165, 0.95, 0.98)
+	mail_box.visible = false
+	mail_list = UI.rich(12, Color("c4cbbd"), false)
+	UI.place(mail_list, mail_box, 0, 0, 1, 1)
+	mail_list.scroll_active = true
+	mail_list.mouse_filter = Control.MOUSE_FILTER_STOP
+	mail_list.meta_underlined = false
+	mail_list.meta_clicked.connect(func(m): _open_mail(int(str(m))))
+	mail_list.meta_hover_started.connect(func(_m): mail_list.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND)
+	mail_list.meta_hover_ended.connect(func(_m): mail_list.mouse_default_cursor_shape = Control.CURSOR_ARROW)
+	mail_reader = VBoxContainer.new()
+	mail_reader.add_theme_constant_override("separation", 6)
+	UI.place(mail_reader, mail_box, 0, 0, 1, 1)
+	mail_reader.visible = false
+	var back := Button.new()
+	back.text = UI.t("← 목록")
+	back.flat = true
+	back.focus_mode = Control.FOCUS_NONE
+	back.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	back.add_theme_color_override("font_color", UI.C_MUTED)
+	back.add_theme_color_override("font_hover_color", UI.C_GREEN_B)
+	back.add_theme_font_size_override("font_size", 12)
+	back.pressed.connect(func(): _show_mail_list())
+	mail_reader.add_child(back)
+	mail_head = UI.rich(12, UI.C_MUTED)
+	mail_reader.add_child(mail_head)
+	mail_body = UI.rich(12, Color("d3dacb"), false)
+	mail_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mail_body.scroll_active = true
+	mail_body.mouse_filter = Control.MOUSE_FILTER_PASS
+	mail_reader.add_child(mail_body)
+	mail_choices = VBoxContainer.new()
+	mail_choices.add_theme_constant_override("separation", 4)
+	mail_reader.add_child(mail_choices)
+
+
+func _build_notify() -> void:
+	notify_box = PanelContainer.new()
+	var ns := UI.box(Color(0.13, 0.08, 0.07, 0.97), Color("c0614f"), 1, 3)
+	ns.set_content_margin_all(12)
+	ns.shadow_color = Color(0, 0, 0, 0.5)
+	ns.shadow_size = 16
+	notify_box.add_theme_stylebox_override("panel", ns)
+	notify_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	notify_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	UI.place(notify_box, self, 0.69, 0.115, 0.97, 0.115)
+	notify_label = UI.rich(12, Color("f0dcd4"))
+	notify_box.add_child(notify_label)
+	notify_box.visible = false
+	notify_box.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			notify_box.visible = false
+			_set_tab("mail")
+			if notify_index >= 0:
+				_open_mail(notify_index))
+
+
+func _unread_count() -> int:
+	var n := 0
+	for it in state.get("inbox", []):
+		if not it.get("read", false):
+			n += 1
+	return n
+
+
+func _refresh_mail_tab() -> void:
+	if tab_mail == null:
+		return
+	var n := _unread_count()
+	tab_mail.text = UI.t("메일함") + ("  ● %d" % n if n > 0 else "")
+	tab_mail.add_theme_color_override("font_color", UI.C_AMBER if n > 0 else UI.C_SOFT)
+	if mail_tab == "mail" and mail_open_i < 0:
+		_show_mail_list()
+
+
+func _set_tab(t: String) -> void:
+	mail_tab = t
+	rules_text.visible = t == "rules"
+	mail_box.visible = t == "mail"
+	tab_rules.set_pressed_no_signal(t == "rules")
+	tab_mail.set_pressed_no_signal(t == "mail")
+	if t == "mail":
+		_show_mail_list()
+	Sfx.play("blip", -10.0)
+
+
+func _push_mail(item: Dictionary) -> int:
+	var base := {"id": "", "day": state.day, "from": "", "subject": "", "fmt": [], "body": "", "read": false,
+		"kind": "mail", "rid": "", "chosen": -1, "thread": []}
+	for k in item:
+		base[k] = item[k]
+	if not state.has("inbox"):
+		state.inbox = []
+	state.inbox.append(base)
+	while state.inbox.size() > 40:
+		state.inbox.pop_front()
+	return state.inbox.size() - 1
+
+
+func _has_mail(id: String) -> bool:
+	for it in state.get("inbox", []):
+		if it.id == id:
+			return true
+	return false
+
+
+## 근무 지침이 뜰 때: 부서 공지 · 감사관 메모 · 오늘의 특별 수칙
+func _deliver_day_mail() -> void:
+	var day: int = state.day
+	if _has_mail("d%d-rule" % day):
+		return
+	if state.get("inbox", []).is_empty():
+		_push_mail({"id": "welcome", "from": MailData.WELCOME[0], "subject": MailData.WELCOME[1], "body": MailData.WELCOME[2]})
+	var nt: Array = MailData.NOTICES[(day - 1) % MailData.NOTICES.size()]
+	_push_mail({"id": "d%d-notice" % day, "from": nt[0], "subject": nt[1], "body": nt[2]})
+	if VOSS_MEMO.has(day) or (day == state.campaign_days and day >= 7):
+		_push_mail({"id": "d%d-voss" % day, "from": "감사관 보스", "subject": "감사관 메모",
+			"body": VOSS_MEMO.get(day, "마지막 근무일입니다. 당신의 기록 전체가 내일 아침 내 책상에 올라옵니다.")})
+	var rk := MailData.rule_for_day(day)
+	var fmt := [MailData.rule_sector(day)] if rk == "sector" else []
+	_push_mail({"id": "d%d-rule" % day, "kind": "rule", "from": "감사 부서", "subject": MailData.SPECIAL_RULES[rk].title,
+		"body": MailData.SPECIAL_RULES[rk].body, "fmt": fmt})
+	save_game()
+
+
+## 게시물을 열 때: 조건에 맞는 ‘알 수 없는 번호’ 메시지 도착
+func _check_messages() -> void:
+	var sent: Array = state.get("msgs_sent", [])
+	for r in MailData.RESIST:
+		if r.id in sent or r.day != state.day or state.index < r.at:
+			continue
+		sent.append(r.id)
+		state.msgs_sent = sent
+		var reported: bool = state.get("resist_reported", false)
+		var ok := true
+		if r.need == "contacted":
+			ok = state.get("resist_contacted", false) and not reported
+		elif r.need == "trusted":
+			ok = int(state.get("resist_trust", 0)) >= 1 and not reported
+		if not ok:
+			continue
+		var body: String = r.body
+		if r.has("body_helped") and state.get("resist_helped", false):
+			body = r.body_helped
+		if r.id == "r1":
+			state.resist_contacted = true
+		var i := _push_mail({"id": r.id, "kind": "sms", "from": MailData.UNKNOWN, "subject": "", "body": body, "rid": r.id})
+		save_game()
+		_notify(i)
+
+
+func _resist(rid: String) -> Dictionary:
+	for r in MailData.RESIST:
+		if r.id == rid:
+			return r
+	return {}
+
+
+func _mail_subject(it: Dictionary) -> String:
+	if it.kind == "sms":
+		var first: String = UI.t(it.body).split("\n")[0]
+		return first if first.length() <= 26 else first.substr(0, 25) + "…"
+	var t := UI.t(it.subject)
+	if not it.fmt.is_empty():
+		t = t % it.fmt
+	return t
+
+
+func _show_mail_list() -> void:
+	mail_open_i = -1
+	mail_reader.visible = false
+	mail_list.visible = true
+	var inbox: Array = state.get("inbox", [])
+	if inbox.is_empty():
+		mail_list.text = "\n[center][color=#6f7b6f]" + UI.t("아직 받은 메일이 없습니다.") + "[/color][/center]"
+		return
+	var s := ""
+	for i in range(inbox.size() - 1, -1, -1):
+		var it: Dictionary = inbox[i]
+		var dot := "[color=#dbb66d]●[/color] " if not it.read else "[color=#3b473a]○[/color] "
+		var tag: String
+		if it.kind == "rule":
+			tag = "[color=#dbb66d][%s][/color]" % UI.t("수칙")
+		elif it.kind == "sms":
+			tag = "[color=#e07868][%s][/color]" % UI.t("문자")
+		else:
+			tag = "[color=#8fae78][%s][/color]" % UI.t("공지")
+		var subj := _mail_subject(it)
+		var col := "#e3e6d8" if not it.read else "#9aa494"
+		s += "[url=%d]%s%s [color=%s]%s[/color]\n     [color=#6f7b6f]%s · DAY %s[/color][/url]\n" % [i, dot, tag, col, subj, UI.t(it.from), pad2(it.day)]
+	mail_list.text = s
+
+
+func _open_mail(i: int) -> void:
+	var inbox: Array = state.get("inbox", [])
+	if i < 0 or i >= inbox.size():
+		return
+	if mail_tab != "mail":
+		_set_tab("mail")
+	var it: Dictionary = inbox[i]
+	it.read = true
+	mail_open_i = i
+	mail_list.visible = false
+	mail_reader.visible = true
+	var subj := _mail_subject(it) if it.kind != "sms" else UI.t("새 메시지")
+	mail_head.text = "[b][color=#e3e6d8]%s[/color][/b]\n%s · %s" % [subj, UI.t(it.from), date_for(it.day)]
+	var body := UI.t(it.body)
+	if not it.fmt.is_empty():
+		body = body % it.fmt
+	for t in it.thread:
+		var txt: String = UI.t(t[1])
+		if t.size() > 2:
+			txt = txt % t[2]
+		if t[0] == "me":
+			body += "\n\n[right][color=#a6c79a]%s[/color][/right]" % txt
+		elif t[0] == "them":
+			body += "\n\n[color=#e0a598]%s[/color]" % txt
+		else:
+			body += "\n\n[color=#8b9689]%s[/color]" % txt
+	mail_body.text = body
+	for c in mail_choices.get_children():
+		c.queue_free()
+	if it.kind == "sms" and int(it.chosen) < 0:
+		var r := _resist(it.rid)
+		for ci in r.get("choices", []).size():
+			var b := UI.secondary_button(UI.t(r.choices[ci].label))
+			b.custom_minimum_size = Vector2(0, 32)
+			b.add_theme_font_size_override("font_size", 12)
+			b.focus_mode = Control.FOCUS_NONE
+			var cidx: int = ci
+			b.pressed.connect(func(): _choose_reply(i, cidx))
+			mail_choices.add_child(b)
+	_refresh_mail_tab()
+	save_game()
+
+
+func _choose_reply(i: int, ci: int) -> void:
+	var it: Dictionary = state.inbox[i]
+	if int(it.chosen) >= 0:
+		return
+	var c: Dictionary = _resist(it.rid).choices[ci]
+	it.chosen = ci
+	if str(c.get("reply", "")) != "":
+		it.thread.append(["me", c.reply])
+	if c.get("report", false):
+		state.resist_reported = true
+		state.cash += int(c.cash)
+		it.thread.append(["sys", MailData.REPORTED_REPLY, int(c.cash)])
+		Sfx.play("confirm", -2.0)
+	elif str(c.get("answer", "")) != "":
+		it.thread.append(["them", c.answer])
+	state.resist_trust = int(state.get("resist_trust", 0)) + int(c.get("trust", 0))
+	if c.get("promise", false):
+		state.resist_promised = true
+	if c.get("wipe", false):
+		state.resist_wiped = true
+		for w in int(c.get("warnings", 0)):
+			state.warnings += 1
+			if state.warnings >= diff().fine_from and not in_tutorial():
+				state.cash -= diff().fine
+		Crt.glitch_burst(0.9, 0.6)
+	render()
+	_open_mail(i)
+
+
+func _notify(i: int) -> void:
+	notify_index = i
+	var it: Dictionary = state.inbox[i]
+	notify_label.text = "[color=#e07868][b]▶ %s[/b][/color]  [color=#a08a80]%s[/color]\n%s" % [UI.t("새 메시지"), UI.t(it.from), _mail_subject(it)]
+	notify_box.visible = true
+	notify_box.modulate.a = 0.0
+	if notify_tween:
+		notify_tween.kill()
+	notify_tween = create_tween()
+	notify_tween.tween_property(notify_box, "modulate:a", 1.0, 0.2)
+	notify_tween.tween_interval(6.0)
+	notify_tween.tween_property(notify_box, "modulate:a", 0.0, 0.5)
+	notify_tween.tween_callback(func(): notify_box.visible = false)
+	Sfx.play("beep", -6.0, 1.3)
+	get_tree().create_timer(0.15, false).timeout.connect(func(): Sfx.play("beep", -6.0, 1.6))
+	Crt.glitch_burst(0.3, 0.2, false)
+
+
+## 오늘의 특별 수칙 보너스 (정확한 판정일 때만, 판정은 원본 데이터 기준)
+func _special_bonus(p: Dictionary, action: String, expd: Dictionary) -> int:
+	var rk := MailData.rule_for_day(state.day)
+	var content: String = p.content
+	match rk:
+		"sector":
+			return 1 if int(p.sector) == MailData.rule_sector(state.day) else 0
+		"report":
+			return 2 if action == "REPORT" else 0
+		"slogan":
+			return 1 if action == "REJECT" and state.day >= 2 and not content.ends_with(data.slogan) else 0
+		"dissent":
+			if action == "REJECT":
+				for w in data.forbiddenWords:
+					if content.find(w) != -1:
+						return 1
+	return 0
 
 
 # ================================================================ 일시 정지
@@ -2324,6 +2730,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var is_next := ke.keycode in [KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")
 	var key: int = ke.keycode
+	if Settings.is_key(ke, "mail") and not prologue.visible and not modal.visible and coach_wait == "":
+		_set_tab("mail" if mail_tab != "mail" else "rules")
+		get_viewport().set_input_as_handled()
+		return
 	if prologue.visible:
 		if is_next:
 			_prologue_next()

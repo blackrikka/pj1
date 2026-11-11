@@ -4,7 +4,8 @@ extends Node
 const PATH := "user://settings.cfg"
 
 var volume := 80
-var screen_fx := 2         # 화면 효과: 0 끔 · 1 약함(효과 약하게 + 지직임 가끔) · 2 강함(효과 강하게 + 지직임 자주)
+var crt_level := 2         # 화면 효과: 0 끔 · 1 약함 · 2 강함
+var glitch_freq := 1       # 지직임: 0 끔 · 1 가끔 · 2 자주
 var text_speed := 1        # 0 느림 · 1 보통 · 2 빠름 · 3 즉시
 var fullscreen := false
 var language := "ko"
@@ -19,8 +20,9 @@ const KEY_ACTIONS := [
 	["report", "고발"],
 	["skip", "타이핑 건너뛰기 · 다음"],
 	["fullscreen", "전체 화면"],
+	["mail", "메일함 열기"],
 ]
-const DEFAULT_KEYS := {"approve": KEY_A, "reject": KEY_R, "report": KEY_F, "skip": KEY_SPACE, "fullscreen": KEY_F11}
+const DEFAULT_KEYS := {"approve": KEY_A, "reject": KEY_R, "report": KEY_F, "skip": KEY_SPACE, "fullscreen": KEY_F11, "mail": KEY_M}
 const RESERVED_KEYS := [KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_ENTER, KEY_KP_ENTER]
 var keys := DEFAULT_KEYS.duplicate()
 
@@ -31,7 +33,10 @@ func _ready() -> void:
 	if cf.load(PATH) == OK:
 		volume = int(cf.get_value("audio", "volume", volume))
 		# 예전 설정(crt_level)이 있으면 그 값을 이어받음
-		screen_fx = clampi(int(cf.get_value("video", "screen_fx", cf.get_value("video", "crt_level", screen_fx))), 0, 2)
+		# 한때 하나로 묶었던 설정(screen_fx)도 이어받음
+		var fx = cf.get_value("video", "screen_fx") if cf.has_section_key("video", "screen_fx") else null
+		crt_level = clampi(int(cf.get_value("video", "crt_level", fx if fx != null else crt_level)), 0, 2)
+		glitch_freq = clampi(int(cf.get_value("video", "glitch_freq", fx if fx != null else glitch_freq)), 0, 2)
 		fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
 		text_speed = int(cf.get_value("game", "text_speed", text_speed))
 		language = str(cf.get_value("game", "language", _system_language()))
@@ -46,8 +51,8 @@ func apply() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_mute(bus, volume <= 0)
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 1) / 100.0))
-	Crt.set_level(screen_fx)
-	Crt.auto_freq = screen_fx
+	Crt.set_level(crt_level)
+	Crt.auto_freq = glitch_freq
 	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != want and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(want)
@@ -56,7 +61,8 @@ func apply() -> void:
 func save_settings() -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("audio", "volume", volume)
-	cf.set_value("video", "screen_fx", screen_fx)
+	cf.set_value("video", "crt_level", crt_level)
+	cf.set_value("video", "glitch_freq", glitch_freq)
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("game", "text_speed", text_speed)
 	cf.set_value("game", "language", language)

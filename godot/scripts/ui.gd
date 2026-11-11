@@ -463,16 +463,20 @@ static func _build_general() -> VBoxContainer:
 	vol_box.add_child(vol_label)
 	v.add_child(_setting_row(UI.t("마스터 볼륨"), vol_box))
 	var fx_desc := make_label("", 12, C_MUTED)
-	var fx_texts := [UI.t("브라운관 질감과 지직임을 모두 끕니다."), UI.t("옅은 주사선과 곡면 · 가끔 지직거림"), UI.t("진한 주사선 · 곡면 · RGB 번짐 · 자주 지직거림")]
-	fx_desc.text = fx_texts[Settings.screen_fx]
-	v.add_child(_setting_row(UI.t("화면 효과"), _option([UI.t("끔"), UI.t("약함"), UI.t("강함")], Settings.screen_fx, func(i):
-		Settings.screen_fx = i
+	var fx_texts := [UI.t("브라운관 질감을 끕니다."), UI.t("옅은 주사선 · 약한 곡면"), UI.t("진한 주사선 · 곡면 · RGB 번짐")]
+	fx_desc.text = fx_texts[Settings.crt_level]
+	v.add_child(_setting_row(UI.t("화면 효과"), _option([UI.t("끔"), UI.t("약함"), UI.t("강함")], Settings.crt_level, func(i):
+		Settings.crt_level = i
 		fx_desc.text = fx_texts[i]
 		Settings.apply()
-		Settings.save_settings()
-		if i > 0:
-			Crt.glitch_burst(0.5 if i == 2 else 0.3, 0.25))))
+		Settings.save_settings())))
 	v.add_child(_indent(fx_desc))
+	v.add_child(_setting_row(UI.t("지직임"), _option([UI.t("끔"), UI.t("가끔"), UI.t("자주")], Settings.glitch_freq, func(i):
+		Settings.glitch_freq = i
+		Settings.apply()
+		Settings.save_settings()
+		if i > 0 and Settings.crt_level > 0:
+			Crt.glitch_burst(0.5 if i == 2 else 0.3, 0.25))))
 
 	# 텍스트 속도: 고르면 아래 견본 문장이 그 속도로 타이핑됨
 	var preview := rich(15, C_PAPER_SOFT)

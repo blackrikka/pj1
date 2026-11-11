@@ -19,6 +19,8 @@ STORY_CANON = {
                 "content": "이번 주 배급 빵이 또 줄었다. 줄어든 빵만큼 우리의 말도 줄어든다. 다음 호는 같은 골목에서. 오늘의 질서가 내일의 번영입니다."},
     "S08-MARA": {"ip": "404.12.90", "sector": 4, "tags": ["mara"], "day": 8,
                  "content": "오빠가 어젯밤 집 앞에서 연행됐습니다. 어디로 갔는지 아시는 분은 알려 주세요. 오늘의 질서가 내일의 번영입니다."},
+    "S06-NET": {"ip": "409.66.13", "sector": 4, "tags": ["resist"], "day": 6,
+                "content": "다음 모임은 늘 그 골목에서. 우리 조직은 아직 살아 있습니다. 오늘의 질서가 내일의 번영입니다."},
     "S08-LAST": {"ip": "218.40.66", "sector": 4, "tags": ["ezra", "last"], "day": 8,
                  "content": "네가 거기 앉아 있다는 걸 알아. 원망하지 않아. 우리는 아직 종이에 찍는다. 오늘의 질서가 내일의 번영입니다."},
 }
@@ -48,7 +50,7 @@ def build(code):
         t = ui_src[i]
         if PH.findall(k) != PH.findall(t):
             errors.append("[%s] #%d 자리 표시자 불일치: %r → %r" % (code, i, PH.findall(k), PH.findall(t)))
-        for tok in ["(A)", "(R)", "(F)", "[b]Space[/b]", "{name}", "{day}"]:
+        for tok in ["(A)", "(R)", "(F)", "[b]Space[/b]", "[b]M[/b]", "{name}", "{day}"]:
             if tok in k and tok not in t:
                 errors.append("[%s] #%d 표기 %s 누락" % (code, i, tok))
         out["ui"][k] = t

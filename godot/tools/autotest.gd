@@ -43,6 +43,9 @@ class Driver extends Node:
 		return false
 
 	func _run() -> void:
+		if OS.get_environment("MAIL_TEST") != "":
+			await _mail_test()
+			return
 		if OS.get_environment("LANG_SWITCH") != "":
 			await wait(1.0)
 			Settings.language = "ko"
@@ -252,6 +255,83 @@ class Driver extends Node:
 		get_tree().quit()
 
 
+	## 메일 · 특별 수칙 · 잉크 메시지 흐름
+	func _mail_test() -> void:
+		await wait(1.0)
+		Crt.auto_freq = 0
+		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": false}
+		get_tree().change_scene_to_file("res://game.tscn")
+		await wait(1.2)
+		var g = scene()
+		var done := {}
+		var guard := 0
+		Engine.time_scale = 4.0
+		while guard < 4000 and g.state.day <= 7:
+			guard += 1
+			await wait(0.15)
+			if g.prologue.visible:
+				g.pro_skip = true
+				g.prologue_advance.emit()
+				continue
+			if g.intro.visible:
+				continue
+			if g.modal.visible and g.modal_buttons.size() > 0:
+				var tag := "modal_%d_%d" % [g.state.day, g.state.index]
+				if (g.state.day == 4 and g.state.index == 0 and not done.has("brief")) or (g.state.day == 5 and g.state.index == 0 and not done.has("settle4")):
+					done["brief" if g.state.day == 4 else "settle4"] = true
+					Engine.time_scale = 1.0
+					await wait(0.5)
+					await shot("m_%s" % tag)
+					Engine.time_scale = 4.0
+				if is_instance_valid(g.modal_buttons[0]):
+					g.modal_buttons[0].emit_signal("pressed")
+				continue
+			if g.state.day == 4 and g.state.index == 0 and not done.has("list") and g.state.started:
+				done["list"] = true
+				Engine.time_scale = 1.0
+				g._set_tab("mail")
+				await wait(0.4)
+				await shot("m_01_list")
+				g._open_mail(g.state.inbox.size() - 1)
+				await wait(0.4)
+				await shot("m_02_rule")
+				g._set_tab("rules")
+				await wait(0.3)
+				await shot("m_03_rules_tab")
+				Engine.time_scale = 4.0
+			if g.notify_box.visible and not done.has("n%d" % g.state.day):
+				done["n%d" % g.state.day] = true
+				Engine.time_scale = 1.0
+				await wait(0.4)
+				await shot("m_n_day%d" % g.state.day)
+				var ni: int = g.notify_index
+				g._open_mail(ni)
+				await wait(0.4)
+				await shot("m_sms_day%d" % g.state.day)
+				if g.state.inbox[ni].rid == "r1":
+					g._choose_reply(ni, 1)
+				elif g.state.inbox[ni].rid == "r2":
+					g._choose_reply(ni, 0)
+				await wait(0.4)
+				await shot("m_sms_day%d_reply" % g.state.day)
+				g._set_tab("rules")
+				Engine.time_scale = 4.0
+			if g.typing:
+				g._finish_typing()
+				continue
+			if not g.locked and not g.modal.visible:
+				var p = g.current_post()
+				var a: String = g.expected_action(p).action
+				if p.id == "S06-NET":
+					Engine.time_scale = 1.0
+					await wait(0.3)
+					await shot("m_net_post")
+					a = "APPROVE"
+					Engine.time_scale = 4.0
+				g.choose_action(a)
+		print("MAIL: day=", g.state.day, " trust=", g.state.resist_trust, " promised=", g.state.resist_promised, " helped=", g.state.resist_helped, " sent=", g.state.msgs_sent, " inbox=", g.state.inbox.size())
+		get_tree().quit()
+
 	## 언어별 화면 견본
 	func _lang_gallery(code: String) -> void:
 		Crt.auto_freq = 0
@@ -328,6 +408,15 @@ class Driver extends Node:
 		await wait(0.6)
 		await shot("%s_10_settings" % code)
 		g.close_pause()
+		g.state.day = 4
+		g._deliver_day_mail()
+		g._set_tab("mail")
+		await wait(0.4)
+		await shot("%s_12_mail" % code)
+		g._open_mail(g.state.inbox.size() - 1)
+		await wait(0.4)
+		await shot("%s_13_mail_open" % code)
+		g._set_tab("rules")
 		g.state.rescued_child = true
 		g.state.reports_filed = 1
 		g.state.ezra_reported = true

@@ -191,6 +191,7 @@ EVENTS = [
 STORY = {
     "S04-EZRA": ("Long time no see", "I passed the alley by the print shop and laughed because it still smells of ink. Someday let's sort type together again. Today's order is tomorrow's prosperity.", "Citizen post"),
     "S06-INK": ("Ink, Issue 3", "The ration bread shrank again this week. As the bread shrinks, so do our words. Next issue, same alley. Today's order is tomorrow's prosperity.", "Anonymous post"),
+    "S06-NET": ("Network notice", "The next meeting is in the same alley as always. Our organization is still alive. Today's order is tomorrow's prosperity.", "Anonymous post"),
     "S08-MARA": ("Looking for my brother", "My brother was taken away in front of our house last night. If anyone knows where he went, please tell me. Today's order is tomorrow's prosperity.", "Help request"),
     "S08-LAST": ("Final issue", "I know you're sitting there. I don't blame you. We're still printing on paper. Today's order is tomorrow's prosperity.", "Anonymous post"),
 }
