@@ -699,7 +699,8 @@ func show_modal(eyebrow: String, title: String, body: String, buttons: Array, wi
 	for i in buttons.size():
 		var cfg: Dictionary = buttons[i]
 		var prefix := ("%d  " % (i + 1)) if buttons.size() > 1 else ""
-		var style: int = cfg.get("style", 0)
+		# 버튼 하나(확인)는 강조, 선택지가 여럿이면 모두 같은 모양 (권장 항목만 "style": 0 으로 강조)
+		var style: int = cfg.get("style", 0 if buttons.size() == 1 else 1)
 		var b: Button = UI.primary_button(prefix + cfg.label) if style == 0 else (UI.danger_button(prefix + cfg.label) if style == 2 else UI.secondary_button(prefix + cfg.label))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size = Vector2((width - 70) / grid.columns, 48)
@@ -726,8 +727,13 @@ func show_modal(eyebrow: String, title: String, body: String, buttons: Array, wi
 		panel_node.pivot_offset = panel_node.size / 2
 		panel_node.scale = Vector2(0.97, 0.97)
 		create_tween().tween_property(panel_node, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	if modal_buttons.size() > 0 and is_instance_valid(modal_buttons[0]):
-		modal_buttons[0].grab_focus()
+	# 선택지가 여럿이면 어느 쪽도 미리 고르지 않음 (숫자 키 · 클릭으로 선택). 권장 항목이 있으면 그 버튼에 포커스
+	var focus_i := 0 if buttons.size() == 1 else -1
+	for i in buttons.size():
+		if buttons.size() > 1 and buttons[i].get("style", 1) == 0:
+			focus_i = i
+	if focus_i >= 0 and focus_i < modal_buttons.size() and is_instance_valid(modal_buttons[focus_i]):
+		modal_buttons[focus_i].grab_focus()
 
 
 func _clear_modal() -> void:
