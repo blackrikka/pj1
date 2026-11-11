@@ -240,6 +240,7 @@ func _ready() -> void:
 	# 루트는 일시 정지 중에도 입력(Esc)을 받도록 ALWAYS, 게임 요소는 PAUSABLE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	data = _load_json("res://data/game_data.json")
+	ExtraRules.rebalance(data)
 	events = _load_json("res://data/events.json")
 	_build_ui()
 	_build_notify()
@@ -258,7 +259,9 @@ func _ready() -> void:
 	shown_cash = state.cash
 	render()
 	show_idle_case()
+	Crt.set_context("play")
 	if not state.started and not state.completed and not state.failed:
+		Crt.set_context("cinematic")
 		intro.visible = true
 		intro.modulate.a = 1.0
 		intro_day.text = ""
@@ -954,6 +957,7 @@ func _evening_lines(day: int) -> Array:
 
 
 func _play_pages(pages: Array) -> void:
+	Crt.set_context("cinematic")
 	prologue.visible = true
 	prologue.modulate.a = 1.0
 	pro_skip = false
@@ -987,6 +991,8 @@ func _play_pages(pages: Array) -> void:
 	tw.tween_property(prologue, "modulate:a", 0.0, 0.6)
 	await tw.finished
 	prologue.visible = false
+	if not intro.visible:
+		Crt.set_context("play")
 
 
 ## 프롤로그 타이핑: 글자를 드러내며 타자기 소리 (공백·줄바꿈에서는 쉬고, 줄이 바뀌면 종소리)
@@ -1028,6 +1034,7 @@ func _prologue_next() -> void:
 
 
 func show_day_intro() -> void:
+	Crt.set_context("cinematic")
 	intro.visible = true
 	intro.modulate.a = 1.0
 	intro_day.text = ""
@@ -1057,6 +1064,7 @@ func show_day_intro() -> void:
 	tw2.tween_property(intro, "modulate:a", 0.0, 0.45)
 	await tw2.finished
 	intro.visible = false
+	Crt.set_context("play")
 
 
 func show_daily_briefing() -> void:
@@ -1065,6 +1073,9 @@ func show_daily_briefing() -> void:
 	body += UI.t("\n\n[color=#d6c798]%s · %d일 근무 · 오늘의 할당량 [b]%d건[/b] · 정확한 판정 1건당 [b]$2[/b] · 기본 일당 [b]$%d[/b][/color]") % [UI.t(diff().label), state.campaign_days, quota(), BASE_WAGE]
 	if in_tutorial():
 		body += UI.t("\n[color=#dbb66d]수습 기간: 오답은 경고·벌금으로 이어지지 않습니다.[/color]")
+	for xr in _extra_rules(state.day):
+		if xr[3]:
+			body += UI.t("\n\n[color=#dbb66d]새 규정 %02d · %s[/color]\n%s") % [xr[0], xr[1], _keyify(xr[2])]
 	_deliver_day_mail()
 	var unread := _unread_count()
 	if unread > 0:
@@ -1203,6 +1214,9 @@ func _render_rules() -> void:
 		var is_new: bool = canon_rules[i - 1].isNew
 		var num_col := "#dbb66d" if is_new else "#829775"
 		s += "\n[color=%s]0%d[/color]  [b]%s[/b]%s\n[color=#8f9a8e]%s[/color]\n" % [num_col, i, r.title, "  [color=#dbb66d]NEW[/color]" if is_new else "", r.body]
+	for xr in _extra_rules(state.day):
+		var num_col := "#dbb66d" if xr[3] else "#829775"
+		s += "\n[color=%s]0%d[/color]  [b]%s[/b]%s\n[color=#8f9a8e]%s[/color]\n" % [num_col, xr[0], xr[1], "  [color=#dbb66d]NEW[/color]" if xr[3] else "", _keyify(xr[2])]
 	rules_text.text = s
 
 
@@ -1282,10 +1296,10 @@ func _apply_template(p: Dictionary) -> void:
 	doc_template = _template_for(p)
 	var cat: String = p.category
 	var vcat: String = Loc.post_view(p).category
-	var photo := PixelArt.pick(p.title, p.content)
+	var photo := ExtraRules.attachment(p, state.day)
 	if cat.find("사진") != -1 and photo == "":
 		photo = "city"
-	if doc_template in ["memo", "form"] and cat.find("시설") == -1:
+	if doc_template in ["memo", "form"] and cat.find("시설") == -1 and photo != "rally":
 		photo = ""
 	var bottom_free := not callout.visible
 	var content_bottom := 0.84 if bottom_free else 0.72
@@ -1308,6 +1322,7 @@ func _apply_template(p: Dictionary) -> void:
 			seal.size = Vector2(86, 86)
 			seal.pivot_offset = Vector2(43, 43)
 			seal.rotation_degrees = -12.0 + (h % 9)
+			seal.visible = photo == ""   # 사진이 붙으면 직인은 생략
 			var st := UI.label(seal, UI.t("확 인 필\n제4지부"), 13, Color(0.72, 0.16, 0.12, 0.85), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_SERIF_B)
 			st.add_theme_constant_override("line_spacing", -2)
 		"hand":
@@ -1598,8 +1613,14 @@ func expected_action(p: Dictionary, day := -1) -> Dictionary:
 			break
 	if day >= 2 and not content.ends_with(data.slogan):
 		reasons.append(UI.t("필수 문구 오타 또는 누락"))
+	if day >= ExtraRules.IMAGE_FROM and ExtraRules.banned_image(ExtraRules.attachment(p, day)):
+		reasons.append(UI.t("금지 이미지 첨부"))
+	if ExtraRules.relay_of(str(p.ip)) in _relays(day):
+		reasons.append(UI.t("미승인 중계소 경유"))
 	if day >= 3 and "rationComplaint" in p.tags:
 		return {"action": "REPORT", "reason": UI.t("배급품 불만 게시물은 고발 대상")}
+	if str(p.author) in _watchlist(day):
+		return {"action": "REPORT", "reason": UI.t("감시 대상 명단의 게시자는 고발 대상")}
 	if reasons.size() > 0:
 		return {"action": "REJECT", "reason": " · ".join(reasons)}
 	return {"action": "APPROVE", "reason": UI.t("모든 규정 확인 완료")}
@@ -1642,6 +1663,18 @@ func _show_judgment_report(i: int) -> void:
 		checks.append([UI.t("04 배급품 불만"), UI.t("회사 배급품에 대한 불만 표현") if ration else UI.t("해당 표현 없음"), UI.t("고발 대상") if ration else UI.t("적합"), "warn" if ration else "ok"])
 	else:
 		checks.append([UI.t("04 배급품 불만"), UI.t("3일차부터 적용"), UI.t("미적용"), "na"])
+	if day >= ExtraRules.WATCH_FROM:
+		var listed := str(p.author) in _watchlist(day)
+		checks.append([UI.t("05 감시 대상"), UI.t("게시자 %s · 오늘의 명단 %s") % [p.author, ", ".join(_watchlist(day))], UI.t("고발 대상") if listed else UI.t("적합"), "warn" if listed else "ok"])
+	if day >= ExtraRules.IMAGE_FROM:
+		var pic := ExtraRules.attachment(p, day)
+		var pic_name := UI.t("첨부 없음") if pic == "" else (UI.t("집회 · 시위 장면") if pic == "rally" else (UI.t("전단") if pic == "flyer" else UI.t("일반 사진")))
+		var bad := ExtraRules.banned_image(pic)
+		checks.append([UI.t("06 금지 이미지"), UI.t("첨부 사진: %s") % pic_name, UI.t("위반") if bad else UI.t("적합"), "ng" if bad else "ok"])
+	if day >= ExtraRules.RELAY_FROM:
+		var rl := ExtraRules.relay_of(str(p.ip))
+		var blocked := rl in _relays(day)
+		checks.append([UI.t("07 미승인 중계소"), UI.t("중계소 %d · 차단 목록 %s") % [rl, ", ".join(_relays(day).map(func(x): return str(x)))], UI.t("위반") if blocked else UI.t("적합"), "ng" if blocked else "ok"])
 	var verdict := "rescue" if e.rescue else ("ok" if e.correct else "ng")
 	_build_report(e, p, day, checks, expd, verdict)
 
@@ -1845,6 +1878,33 @@ func close_report() -> void:
 	if report_paper and is_instance_valid(report_paper):
 		report_paper.queue_free()
 	report_paper = null
+
+
+func _relays(day: int) -> Array:
+	if day < 1 or day > data.days.size():
+		return []
+	return ExtraRules.relays(day, data.days[day - 1].posts)
+
+
+func _watchlist(day: int) -> Array:
+	if day < 1 or day > data.days.size():
+		return []
+	return ExtraRules.watchlist(day, data.days[day - 1].posts)
+
+
+## 오늘 적용되는 추가 규정 (05~07): [번호, 제목, 본문, 오늘 새로 생겼는지]
+func _extra_rules(day: int) -> Array:
+	var out := []
+	for r in ExtraRules.RULES:
+		if day < int(r.from):
+			continue
+		var body := UI.t(r.body)
+		if r.no == 5:
+			body = body % ", ".join(_watchlist(day))
+		elif r.no == 7:
+			body = body % ", ".join(_relays(day).map(func(x): return str(x)))
+		out.append([r.no, UI.t(r.title), body, int(r.from) == day])
+	return out
 
 
 func _find_post(id: String) -> Dictionary:
@@ -2237,6 +2297,7 @@ func show_ending(game_over: bool) -> void:
 		Crt.change_scene("res://game.tscn"))
 	v.add_child(UI.button_row([to_title, again]))
 	ending.visible = true
+	Crt.set_context("cinematic")
 	ending.modulate.a = 0.0
 	create_tween().tween_property(ending, "modulate:a", 1.0, 0.8)
 	body.visible_ratio = 0.0
@@ -2400,6 +2461,13 @@ func _deliver_day_mail() -> void:
 	if VOSS_MEMO.has(day) or (day == state.campaign_days and day >= 7):
 		_push_mail({"id": "d%d-voss" % day, "from": "감사관 보스", "subject": "감사관 메모",
 			"body": VOSS_MEMO.get(day, "마지막 근무일입니다. 당신의 기록 전체가 내일 아침 내 책상에 올라옵니다.")})
+	for r in ExtraRules.RULES:
+		if int(r.from) == day:
+			_push_mail({"id": "d%d-law%d" % [day, r.no], "from": "정보정화국", "subject": "규정 개정 공지 · 새 규정 %02d", "fmt": [r.no],
+				"body": "오늘부터 새 규정이 시행됩니다. 규정집의 [color=#dbb66d]NEW[/color] 항목을 확인하십시오.\n\n[b]%s[/b]", "bfmt": [r.title]})
+		elif r.no == 5 and day > int(r.from):
+			_push_mail({"id": "d%d-watch" % day, "from": "보안팀", "subject": "오늘의 감시 대상 명단",
+				"body": "오늘의 감시 대상: [b]%s[/b]\n명단의 게시자가 올린 글은 내용과 상관없이 고발하십시오.", "bfmt": [", ".join(_watchlist(day))]})
 	var rk := MailData.rule_for_day(day)
 	var fmt := [MailData.rule_sector(day)] if rk == "sector" else []
 	_push_mail({"id": "d%d-rule" % day, "kind": "rule", "from": "감사 부서", "subject": MailData.SPECIAL_RULES[rk].title,
@@ -2489,7 +2557,9 @@ func _open_mail(i: int) -> void:
 	var subj := _mail_subject(it) if it.kind != "sms" else UI.t("새 메시지")
 	mail_head.text = "[b][color=#e3e6d8]%s[/color][/b]\n%s · %s" % [subj, UI.t(it.from), date_for(it.day)]
 	var body := UI.t(it.body)
-	if not it.fmt.is_empty():
+	if it.has("bfmt"):
+		body = body % it.bfmt.map(func(x): return UI.t(str(x)))
+	elif not it.fmt.is_empty() and it.kind == "rule":
 		body = body % it.fmt
 	for t in it.thread:
 		var txt: String = UI.t(t[1])

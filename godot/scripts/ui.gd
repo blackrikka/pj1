@@ -463,7 +463,7 @@ static func _build_general() -> VBoxContainer:
 	vol_box.add_child(vol_label)
 	v.add_child(_setting_row(UI.t("마스터 볼륨"), vol_box))
 	var fx_desc := make_label("", 12, C_MUTED)
-	var fx_texts := [UI.t("브라운관 질감을 끕니다."), UI.t("옅은 주사선 · 약한 곡면"), UI.t("진한 주사선 · 곡면 · RGB 번짐")]
+	var fx_texts := [UI.t("브라운관 질감을 끕니다. (지직임은 따로 설정)"), UI.t("모든 화면에 옅은 주사선 · 약한 곡면"), UI.t("타이틀 · 컷신은 진하게, 근무 화면은 옅게")]
 	fx_desc.text = fx_texts[Settings.crt_level]
 	v.add_child(_setting_row(UI.t("화면 효과"), _option([UI.t("끔"), UI.t("약함"), UI.t("강함")], Settings.crt_level, func(i):
 		Settings.crt_level = i

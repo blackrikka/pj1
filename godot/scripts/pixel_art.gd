@@ -46,6 +46,7 @@ static func make(key: String, seed_value: int) -> ImageTexture:
 		"factory": _factory(img, rng)
 		"garden": _garden(img, rng)
 		"concert": _concert(img, rng)
+		"rally": _rally(img, rng)
 		_: _city(img, rng)
 	if key != "drawing":
 		_film(img, rng)
@@ -319,3 +320,35 @@ static func _city(img: Image, rng: RandomNumberGenerator) -> void:
 				if rng.randf() < 0.3:
 					img.set_pixel(wx, wy, Color("d8b45a"))
 		x += w + 1
+
+
+## 집회 · 시위 장면: 붉은 현수막 · 피켓 · 치켜든 주먹 (규정 06 금지 이미지)
+static func _rally(img: Image, rng: RandomNumberGenerator) -> void:
+	_grad(img, Color("8f8a80"), Color("b0a48e"), 0, 30)
+	_rect(img, 0, 30, W, 18, Color("4d4a45"))
+	# 건물 실루엣
+	_rect(img, 0, 8, 12, 24, Color("5e5a54"))
+	_rect(img, 52, 4, 12, 28, Color("5e5a54"))
+	# 붉은 현수막
+	_rect(img, 10, 10, 44, 9, Color("b3332a"))
+	for i in 5:
+		_rect(img, 14 + i * 8, 13, 5, 3, Color("efe4d2"))
+	_line(img, Vector2(10, 10), Vector2(10, 30), Color("3a2a22"))
+	_line(img, Vector2(53, 10), Vector2(53, 30), Color("3a2a22"))
+	# 피켓
+	for k in 3:
+		var x := 6 + k * 21 + rng.randi_range(-2, 2)
+		_rect(img, x, 20, 9, 6, Color("e8dfc8"))
+		_rect(img, x + 2, 22, 5, 1, Color("b3332a"))
+		_line(img, Vector2(x + 4, 26), Vector2(x + 4, 33), Color("6b5a44"))
+	# 군중 (머리 · 어깨 · 치켜든 주먹)
+	for row in 2:
+		for i in 12:
+			var x := 2 + i * 5 + row * 2 + rng.randi_range(-1, 1)
+			var y := 36 + row * 6
+			var c := Color("1f1d1b").lerp(Color("3a3632"), rng.randf())
+			_disc(img, x, y, 2.2, c)
+			_rect(img, x - 3, y + 2, 7, 6, c)
+			if rng.randf() < 0.35:
+				_line(img, Vector2(x + 2, y), Vector2(x + 3, y - 6), c)
+				_disc(img, x + 3, y - 7, 1.2, c)

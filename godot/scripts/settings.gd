@@ -51,7 +51,7 @@ func apply() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_mute(bus, volume <= 0)
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 1) / 100.0))
-	Crt.set_level(crt_level)
+	Crt.set_user_level(crt_level)
 	Crt.auto_freq = glitch_freq
 	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != want and DisplayServer.get_name() != "headless":

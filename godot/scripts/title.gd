@@ -49,6 +49,7 @@ var ng_len := 10
 
 func _ready() -> void:
 	theme = UI.theme()
+	Crt.set_context("cinematic")   # 타이틀은 브라운관 효과를 진하게
 	_build()
 	_refresh_menu()
 	# 언어를 바꾸면 화면을 새 언어로 다시 그림 (설정 창은 다시 열림)

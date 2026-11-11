@@ -8,7 +8,9 @@ const LEVELS := [
 ]
 
 var mat: ShaderMaterial
-var level := 2
+var level := 2            # 지금 화면에 적용 중인 세기
+var user_level := 2       # 설정의 ‘화면 효과’ (상한)
+var context := "cinematic"  # cinematic: 타이틀 · 컷신 (설정대로) / play: 근무 화면 (최대 약함)
 var glitch := 0.0
 var power := 1.0
 var auto_freq := 1   # 0 끔, 1 가끔, 2 자주
@@ -28,7 +30,22 @@ func _ready() -> void:
 	mat.shader = load("res://crt.gdshader")
 	rect.material = mat
 	add_child(rect)
-	set_level(level)
+	_apply_level()
+
+
+## 설정의 화면 효과. 컷신에서는 이 세기 그대로, 근무 화면에서는 최대 ‘약함’
+func set_user_level(l: int) -> void:
+	user_level = clampi(l, 0, 2)
+	_apply_level()
+
+
+func set_context(c: String) -> void:
+	context = c
+	_apply_level()
+
+
+func _apply_level() -> void:
+	set_level(user_level if context == "cinematic" else mini(user_level, 1))
 
 
 func set_level(l: int) -> void:

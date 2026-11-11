@@ -43,6 +43,65 @@ class Driver extends Node:
 		return false
 
 	func _run() -> void:
+		if OS.get_environment("RULE_TEST") != "":
+			await wait(1.0)
+			Crt.auto_freq = 0
+			Saves.pending_new = {"difficulty": "medium", "campaign_days": 30, "tutorial": false}
+			get_tree().change_scene_to_file("res://game.tscn")
+			await wait(1.5)
+			var g = scene()
+			var rally_at := []
+			for day in range(1, 31):
+				var cnt := {"APPROVE": 0, "REJECT": 0, "REPORT": 0}
+				var extra := {"watch": 0, "image": 0, "relay": 0}
+				for i in 15:
+					g.state.day = day
+					g.state.index = i
+					var p = g.current_post()
+					var ex = g.expected_action(p, day)
+					cnt[ex.action] += 1
+					if str(p.author) in g._watchlist(day) and ex.action == "REPORT":
+						extra.watch += 1
+					if day >= 6 and ExtraRules.banned_image(ExtraRules.attachment(p, day)):
+						extra.image += 1
+						if ExtraRules.attachment(p, day) == "rally" and rally_at.size() < 2:
+							rally_at.append([day, i])
+					if ExtraRules.relay_of(str(p.ip)) in g._relays(day):
+						extra.relay += 1
+				print("day %02d " % day, cnt, " ", extra, " watch=", g._watchlist(day), " relays=", g._relays(day))
+			# 화면: 집회 사진 문서 · 규정집 · 보고서 · 근무 화면 / 컷신 세기
+			g.prologue.visible = false
+			g.intro.visible = false
+			g._clear_modal()
+			g.state.started = true
+			var ri: Array = rally_at[0]
+			g.state.day = 8
+			g.state.index = ri[1] if ri[0] == 8 else 0
+			for pick in rally_at:
+				if pick[0] >= 8:
+					g.state.day = pick[0]
+					g.state.index = pick[1]
+					break
+			g.state.entries_today = []
+			Crt.set_context("play")
+			g.load_post()
+			await wait(0.4)
+			g.doc_content.visible_characters = -1
+			g._finish_typing()
+			await wait(0.6)
+			await shot("r_rally_play")
+			g.choose_action("APPROVE")
+			await wait(3.4)
+			g._show_judgment_report(0)
+			await wait(1.6)
+			await shot("r_report")
+			g.close_report()
+			Crt.set_context("cinematic")
+			await wait(0.3)
+			await shot("r_cinematic_same_screen")
+			Crt.set_context("play")
+			get_tree().quit()
+			return
 		if OS.get_environment("CRT_OFF_TEST") != "":
 			await wait(1.0)
 			Settings.crt_level = 0

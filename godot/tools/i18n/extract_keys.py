@@ -25,7 +25,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "scripts", "*.gd"))):
         add(m.group(1))
 
 # 2) 화면용 상수 (이야기 게시물 본문 · 픽셀 그림 키워드 · 판정용 비교 문자열은 제외)
-CONST_FILES = {"game.gd": None, "title.gd": None, "settings.gd": ["KEY_ACTIONS"], "saves.gd": ["DIFF_LABEL"], "mail_data.gd": None}
+CONST_FILES = {"game.gd": None, "title.gd": None, "settings.gd": ["KEY_ACTIONS"], "saves.gd": ["DIFF_LABEL"], "mail_data.gd": None, "extra_rules.gd": None}
 EXCLUDE = {"STORY_POSTS", "STORY_NET"}
 for fname, only in CONST_FILES.items():
     lines = open(os.path.join(ROOT, "scripts", fname), encoding="utf-8").read().split("\n")
@@ -44,7 +44,7 @@ for fname, only in CONST_FILES.items():
             if depth <= 0:
                 name = None
 # 3) 함수 안의 목록형 표시 문자열 (UI.t 를 쓰는 곳에서 꺼내 씀)
-for k in ["감사관 보스", "감사관 메모", "감사 부서", "담당", "검토", "승인", "일반", "단축키", "이어하기", "새 게임", "불러오기", "설정", "정보", "종료",
+for k in ["정보정화국", "보안팀", "규정 개정 공지 · 새 규정 %02d", "오늘부터 새 규정이 시행됩니다. 규정집의 [color=#dbb66d]NEW[/color] 항목을 확인하십시오.\n\n[b]%s[/b]", "오늘의 감시 대상 명단", "오늘의 감시 대상: [b]%s[/b]\n명단의 게시자가 올린 글은 내용과 상관없이 고발하십시오.", "감사관 보스", "감사관 메모", "감사 부서", "담당", "검토", "승인", "일반", "단축키", "이어하기", "새 게임", "불러오기", "설정", "정보", "종료",
           "7일", "짧은 근무", "10일", "기본 · 권장", "30일", "최종 감사까지"]:
     add(k)
 json.dump(keys, open(KEYS_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
