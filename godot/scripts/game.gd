@@ -930,14 +930,18 @@ func _play_pages(pages: Array) -> void:
 		create_tween().tween_property(pro_eyebrow, "modulate:a", 1.0, 0.4)
 		var total := pro_text.get_total_character_count()
 		var cps := Settings.chars_per_second()
+		if cps <= 0.0:
+			cps = 170.0   # '즉시'로 설정해도 이야기 장면은 타이핑으로 보여 줌
 		if pro_tween:
 			pro_tween.kill()
 		if cps <= 0.0:
 			pro_text.visible_ratio = 1.0
 		else:
 			pro_tween = create_tween()
+			_pro_last = 0
 			pro_text.visible_characters = 0
-			pro_tween.tween_method(_pro_type, 0.0, float(total), total / (cps * 0.7))
+			# 한 글자씩: 프롤로그 · 퇴근 후 장면은 본문보다 조금 느리게
+			pro_tween.tween_method(_pro_type, 0.0, float(total), total / (cps * 0.55))
 		Sfx.play("paper", -8.0)
 		await prologue_advance
 	Crt.glitch_burst(0.35, 0.2, false)
@@ -951,10 +955,8 @@ func _play_pages(pages: Array) -> void:
 var _pro_last := 0
 func _pro_type(v: float) -> void:
 	var n := int(v)
-	if n <= _pro_last and n != 0:
+	if n <= _pro_last:
 		return
-	if n == 0:
-		_pro_last = 0
 	var txt := pro_text.get_parsed_text()
 	var typed := false
 	var newline := false

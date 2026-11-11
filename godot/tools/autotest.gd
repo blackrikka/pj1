@@ -43,6 +43,23 @@ class Driver extends Node:
 		return false
 
 	func _run() -> void:
+		if OS.get_environment("PRO_TEST") != "":
+			await wait(1.0)
+			Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": true}
+			get_tree().change_scene_to_file("res://game.tscn")
+			await wait(1.5)
+			var pg = scene()
+			while pg.pro_text.visible_ratio < 1.0:
+				await wait(0.1)
+			pg._prologue_next()
+			await wait(0.5)
+			await shot("p_a")
+			print("page2 visible chars @0.5s: ", pg.pro_text.visible_characters, " / ", pg.pro_text.get_total_character_count())
+			await wait(0.6)
+			await shot("p_b")
+			print("page2 visible chars @1.1s: ", pg.pro_text.visible_characters)
+			get_tree().quit()
+			return
 		if OS.get_environment("DOC_GALLERY") != "":
 			await _doc_gallery()
 			return
