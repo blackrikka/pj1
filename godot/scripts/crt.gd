@@ -39,18 +39,20 @@ func set_level(l: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if auto_freq > 0 and level > 0 and power >= 1.0:
+	# 지직임은 화면 효과(질감)와 별개: 질감을 꺼도 지직임 설정이 켜져 있으면 나타남
+	if auto_freq > 0 and power >= 1.0:
 		_timer -= delta
 		if _timer <= 0.0:
 			_timer = randf_range(5.0, 14.0) if auto_freq == 1 else randf_range(2.5, 6.0)
 			glitch_burst(randf_range(0.3, 0.7) * (0.6 if level == 1 else 1.0), randf_range(0.12, 0.3))
-	mat.set_shader_parameter("glitch", glitch if level > 0 else 0.0)
+	mat.set_shader_parameter("glitch", glitch)
 	mat.set_shader_parameter("power_on", power)
 
 
 ## strength 0~1 만큼 seconds 동안 지직거림
+## 지직임 설정이 ‘끔’이면 오답 · 알림 때의 지직임도 나오지 않음
 func glitch_burst(strength: float, seconds: float, with_sound := true) -> void:
-	if level == 0:
+	if auto_freq == 0:
 		return
 	var tw := create_tween()
 	tw.tween_property(self, "glitch", maxf(glitch, strength), 0.03)

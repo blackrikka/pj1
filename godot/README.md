@@ -14,7 +14,7 @@
 | `scripts/ui.gd` | 글꼴 · 색상 · 테마 · 공용 패널(설정, 저장 슬롯) |
 | `scripts/saves.gd` | 자동 저장 + 수동 슬롯 3칸 (`user://save_*.json`) |
 | `scripts/settings.gd` | 볼륨 · 화면 효과(끔·약함·강함) · 지직임(끔·가끔·자주) · 텍스트 속도 · 화면 모드 · 언어 · 단축키 |
-| `scripts/crt.gd` · `crt.gdshader` | 브라운관 후처리 · 지직임 · 전원 켜짐/꺼짐 |
+| `scripts/crt.gd` · `crt.gdshader` | 브라운관 질감(화면 효과) · 지직임(질감과 별개로 켜고 끔) · 전원 켜짐/꺼짐 |
 | `scripts/mail_data.gd` | 회사 메일 · 오늘의 특별 수칙 · ‘잉크’ 메시지 내용 |
 | `scripts/sfx.gd` | 코드로 합성한 효과음 |
 

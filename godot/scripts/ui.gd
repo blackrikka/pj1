@@ -475,7 +475,7 @@ static func _build_general() -> VBoxContainer:
 		Settings.glitch_freq = i
 		Settings.apply()
 		Settings.save_settings()
-		if i > 0 and Settings.crt_level > 0:
+		if i > 0:
 			Crt.glitch_burst(0.5 if i == 2 else 0.3, 0.25))))
 
 	# 텍스트 속도: 고르면 아래 견본 문장이 그 속도로 타이핑됨

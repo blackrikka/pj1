@@ -43,6 +43,38 @@ class Driver extends Node:
 		return false
 
 	func _run() -> void:
+		if OS.get_environment("CRT_OFF_TEST") != "":
+			await wait(1.0)
+			Settings.crt_level = 0
+			Settings.glitch_freq = 1
+			Settings.apply()
+			Crt._timer = 999.0
+			Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": false}
+			get_tree().change_scene_to_file("res://game.tscn")
+			await wait(1.5)
+			var g = scene()
+			while not g.modal.visible:
+				if g.prologue.visible:
+					g.pro_skip = true
+					g.prologue_advance.emit()
+				await wait(0.3)
+			g.modal_buttons[0].emit_signal("pressed")
+			await wait(1.5)
+			g._finish_typing()
+			await wait(0.5)
+			await shot("c_off_calm")
+			Crt.glitch_burst(0.9, 1.2)
+			await wait(0.25)
+			await shot("c_off_glitch")
+			await wait(1.5)
+			Settings.glitch_freq = 0
+			Settings.apply()
+			Crt.glitch_burst(0.9, 1.2)
+			await wait(0.25)
+			print("glitch with freq 0: ", Crt.glitch)
+			await shot("c_off_noglitch")
+			get_tree().quit()
+			return
 		if OS.get_environment("MAIL_TEST") != "":
 			await _mail_test()
 			return
