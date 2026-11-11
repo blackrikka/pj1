@@ -1862,14 +1862,14 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	_r_section(v, UI.t("3. 판정 결과"))
 	var t3 := VBoxContainer.new()
 	t3.add_theme_constant_override("separation", -1)
-	t3.add_child(_r_row([_r_cell(UI.t("규정상 정답"), 12, R_SOFT, null, true, 130), _r_cell(UI.t(ACTION_LABEL[expd.action]), 14, R_INK, UI.F_SERIF_B), _r_cell(UI.t("심사원 판정"), 12, R_SOFT, null, true, 110), _r_cell(UI.t(ACTION_LABEL[e.action]), 14, R_RED if verdict == "ng" else R_INK, UI.F_SERIF_B)]))
+	t3.add_child(_r_row([_r_cell(UI.t("규정상 처리"), 12, R_SOFT, null, true, 130), _r_cell(UI.t(ACTION_LABEL[expd.action]), 14, R_INK, UI.F_SERIF_B), _r_cell(UI.t("심사원 판정"), 12, R_SOFT, null, true, 110), _r_cell(UI.t(ACTION_LABEL[e.action]), 14, R_RED if verdict == "ng" else R_INK, UI.F_SERIF_B)]))
 	var note: String
 	if verdict == "ok":
-		note = expd.reason + UI.t(" — 판정이 규정과 일치합니다.")
+		note = UI.t("사유: ") + expd.reason + UI.t(".\n규정에 따른 처리로 확인함.")
 	elif verdict == "rescue":
 		note = UI.t("규정상 %s 대상(%s)이나, 심사원이 미성년자 긴급 구호를 이유로 승인함. 경고 1회 · 개인 부담 $8.") % [UI.t(ACTION_LABEL[expd.action]), expd.reason]
 	else:
-		note = UI.t("%s — 정답은 ‘%s’입니다. 오판으로 기록됩니다.") % [expd.reason, UI.t(ACTION_LABEL[expd.action])]
+		note = UI.t("사유: %s.\n규정상 ‘%s’ 처리 대상이나 심사원은 ‘%s’ 처리함. 오판으로 기록함.") % [expd.reason, UI.t(ACTION_LABEL[expd.action]), UI.t(ACTION_LABEL[e.action])]
 	t3.add_child(_r_row([_r_cell(UI.t("판단 근거"), 12, R_SOFT, null, true, 130), _r_cell(note, 13)]))
 	v.add_child(t3)
 
