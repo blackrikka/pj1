@@ -343,7 +343,45 @@ static func _option(items: Array, selected: int, on_pick: Callable) -> OptionBut
 	return o
 
 
+## 설정 패널: [일반] [단축키] 탭
 static func build_settings() -> VBoxContainer:
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 14)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	outer.add_child(tabs)
+	var general := _build_general()
+	var keymap := build_keymap()
+	outer.add_child(general)
+	outer.add_child(keymap)
+	keymap.visible = false
+	var group := ButtonGroup.new()
+	for t in [["일반", general], ["단축키", keymap]]:
+		var b := Button.new()
+		b.text = t[0]
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = t[1] == general
+		b.custom_minimum_size = Vector2(110, 34)
+		b.add_theme_stylebox_override("normal", padded(box(Color(0, 0, 0, 0), Color("3b473a"), 1, 2)))
+		b.add_theme_stylebox_override("hover", padded(box(Color("1f2b22"), Color("6b8560"), 1, 2)))
+		b.add_theme_stylebox_override("pressed", padded(box(Color("26381f"), C_GREEN, 1, 2)))
+		b.add_theme_stylebox_override("hover_pressed", padded(box(Color("2b4024"), C_GREEN_B, 1, 2)))
+		b.add_theme_color_override("font_pressed_color", C_GREEN_B)
+		b.add_theme_color_override("font_hover_pressed_color", C_GREEN_B)
+		b.add_theme_font_override("font", F_PIXEL)
+		b.add_theme_font_size_override("font_size", 12)
+		_wire_sfx(b)
+		var page: Control = t[1]
+		b.toggled.connect(func(on):
+			if on:
+				general.visible = page == general
+				keymap.visible = page == keymap)
+		tabs.add_child(b)
+	return outer
+
+
+static func _build_general() -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	var vol_box := HBoxContainer.new()
@@ -404,6 +442,110 @@ static func build_settings() -> VBoxContainer:
 		Settings.apply()
 		Settings.save_settings())))
 	return v
+
+
+static func _section(title: String) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	var l := make_label(title, 12, Color("9dba87"), F_PIXEL)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	h.add_child(l)
+	var line := ColorRect.new()
+	line.color = C_LINE
+	line.custom_minimum_size = Vector2(0, 1)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(line)
+	return h
+
+
+## 단축키 목록: 칸을 누른 뒤 새 키를 누르면 바뀜 (Esc 취소). 겹치면 서로 맞바꿈.
+static func build_keymap() -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 6)
+	v.add_child(grid)
+	var note := make_label("칸을 누른 뒤 새 키를 누르십시오. Esc는 취소입니다. Esc · 1~3 · Enter는 고정 키입니다.", 12, C_MUTED)
+	var key_buttons := {}
+	var refresh := func():
+		for a in key_buttons:
+			if is_instance_valid(key_buttons[a]):
+				key_buttons[a].text = Settings.key_name(a)
+	for item in Settings.KEY_ACTIONS:
+		var action: String = item[0]
+		var l := make_label(item[1], 14, C_SOFT, F_MED)
+		l.custom_minimum_size = Vector2(150, 0)
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		grid.add_child(l)
+		var b := Button.new()
+		b.text = Settings.key_name(action)
+		b.custom_minimum_size = Vector2(0, 36)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_override("font", F_PIXEL)
+		b.add_theme_font_size_override("font_size", 12)
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		key_buttons[action] = b
+		b.pressed.connect(func():
+			if b.has_meta("listening"):
+				return
+			b.set_meta("listening", true)
+			Settings.capturing = true
+			b.text = "새 키를 누르십시오…"
+			b.add_theme_color_override("font_color", C_AMBER)
+			b.add_theme_color_override("font_focus_color", C_AMBER)
+			b.grab_focus()
+			Sfx.play("blip", -6.0))
+		b.gui_input.connect(func(e):
+			if not b.has_meta("listening"):
+				return
+			var ke := e as InputEventKey
+			if ke == null or not ke.pressed or ke.echo:
+				if e is InputEventMouseButton:
+					b.accept_event()
+				return
+			b.accept_event()
+			var code := ke.keycode if ke.keycode != 0 else ke.physical_keycode
+			if code == KEY_ESCAPE:
+				Sfx.play("blip", -8.0)
+			else:
+				var other := ""
+				for it in Settings.KEY_ACTIONS:
+					if it[0] != action and Settings.key(it[0]) == code:
+						other = it[0]
+				if Settings.set_key(action, code):
+					Sfx.play("confirm", -4.0)
+					note.text = "%s → %s" % [item[1], Settings.key_name(action)]
+					if other != "":
+						note.text += "   (겹쳐서 %s 키는 %s로 바뀌었습니다)" % [_action_title(other), Settings.key_name(other)]
+				else:
+					Sfx.play("error", -6.0)
+					note.text = "%s 키는 지정할 수 없습니다. (Esc · 1~3 · Enter는 고정)" % Settings.keycode_name(code)
+			b.remove_meta("listening")
+			b.remove_theme_color_override("font_color")
+			b.remove_theme_color_override("font_focus_color")
+			# 다음 프레임에 해제해서 같은 키 입력이 게임 동작으로 새지 않게 함
+			b.get_tree().process_frame.connect(func(): Settings.capturing = false, CONNECT_ONE_SHOT)
+			refresh.call())
+		grid.add_child(b)
+	var reset := secondary_button("단축키 기본값으로")
+	reset.custom_minimum_size = Vector2(0, 36)
+	reset.pressed.connect(func():
+		Settings.reset_keys()
+		note.text = "기본값으로 되돌렸습니다."
+		refresh.call())
+	v.add_child(note)
+	v.add_child(reset)
+	return v
+
+
+static func _action_title(action: String) -> String:
+	for it in Settings.KEY_ACTIONS:
+		if it[0] == action:
+			return it[1]
+	return action
 
 
 static func _indent(c: Control) -> MarginContainer:

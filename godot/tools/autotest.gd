@@ -1,7 +1,7 @@
 extends Node
 ## 개발용 자동 플레이 테스트 (내보내기에서 제외).
 ## 실행: godot --path godot res://tools/autotest.tscn -- <스크린샷 폴더>
-## 타이틀 → 새 게임(튜토리얼 포함, 7일) → 수습 안내 → 정식 근무 → 엔딩까지 진행하며 화면을 저장합니다.
+## 타이틀 → 새 게임(수습 기간 진행 → 수습 후 쉬움 · 7일 선택) → 수습 안내 → 정식 근무 → 엔딩까지 진행하며 화면을 저장합니다.
 
 class Driver extends Node:
 	var out := "user://"
@@ -35,6 +35,8 @@ class Driver extends Node:
 	func press(text: String) -> bool:
 		var b := find_button(get_tree().root, text)
 		if b:
+			if b.toggle_mode:
+				b.button_pressed = true
 			b.emit_signal("pressed")
 			return true
 		print("button not found: ", text)
@@ -50,15 +52,31 @@ class Driver extends Node:
 		await shot("02_title")
 		press("새 게임")
 		await wait(0.5)
-		await shot("03_newgame")
-		press("7일")
-		press("근무 시작")
-		await wait(2.2)
-		await shot("04_day_intro")
-		await wait(2.4)
+		await shot("03_newgame_ask")
+		press("아니요")
+		await wait(0.5)
+		await shot("03b_conditions")
+		press("뒤로")
+		await wait(0.5)
+		press("예, 수습")
+		await wait(0.9)
+		await shot("04a_after_start")   # 게임 화면이 비치면 안 됨
+		var g = scene()
+		var page := 0
+		while not g.modal.visible:
+			await wait(0.3)
+			if g.prologue.visible:
+				if g.pro_text.visible_ratio >= 1.0:
+					page += 1
+					if page in [1, 3, 5, 6]:
+						await shot("04b_prologue_%d" % page)
+				g._prologue_next()
+			elif g.intro.visible and g.intro_sub.text != "" and not shots.has("intro1"):
+				shots["intro1"] = true
+				await shot("04_day_intro")
+		await wait(0.5)
 		await shot("05_briefing")
 		press("지침 확인")
-		var g = scene()
 		var coach_shots := 0
 		Engine.time_scale = 1.0
 		# 1일차 소개 안내
@@ -190,6 +208,23 @@ class Driver extends Node:
 		opt.item_selected.emit(3)
 		await wait(0.3)
 		await shot("s4_instant")
+		# 단축키 탭: 승인 키를 Q 로 바꾸고, 겹치는 키 맞바꿈 확인
+		press("단축키")
+		await wait(0.3)
+		var kb := find_button(get_tree().root, Settings.key_name("approve"))
+		kb.emit_signal("pressed")
+		await wait(0.2)
+		await shot("s5_keymap_listening")
+		var e := InputEventKey.new()
+		e.keycode = KEY_R
+		e.pressed = true
+		kb.gui_input.emit(e)
+		await wait(0.3)
+		print("approve=", Settings.key_name("approve"), " reject=", Settings.key_name("reject"))
+		await shot("s6_keymap_swapped")
+		press("단축키 기본값")
+		await wait(0.2)
+		print("after reset approve=", Settings.key_name("approve"), " reject=", Settings.key_name("reject"))
 		get_tree().quit()
 
 

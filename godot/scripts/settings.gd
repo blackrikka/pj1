@@ -8,6 +8,19 @@ var screen_fx := 2         # 화면 효과: 0 끔 · 1 약함(효과 약하게 +
 var text_speed := 1        # 0 느림 · 1 보통 · 2 빠름 · 3 즉시
 var fullscreen := false
 var booted := false        # 이번 실행에서 부팅 연출을 보았는지
+var capturing := false     # 설정 화면에서 새 키를 기다리는 중
+
+## 바꿀 수 있는 단축키. Esc(메뉴 · 취소)와 숫자 1~3(선택지)은 고정.
+const KEY_ACTIONS := [
+	["approve", "승인"],
+	["reject", "기각"],
+	["report", "고발"],
+	["skip", "타이핑 건너뛰기 · 다음"],
+	["fullscreen", "전체 화면"],
+]
+const DEFAULT_KEYS := {"approve": KEY_A, "reject": KEY_R, "report": KEY_F, "skip": KEY_SPACE, "fullscreen": KEY_F11}
+const RESERVED_KEYS := [KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_ENTER, KEY_KP_ENTER]
+var keys := DEFAULT_KEYS.duplicate()
 
 
 func _ready() -> void:
@@ -19,6 +32,8 @@ func _ready() -> void:
 		screen_fx = clampi(int(cf.get_value("video", "screen_fx", cf.get_value("video", "crt_level", screen_fx))), 0, 2)
 		fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
 		text_speed = int(cf.get_value("game", "text_speed", text_speed))
+		for a in DEFAULT_KEYS:
+			keys[a] = int(cf.get_value("keys", a, DEFAULT_KEYS[a]))
 	apply()
 
 
@@ -39,6 +54,8 @@ func save_settings() -> void:
 	cf.set_value("video", "screen_fx", screen_fx)
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("game", "text_speed", text_speed)
+	for a in keys:
+		cf.set_value("keys", a, keys[a])
 	cf.save(PATH)
 
 
@@ -51,3 +68,39 @@ func toggle_fullscreen() -> void:
 	fullscreen = not fullscreen
 	apply()
 	save_settings()
+
+
+func key(action: String) -> int:
+	return int(keys.get(action, DEFAULT_KEYS.get(action, 0)))
+
+
+func key_name(action: String) -> String:
+	return keycode_name(key(action))
+
+
+static func keycode_name(code: int) -> String:
+	var n := OS.get_keycode_string(code)
+	return {"Space": "Space", "": "?"}.get(n, n)
+
+
+## 키 지정. 다른 동작이 쓰던 키면 서로 맞바꿈. 예약 키면 false.
+func set_key(action: String, code: int) -> bool:
+	if code in RESERVED_KEYS or code == 0:
+		return false
+	var old := key(action)
+	for a in keys:
+		if a != action and int(keys[a]) == code:
+			keys[a] = old
+	keys[action] = code
+	save_settings()
+	return true
+
+
+func reset_keys() -> void:
+	keys = DEFAULT_KEYS.duplicate()
+	save_settings()
+
+
+## 이벤트가 해당 동작의 키인지
+func is_key(event: InputEventKey, action: String) -> bool:
+	return event.keycode == key(action) or (event.physical_keycode != 0 and event.physical_keycode == key(action) and event.keycode == 0)

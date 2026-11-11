@@ -40,11 +40,11 @@ var counter_label: Label
 var counter := 12408
 var logo: Label
 var emblem: Control
+var footer_hint: Label
 
 # 새 게임 선택값
 var ng_diff := "medium"
 var ng_len := 10
-var ng_tutorial := true
 
 
 func _ready() -> void:
@@ -140,7 +140,7 @@ func _build() -> void:
 
 	# 하단
 	UI.hline(root, 0.06, 0.935, 0.94)
-	UI.label(root, "↑↓ 선택 · Enter 확인 · Esc 뒤로 · F11 전체 화면", 12, Color("5f6c5e"), 0.06, 0.945, 0.6, 0.99, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	footer_hint = UI.label(root, "", 12, Color("5f6c5e"), 0.06, 0.945, 0.6, 0.99, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(root, "v1.1 · OMNICORP © 2089", 12, Color("5f6c5e"), 0.6, 0.945, 0.94, 0.99, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 패널 레이어
@@ -194,6 +194,7 @@ func _menu_button(text: String) -> Button:
 
 
 func _refresh_menu() -> void:
+	footer_hint.text = "↑↓ 선택 · Enter 확인 · Esc 뒤로 · %s 전체 화면" % Settings.key_name("fullscreen")
 	menu_buttons["continue"].disabled = Saves.latest_continuable() == ""
 	var has_any := false
 	for s in Saves.SLOTS:
@@ -374,13 +375,13 @@ func _close_panel(refocus := true) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
-	if ke == null or not ke.pressed or ke.echo:
+	if ke == null or not ke.pressed or ke.echo or Settings.capturing:
 		return
 	if boot_layer.visible:
 		boot_skip = true
 		get_viewport().set_input_as_handled()
 		return
-	if ke.keycode == KEY_F11:
+	if Settings.is_key(ke, "fullscreen"):
 		Settings.toggle_fullscreen()
 	elif ke.keycode == KEY_ESCAPE and current_panel:
 		Sfx.play("blip", -6.0)
@@ -388,8 +389,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## 새 게임: 먼저 수습 기간(튜토리얼) 진행 여부를 묻습니다.
 func _open_new_game() -> void:
-	var d := UI.dialog(720, "새 근무 등록", "근무 조건을 선택하십시오")
+	var d := UI.dialog(620, "새 근무 등록", "수습 기간을 진행하시겠습니까?")
+	var v: VBoxContainer = d[1]
+	var r := UI.rich(15, UI.C_SOFT)
+	r.custom_minimum_size = Vector2(560, 0)
+	r.text = "처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘어나고, 화면 안내를 따라 실습 게시물을 판정합니다. 오답을 내도 경고와 벌금이 쌓이지 않습니다.\n\n수습 기간에서만 볼 수 있는 이야기가 있습니다. 난이도와 근무 기간은 수습을 마친 뒤 정합니다."
+	v.add_child(r)
+	if not Saves.meta("auto").is_empty():
+		v.add_child(UI.make_label("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다.", 12, UI.C_AMBER))
+	var yes := UI.primary_button("예, 수습 기간부터 (권장)")
+	yes.pressed.connect(func():
+		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": true, "choose_after_tutorial": true}
+		Saves.pending_state = null
+		Crt.change_scene("res://game.tscn"))
+	var no := UI.secondary_button("아니요, 바로 근무 (DAY 04부터)")
+	no.pressed.connect(func(): _open_conditions())
+	v.add_child(UI.button_row([yes, no]))
+	var back := UI.secondary_button("뒤로 (Esc)")
+	back.pressed.connect(func(): _close_panel())
+	v.add_child(back)
+	_show_panel(d[0])
+
+
+## 수습 기간을 건너뛸 때: 근무 조건 선택 후 DAY 04부터
+func _open_conditions() -> void:
+	var d := UI.dialog(720, "새 근무 등록 · DAY 04부터", "근무 조건을 선택하십시오")
 	var v: VBoxContainer = d[1]
 
 	v.add_child(UI.make_label("난이도", 13, UI.C_SOFT, UI.F_PIXEL))
@@ -424,30 +450,15 @@ func _open_new_game() -> void:
 		lrow.add_child(b)
 	v.add_child(lrow)
 
-	v.add_child(UI.make_label("수습 기간 (튜토리얼)", 13, UI.C_SOFT, UI.F_PIXEL))
-	var tg := ButtonGroup.new()
-	var trow := HBoxContainer.new()
-	trow.add_theme_constant_override("separation", 10)
-	for it in [[true, "수습 기간 진행 (권장)", "DAY 1~3 · 규정을 하나씩 배우며 안내를 받습니다.\n오답이 경고·벌금으로 이어지지 않습니다."],
-			[false, "건너뛰기", "모든 규정이 적용된 DAY 04부터 바로 시작합니다.\n1~3일차 이야기는 볼 수 없습니다."]]:
-		var b := UI.choice_button(it[1], it[2], tg)
-		b.custom_minimum_size = Vector2(0, 80)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.button_pressed = it[0] == ng_tutorial
-		var tv: bool = it[0]
-		b.pressed.connect(func(): ng_tutorial = tv)
-		trow.add_child(b)
-	v.add_child(trow)
-
 	if not Saves.meta("auto").is_empty():
 		v.add_child(UI.make_label("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다.", 12, UI.C_AMBER))
 	var start := UI.primary_button("근무 시작")
 	start.pressed.connect(func():
-		Saves.pending_new = {"difficulty": ng_diff, "campaign_days": ng_len, "tutorial": ng_tutorial}
+		Saves.pending_new = {"difficulty": ng_diff, "campaign_days": ng_len, "tutorial": false}
 		Saves.pending_state = null
 		Crt.change_scene("res://game.tscn"))
-	var back := UI.secondary_button("뒤로 (Esc)")
-	back.pressed.connect(func(): _close_panel())
+	var back := UI.secondary_button("뒤로")
+	back.pressed.connect(func(): _open_new_game())
 	v.add_child(UI.button_row([start, back]))
 	_show_panel(d[0])
 
@@ -478,9 +489,8 @@ func _open_about() -> void:
 	var r := UI.rich(14, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(560, 0)
 	r.text = "[b]THE MODERATOR[/b] — 옴니코프 검열국 심사 터미널\n\n" + \
-		"당신은 2089년 옴니코프 정보정화국의 심사 담당자입니다. 매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다.\n\n" + \
-		"[color=#9dba87]사용 글꼴[/color]\n· Galmuri — Lee Minseo, SIL Open Font License 1.1\n· Pretendard — Kil Hyung-jin, SIL Open Font License 1.1\n\n" + \
-		"[color=#9dba87]엔진[/color]  Godot Engine 4.3 (MIT)"
+		"당신은 2089년 옴니코프 정보정화국의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다.\n\n" + \
+		"매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다. 규정과 양심 사이에서 무엇을 남길지는 당신의 몫입니다."
 	v.add_child(r)
 	var back := UI.secondary_button("뒤로 (Esc)")
 	back.pressed.connect(func(): _close_panel())

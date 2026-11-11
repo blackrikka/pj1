@@ -12,7 +12,7 @@ const DIFFICULTIES := {
 }
 const ACTIONS := ["APPROVE", "REJECT", "REPORT"]
 const ACTION_LABEL := {"APPROVE": "승인", "REJECT": "기각", "REPORT": "고발"}
-const ACTION_KEY := {"APPROVE": "A", "REJECT": "R", "REPORT": "F"}
+const ACTION_KEY := {"APPROVE": "approve", "REJECT": "reject", "REPORT": "report"}
 const FEEDBACK := {
 	"approved": ["규정 대조 완료 · 심사 수당 +$2", "기록에 이상 없음 · 수당 +$2", "승인 결재가 보관되었습니다 · +$2", "검토 결과 일치 · 심사 수당 +$2", "분류 완료 · 크레딧 +$2", "정합성 검사 통과 · 심사 수당 +$2", "게시물 처리 완료 · 보상 +$2"],
 	"reported": ["고발 접수 완료 · 심사 수당 +$2", "검열국에 전송했습니다 · 보상 +$2", "감사 부서가 기록을 수신했습니다 · +$2", "감시 목록에 이관 완료 · 크레딧 +$2", "해당 게시물의 추적을 시작합니다 · 수당 +$2"],
@@ -27,7 +27,7 @@ const TUT_INTRO := {
 	1: [
 		["", "[b]정보정화국에 오신 것을 환영합니다.[/b]\n오늘부터 당신은 시민 게시물을 심사합니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘어나며, 오답을 내도 경고와 벌금이 쌓이지 않습니다."],
 		["metrics", "[b]근무 상태[/b]\n하루 할당량은 [b]15건[/b]입니다. 정확한 판정마다 [b]$2[/b]를 받고, 오답은 [b]경고[/b]가 됩니다. 경고가 일정 횟수를 넘으면 벌금이 붙습니다."],
-		["family", "[b]가족 의료 필터[/b]\n근무가 끝나면 일당 $15를 받고 난방비 $10 · 필터 $20이 빠져나갑니다. 필터를 사지 못하면 가족의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
+		["family", "[b]가족 의료 필터[/b]\n근무가 끝나면 일당 $15를 받고 난방비 $10 · 필터 $20이 빠져나갑니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
 		["rules", "[b]오늘의 규정집[/b]\n모든 판정 기준은 여기에 있습니다. 규정은 날마다 추가되며 새 규정에는 [color=#dbb66d]NEW[/color] 표시가 붙습니다."],
 		["identity", "[b]규정 01 · 거주 구역 대조[/b]\n[b]접속 주소(IP)의 앞 세 자리를 100으로 나눈 몫[/b]이 거주 구역입니다.\n예) 401.12.88 → 401 → 구역 4\n오른쪽 [b]거주 구역[/b]과 다르면 기각합니다."],
 		["content", "[b]규정 02 · 반체제 표현[/b]\n본문에 [b]폭동 · 파업 · 저항 · 반체제 · 전복 · 조직[/b] 중 하나라도 있으면 기각합니다. 선의의 제보라도 예외는 없습니다."],
@@ -63,6 +63,17 @@ const TUT_POSTS := {
 	"D3-003": {"steps": [
 		["content", "배급 빵에 대한 [b]불만[/b]입니다. 규정 04에 따르면 [b]고발(F)[/b] 대상입니다.\n고발하면 수당을 받습니다. 하지 않으면 규정 위반으로 기록됩니다."]]},
 }
+
+# ---------------------------------------------------------------- 프롤로그: 왜 이 일을 시작했는가
+const PROLOGUE := [
+	["2089 · 옴니코프 자치시 · 구역 4", "이 도시에서 맑은 공기는 회사가 팝니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 옴니코프의 의료 필터가 필요합니다.\n하루 [b]$20[/b]."],
+	["8개월 전", "당신은 구역 4의 작은 인쇄소에서 신문을 찍었습니다.\n\n회사가 종이 신문을 [b]‘불필요한 정보’[/b]로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다."],
+	["4개월 전", "딸 [b]리나[/b]는 일곱 살입니다. 겨울이 오자 기침이 멈추지 않았습니다.\n\n의사는 짧게 말했습니다.\n“필터를 하루라도 거르면 안 됩니다.”"],
+	["2주 전", "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]옴니코프 정보정화국 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 구매 자격 부여[/color]"],
+	["면접실", "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다."],
+]
+const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B에 불이 들어옵니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
+const PROLOGUE_LAST_SKIP := ["2089.04.20 · 정식 발령", "사흘의 수습을 마쳤습니다. 오늘부터 당신은 정식 심사원입니다.\n단말기 04-B에 불이 들어옵니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
 
 # ---------------------------------------------------------------- 상태
 var data: Dictionary
@@ -120,6 +131,9 @@ var toast_tween: Tween
 var stamp: Panel
 var stamp_label: Label
 var stamp_sub: Label
+var misjudge: PanelContainer
+var misjudge_label: Label
+var card_alert: Panel
 var modal: ColorRect
 var modal_box: Control = null
 var modal_buttons: Array = []
@@ -140,6 +154,15 @@ var guided_expect := ""
 var pause_layer: ColorRect
 var pause_box: Control = null
 var ending: ColorRect
+var key_hint: Label
+var pro_hint: Label
+var prologue: ColorRect
+var pro_eyebrow: Label
+var pro_text: RichTextLabel
+var pro_page: Label
+var pro_tween: Tween
+var pro_skip := false
+signal prologue_advance
 
 signal coach_advance
 signal tutorial_action
@@ -152,19 +175,28 @@ func _ready() -> void:
 	data = _load_json("res://data/game_data.json")
 	events = _load_json("res://data/events.json")
 	_build_ui()
-	for n in [stage, modal, coach, intro, ending, toast, stamp]:
+	for n in [stage, modal, coach, intro, ending, toast, stamp, prologue, misjudge]:
 		n.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if Saves.pending_state != null:
 		state = Saves.pending_state
 	else:
 		var cfg: Dictionary = Saves.pending_new if Saves.pending_new != null else {"difficulty": "medium", "campaign_days": 10, "tutorial": true}
 		state = _fresh_state(cfg.difficulty, int(cfg.campaign_days), bool(cfg.tutorial))
+		state.choose_after_tutorial = bool(cfg.get("choose_after_tutorial", false))
 		save_game()
 	Saves.pending_state = null
 	Saves.pending_new = null
 	shown_cash = state.cash
 	render()
 	show_idle_case()
+	if not state.started and not state.completed and not state.failed:
+		intro.visible = true
+		intro.modulate.a = 1.0
+		intro_day.text = ""
+		intro_sub.text = ""
+		prologue.visible = _needs_prologue()
+		pro_text.text = ""
+		pro_eyebrow.text = ""
 	await get_tree().create_timer(0.7, false).timeout
 	if state.completed or state.failed:
 		show_ending(state.failed)
@@ -184,6 +216,7 @@ func _fresh_state(diff_key: String, days: int, tutorial: bool) -> Dictionary:
 		"daughter_health": 100, "earned_today": 0, "rescued_child": false, "reports_filed": 0,
 		"entries_today": [], "events_seen": 0, "last_event_index": 0, "judged": 0, "accurate": 0,
 		"completed": false, "failed": false, "started": false, "tutorial": tutorial,
+		"choose_after_tutorial": false,
 		"difficulty": d, "campaign_days": days,
 	}
 
@@ -345,7 +378,7 @@ func _build_ui() -> void:
 
 	# 판정 버튼
 	UI.label(stage, "판정 기록", 12, Color("b9c0b1"), 0.03, 0.775, 0.3, 0.805, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	UI.label(stage, "A · R · F 판정   |   Space 타이핑 건너뛰기", 12, Color("6f7a6d"), 0.3, 0.775, 0.66, 0.805, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	key_hint = UI.label(stage, "", 12, Color("6f7a6d"), 0.3, 0.775, 0.66, 0.805, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	zones.buttons = UI.zone(stage, 0.025, 0.802, 0.665, 0.908)
 	var specs := [
 		["✓  승인  APPROVE", Color("2c3f30"), Color("6a8a63"), Color("cdebb5")],
@@ -360,7 +393,7 @@ func _build_ui() -> void:
 		UI.style_button(b, specs[i][1], specs[i][2], specs[i][3], 15)
 		var x0 := 0.03 + i * 0.2133
 		UI.place(b, stage, x0, 0.81, x0 + 0.2033, 0.9)
-		var key_tag := UI.label(b, ["A", "R", "F"][i], 12, Color(specs[i][3], 0.5), 0.86, 0.06, 0.98, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+		var key_tag := UI.label(b, "", 12, Color(specs[i][3], 0.5), 0.86, 0.06, 0.98, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 		key_tag.name = "Key"
 		var act: String = ACTIONS[i]
 		b.pressed.connect(func(): choose_action(act))
@@ -413,6 +446,30 @@ func _build_ui() -> void:
 	stamp_label = UI.label(stamp, "", 52, UI.C_GREEN, 0, 0.28, 1, 0.62, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BOLD)
 	stamp_sub = UI.label(stamp, "", 12, UI.C_GREEN, 0, 0.6, 1, 0.72, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	stamp.visible = false
+
+	# 오판 표시: 도장 위를 가로지르는 붉은 띠
+	misjudge = PanelContainer.new()
+	var ms := UI.box(Color("b8382c"), Color("ffb4a6"), 2, 2)
+	ms.content_margin_left = 26
+	ms.content_margin_right = 26
+	ms.content_margin_top = 10
+	ms.content_margin_bottom = 10
+	ms.shadow_color = Color(0.7, 0.1, 0.05, 0.45)
+	ms.shadow_size = 18
+	misjudge.add_theme_stylebox_override("panel", ms)
+	misjudge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	misjudge_label = UI.make_label("", 22, Color("fff1ec"), UI.F_PIXEL_B)
+	misjudge_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	misjudge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	misjudge.add_child(misjudge_label)
+	add_child(misjudge)
+	misjudge.visible = false
+	card_alert = UI.panel(card, 0, 0, 1, 1, UI.box(Color(0, 0, 0, 0), Color("e0503f"), 4, 2))
+	card_alert.offset_left = -3
+	card_alert.offset_top = -3
+	card_alert.offset_right = 3
+	card_alert.offset_bottom = 3
+	card_alert.visible = false
 
 	# 토스트
 	toast = PanelContainer.new()
@@ -467,6 +524,24 @@ func _build_ui() -> void:
 	pause_layer.visible = false
 	add_child(pause_layer)
 
+	# 프롤로그
+	prologue = ColorRect.new()
+	prologue.color = Color("050806")
+	prologue.set_anchors_preset(Control.PRESET_FULL_RECT)
+	prologue.mouse_filter = Control.MOUSE_FILTER_STOP
+	prologue.visible = false
+	add_child(prologue)
+	pro_eyebrow = UI.label(prologue, "", 12, UI.C_AMBER, 0.18, 0.26, 0.82, 0.31, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.hline(prologue, 0.18, 0.315, 0.3, Color(UI.C_AMBER, 0.5))
+	pro_text = UI.rich(22, Color("dfe4d4"), false)
+	pro_text.add_theme_constant_override("line_separation", 12)
+	UI.place(pro_text, prologue, 0.18, 0.34, 0.82, 0.8)
+	pro_page = UI.label(prologue, "", 12, Color("5f6c5e"), 0.18, 0.86, 0.5, 0.9, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	pro_hint = UI.label(prologue, "", 12, Color("5f6c5e"), 0.5, 0.86, 0.82, 0.9, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	prologue.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_prologue_next())
+
 	# 엔딩
 	ending = ColorRect.new()
 	ending.color = Color(0.03, 0.045, 0.036, 0.97)
@@ -486,7 +561,7 @@ func show_modal(eyebrow: String, title: String, body: String, buttons: Array, wi
 	r.text = body
 	v.add_child(r)
 	var grid := GridContainer.new()
-	grid.columns = 1 if buttons.size() == 1 else 2
+	grid.columns = 1 if buttons.size() == 1 else (3 if buttons.size() == 3 else 2)
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	modal_buttons = []
@@ -600,7 +675,7 @@ func coach_show(target_key: String, text: String, wait_mode: String, step_info: 
 	var target := _coach_target(target_key)
 	coach.visible = true
 	coach_wait = wait_mode
-	coach_text.text = text
+	coach_text.text = _keyify(text)
 	coach_hint.text = "수습 안내  " + step_info
 	coach_next.visible = wait_mode == "next"
 	var vp := size
@@ -677,6 +752,8 @@ func run_coach(steps: Array, expect := "") -> void:
 # ================================================================ 흐름
 func open_shift_if_needed() -> void:
 	if not state.started:
+		if _needs_prologue():
+			await show_prologue()
 		await show_day_intro()
 		show_daily_briefing()
 	elif state.index >= quota():
@@ -685,6 +762,60 @@ func open_shift_if_needed() -> void:
 		show_interlude()
 	else:
 		load_post()
+
+
+func _needs_prologue() -> bool:
+	if state.get("prologue_seen", false) or state.started or state.index > 0:
+		return false
+	return state.day == 1 or (state.day == 4 and not state.get("tutorial", false))
+
+
+func show_prologue() -> void:
+	prologue.visible = true
+	prologue.modulate.a = 1.0
+	pro_skip = false
+	var pages: Array = PROLOGUE.duplicate()
+	pages.append(PROLOGUE_LAST_TUTORIAL if state.get("tutorial", false) else PROLOGUE_LAST_SKIP)
+	for i in pages.size():
+		if pro_skip:
+			break
+		pro_eyebrow.text = pages[i][0]
+		pro_text.text = pages[i][1]
+		pro_page.text = "%d / %d" % [i + 1, pages.size()]
+		pro_text.visible_ratio = 0.0
+		pro_eyebrow.modulate.a = 0.0
+		create_tween().tween_property(pro_eyebrow, "modulate:a", 1.0, 0.4)
+		var total := pro_text.get_total_character_count()
+		var cps := Settings.chars_per_second()
+		if pro_tween:
+			pro_tween.kill()
+		if cps <= 0.0:
+			pro_text.visible_ratio = 1.0
+		else:
+			pro_tween = create_tween()
+			pro_tween.tween_property(pro_text, "visible_ratio", 1.0, total / (cps * 0.7))
+		Sfx.play("paper", -8.0)
+		await prologue_advance
+	state.prologue_seen = true
+	save_game()
+	Crt.glitch_burst(0.35, 0.2, false)
+	var tw := create_tween()
+	tw.tween_property(prologue, "modulate:a", 0.0, 0.6)
+	await tw.finished
+	prologue.visible = false
+
+
+## 타이핑 중이면 끝까지 보여 주고, 다 보였으면 다음 장면으로
+func _prologue_next() -> void:
+	if not prologue.visible:
+		return
+	if pro_text.visible_ratio < 1.0:
+		if pro_tween:
+			pro_tween.kill()
+		pro_text.visible_ratio = 1.0
+	else:
+		Sfx.play("blip", -8.0)
+		prologue_advance.emit()
 
 
 func show_day_intro() -> void:
@@ -817,6 +948,21 @@ func render() -> void:
 	clock_label.text = "%02d:%02d" % [minutes / 60, minutes % 60]
 	_render_rules()
 	_render_ledger()
+	_refresh_keys()
+
+
+## 현재 단축키 설정을 화면 표기에 반영
+func _refresh_keys() -> void:
+	for i in 3:
+		action_buttons[i].get_node("Key").text = Settings.key_name(ACTION_KEY[ACTIONS[i]])
+	key_hint.text = "%s · %s · %s 판정   |   %s 타이핑 건너뛰기" % [Settings.key_name("approve"), Settings.key_name("reject"), Settings.key_name("report"), Settings.key_name("skip")]
+	pro_hint.text = "%s · Enter · 클릭  다음      Esc  건너뛰기" % Settings.key_name("skip")
+
+
+## 안내 문구 속 기본 키 표기를 현재 설정으로 바꿈
+func _keyify(t: String) -> String:
+	return t.replace("(A)", "(%s)" % Settings.key_name("approve")).replace("(R)", "(%s)" % Settings.key_name("reject")) \
+		.replace("(F)", "(%s)" % Settings.key_name("report")).replace("[b]Space[/b]", "[b]%s[/b]" % Settings.key_name("skip"))
 
 
 func _set_cash_text(v: float) -> void:
@@ -846,7 +992,7 @@ func _render_ledger() -> void:
 	for i in range(entries.size() - 1, start - 1, -1):
 		var e: Dictionary = entries[i]
 		var col: String = {"APPROVE": "#a7cf82", "REJECT": "#e28f80", "REPORT": "#c7cab8"}[e.action]
-		var mark := "" if e.rescue else ("  [color=#a7cf82]✓[/color]" if e.correct else "  [color=#e07868]✗[/color]")
+		var mark := "  [color=#dbb66d]◆ 구호[/color]" if e.rescue else ("  [color=#a7cf82]✓[/color]" if e.correct else "  [bgcolor=#b8382c][color=#fff1ec] ▲ 오판 [/color][/bgcolor]")
 		var title: String = e.title
 		if title.length() > 15:
 			title = title.substr(0, 14) + "…"
@@ -1017,7 +1163,7 @@ func choose_action(action: String) -> void:
 		return
 	if guided_expect != "" and action != guided_expect:
 		Sfx.play("error", -4.0)
-		show_toast("안내를 따라 %s(%s)을 선택해 보십시오." % [ACTION_LABEL[guided_expect], ACTION_KEY[guided_expect]], 1.6)
+		show_toast("안내를 따라 %s(%s)을 선택해 보십시오." % [ACTION_LABEL[guided_expect], Settings.key_name(ACTION_KEY[guided_expect])], 1.6)
 		_shake(4.0)
 		return
 	var p := current_post()
@@ -1059,6 +1205,7 @@ func choose_action(action: String) -> void:
 			Sfx.play("siren")
 		_shake(9.0)
 		Crt.glitch_burst(0.8 if not tut else 0.5, 0.45)
+		show_misjudge(expd.action, tut)
 	state.judged += 1
 	if correct or is_rescue:
 		state.accurate += 1
@@ -1109,7 +1256,37 @@ func show_stamp(action: String) -> void:
 		_shake(5.0))
 
 
+## 오판: 도장 위 붉은 띠 "오판 · 정답: ○○" + 문서 카드 붉은 테두리 깜빡임
+func show_misjudge(correct_action: String, tut: bool) -> void:
+	misjudge_label.text = "▲ 오판  ·  정답: %s%s" % [ACTION_LABEL[correct_action], "  (수습)" if tut else ""]
+	await wait(0.34)
+	misjudge.visible = true
+	misjudge.reset_size()
+	var sz := misjudge.get_combined_minimum_size()
+	misjudge.size = sz
+	misjudge.pivot_offset = sz / 2
+	var target := size / 2 - sz / 2 + Vector2(0, 110)
+	misjudge.position = target + Vector2(-60, 0)
+	misjudge.rotation_degrees = -7.0
+	misjudge.modulate.a = 0.0
+	misjudge.scale = Vector2(1.4, 1.4)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(misjudge, "modulate:a", 1.0, 0.1)
+	tw.tween_property(misjudge, "position", target, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(misjudge, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Sfx.play("error", -2.0)
+	card_alert.visible = true
+	var blink := create_tween().set_loops(3)
+	blink.tween_property(card_alert, "modulate:a", 0.15, 0.18)
+	blink.tween_property(card_alert, "modulate:a", 1.0, 0.18)
+
+
 func hide_stamp() -> void:
+	if misjudge.visible:
+		var mt := create_tween()
+		mt.tween_property(misjudge, "modulate:a", 0.0, 0.18)
+		mt.tween_callback(func(): misjudge.visible = false)
+	card_alert.visible = false
 	var tw := create_tween()
 	tw.tween_property(stamp, "modulate:a", 0.0, 0.18)
 	tw.tween_callback(func(): stamp.visible = false)
@@ -1190,10 +1367,41 @@ func settle_day() -> void:
 				Sfx.play("chime")
 				show_modal("인사 기록 · 정식 발령", "수습 기간을 마쳤습니다",
 					"3일간의 수습 기록이 인사 부서에 제출되었습니다. 당신은 정식 심사 담당자로 발령됩니다.\n\n[color=#dbb66d]이제부터 오답은 경고로 누적되고, 일정 횟수를 넘으면 벌금이 붙습니다. 안내는 더 이상 표시되지 않습니다.[/color]\n\n지금까지 배운 규정 01~04가 모두 적용됩니다. 언제든 Esc로 저장할 수 있습니다.",
-					[{"label": "정식 근무 시작", "on": next}])}])
+					[{"label": "근무 조건 정하기" if state.get("choose_after_tutorial", false) else "정식 근무 시작",
+					  "on": func():
+						if state.get("choose_after_tutorial", false):
+							_choose_conditions(next)
+						else:
+							next.call()}])}])
 	else:
 		show_modal("근무일 정산 · DAY " + pad2(finished_day), "일일 결산이 완료되었습니다", lines,
 			[{"label": "결산 확인", "on": next}])
+
+
+## 수습을 마친 뒤 난이도와 근무 기간을 고름
+func _choose_conditions(next: Callable) -> void:
+	var diff_buttons := []
+	for k in ["easy", "medium", "hard"]:
+		var dd: Dictionary = DIFFICULTIES[k]
+		var key: String = k
+		diff_buttons.append({"label": "%s\n%d회째 경고부터 벌금 $%d · 건강 −%d%%" % [dd.label, dd.fine_from, dd.fine, dd.health_loss],
+			"style": 0 if k == "medium" else 1,
+			"on": func():
+				state.difficulty = key
+				var len_buttons := []
+				for n in [7, 10, 30]:
+					var days: int = n
+					len_buttons.append({"label": "%d일\n남은 근무 %d일" % [days, days - 3], "style": 0 if days == 10 else 1,
+						"on": func():
+							state.campaign_days = days
+							state.choose_after_tutorial = false
+							save_game()
+							render()
+							next.call()})
+				show_modal("정식 발령 · 근무 조건 2 / 2", "근무 기간을 선택하십시오",
+					"근무 기간은 1일차부터 센 일수입니다. 마지막 날의 정산이 끝나면 최종 결산이 나옵니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]", len_buttons, 700)})
+	show_modal("정식 발령 · 근무 조건 1 / 2", "난이도를 선택하십시오",
+		"난이도는 [b]벌금이 붙기 시작하는 경고 횟수[/b], [b]벌금 액수[/b], [b]필터를 사지 못했을 때 떨어지는 건강[/b]에 적용됩니다. 지금까지 모은 크레딧은 그대로 유지됩니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]", diff_buttons, 700)
 
 
 # ================================================================ 엔딩
@@ -1222,22 +1430,22 @@ func show_ending(game_over: bool) -> void:
 	var text: String
 	if game_over and state.daughter_health <= 0:
 		title = "필터가 멈췄습니다"
-		text = "크레딧이 부족해 교체 필터를 구하지 못했습니다. 딸의 건강은 %d%%까지 떨어졌습니다. 단말기는 계속 판정을 기다립니다." % state.daughter_health
+		text = "크레딧이 부족해 교체 필터를 구하지 못했습니다. 리나의 기침 소리가 밤새 이어졌습니다. 건강은 %d%%까지 떨어졌습니다.\n\n단말기는 아무 일 없다는 듯 다음 판정을 기다립니다." % state.daughter_health
 	elif game_over:
 		title = "계정 동결"
-		text = "누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 정보정화국은 근무 계약을 즉시 종료했습니다."
+		text = "누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 정보정화국은 근무 계약을 즉시 종료했습니다.\n\n필터 구매 자격도 함께 사라졌습니다. 다음 달 리나의 필터 값은, 이제 누가 낼까요."
 	elif state.rescued_child and state.reports_filed > 0:
 		title = "틈새로 새어든 온기"
-		text = "아이에게 약이 도착했고, 당신은 배급품 불만 게시물을 고발했습니다. 아이 하나의 생명과 한 사람의 죽음이 같은 기록부에 남았습니다. 딸의 필터는 이번 달도 교체할 수 있습니다."
+		text = "아이에게 약이 도착했고, 당신은 배급품 불만 게시물을 고발했습니다. 아이 하나의 생명과 한 사람의 죽음이 같은 기록부에 남았습니다. 리나의 필터는 이번 달도 교체할 수 있습니다.\n\n그날 밤, 당신은 오래전 인쇄소에서 맡던 잉크 냄새를 떠올렸습니다."
 	elif state.rescued_child:
 		title = "작은 예외"
-		text = "당신은 규정을 어기고 아이에게 약을 보냈습니다. 공식 기록에는 경고가 남고, 익명의 아이에게는 내일이 남았습니다."
+		text = "당신은 규정을 어기고 아이에게 약을 보냈습니다. 공식 기록에는 경고가 남고, 익명의 아이에게는 내일이 남았습니다.\n\n집에 돌아오자 리나가 묻습니다. “오늘은 무슨 글을 읽었어?” 당신은 처음으로 대답할 말을 찾았습니다."
 	elif state.reports_filed > 0:
 		title = "충성의 기록"
-		text = "모든 지침을 이행했습니다. 보고서는 승인되었고, 근무 기록은 깨끗합니다. 고발된 사람의 이름은 부고장에만 남았습니다."
+		text = "모든 지침을 이행했습니다. 보고서는 승인되었고, 근무 기록은 깨끗합니다. 고발된 사람의 이름은 부고장에만 남았습니다.\n\n퇴근길, 문 닫힌 인쇄소 앞을 지납니다. 유리창에 붙은 마지막 신문은 글자가 바래 더는 읽을 수 없습니다."
 	else:
 		title = "정상 작동"
-		text = "당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다." % state.campaign_days
+		text = "당신은 %d일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다.\n\n리나의 기침은 조금 잦아들었습니다. 당신은 글을 퍼뜨리던 손으로, 이제 글을 지우며 살아갑니다." % state.campaign_days
 	for c in ending.get_children():
 		c.queue_free()
 	var center := CenterContainer.new()
@@ -1307,6 +1515,7 @@ func open_pause() -> void:
 
 
 func close_pause() -> void:
+	_refresh_keys()
 	pause_layer.visible = false
 	get_tree().paused = false
 	if pause_box:
@@ -1412,10 +1621,14 @@ func _pause_confirm_title() -> void:
 func _input(event: InputEvent) -> void:
 	# 일시 정지 중에도 Esc 처리 (pause_layer 는 PROCESS_MODE_ALWAYS 이지만 입력은 여기서 받음)
 	var ke := event as InputEventKey
-	if ke == null or not ke.pressed or ke.echo:
+	if ke == null or not ke.pressed or ke.echo or Settings.capturing:
 		return
-	if ke.keycode == KEY_F11:
+	if Settings.is_key(ke, "fullscreen"):
 		Settings.toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+	elif ke.keycode == KEY_ESCAPE and prologue.visible and not pause_layer.visible:
+		pro_skip = true
+		prologue_advance.emit()
 		get_viewport().set_input_as_handled()
 	elif ke.keycode == KEY_ESCAPE and not ending.visible and not intro.visible:
 		if pause_layer.visible:
@@ -1428,11 +1641,17 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
-	if ke == null or not ke.pressed or ke.echo or pause_layer.visible:
+	if ke == null or not ke.pressed or ke.echo or pause_layer.visible or Settings.capturing:
 		return
+	var is_next := ke.keycode in [KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")
 	var key: int = ke.keycode
+	if prologue.visible:
+		if is_next:
+			_prologue_next()
+			get_viewport().set_input_as_handled()
+		return
 	if coach_wait == "next":
-		if key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+		if is_next:
 			coach_advance.emit()
 			get_viewport().set_input_as_handled()
 		return
@@ -1442,14 +1661,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			modal_buttons[idx].emit_signal("pressed")
 			get_viewport().set_input_as_handled()
 		return
-	if key == KEY_SPACE and typing:
+	if Settings.is_key(ke, "skip") and typing:
 		doc_content.visible_characters = -1
 		_finish_typing()
 		get_viewport().set_input_as_handled()
 		return
-	var map := {KEY_A: "APPROVE", KEY_R: "REJECT", KEY_F: "REPORT"}
-	if map.has(key):
-		var i := ACTIONS.find(map[key])
-		if not action_buttons[i].disabled:
-			choose_action(map[key])
-		get_viewport().set_input_as_handled()
+	for i in 3:
+		if Settings.is_key(ke, ACTION_KEY[ACTIONS[i]]):
+			if not action_buttons[i].disabled:
+				choose_action(ACTIONS[i])
+			get_viewport().set_input_as_handled()
+			return
