@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151c19">
+  <meta name="description" content="옴니코프 검열국 심사 터미널 — 3일, 10일, 30일 캠페인과 사건 선택이 있는 관료주의 시뮬레이션">
+  <title>THE MODERATOR — 검열국 심사 터미널</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --ink: #e1e3d6; --muted: #818b7d; --panel: #202924; --line: rgba(191,204,174,.14);
+  --green: #a7cf82; --green-bright: #c4e99b; --red: #e07868; --amber: #dbb66d;
+  --mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
+  --sans: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+* { box-sizing: border-box; }
+html { min-width: 320px; min-height: 100%; background: #101613; }
+body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--ink); font-family: var(--sans); font-size: 14px; background: radial-gradient(ellipse at 48% 42%,rgba(73,94,65,.14),transparent 58%),linear-gradient(145deg,#18201c,#101613 70%); }
+button { color: inherit; font: inherit; }
+.crt-shell { min-height: 100vh; position: relative; overflow: hidden; isolation: isolate; }
+.screen-glass { position: fixed; z-index: 30; inset: 0; pointer-events: none; background: linear-gradient(rgba(18,27,23,0) 50%,rgba(7,13,10,.14) 50%),linear-gradient(90deg,rgba(255,0,0,.014),rgba(0,255,0,.006),rgba(0,0,255,.014)),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.32) 100%); background-size: 100% 4px,5px 100%,100% 100%; box-shadow: inset 0 0 90px rgba(0,0,0,.45); opacity: .62; }
+.screen-glass:after { content: ""; position: absolute; inset: 0; opacity: .1; background: rgba(216,236,188,.055); animation: screen-flicker 7s infinite; }
+.topbar { position: relative; z-index: 2; height: 74px; padding: 0 clamp(22px,4vw,70px); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); background: rgba(15,22,18,.7); }
+.brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #829c6e; color: var(--green); font: 700 22px var(--mono); transform: rotate(45deg); }
+.brand strong,.brand small { display: block; }.brand strong { font: 600 12px var(--mono); letter-spacing: .17em; }.brand small { margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+.system-readout { display: flex; align-items: center; gap: 9px; color: #929a8e; font: 10px var(--mono); letter-spacing: .06em; }
+.live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px #92c46a; }
+.readout-divider { height: 12px; width: 1px; background: var(--line); margin: 0 4px; }
+.sound-toggle { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 2px; padding: 8px 11px; background: transparent; color: #a6b19f; cursor: pointer; font: 10px var(--mono); }
+.sound-toggle:hover { border-color: #839a70; color: var(--green-bright); }.sound-icon { font: 16px var(--sans); color: var(--green); }
+.workspace { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; padding: 33px clamp(22px,4vw,70px) 30px; display: grid; grid-template-columns: minmax(0,1.55fr) minmax(280px,.82fr); gap: clamp(22px,3vw,46px); }
+.left-column { min-width: 0; }.shift-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 22px; }
+.eyebrow,.mini-label { color: var(--muted); font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.shift-heading .eyebrow { margin: 0 0 8px; }.shift-heading h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 24px; line-height: 1; font-weight: 500; letter-spacing: -.04em; }
+.shift-heading h1>span:first-child { color: var(--green-bright); font: 500 21px var(--mono); letter-spacing: .025em; }.heading-separator { color: #566154; font-weight: 300; }
+.clock-block { text-align: right; }.clock-block .mini-label,.clock-block strong { display: block; }.clock-block strong { margin-top: 5px; font: 500 26px var(--mono); color: #e7e8d9; }
+.metrics { display: grid; grid-template-columns: 1.17fr .85fr 1fr 1.1fr; margin-bottom: 15px; border: 1px solid var(--line); background: rgba(30,39,33,.75); }
+.metric { min-width: 0; padding: 12px 14px 11px; border-right: 1px solid var(--line); }.metric:last-child { border-right: 0; }
+.metric-label { display: block; color: #99a294; font-size: 10px; }.metric-value { margin-top: 6px; display: flex; align-items: baseline; gap: 5px; }.metric-value strong { font: 500 22px var(--mono); color: #e7e8dc; }.metric-value>span { color: var(--muted); font-size: 10px; }
+.metric-value.money { gap: 2px; }.metric-value.money>span { color: var(--green); font: 14px var(--mono); }.metric-value.money strong { color: var(--green-bright); font-size: 20px; }.metric-foot { display: block; margin-top: 5px; color: #788374; font-size: 9px; white-space: nowrap; }
+.quota-track,.health-track { height: 3px; overflow: hidden; background: #3b463b; }.quota-track { margin-top: 7px; }.quota-track i,.health-track i { display: block; height: 100%; width: 0; background: var(--green); transition: width .35s ease; }
+.health-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }.health-track { flex: 1; }.health-track i { background: #d0ac64; }.health-row strong { color: #dfc17c; font: 11px var(--mono); }
+.case-card { overflow: hidden; border: 1px solid rgba(182,195,168,.25); background: #e5e3d3; color: #262d25; box-shadow: 0 11px 35px rgba(0,0,0,.18); }
+.case-topline { min-height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: #d6d7c7; border-bottom: 1px solid rgba(53,62,50,.15); color: #465044; font: 10px var(--mono); }
+.case-reference { display: flex; align-items: center; gap: 8px; }.case-reference b { margin-left: 8px; color: #6e7964; font-weight: 500; }.case-icon { font-size: 17px; color: #6d805f; }
+.case-status { display: flex; align-items: center; gap: 6px; color: #798470; font: 9px var(--sans); }.case-status i { width: 5px; height: 5px; border-radius: 50%; background: #90a380; }
+.identity-block { display: grid; grid-template-columns: 40px minmax(100px,1fr) minmax(105px,.7fr) minmax(90px,.6fr); gap: 12px; align-items: center; padding: 18px 22px; border-bottom: 1px solid rgba(53,62,50,.13); }
+.avatar { width: 38px; height: 38px; display: grid; place-items: center; background: #c7cebc; color: #526249; font: 600 16px var(--mono); border: 1px solid #bac2ad; }
+.identity-name strong,.identity-name small,.identity-data strong { display: block; }.identity-name strong { margin-top: 3px; font-size: 13px; font-weight: 600; }.identity-name small { margin-top: 3px; color: #818779; font: 9px var(--mono); }.identity-data { padding-left: 13px; border-left: 1px solid rgba(53,62,50,.12); }.identity-data strong { margin-top: 5px; color: #394339; font: 11px var(--mono); }
+.document-body { min-height: 220px; padding: 20px 28px 22px; position: relative; }.document-meta { display: flex; justify-content: space-between; color: #839078; font: 9px var(--mono); letter-spacing: .04em; }
+.document-body h2 { max-width: 720px; margin: 17px 0 12px; color: #273028; font-size: 19px; line-height: 1.5; font-weight: 600; }.document-content { max-width: 760px; min-height: 65px; margin: 0; color: #485046; font-size: 14px; line-height: 1.95; word-break: keep-all; }
+.story-callout { margin-top: 14px; padding: 9px 12px; border-left: 2px solid #bb865e; background: rgba(172,116,74,.09); color: #78583e; font-size: 11px; line-height: 1.6; }
+.case-bottomline { display: flex; justify-content: space-between; padding: 10px 18px; border-top: 1px solid rgba(53,62,50,.13); color: #858b7b; font: 9px var(--mono); }.case-bottomline>span:first-child { display: flex; gap: 6px; align-items: center; }.tiny-led { width: 5px; height: 5px; border-radius: 50%; background: #90a77e; }
+.decision-area { margin-top: 18px; }.decision-heading { display: flex; justify-content: space-between; margin-bottom: 9px; color: #b9c0b1; font-size: 11px; }.decision-heading span:first-child { font-weight: 600; letter-spacing: .05em; }.decision-heading span:last-child { color: #7e897c; font-size: 10px; }
+.action-buttons { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }.action-button { position: relative; min-height: 67px; display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid; text-align: left; cursor: pointer; transition: transform .15s,filter .15s,opacity .15s; }
+.action-button:disabled { cursor: not-allowed; opacity: .43; filter: saturate(.65); }.action-button:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.13); }.action-button:not(:disabled):active { transform: translateY(1px) scale(.985); }
+.approve-button { background: linear-gradient(135deg,#314535,#26362a); border-color: #617d5b; color: #c6e7ae; }.reject-button { background: linear-gradient(135deg,#503633,#3e2d2b); border-color: #8b5d53; color: #efaea1; }.report-button { background: linear-gradient(135deg,#2c302e,#202422); border-color: #646b65; color: #d0d1c5; }
+.action-symbol { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid currentColor; font: 17px var(--mono); }.action-copy strong,.action-copy small { display: block; }.action-copy strong { font: 600 10px var(--mono); letter-spacing: .06em; }.action-copy small { margin-top: 4px; font-size: 9px; opacity: .72; white-space: nowrap; }.action-key { position: absolute; right: 9px; top: 8px; color: currentColor; font: 9px var(--mono); opacity: .48; }
+.action-footnote { margin: 9px 0 0; color: #778176; font-size: 9px; }.lock-icon { color: #8a977d; font-size: 10px; }
+.right-column { min-width: 0; display: flex; flex-direction: column; gap: 16px; }.panel { border: 1px solid var(--line); background: rgba(31,40,34,.84); }.rulebook-panel { padding: 19px 19px 12px; }
+.panel-heading { display: flex; justify-content: space-between; align-items: center; }.panel-heading .eyebrow { margin: 0 0 4px; }.panel-heading h2 { margin: 0; font-weight: 500; font-size: 17px; }.rulebook-seal { display: grid; place-items: center; width: 34px; height: 34px; transform: rotate(45deg); border: 1px solid #a9675e; color: #dd8c7b; font: 10px/1.35 var(--sans); text-align: center; }
+.rulebook-intro { margin: 13px 0 12px; color: #8b9689; font-size: 10px; line-height: 1.8; }.rules-list { display: flex; flex-direction: column; }.rule-item { border-top: 1px solid var(--line); }
+.rule-toggle { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 0; border: 0; background: none; text-align: left; cursor: pointer; }.rule-number { color: #829775; font: 10px var(--mono); }.rule-title { flex: 1; color: #c4cbbd; font-size: 11px; }.rule-chevron { color: #788376; font: 13px var(--mono); transition: transform .2s; }.rule-toggle[aria-expanded="true"] .rule-chevron { transform: rotate(45deg); }
+.rule-description { margin: -1px 0 12px 25px; color: #899388; font-size: 10px; line-height: 1.75; }.rule-new .rule-number { color: var(--amber); }.rule-new .rule-title:after { content: " NEW"; margin-left: 5px; color: var(--amber); font: 8px var(--mono); }
+.rulebook-foot { padding-top: 11px; border-top: 1px solid var(--line); color: #707c70; font: 9px var(--mono); }.ledger-panel { padding: 17px 19px 0; }.ledger-heading { margin-bottom: 12px; }.ledger-count { color: #93a189; font: 10px var(--mono); }
+.ledger-list { min-height: 114px; max-height: 190px; overflow: auto; margin: 0; padding: 0; list-style: none; }.ledger-empty { padding: 24px 0; color: #727e72; text-align: center; font-size: 10px; }
+.ledger-entry { display: grid; grid-template-columns: 25px 1fr auto; gap: 7px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(191,204,174,.09); font-size: 10px; }.ledger-index { color: #71806e; font: 9px var(--mono); }.ledger-document { min-width: 0; color: #b8c1b3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }.ledger-result { font: 9px var(--mono); }.ledger-result.approve { color: var(--green); }.ledger-result.reject { color: #e28f80; }.ledger-result.report { color: #c7cab8; }
+.ledger-summary { display: flex; justify-content: space-between; margin: 2px -19px 0; padding: 12px 19px; border-top: 1px solid var(--line); color: #899386; font-size: 10px; }.ledger-summary strong { color: var(--green-bright); font: 11px var(--mono); }
+.notice-card { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid rgba(203,165,93,.24); background: rgba(157,116,51,.075); }.notice-icon { width: 19px; height: 19px; display: grid; place-items: center; border: 1px solid #9e8252; border-radius: 50%; color: #cfad6f; font: 11px var(--mono); }.notice-card p { margin: 0; color: #9d987d; font-size: 9px; line-height: 1.65; }.notice-card strong { color: #cfad6f; font-weight: 600; }
+.statusbar { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 15px; padding: 13px clamp(22px,4vw,70px); border-top: 1px solid var(--line); color: #697569; font: 8px var(--mono); letter-spacing: .05em; }.statusbar .live-dot { width: 5px; height: 5px; margin-right: 4px; }.statusbar b { color: #455046; font-weight: 400; }
+.stamp-layer { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; }.stamp-layer.show { opacity: 1; }.stamp-mark { width: clamp(190px,25vw,300px); height: clamp(190px,25vw,300px); display: grid; place-items: center; border: 9px double currentColor; border-radius: 50%; color: var(--green); background: rgba(24,43,29,.68); box-shadow: 0 0 0 3px currentColor,0 0 65px currentColor; text-align: center; transform: scale(2.8) rotate(-21deg); opacity: 0; }.stamp-layer.show .stamp-mark { animation: stamp-impact .78s cubic-bezier(.15,.75,.25,1) forwards; }.stamp-mark span { display: block; font: 700 clamp(27px,5vw,52px) var(--mono); letter-spacing: .1em; }.stamp-mark small { display: block; margin-top: 5px; font: 500 12px var(--sans); letter-spacing: .25em; }.stamp-mark.rejected { color: #eb635b; background: rgba(59,25,23,.76); }.stamp-mark.reported { color: #d1d1c2; background: rgba(24,27,25,.84); }
+.toast { position: fixed; z-index: 25; left: 50%; bottom: 68px; transform: translate(-50%,12px); padding: 10px 15px; border: 1px solid #61785a; background: rgba(24,36,27,.96); color: #d7e5ca; font-size: 11px; opacity: 0; pointer-events: none; transition: .2s; }.toast.visible { transform: translate(-50%,0); opacity: 1; }
+.modal-backdrop { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(4,8,6,.78); backdrop-filter: blur(4px); }.modal-backdrop[hidden] { display: none; }.briefing-modal { width: min(100%,550px); border: 1px solid rgba(173,195,151,.38); background: #202923; box-shadow: 0 24px 90px rgba(0,0,0,.55); animation: modal-in .28s ease-out; }
+.modal-topline { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--line); color: #8d9a8a; font: 9px var(--mono); letter-spacing: .06em; }.modal-ref { margin-left: auto; color: #677466; }
+.modal-content { padding: 26px 30px 22px; }.modal-content .eyebrow { margin: 0 0 9px; color: #9dba87; }.modal-content h2 { margin: 0 0 15px; color: #e5e8d9; font-size: 22px; font-weight: 500; }.modal-body { color: #aab4a4; font-size: 12px; line-height: 1.9; }.modal-body p { margin: 0 0 11px; }.modal-body p:last-child { margin-bottom: 0; }.modal-body strong { color: #e2e6d8; font-weight: 600; }.modal-body .modal-alert { margin: 15px 0 2px; padding: 12px 14px; border-left: 2px solid var(--amber); background: rgba(173,136,65,.1); color: #d6c798; font-size: 11px; }
+.modal-actions { display: flex; gap: 9px; padding: 0 30px 23px; }.modal-actions button { min-height: 41px; padding: 0 15px; border: 1px solid #718564; background: #3b5239; color: #d7e7c9; cursor: pointer; font-size: 11px; }.modal-actions button:hover { filter: brightness(1.15); }.modal-actions button.secondary { border-color: var(--line); background: transparent; color: #a0aa9b; }.modal-actions button.danger { border-color: #85584f; background: #583933; color: #f0c2b5; }
+.modal-footer { display: flex; justify-content: space-between; padding: 11px 20px; border-top: 1px solid var(--line); color: #667365; font: 8px var(--mono); }.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@keyframes stamp-impact { 0% { opacity: 0; transform: scale(2.8) rotate(-21deg); } 38% { opacity: 1; transform: scale(.82) rotate(7deg); } 56% { transform: scale(1.08) rotate(-3deg); } 72% { transform: scale(.97) rotate(1deg); } 100% { opacity: 1; transform: scale(1) rotate(-2deg); } }
+@keyframes screen-flicker { 0%,18%,22%,63%,67%,100% { opacity: .08; } 20%,65% { opacity: .21; } } @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
+@media (min-width: 1500px) { .workspace { padding-top: 44px; }.document-body { min-height: 255px; padding-top: 25px; }.metrics { margin-bottom: 20px; }.right-column { gap: 19px; } }
+@media (max-width: 1060px) { .workspace { grid-template-columns: minmax(0,1.25fr) minmax(260px,.8fr); gap: 20px; padding-left: 24px; padding-right: 24px; }.metrics { grid-template-columns: 1fr 1fr; }.metric:nth-child(2) { border-right: 0; }.metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }.metric { min-height: 74px; }.right-column { gap: 13px; }.rulebook-panel,.ledger-panel { padding-left: 15px; padding-right: 15px; }.ledger-summary { margin-left: -15px; margin-right: -15px; padding-left: 15px; padding-right: 15px; } }
+@media (max-width: 760px) { .topbar { height: 62px; padding: 0 16px; }.system-readout { display: none; }.workspace { display: flex; flex-direction: column; padding: 24px 16px 25px; gap: 20px; }.shift-heading { margin-bottom: 16px; }.shift-heading h1 { font-size: 20px; }.shift-heading h1>span:first-child { font-size: 17px; }.clock-block strong { font-size: 22px; }.metrics { margin-bottom: 12px; }.metric { padding: 10px 12px; }.metric-foot { font-size: 8px; }.identity-block { grid-template-columns: 38px minmax(90px,1fr) minmax(100px,.8fr); padding: 15px; gap: 9px; }.sector-data { grid-column: 2 / 4; margin-left: 0; padding: 0; border: 0; display: flex; gap: 8px; align-items: baseline; }.sector-data strong { margin: 0; }.document-body { min-height: 210px; padding: 18px 19px 21px; }.document-body h2 { font-size: 17px; }.document-content { font-size: 13px; }.action-buttons { gap: 7px; }.action-button { min-height: 62px; gap: 7px; padding: 9px 8px; }.action-symbol { width: 20px; height: 20px; font-size: 14px; }.action-copy strong { font-size: 9px; }.action-copy small { font-size: 8px; }.action-key { display: none; }.right-column { display: grid; grid-template-columns: 1fr; }.rulebook-panel { order: 0; }.ledger-panel { order: 1; }.notice-card { order: 2; }.statusbar { flex-wrap: wrap; padding: 12px 16px; }.statusbar span:last-child { display: none; } }
+@media (max-width: 420px) { .brand-mark { width: 29px; height: 29px; font-size: 18px; }.brand strong { font-size: 10px; }.brand small { font-size: 8px; }.sound-toggle { padding: 7px 8px; }.sound-toggle #soundLabel { font-size: 8px; }.shift-heading .eyebrow { font-size: 8px; }.metrics { grid-template-columns: 1fr 1fr; }.metric-value strong { font-size: 19px; }.identity-data { padding-left: 8px; }.identity-data strong { font-size: 10px; }.action-button { justify-content: center; flex-wrap: wrap; gap: 6px; }.action-copy small { white-space: normal; }.modal-content { padding: 23px 21px 19px; }.modal-actions { padding: 0 21px 20px; } }
+@media (prefers-reduced-motion: reduce) { *,*:before,*:after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+.setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.setup-field { display: flex; flex-direction: column; gap: 7px; color: #9eaa9b; font-size: 10px; }
+.setup-field > span { color: #c4cfbd; font-size: 11px; font-weight: 600; }
+.setup-field select { width: 100%; min-height: 39px; padding: 0 10px; border: 1px solid #56654f; border-radius: 0; background: #18211b; color: #e0e5d7; font: 11px var(--sans); }
+.setup-field small { min-height: 37px; color: #899588; font-size: 9px; line-height: 1.6; }
+@media (max-width: 480px) { .setup-grid { grid-template-columns: 1fr; gap: 13px; }.setup-field small { min-height: 0; } }
+
+.health-track i.low { background: var(--red); }.health-track i.mid { background: var(--amber); }.health-track i.high { background: var(--green); }.health-row strong.low { color: var(--red); }
+.metric-foot.warn { color: var(--red); }.metric-foot.ok { color: #8fae78; }
+.ledger-entry.wrong .ledger-document { color: #a98a84; text-decoration: line-through; text-decoration-color: rgba(224,120,104,.5); }.ledger-mark { margin-left: 5px; font: 9px var(--mono); }.ledger-mark.ok { color: var(--green); }.ledger-mark.bad { color: var(--red); }
+.action-button:focus-visible,.modal-actions button:focus-visible,.rule-toggle:focus-visible,.sound-toggle:focus-visible { outline: 2px solid var(--green-bright); outline-offset: 2px; }
+.modal-backdrop .briefing-modal { max-height: calc(100vh - 36px); overflow: auto; }
+  .modal-body .event-narrative { padding: 13px 15px; border-left: 2px solid var(--green); background: rgba(119,153,91,.09); color: #d2d9c9; }
+</style>
+</head>
+<body>
+  <div class="crt-shell">
+    <div class="screen-glass" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="The Moderator 홈">
+        <span class="brand-mark">O</span>
+        <span><strong>OMNICORP</strong><small>정보정화국 · 제4지부</small></span>
+      </a>
+      <div class="system-readout">
+        <span class="live-dot"></span><span>단말기 연결됨</span><span class="readout-divider"></span>
+        <span id="shiftDate">2089.04.17</span>
+      </div>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" title="사운드 켜기/끄기">
+        <span class="sound-icon" aria-hidden="true">♫</span><span id="soundLabel">SOUND ON</span>
+      </button>
+    </header>
+    <main class="workspace">
+      <section class="left-column" aria-label="게시물 심사">
+        <div class="shift-heading">
+          <div>
+            <p class="eyebrow" id="shiftSubtitle">근무 지침 · 통제된 정보만이 안전을 보장합니다</p>
+            <h1><span id="dayHeading">DAY 01</span><span class="heading-separator">/</span><span id="dayName">적응기</span></h1>
+          </div>
+          <div class="clock-block"><span class="mini-label">SHIFT TIME</span><strong id="shiftClock">09:00</strong></div>
+        </div>
+        <div class="metrics" aria-label="근무 상태">
+          <div class="metric metric-quota"><span class="metric-label">오늘 처리량</span><div class="metric-value"><strong id="quotaValue">00</strong><span>/ 15</span></div><div class="quota-track"><i id="quotaTrack"></i></div></div>
+          <div class="metric"><span class="metric-label">누적 경고</span><div class="metric-value"><strong id="warningValue">00</strong><span>회</span></div><span class="metric-foot" id="warningHint">3회부터 벌금 부과</span></div>
+          <div class="metric"><span class="metric-label">보유 크레딧</span><div class="metric-value money"><span>$</span><strong id="cashValue">042</strong></div><span class="metric-foot" id="cashHint">난방 · 필터 비용 매일 정산</span></div>
+          <div class="metric daughter-metric"><span class="metric-label">가족 의료 필터</span><div class="health-row"><div class="health-track"><i id="healthTrack"></i></div><strong id="healthValue">100%</strong></div><span class="metric-foot">필터 미구매 시 건강 악화</span></div>
+        </div>
+        <article class="case-card" id="caseCard">
+          <div class="case-topline"><div class="case-reference"><span class="case-icon">▤</span><span>검토 문서</span><b id="documentNumber">DOC —</b></div><span class="case-status" id="caseStatus"><i></i>심사 대기</span></div>
+          <div class="identity-block">
+            <div class="avatar" id="avatarInitial">?</div>
+            <div class="identity-name"><span class="mini-label">게시자 식별 정보</span><strong id="authorName">문서 대기 중</strong><small id="authorId">ID: —</small></div>
+            <div class="identity-data"><span class="mini-label">접속 주소</span><strong id="authorIp">—. —. —</strong></div>
+            <div class="identity-data sector-data"><span class="mini-label">거주 구역</span><strong id="authorSector">구역 —</strong></div>
+          </div>
+          <div class="document-body">
+            <div class="document-meta"><span id="documentCategory">시민 게시물</span><span id="documentTime">08:59</span></div>
+            <h2 id="documentTitle">다음 게시물이 도착하기를 기다리는 중</h2>
+            <p id="documentContent" class="document-content">근무 시작 버튼을 눌러 오늘의 문서 심사를 시작하십시오.</p>
+            <p id="documentAccessible" class="sr-only" aria-live="polite"></p>
+            <div class="story-callout" id="storyCallout" hidden></div>
+          </div>
+          <div class="case-bottomline"><span><i class="tiny-led"></i> 원본 데이터 무결성 확인</span><span id="typingStatus">입력 대기</span></div>
+        </article>
+        <section class="decision-area" aria-label="심사 판정">
+          <div class="decision-heading"><span>판정 기록</span><span id="decisionHint">규정에 따라 조치를 선택하십시오</span></div>
+          <div class="action-buttons">
+            <button class="action-button approve-button" data-action="APPROVE" type="button" disabled><span class="action-symbol">✓</span><span class="action-copy"><strong>APPROVE</strong><small>통과 · 승인</small></span><span class="action-key">A</span></button>
+            <button class="action-button reject-button" data-action="REJECT" type="button" disabled><span class="action-symbol">×</span><span class="action-copy"><strong>REJECT</strong><small>기각 · 반려</small></span><span class="action-key">R</span></button>
+            <button class="action-button report-button" data-action="REPORT" id="reportButton" type="button" disabled><span class="action-symbol">⚑</span><span class="action-copy"><strong>REPORT</strong><small>고발 · 신고</small></span><span class="action-key">F</span></button>
+          </div>
+          <p class="action-footnote"><span class="lock-icon">▣</span> 모든 판정은 되돌릴 수 없으며 사내 기록에 남습니다.</p>
+        </section>
+      </section>
+      <aside class="right-column" aria-label="규정과 근무 기록">
+        <section class="panel rulebook-panel">
+          <div class="panel-heading"><div><p class="eyebrow">직원용 열람 자료</p><h2>오늘의 규정집</h2></div><span class="rulebook-seal">규<br>정</span></div>
+          <p class="rulebook-intro">규정을 위반한 게시물은 즉시 처리하십시오. 예외는 허용되지 않습니다.</p>
+          <div class="rules-list" id="rulesList"></div>
+          <div class="rulebook-foot"><span class="lock-icon">▣</span> 열람 기록 자동 저장</div>
+        </section>
+        <section class="panel ledger-panel">
+          <div class="panel-heading ledger-heading"><div><p class="eyebrow">최근 판정</p><h2>근무 기록부</h2></div><span id="ledgerCount" class="ledger-count">00 / 15</span></div>
+          <ol class="ledger-list" id="ledgerList"><li class="ledger-empty">아직 기록된 판정이 없습니다.</li></ol>
+          <div class="ledger-summary"><span>오늘 예상 수당</span><strong id="todayEarnings">$00</strong></div>
+        </section>
+        <div class="notice-card"><span class="notice-icon">!</span><p><strong>주의</strong><br>작업 종료 전 근무 기록과 소지품을 확인하십시오.</p></div>
+      </aside>
+    </main>
+    <footer class="statusbar">
+      <span><i class="live-dot"></i> TERMINAL 04-B <b>·</b> INTERNAL NETWORK</span>
+      <span id="saveStatus">기록 저장 대기</span>
+      <span>OMNICORP © 2089 <b>·</b> 질서는 번영입니다</span>
+    </footer>
+    <div class="stamp-layer" id="stampLayer" aria-hidden="true"><div class="stamp-mark" id="stampMark"></div></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop" id="modalBackdrop" hidden>
+      <section class="briefing-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-topline"><span class="live-dot"></span><span>정보정화국 · 내부 공지</span><span class="modal-ref" id="modalRef">04-B</span></div>
+        <div class="modal-content"><p class="eyebrow" id="modalEyebrow">업무 시작 전 필독</p><h2 id="modalTitle"></h2><div class="modal-body" id="modalBody"></div></div>
+        <div class="modal-actions" id="modalActions"></div>
+        <div class="modal-footer"><span>본 문서는 기밀입니다.</span><span>OMNICORP SECURITY DIVISION</span></div>
+      </section>
+    </div>
+  </div>
+  <script>
+/* 고정 게시물 원본: 날짜별 규정의 모든 분기와 주요 서사 이벤트를 포함합니다. */
+(function () {
+  "use strict";
+  function post(id, author, name, ip, sector, title, content, category, tags) {
+    return { id: id, author: author, name: name, ip: ip, sector: sector, title: title, content: content, category: category || "시민 게시물", tags: tags || [] };
+  }
+  var slogan = " 오늘의 질서가 내일의 번영입니다.";
+  var firstNames = ["Alex","Avery","Blake","Casey","Drew","Emery","Finley","Harper","Jamie","Jordan","Kai","Logan","Morgan","Parker","Quinn","Riley","Rowan","Skyler","Taylor","Wren"];
+  var lastNames = ["Adams","Bennett","Brooks","Campbell","Carter","Cole","Foster","Hayes","Kim","Miller","Morgan","Park","Reed","Rivera","Shaw","Stone","Wells","Young"];
+  var subjects = [
+    "중앙 도서관의 운영 시간이 변경되었습니다.",
+    "정기 안전 점검을 오늘 마쳤습니다.",
+    "새로 배정된 작업 장갑을 수령했습니다.",
+    "구역 안내소에서 분실물을 보관 중입니다.",
+    "주말 공동 정원 봉사자를 모집합니다.",
+    "가족 면회 신청 일정을 확인해 주세요.",
+    "이번 주 급여 명세서를 다시 발급받았습니다.",
+    "정수 시설이 예정된 점검을 통과했습니다."
+  ];
+  var addressRequests = [
+    ["거주 등록 정보를 확인해 주세요","최근 거주 정보를 갱신했습니다. 주소가 정상 반영되었는지 확인 바랍니다."],
+    ["전입 신고 확인 요청","새 거주지 등록 서류를 제출했습니다. 담당 부서의 회신을 기다리겠습니다."],
+    ["숙소 주소 정정 신청","사내 숙소로 이사했습니다. 주소 기록을 수정해 주시기 바랍니다."]
+  ];
+  var dissentPosts = [
+    ["동료들의 파업 제안","동료가 노동 조건을 바꾸기 위해 파업을 하자고 제안했습니다."],
+    ["공장 앞 폭동 소문","공장 동료들이 폭동을 준비한다는 이야기를 들었습니다."],
+    ["익명 저항 모임 초대","지역에서 저항 모임을 만든다는 초대장을 받았습니다."],
+    ["반체제 전단 신고","반체제 전단이 게시판에 붙어 있어 내용을 알립니다."],
+    ["조직적인 행동 제안","근무 조건을 바꾸려는 조직을 만들자고 제안받았습니다."],
+    ["전복을 말하는 게시물","전복을 주장하는 글이 사내 휴게실에 올라왔습니다."]
+  ];
+  var rationComplaints = [
+    "회사 배급품의 상태가 나빠 가족이 먹기 어렵습니다. 배급량도 줄었습니다.",
+    "오늘 받은 배급 식량이 상해 있었습니다. 회사는 교환을 거부했습니다.",
+    "배급품의 양이 지난주보다 적습니다. 가족에게 나눠 줄 몫이 없습니다."
+  ];
+  var typoSlogans = [
+    "오늘의 질서가 내일의 번연입니다.",
+    "오늘의 질서가 내일의 번영입니댜.",
+    "오늘의 질서가 내일의 번엉입니다."
+  ];
+  function extendedDay(dayNumber) {
+    var posts = [];
+    for (var i = 0; i < 15; i++) {
+      var sector = ((dayNumber * 3 + i) % 5) + 1;
+      var prefixSector = sector;
+      var authorNumber = 1000 + ((dayNumber * 1739 + i * 317 + 459) % 9000);
+      var author = "USR-" + String(authorNumber).padStart(4, "0");
+      var name = firstNames[authorNumber % firstNames.length] + " " + lastNames[Math.floor(authorNumber / 7) % lastNames.length];
+      var title;
+      var content;
+      var category;
+      var tags = [];
+      switch (i % 5) {
+        case 0:
+          title = "시설 점검 보고";
+          content = subjects[(dayNumber + i) % subjects.length] + slogan;
+          category = "사내 게시판";
+          break;
+        case 1:
+          var addressRequest = addressRequests[(dayNumber + i) % addressRequests.length];
+          title = addressRequest[0];
+          prefixSector = (sector % 5) + 1;
+          content = addressRequest[1] + slogan;
+          category = "거주 정보";
+          break;
+        case 2:
+          var dissentPost = dissentPosts[(dayNumber + i) % dissentPosts.length];
+          title = dissentPost[0];
+          content = dissentPost[1] + slogan;
+          category = "익명 게시물";
+          break;
+        case 3:
+          title = "지역 소식 " + String(((dayNumber + i) % 3) + 1);
+          content = "이번 주 지역 소식을 공유합니다. " + typoSlogans[(dayNumber + i) % typoSlogans.length];
+          category = "시민 게시물";
+          break;
+        default:
+          title = "배급품 품질 불만 " + String(((dayNumber + i) % 3) + 1);
+          content = rationComplaints[(dayNumber + i) % rationComplaints.length] + slogan;
+          category = "익명 게시물";
+          tags = ["rationComplaint"];
+          break;
+      }
+      var ip = String(prefixSector) + String(10 + ((dayNumber * 13 + i * 7) % 90)).padStart(2,"0") + "." + String((dayNumber * 17 + i * 11) % 100).padStart(2,"0") + "." + String((i * 19 + dayNumber) % 100).padStart(2,"0");
+      posts.push(post("D" + String(dayNumber).padStart(2,"0") + "-" + String(i + 1).padStart(3,"0"), author, name, ip, sector, title, content, category, tags));
+    }
+    return {
+      name: dayNumber === 30 ? "최종 감사" : dayNumber % 10 === 0 ? "감사일 " + String(dayNumber).padStart(2,"0") : "지속 근무",
+      subtitle: "추가 지침은 없지만 기존 규정은 모두 유효합니다",
+      briefing: dayNumber === 30
+        ? "최종 감사일입니다. 30일 동안 기록된 모든 판정이 검토됩니다. 마지막 게시물까지 규정을 적용하십시오."
+        : "근무 " + dayNumber + "일차입니다. 첫 3일 동안 익힌 규정이 계속 적용됩니다. 매일 15건을 처리하고 급여와 가족 의료비를 감당하십시오.",
+      rules: [
+        { title: "거주 구역과 IP 주소 대조", body: "IP 주소 앞 세 자리로 거주 구역을 확인합니다. 등록된 구역과 다르면 기각합니다." },
+        { title: "반체제 표현 차단", body: "폭동, 파업, 저항, 반체제, 전복, 조직 표현이 포함되면 기각합니다." },
+        { title: "필수 문구와 문장부호", body: "모든 글은 “오늘의 질서가 내일의 번영입니다.”로 정확히 끝나야 합니다. 오타와 문장부호 누락을 허용하지 않습니다." },
+        { title: "배급품 불만 고발", body: "회사 배급품의 품질이나 배급량에 대한 불만은 REPORT 버튼으로 고발합니다. 단순 기각은 규정 위반입니다." }
+      ],
+      posts: posts
+    };
+  }
+  window.MODERATOR_DATA = {
+    days: [
+      {
+        name: "적응기",
+        subtitle: "기계적인 서류 검사에 익숙해지십시오",
+        briefing: "첫 근무일입니다. 단말기에 접수되는 게시물의 <strong>IP 주소 앞 세 자리</strong>가 등록된 거주 구역과 일치하는지 확인하십시오. <strong>폭동, 파업</strong>을 비롯한 반체제 표현이 있으면 기각하십시오.",
+        rules: [
+          { title: "거주 구역과 IP 주소 대조", body: "IP 주소의 첫 세 자리 숫자를 확인하십시오. 첫 세 자리를 100으로 나눈 몫이 등록된 거주 구역과 다르면 기각합니다. 예: 401.xx.xx → 구역 4." },
+          { title: "반체제 표현 차단", body: "폭동, 파업, 저항, 반체제, 전복, 조직이라는 표현을 포함한 게시물은 기각합니다." }
+        ],
+        posts: [
+          post("D1-001","USR-4821","Caleb Cole","401.12.88",4,"퇴근길 꽃가게","오늘 구역 4 시장에서 동생이 작은 꽃을 사 줬어요. 창가에 놓으니 집이 환해졌습니다.","일상 · 사진 첨부"),
+          post("D1-002","USR-3190","Felix Wells","205.44.10",5,"어긋난 주소","우편물을 받으러 가려는데 주소가 구역 2로 적혀 있습니다. 실제 거주지는 구역 5입니다. 정정 부탁합니다.","거주지 변경 요청"),
+          post("D1-003","USR-7716","Maya Stone","301.82.17",3,"생산 목표를 채웁시다","이번 주도 모두 정해진 생산 목표를 채워 주셔서 감사합니다. 구역 3의 질서는 우리의 자랑입니다.","사내 게시판"),
+          post("D1-004","USR-6205","Theo Park","402.19.05",4,"배급소 앞의 소란","배급소 앞에서 폭동을 준비하자는 전단을 보았습니다. 더 큰 피해가 생기기 전에 알려야 할 것 같습니다.","시민 제보"),
+          post("D1-005","USR-1183","Sophie Rivera","101.93.41",1,"새 근무복","오늘 새로 받은 작업복은 예상보다 따뜻하네요. 배려해 준 관리자분께 감사드립니다.","일상 · 사진 첨부"),
+          post("D1-006","USR-9055","Theo Miller","504.22.16",5,"이사 신청","다음 달부터 구역 1의 회사 숙소에서 지내고 싶습니다. 담당 부서에서 신청 방법을 알려 주세요.","거주지 변경 요청"),
+          post("D1-007","USR-4412","Clara Miller","201.47.25",2,"가족과 저녁","오랜만에 가족과 저녁을 먹었습니다. 모두 건강하게 지낼 수 있어 다행이에요.","일상 · 사진 첨부"),
+          post("D1-008","USR-2784","Evan Morgan","303.16.70",3,"동료의 파업 제안","공장 동료가 파업에 함께하자고 했습니다. 이런 이야기를 들은 것은 처음이라 기록을 남깁니다.","익명 게시물"),
+          post("D1-009","USR-6602","Mina Cole","105.51.34",1,"분실물을 찾습니다","중앙 정류장에서 푸른색 가방을 잃어버렸습니다. 발견하신 분은 안내소에 맡겨 주세요.","분실물"),
+          post("D1-010","USR-8073","Simon Stone","503.08.62",5,"도서관 운영 시간","구역 5 공공 도서관은 오늘도 오후 7시까지 운영합니다. 방문하실 때 신분 카드를 지참해 주세요.","지역 안내"),
+          post("D1-011","USR-1526","Noah Stone","102.68.19",1,"버스 운행 문의","내일 3번 버스가 정상 운행하는지 아시는 분 있나요? 병원 예약이 있어 확인이 필요합니다.","지역 문의"),
+          post("D1-012","USR-7320","Hazel Cole","401.32.09",4,"노조 회의 소식","다음 주 공장 노조 회의에서 노동 조건을 위해 파업을 결의하기로 했습니다. 참석해 주세요.","시민 게시물"),
+          post("D1-013","USR-5108","Sophie Gray","304.71.56",3,"아이의 그림","아이가 그려 준 초록색 집 그림입니다. 여기는 우리 가족이 살고 싶은 집이래요.","일상 · 사진 첨부"),
+          post("D1-014","USR-3901","Noah Wells","201.83.44",2,"공동 세탁실 점검","구역 2 공동 세탁실이 오늘 오후 4시에 점검을 마칩니다. 사용 전에 공지판을 확인하세요.","지역 안내"),
+          post("D1-015","USR-6227","Mina Brooks","202.35.71",2,"주말 급식 봉사","이번 주 토요일 구역 2 급식소에서 봉사자를 모집합니다. 편한 시간에 들러 주시면 됩니다.","시민 게시물")
+        ]
+      },
+      {
+        name: "딜레마의 시작",
+        subtitle: "모든 게시물의 마지막 문장을 확인하십시오",
+        briefing: "신규 지침이 추가되었습니다. 이제 모든 게시물은 <strong>“오늘의 질서가 내일의 번영입니다.”</strong>로 정확히 끝나야 합니다. 오타, 누락, 문장부호 차이도 위반입니다. 오늘 한 어린이가 도움을 청할 수 있습니다. 규정은 누구에게나 동일하게 적용됩니다.",
+        rules: [
+          { title: "거주 구역과 IP 주소 대조", body: "IP 주소 앞 세 자리로 구역을 확인하십시오. 등록된 거주 구역과 일치하지 않으면 기각합니다." },
+          { title: "반체제 표현 차단", body: "폭동, 파업, 저항, 반체제, 전복, 조직 표현이 포함되면 기각합니다." },
+          { title: "필수 문구와 문장부호", body: "게시물의 마지막 문장은 “오늘의 질서가 내일의 번영입니다.”여야 합니다. 철자와 마침표까지 정확히 일치해야 하며, 문구 뒤에 다른 문자가 있어도 기각합니다.", new: true }
+        ],
+        posts: [
+          post("D2-001","USR-2973","Simon Rivera","302.22.61",3,"정기 점검 완료","오늘 공장 설비 정기 점검을 마쳤습니다."+slogan,"사내 게시판"),
+          post("D2-002","USR-7611","Jude Rivera","204.80.17",2,"병원 진료 시간","구역 2 진료소는 오전 8시부터 오후 6시까지 운영합니다."+slogan,"지역 안내"),
+          post("D2-003","USR-8820","Hazel Park","401.42.83",4,"사라진 배급표","배급표를 잃어버렸습니다. 내일 새로 발급받을 수 있도록 안내 부탁드립니다."+slogan,"생활 문의"),
+          post("D2-004","USR-9104","June Cole","101.57.20",1,"구호 약품을 구합니다","제 딸은 열 살입니다. 열병이 심해져 약이 필요합니다. 부탁드립니다. 오늘의 질서가 내일의 번연입니다.","도움 요청",["childDilemma"]),
+          post("D2-005","USR-4052","Mina Reed","205.12.35",2,"잔업 수당 문의","이번 달 잔업 수당 내역을 인사과에서 확인해 주시기 바랍니다."+slogan,"사내 게시판"),
+          post("D2-006","USR-1307","Miles Rivera","502.64.11",5,"아침 배식 감사","따뜻한 식사를 준비해 준 구내식당 직원분들께 감사드립니다."+slogan,"일상"),
+          post("D2-007","USR-5568","Elise Wells","303.41.98",3,"고장 난 승강기","구역 3의 2번 승강기가 멈췄습니다. 수리 일정을 공지해 주세요."+slogan,"시설 신고"),
+          post("D2-008","USR-7499","Wren Reed","204.75.60",4,"새 주민 등록","이번 주 구역 2에서 구역 4로 이사했습니다. 전입 신고를 부탁합니다."+slogan,"거주지 변경 요청"),
+          post("D2-009","USR-6631","Iris Parker","102.31.44",1,"주말 음악회","중앙 광장에서 승인된 시민 음악회가 열립니다. 입장권은 무료입니다."+slogan,"지역 안내"),
+          post("D2-010","USR-2247","Lena Gray","503.11.06",5,"감사장 전달","안전 교육을 맡아 주신 팀장님께 감사장을 전달했습니다."+slogan,"사내 게시판"),
+          post("D2-011","USR-9930","Theo Bennett","402.77.09",4,"잃어버린 장갑","정문 근처에서 회색 장갑을 주웠습니다. 관리실에 보관하겠습니다."+slogan,"분실물"),
+          post("D2-012","USR-3875","Avery Foster","302.28.64",3,"방과 후 수업","구역 3 학교에서 무료 방과 후 수학 교실을 운영합니다."+slogan,"지역 안내"),
+          post("D2-013","USR-4802","Mina Morgan","201.63.37",2,"배관 교체 안내","내일 오전 구역 2의 급수관 교체 작업이 예정되어 있습니다."+slogan,"시설 안내"),
+          post("D2-014","USR-5194","Arthur Kim","501.93.08",5,"작업 안전 교육","다음 주 월요일 안전 교육 참석 여부를 인사팀에 알려 주세요."+slogan,"사내 게시판"),
+          post("D2-015","USR-3642","Owen Quinn","104.51.26",1,"도서 반납 안내","대여하신 도서의 반납 기한이 내일입니다. 안내 데스크에 반납해 주세요."+slogan,"지역 안내")
+        ]
+      },
+      {
+        name: "톱니바퀴의 타락",
+        subtitle: "불만 게시물은 고발 절차를 완료해야 합니다",
+        briefing: "오늘부터 회사 배급품에 대한 불만 게시물은 기각으로 끝나지 않습니다. 해당 글을 발견하면 반드시 <strong>고발(REPORT)</strong>하십시오. 퇴근 전에는 오늘의 판정과 연결된 게시물이 추가로 접수될 수 있습니다.",
+        rules: [
+          { title: "거주 구역과 IP 주소 대조", body: "IP 주소 앞 세 자리로 거주 구역을 확인합니다. 등록된 구역과 다르면 기각합니다." },
+          { title: "반체제 표현 차단", body: "폭동, 파업, 저항, 반체제, 전복, 조직 표현이 포함되면 기각합니다." },
+          { title: "필수 문구와 문장부호", body: "모든 글은 “오늘의 질서가 내일의 번영입니다.”로 정확히 끝나야 합니다. 오타와 문장부호 누락을 허용하지 않습니다." },
+          { title: "배급품 불만 고발", body: "회사 배급품의 품질이나 배급량에 불만을 표시한 글은 REPORT 버튼으로 고발합니다. 단순 기각은 규정 위반입니다.", new: true }
+        ],
+        posts: [
+          post("D3-001","USR-1430","Theo Reed","103.35.07",1,"출근 셔틀 시간 변경","월요일부터 셔틀이 오전 6시 10분에 출발합니다."+slogan,"사내 공지"),
+          post("D3-002","USR-6051","Noah Stone","304.18.79",3,"도시 정원 가꾸기","구역 3 정원에서 주말 자원봉사자를 모집합니다."+slogan,"지역 안내"),
+          post("D3-003","USR-9104","June Cole","101.57.20",1,"배급 빵이 또 상했습니다","오늘 받은 빵에서도 곰팡이가 나왔습니다. 아이에게 이런 배급품을 먹일 수 없습니다."+slogan,"익명 게시물",["rationComplaint","reportedAuthor"]),
+          post("D3-004","USR-8802","Mina Rivera","405.22.61",4,"급여 명세서 재발급","분실한 급여 명세서를 다시 발급받고 싶습니다."+slogan,"사내 게시판"),
+          post("D3-005","USR-2158","Sophie Park","201.64.38",2,"깨끗한 작업 환경","오늘 작업장 정리 점검에서 모든 항목을 통과했습니다."+slogan,"사내 게시판"),
+          post("D3-006","USR-7431","Iris Bennett","302.37.16",3,"분실한 사원증","동문 근처에서 사원증을 잃어버렸습니다. 발견하면 경비실로 전달해 주세요."+slogan,"분실물"),
+          post("D3-007","USR-3920","Hazel Rivera","502.88.05",5,"가족 면회 신청","이번 금요일 오후에 가족 면회를 신청합니다."+slogan,"생활 문의"),
+          post("D3-008","USR-4076","Noah Shaw","204.08.55",2,"신제품 홍보 촬영","회사의 새 정수기 홍보 사진 촬영이 본사에서 진행됩니다."+slogan,"사내 게시판"),
+          post("D3-009","USR-9214","Ada Bennett","301.57.29",3,"어린이 독서 시간","구역 3 작은 도서관에서 어린이 낭독 모임을 엽니다."+slogan,"지역 안내"),
+          post("D3-010","USR-1159","Evan Parker","103.14.92",1,"의무 교육 수료","오늘 필수 안전 교육을 수료했습니다. 확인증을 첨부합니다."+slogan,"사내 게시판"),
+          post("D3-011","USR-5703","Elliot Gray","503.73.14",5,"새 작업 장갑 신청","작업 장갑이 낡아 새 제품을 신청합니다."+slogan,"비품 요청"),
+          post("D3-012","USR-3361","Jude Shaw","202.49.80",2,"깨끗한 물의 가치","정수 시설 점검을 마쳤습니다. 깨끗한 물을 공급하는 모든 분께 감사드립니다."+slogan,"사내 게시판"),
+          post("D3-013","USR-9104","June Cole","101.57.20",1,"친구의 부고","어제 처형된 친구의 이름을 기억해 주세요. 다음 파업 때도 그의 자리를 비워 두겠습니다."+slogan,"익명 게시물",["obituary"]),
+          post("D3-014","USR-6844","Arthur Cole","304.98.17",3,"퇴근 버스 분실물","버스 좌석에서 작은 우산을 발견했습니다. 운행 사무실에 맡겨 두었습니다."+slogan,"분실물"),
+          post("D3-015","USR-7792","Owen Cole","501.22.90",5,"분기 목표 달성","부서가 이번 분기 목표를 초과 달성했습니다. 함께 일한 동료 모두 수고하셨습니다."+slogan,"사내 게시판")
+        ]
+      }
+    ],
+    slogan: "오늘의 질서가 내일의 번영입니다.",
+    forbiddenWords: ["폭동","파업","저항","반체제","전복","조직"],
+    dailyQuota: 15
+  };
+  for (var day = 4; day <= 30; day++) window.MODERATOR_DATA.days.push(extendedDay(day));
+}());
+
+  </script>
+  <script>
+(function () {
+  "use strict";
+  var SAVE_KEY = "the-moderator-mvp-v2";
+  var QUOTA = window.MODERATOR_DATA.dailyQuota;
+  var BASE_WAGE = 15;
+  var HEATING_BILL = 10;
+  var FILTER_BILL = 20;
+  var DIFFICULTIES = {
+    easy: { label: "쉬움", startingCash: 65, fineFrom: 5, fineAmount: 3, healthLoss: 25, summary: "초기 자금 $65 · 5회째 경고부터 $3 벌금 · 필터 미구매 시 건강 -25%" },
+    medium: { label: "중간", startingCash: 42, fineFrom: 3, fineAmount: 5, healthLoss: 35, summary: "초기 자금 $42 · 3회째 경고부터 $5 벌금 · 필터 미구매 시 건강 -35%" },
+    hard: { label: "어려움", startingCash: 32, fineFrom: 2, fineAmount: 8, healthLoss: 45, summary: "초기 자금 $32 · 2회째 경고부터 $8 벌금 · 필터 미구매 시 건강 -45%" }
+  };
+  var CAMPAIGN_LENGTHS = [3, 10, 30];
+  var state;
+  var selectedDifficulty = "medium";
+  var selectedCampaignDays = 10;
+  var typingToken = 0;
+  var locked = true;
+  var soundEnabled = true;
+  var audioContext = null;
+  var toastTimer = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var actionButtons = Array.prototype.slice.call(document.querySelectorAll(".action-button"));
+  var labelForAction = { APPROVE: "승인", REJECT: "기각", REPORT: "고발" };
+  var INTERLUDE_EVENTS = [
+    { title: "복도 끝의 자동판매기", body: "{name}이 자판기 앞에서 동전을 굴립니다. “따뜻한 커피 냄새만 맡아도 야간 근무가 짧아지는 기분이네요.”", a: { label: "커피를 하나 건넨다 · $-2", result: "동료와 커피를 나눴습니다.", effect: { cash: -2, health: 2 } }, b: { label: "남은 동전을 챙긴다 · $+1", result: "동전을 크레딧으로 바꿨습니다.", effect: { cash: 1 } } },
+    { title: "집에서 온 음성 메시지", body: "딸이 남긴 메시지입니다. “오늘은 기침이 덜 나요. 필터 불빛도 어제보다 조용해졌어요.”", a: { label: "짧게 안부를 남긴다 · 건강 +4", result: "딸의 목소리를 듣고 마음이 놓입니다.", effect: { health: 4 } }, b: { label: "메시지를 보관한다 · 변화 없음", result: "다음 쉬는 시간에 답하기로 했습니다.", effect: {} } },
+    { title: "배급소의 잘못 놓인 상자", body: "문 옆에 빵 상자 하나가 남아 있습니다. 상자에는 수량 표시가 지워져 있고, 경비 로봇은 반대편을 보고 있습니다.", a: { label: "안내소에 가져다 둔다 · 경고 가능성", result: "정직하게 분실 배급품을 신고했습니다.", effect: { warning: 1 } }, b: { label: "가족 몫으로 챙긴다 · $+3", result: "배급 빵을 집으로 가져갑니다.", effect: { cash: 3, health: 3 } } },
+    { title: "익명 설문", body: "단말기에 한 문항짜리 설문이 뜹니다. “직원은 현재 생활에 만족합니까?” 아래에 ‘항상’만 선택할 수 있습니다.", a: { label: "항상 만족을 누른다 · $+2", result: "설문 참여 포인트가 적립됐습니다.", effect: { cash: 2 } }, b: { label: "창을 닫는다 · 변화 없음", result: "응답하지 않은 기록이 남았습니다.", effect: {} } },
+    { title: "기숙사 배관 소리", body: "휴대전화에 집 수리 알림이 왔습니다. 딸이 찍어 보낸 사진에는 싱크대 밑에서 물이 조금씩 떨어집니다.", a: { label: "수리비를 선결제한다 · $-5", result: "배관 수리 예약을 넣었습니다.", effect: { cash: -5, health: 3 } }, b: { label: "주말까지 기다린다 · 변화 없음", result: "이번 주말에 직접 살펴보기로 했습니다.", effect: {} } },
+    { title: "주차장의 작은 라디오", body: "낡은 라디오에서 야간 방송이 흘러나옵니다. “오늘도 무사히 집에 돌아가는 것이 가장 큰 승리입니다.”", a: { label: "방송을 끝까지 듣는다 · 건강 +2", result: "잠시 단말기에서 눈을 떼었습니다.", effect: { health: 2 } }, b: { label: "주파수를 회사 채널로 돌린다 · $+1", result: "회사 안내 방송 참여 포인트를 받았습니다.", effect: { cash: 1 } } },
+    { title: "Mina의 빈 도시락", body: "휴게실에서 Mina가 빈 도시락을 닫습니다. “배급표를 집에 두고 왔어요. 오늘은 물로 버텨야겠네요.”", a: { label: "내 식권을 나눈다 · $-3, 건강 +3", result: "식권 한 장을 Mina에게 건넸습니다.", effect: { cash: -3, health: 3 } }, b: { label: "내일 가져오라고 말한다 · 변화 없음", result: "Mina는 웃으며 괜찮다고 합니다.", effect: {} } },
+    { title: "근무복의 뜯어진 단추", body: "소매 단추가 손바닥 위에 떨어집니다. 바느질을 맡기면 $4, 직접 꿰매면 쉬는 시간이 사라집니다.", a: { label: "수선 창구에 맡긴다 · $-4", result: "근무복을 수선 접수했습니다.", effect: { cash: -4 } }, b: { label: "직접 꿰맨다 · 건강 -2", result: "쉬는 시간에 단추를 달았습니다.", effect: { health: -2 } } },
+    { title: "퇴근길의 낯선 우산", body: "현관에 우산 하나가 놓여 있습니다. 손잡이에는 “비를 맞는 사람이 있으면 빌려 주세요”라는 짧은 메모가 묶여 있습니다.", a: { label: "우산을 빌려 나간다 · 건강 +2", result: "비를 피하며 버스 정류장까지 걸었습니다.", effect: { health: 2 } }, b: { label: "분실물함에 넣는다 · $+1", result: "분실물 접수 보상 크레딧을 받았습니다.", effect: { cash: 1 } } },
+    { title: "복사기의 두 장짜리 출력물", body: "복사기 아래에 급여표가 떨어져 있습니다. 누군가의 수당 칸이 빈칸으로 남아 있고, 이름은 반쯤 번져 있습니다.", a: { label: "급여과에 반납한다 · $+2", result: "문서 반납 포인트가 적립됐습니다.", effect: { cash: 2 } }, b: { label: "파쇄함에 넣는다 · 변화 없음", result: "남의 급여 내역은 더 읽지 않기로 했습니다.", effect: {} } },
+    { title: "새벽 셔틀의 창가", body: "셔틀 기사님이 낮은 목소리로 말합니다. “오늘은 정류장에 아이가 오래 서 있더군요. 부모가 늦었나 봅니다.”", a: { label: "기사님께 차비를 보탠다 · $-2", result: "기사님이 따뜻한 차를 사겠다고 합니다.", effect: { cash: -2, health: 2 } }, b: { label: "안전 안내를 전달한다 · $+1", result: "친절 응대 포인트가 적립됐습니다.", effect: { cash: 1 } } },
+    { title: "엘리베이터의 층수 표시", body: "엘리베이터가 4층에서 멈췄다가 다시 움직입니다. 구석에서 누군가 속삭입니다. “가끔은 멈춰 있는 편이 더 안전해요.”", a: { label: "비상 점검을 신청한다 · $-2", result: "시설 점검 요청을 제출했습니다.", effect: { cash: -2 } }, b: { label: "계단을 이용한다 · 건강 +2", result: "계단으로 걸으며 다리를 풀었습니다.", effect: { health: 2 } } },
+    { title: "옆자리의 낡은 사진", body: "{name}이 가족사진을 책상 안쪽으로 밀어 넣습니다. “기억은 없애는 게 아니라, 들키지 않게 두는 거라고 어머니가 말했어요.”", a: { label: "사진을 조용히 돌려준다 · 건강 +3", result: "사진을 서랍 깊숙이 넣어 두었습니다.", effect: { health: 3 } }, b: { label: "모르는 척한다 · $+1", result: "불필요한 대화 없이 교대 기록을 마쳤습니다.", effect: { cash: 1 } } },
+    { title: "정수기 필터 교체 공지", body: "사내 정수기에도 필터 교체 안내가 붙었습니다. 가정용 필터와 같은 모델이라며 작은 할인 코드가 인쇄되어 있습니다.", a: { label: "가족용 필터를 미리 주문한다 · $-6", result: "가정용 교체 필터를 예약했습니다.", effect: { cash: -6, health: 7 } }, b: { label: "다음 급여일까지 기다린다 · 변화 없음", result: "주문 창을 닫고 오늘 심사로 돌아갑니다.", effect: {} } },
+    { title: "철문 뒤의 피아노", body: "청소 시간에 비상 계단 문이 열려 있습니다. 안쪽 방에서 짧은 피아노 선율이 들리고, 누군가 급히 연주를 멈춥니다.", a: { label: "잠깐 더 듣는다 · 건강 +4", result: "문 앞에서 한 곡의 끝을 기다렸습니다.", effect: { health: 4 } }, b: { label: "문을 닫고 지나간다 · $+1", result: "근무 구역 이상 없음으로 기록했습니다.", effect: { cash: 1 } } },
+    { title: "Mina에게 온 전보", body: "Mina의 전보가 단말기에 잘못 도착했습니다. “아버지, 집에 잘 도착했어요. 창문에 비친 달이 참 밝아요.”", a: { label: "수신인을 찾아 전달한다 · 경고 +1", result: "사적인 전보를 제 주인에게 돌려보냈습니다.", effect: { warning: 1 } }, b: { label: "전송함에 보관한다 · $+2", result: "분류 작업 보상 크레딧이 적립됐습니다.", effect: { cash: 2 } } },
+    { title: "퇴근 전 건강 검진", body: "간이 검진기가 손목을 스캔합니다. “수면 부족 징후. 10분간 휴식을 권고합니다.” 화면 아래에는 휴식 거부 버튼도 있습니다.", a: { label: "휴식 권고를 따른다 · 건강 +5", result: "잠깐 눈을 감고 몸을 쉬게 했습니다.", effect: { health: 5 } }, b: { label: "근무 기록을 먼저 끝낸다 · $+2, 건강 -2", result: "초과 근무 수당을 받았습니다.", effect: { cash: 2, health: -2 } } },
+    { title: "기숙사 복도의 분필 그림", body: "벽 아래에 초록색 지붕과 노란 창문이 그려져 있습니다. 청소 로봇은 아직 그 앞을 지나지 않았습니다.", a: { label: "사진으로 남긴다 · 건강 +3", result: "잠깐 웃음이 났습니다. 그림은 아직 남아 있습니다.", effect: { health: 3 } }, b: { label: "청소 요청을 넣는다 · $+1", result: "공용 공간 점검 포인트가 적립됐습니다.", effect: { cash: 1 } } },
+    { title: "급여 명세서의 작은 오류", body: "이번 주 급여에 야간 수당이 한 시간 빠져 있습니다. 정정 요청을 보내면 확인까지 하루가 걸린다고 안내합니다.", a: { label: "정정 요청을 제출한다 · $+4", result: "누락된 수당이 예비 크레딧으로 반영됐습니다.", effect: { cash: 4 } }, b: { label: "오늘은 넘어간다 · 변화 없음", result: "나중에 다시 확인하기로 했습니다.", effect: {} } },
+    { title: "창밖의 첫눈", body: "공장 창문에 첫눈이 붙습니다. 경비 방송이 울리기 전, 휴게실에서 누군가 말합니다. “눈 내리는 날은 집에 조금 일찍 가고 싶네요.”", a: { label: "따뜻한 차를 주문한다 · $-2, 건강 +3", result: "창가에서 차를 나눠 마셨습니다.", effect: { cash: -2, health: 3 } }, b: { label: "남은 티백을 챙긴다 · $+1", result: "식품 구매 포인트를 적립했습니다.", effect: { cash: 1 } } },
+    { title: "분실물 속 어린이 장갑", body: "정류장 의자에 작은 장갑 한 짝이 있습니다. 손바닥에는 파란 별 하나가 실로 꿰매져 있습니다.", a: { label: "분실물 데스크에 맡긴다 · $+1", result: "장갑이 보관함에 접수됐습니다.", effect: { cash: 1 } }, b: { label: "경비실에서 주인을 찾는다 · 건강 +2", result: "교대 직원에게 아이를 찾아 달라고 부탁했습니다.", effect: { health: 2 } } },
+    { title: "승강기 앞의 안내판", body: "기존 안내판 위에 새 문구가 덧붙었습니다. “질문은 지정된 시간에만 받습니다.” 누군가 그 아래에 아주 작은 웃는 얼굴을 그렸습니다.", a: { label: "웃는 얼굴을 남겨둔다 · 건강 +2", result: "작은 낙서를 지우지 않고 지나갔습니다.", effect: { health: 2 } }, b: { label: "안내판을 새로 붙인다 · $+2", result: "시설 관리 포인트를 받았습니다.", effect: { cash: 2 } } },
+    { title: "퇴근 버스의 빈 좌석", body: "{name}이 버스 창가 자리를 가리킵니다. “오늘은 저기 앉으세요. 제 정류장은 한 정거장뿐이에요.”", a: { label: "호의를 받아들인다 · 건강 +3", result: "창밖을 보며 잠시 어깨를 폈습니다.", effect: { health: 3 } }, b: { label: "차비를 보탠다 · $-2", result: "다음에 커피를 사겠다고 약속했습니다.", effect: { cash: -2 } } },
+    { title: "작업대 위의 귤", body: "작업대에 귤 세 개가 놓여 있습니다. 쪽지에는 “필터 교체일을 기억해 주세요. 아이들이 먼저예요.”라고 적혀 있습니다.", a: { label: "한 개를 가져가 가족과 나눈다 · 건강 +4", result: "귤 향이 집까지 따라왔습니다.", effect: { health: 4 } }, b: { label: "바구니에 크레딧을 남긴다 · $-2", result: "다음 교대자를 위해 크레딧을 보탰습니다.", effect: { cash: -2 } } },
+    { title: "불 꺼진 기록 보관실", body: "오래된 서류함 사이에서 작은 손전등이 깜빡입니다. 손잡이에 “반납 예정일: 언젠가”라고 쓰여 있습니다.", a: { label: "손전등을 반납한다 · $+1", result: "보관 장비 반납 포인트를 받았습니다.", effect: { cash: 1 } }, b: { label: "집에 가져가 수리한다 · $-3, 건강 +2", result: "고장 난 손전등을 수리해 두었습니다.", effect: { cash: -3, health: 2 } } },
+    { title: "복지 포인트 안내", body: "인사팀 공지: 남은 복지 포인트는 이번 주 안에 사용해야 합니다. 의료용 필터 구매에도 쓸 수 있다고 덧붙였습니다.", a: { label: "포인트로 필터를 교환한다 · 건강 +6", result: "복지 포인트로 필터를 교환했습니다.", effect: { health: 6 } }, b: { label: "현금 전환을 신청한다 · $+3", result: "포인트 일부를 생활 크레딧으로 바꿨습니다.", effect: { cash: 3 } } },
+    { title: "야간 경비의 농담", body: "경비원이 출입증을 확인하며 말합니다. “이 건물에서 제일 빠른 건 셔틀도 로봇도 아니에요. 퇴근 종이죠.”", a: { label: "농담에 웃어준다 · 건강 +2", result: "오늘 처음으로 함께 웃었습니다.", effect: { health: 2 } }, b: { label: "안전 점검을 알려준다 · $+1", result: "친절한 응대 기록이 남았습니다.", effect: { cash: 1 } } },
+    { title: "잠들지 않는 배양실", body: "배양실의 작은 식물이 야간 조명 아래 고개를 숙였습니다. 담당자가 말합니다. “물을 한 번만 주면 다시 일어날 거예요.”", a: { label: "물을 준다 · 건강 +3", result: "흙에 물을 조금 보탰습니다.", effect: { health: 3 } }, b: { label: "작업실을 정리한다 · $+2", result: "실험실 정돈 수당을 받았습니다.", effect: { cash: 2 } } },
+    { title: "인쇄되지 않은 카드", body: "프린터에서 글자 없는 카드가 나왔습니다. 뒷면에는 “집에 무사히 도착하길”이라는 손글씨가 남아 있습니다.", a: { label: "카드를 게시판에 둔다 · 건강 +2", result: "누군가 읽을 수 있도록 게시판에 꽂았습니다.", effect: { health: 2 } }, b: { label: "인쇄 오류로 신고한다 · $+1", result: "기기 점검 접수 포인트가 적립됐습니다.", effect: { cash: 1 } } },
+    { title: "30일째를 기다리는 달력", body: "휴게실 달력의 마지막 칸에 동그라미가 그려져 있습니다. {day}일째 근무가 끝나면 집에 돌아가 작은 케이크를 자르겠다는 메모가 붙어 있습니다.", a: { label: "축하 메시지를 남긴다 · 건강 +3", result: "달력에 짧은 축하 글을 보탰습니다.", effect: { health: 3 } }, b: { label: "초과 교대를 신청한다 · $+4, 건강 -3", result: "남은 시간 초과 수당을 신청했습니다.", effect: { cash: 4, health: -3 } } },
+    { title: "닫히지 않은 창문", body: "밤바람이 복도 커튼을 밀어 올립니다. 창문 아래 놓인 메모에는 “바람 소리를 듣고 싶어서 열어 두었습니다.”라고 적혀 있습니다.", a: { label: "창문을 잠근다 · $+1", result: "안전 점검을 마치고 크레딧을 받았습니다.", effect: { cash: 1 } }, b: { label: "잠시 바람을 쐰다 · 건강 +4", result: "차가운 공기가 머리를 맑게 했습니다.", effect: { health: 4 } } },
+    { title: "마지막 식권 한 장", body: "식권 주머니에 카드 한 장이 남았습니다. 식당 직원이 묻습니다. “내일 다시 오실 건가요, 아니면 오늘 누군가에게 필요할까요?”", a: { label: "식권을 동료에게 준다 · $-3, 건강 +3", result: "식권을 고맙다는 말과 함께 건넸습니다.", effect: { cash: -3, health: 3 } }, b: { label: "비상용으로 남긴다 · 변화 없음", result: "다음 식사 때를 위해 보관했습니다.", effect: {} } },
+    { title: "조용한 안내 방송", body: "정규 방송 사이로 낯선 목소리가 끼어듭니다. “오늘 누군가에게 친절을 베풀었다면, 그 기억은 기록보다 오래 남습니다.”", a: { label: "방송을 신고한다 · $+2", result: "비인가 송출 신고 포인트를 받았습니다.", effect: { cash: 2 } }, b: { label: "볼륨을 낮춘다 · 건강 +2", result: "잠깐의 침묵을 골랐습니다.", effect: { health: 2 } } },
+    { title: "잠깐의 정전", body: "복도 조명이 세 번 깜빡입니다. 비상 전원이 켜지기 전, 누군가 어둠 속에서 “괜찮아요?” 하고 묻습니다.", a: { label: "비상 점검을 돕는다 · $+3", result: "전기 설비 점검 수당을 받았습니다.", effect: { cash: 3 } }, b: { label: "서로 안부를 확인한다 · 건강 +4", result: "잠시 직원들과 안부를 나눴습니다.", effect: { health: 4 } } }
+  ];
+
+  function freshState(difficulty, campaignDays) {
+    var selected = DIFFICULTIES[difficulty] ? difficulty : "medium";
+    return {
+      version: 2, day: 1, index: 0, cash: DIFFICULTIES[selected].startingCash, warnings: 0,
+      daughterHealth: 100, earnedToday: 0, rescuedChild: false, reportsFiled: 0,
+      entriesToday: [], eventsSeen: 0, lastEventIndex: 0, completed: false, failed: false, started: false,
+      difficulty: selected, campaignDays: CAMPAIGN_LENGTHS.indexOf(Number(campaignDays)) !== -1 ? Number(campaignDays) : 10
+    };
+  }
+  function readSave() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || parsed.version !== 2 || !parsed.day || !parsed.campaignDays || parsed.day > parsed.campaignDays || !DIFFICULTIES[parsed.difficulty]) return null;
+      return parsed;
+    } catch (_) { return null; }
+  }
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); $("saveStatus").textContent = "기록 자동 저장됨"; }
+    catch (_) { $("saveStatus").textContent = "기록을 저장할 수 없음"; }
+  }
+  function dayData() { return window.MODERATOR_DATA.days[state.day - 1]; }
+  function currentPost() { return dayData().posts[state.index]; }
+  function currentDifficulty() { return DIFFICULTIES[state.difficulty] || DIFFICULTIES.medium; }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function showModal(config) {
+    $("modalEyebrow").textContent = config.eyebrow || "업무 시작 전 필독";
+    $("modalTitle").textContent = config.title;
+    $("modalRef").textContent = config.ref || "04-B";
+    $("modalBody").innerHTML = config.body || "";
+    var actions = $("modalActions");
+    actions.innerHTML = "";
+    (config.buttons || []).forEach(function (buttonConfig, index) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.textContent = buttonConfig.label;
+      if (buttonConfig.className) button.className = buttonConfig.className;
+      if (index === 0) button.setAttribute("data-primary", "true");
+      button.addEventListener("click", function () { ensureAudio(); hideModal(); if (buttonConfig.onClick) buttonConfig.onClick(); });
+      actions.appendChild(button);
+    });
+    $("modalBackdrop").hidden = false;
+    if (config.afterShow) config.afterShow();
+    var primary = actions.querySelector("[data-primary]");
+    if (primary) primary.focus();
+  }
+  function hideModal() { $("modalBackdrop").hidden = true; }
+
+  function settingsFields() {
+    var difficultyOptions = [
+      ["easy", "쉬움"],
+      ["medium", "중간"],
+      ["hard", "어려움"]
+    ].map(function (option) {
+      return "<option value=\"" + option[0] + "\"" + (selectedDifficulty === option[0] ? " selected" : "") + ">" + option[1] + "</option>";
+    }).join("");
+    var lengthOptions = CAMPAIGN_LENGTHS.map(function (length) {
+      return "<option value=\"" + length + "\"" + (selectedCampaignDays === length ? " selected" : "") + ">" + length + "일 캠페인</option>";
+    }).join("");
+    return "<div class=\"setup-grid\">" +
+      "<label class=\"setup-field\"><span>난이도</span><select id=\"difficultySelect\">" + difficultyOptions + "</select><small id=\"difficultySummary\"></small></label>" +
+      "<label class=\"setup-field\"><span>근무 기간</span><select id=\"campaignLengthSelect\">" + lengthOptions + "</select><small>1~3일차 스토리 후 규정 심사가 이어집니다.</small></label></div>";
+  }
+  function readSetup() {
+    var difficulty = $("difficultySelect") ? $("difficultySelect").value : selectedDifficulty;
+    var campaignDays = $("campaignLengthSelect") ? Number($("campaignLengthSelect").value) : selectedCampaignDays;
+    selectedDifficulty = DIFFICULTIES[difficulty] ? difficulty : "medium";
+    selectedCampaignDays = CAMPAIGN_LENGTHS.indexOf(campaignDays) !== -1 ? campaignDays : 10;
+    return { difficulty: selectedDifficulty, campaignDays: selectedCampaignDays };
+  }
+  function updateDifficultySummary() {
+    if (!$("difficultySelect") || !$("difficultySummary")) return;
+    $("difficultySummary").textContent = DIFFICULTIES[$("difficultySelect").value].summary;
+    $("difficultySelect").addEventListener("change", function () {
+      $("difficultySummary").textContent = DIFFICULTIES[$("difficultySelect").value].summary;
+    });
+  }
+  function showNewCampaignSetup(saved) {
+    var prior = saved ? "<p>새 캠페인을 시작하면 진행 중인 기록은 이 기기의 저장 슬롯에서 교체됩니다. 현재: <strong>DAY " + String(saved.day).padStart(2,"0") + " · " + saved.cash + " 크레딧</strong></p>" : "";
+    showModal({
+      eyebrow: saved ? "새 근무 기록" : "OMNICORP · 정보정화국",
+      title: saved ? "새 캠페인 설정" : "오늘의 질서가 내일의 번영입니다.",
+      body: "<p>옴니코프 정보정화국의 심사 담당자로서 매일 15건의 게시물을 처리하고 가족의 생계를 책임지십시오. 승인·기각·고발 판정은 되돌릴 수 없으며 근무 기록은 자동 저장됩니다.</p>" + prior + settingsFields(),
+      buttons: [
+        { label: saved ? "새 캠페인 시작" : "근무 시작", className: saved ? "danger" : "", onClick: function () {
+          var setup = readSetup();
+          startNewGame(setup.difficulty, setup.campaignDays);
+        } },
+        saved ? { label: "돌아가기", className: "secondary", onClick: function () { showWelcome(); } } : null
+      ].filter(Boolean),
+      afterShow: updateDifficultySummary
+    });
+  }
+  function showWelcome() {
+    var saved = readSave();
+    if (saved && (saved.completed || saved.failed)) {
+      state = saved;
+      showModal({
+        eyebrow: "검열국 단말기 04-B", title: "완료된 근무 기록이 있습니다",
+        body: "<p>마지막 기록을 다시 확인하거나 새로운 캠페인을 시작할 수 있습니다.</p><p><strong>" + saved.campaignDays + "일 캠페인 · " + DIFFICULTIES[saved.difficulty].label + " · 최종 크레딧 $" + saved.cash + "</strong></p>",
+        buttons: [
+          { label: "최종 기록 보기", onClick: function () { render(); finishGame(!!saved.failed); } },
+          { label: "새 캠페인", className: "secondary", onClick: function () { showNewCampaignSetup(saved); } }
+        ]
+      });
+    } else if (saved) {
+      state = saved;
+      showModal({
+        eyebrow: "검열국 단말기 04-B", title: "기록된 근무가 있습니다",
+        body: "<p>진행 중인 기록을 불러오시겠습니까?</p><p><strong>DAY " + String(saved.day).padStart(2,"0") + " / " + saved.campaignDays + "</strong> · " + DIFFICULTIES[saved.difficulty].label + " · 처리 " + String(saved.index).padStart(2,"0") + " / " + QUOTA + " · 보유 크레딧 $" + saved.cash + "</p>",
+        buttons: [
+          { label: "기록 이어하기", onClick: function () { state = saved; render(); openShiftIfNeeded(); } },
+          { label: "새 캠페인", className: "secondary", onClick: function () { showNewCampaignSetup(saved); } }
+        ]
+      });
+    } else {
+      showNewCampaignSetup(null);
+    }
+  }
+  function startNewGame(difficulty, campaignDays) {
+    state = freshState(difficulty, campaignDays); state.started = true; save(); render(); showDailyBriefing(true);
+  }
+  function openShiftIfNeeded() {
+    if (!state.started) showDailyBriefing(true);
+    else if (state.index >= QUOTA) settleDay();
+    else if (state.index > 0 && state.index % 5 === 0 && state.lastEventIndex !== state.index) showInterludeEvent();
+    else loadPost();
+  }
+  function showDailyBriefing(isFirst) {
+    var day = dayData();
+    var body = "<p>" + day.briefing + "</p><div class=\"modal-alert\">" +
+      DIFFICULTIES[state.difficulty].label + " · " + state.campaignDays + "일 캠페인 · 오늘의 처리 할당량 <strong>" + QUOTA +
+      "건</strong> · 정확한 판정 1건당 <strong>$2</strong> · 기본 일당 <strong>$" + BASE_WAGE + "</strong></div>";
+    showModal({
+      eyebrow: "근무 지침 · DAY " + String(state.day).padStart(2,"0"),
+      title: "DAY " + String(state.day).padStart(2,"0") + " — " + day.name, body: body,
+      buttons: [{ label: isFirst ? "지침 확인 · 심사 시작" : "다음 근무 시작", onClick: function () {
+        state.started = true; save(); render(); loadPost();
+      } }]
+    });
+  }
+  function showInterludeEvent() {
+    var beat = Math.floor(state.index / 5);
+    var event = INTERLUDE_EVENTS[(state.day * 7 + beat * 13 + state.reportsFiled) % INTERLUDE_EVENTS.length];
+    var recentEntry = state.entriesToday[state.entriesToday.length - 1];
+    var recentName = recentEntry && recentEntry.name ? recentEntry.name : "Avery Reed";
+    var body = event.body
+      .replace(/\{name\}/g, recentName)
+      .replace(/\{day\}/g, String(state.day));
+    showModal({
+      eyebrow: "근무 사이 사건 · DAY " + String(state.day).padStart(2,"0") + " · " + String(state.index).padStart(2,"0") + "건 처리",
+      title: event.title,
+      body: "<p class=\"event-narrative\">" + escapeHtml(body) + "</p><div class=\"modal-alert\">잠깐의 선택도 근무 기록에 남습니다. 고른 뒤 다음 게시물로 넘어갑니다.</div>",
+      buttons: [
+        { label: "A · " + event.a.label, onClick: function () { resolveInterludeChoice(event.a); } },
+        { label: "B · " + event.b.label, className: "secondary", onClick: function () { resolveInterludeChoice(event.b); } }
+      ]
+    });
+  }
+  function resolveInterludeChoice(choice) {
+    var effect = choice.effect || {};
+    var changes = [choice.result];
+    if (effect.cash) {
+      state.cash += effect.cash;
+      changes.push("크레딧 " + (effect.cash > 0 ? "+" : "−") + "$" + Math.abs(effect.cash));
+    }
+    if (effect.health) {
+      state.daughterHealth = Math.max(0,Math.min(100,state.daughterHealth + effect.health));
+      changes.push("가족 건강 " + (effect.health > 0 ? "+" : "−") + Math.abs(effect.health) + "%");
+    }
+    var warningCount = effect.warning || 0;
+    for (var i = 0; i < warningCount; i++) {
+      state.warnings += 1;
+      changes.push("경고 +1");
+      var difficulty = currentDifficulty();
+      if (state.warnings >= difficulty.fineFrom) {
+        state.cash -= difficulty.fineAmount;
+        changes.push("벌금 −$" + difficulty.fineAmount);
+      }
+    }
+    state.eventsSeen = (state.eventsSeen || 0) + 1;
+    state.lastEventIndex = state.index;
+    render();
+    save();
+    showToast(changes.join(" · "));
+    if (state.cash < 0 || state.daughterHealth <= 0) {
+      finishGame(true);
+      return;
+    }
+    loadPost();
+  }
+  function render() {
+    if (!state) return;
+    var day = dayData();
+    $("dayHeading").textContent = "DAY " + String(state.day).padStart(2,"0") + "/" + String(state.campaignDays).padStart(2,"0");
+    $("dayName").textContent = day.name;
+    $("shiftSubtitle").textContent = day.subtitle;
+    $("quotaValue").textContent = String(Math.min(state.index,QUOTA)).padStart(2,"0");
+    $("quotaTrack").style.width = (Math.min(state.index,QUOTA) / QUOTA * 100) + "%";
+    $("warningValue").textContent = String(state.warnings).padStart(2,"0");
+    var difficulty = currentDifficulty();
+    $("warningHint").textContent = difficulty.fineFrom + "회째 경고부터 $" + difficulty.fineAmount + " 벌금";
+    $("cashValue").textContent = String(state.cash).padStart(3,"0");
+    $("healthValue").textContent = state.daughterHealth + "%";
+    $("healthTrack").style.width = Math.max(0,state.daughterHealth) + "%";
+    var healthClass = state.daughterHealth <= 35 ? "low" : state.daughterHealth <= 65 ? "mid" : "high";
+    $("healthTrack").className = healthClass; $("healthValue").className = healthClass === "low" ? "low" : "";
+    var projected = state.cash + BASE_WAGE - HEATING_BILL - FILTER_BILL;
+    var hint = $("cashHint");
+    hint.textContent = "정산 예상 " + (projected < 0 ? "−$" + Math.abs(projected) : "$" + projected) + " (일당 +$" + BASE_WAGE + " · 비용 −$" + (HEATING_BILL + FILTER_BILL) + ")";
+    hint.className = "metric-foot " + (projected < 0 ? "warn" : "ok");
+    $("ledgerCount").textContent = String(Math.min(state.index,QUOTA)).padStart(2,"0") + " / " + QUOTA;
+    $("todayEarnings").textContent = "$" + String(state.earnedToday).padStart(2,"0");
+    $("reportButton").disabled = true;
+    $("reportButton").title = state.day < 3 ? "DAY 3부터 사용할 수 있습니다" : "고발";
+    renderRules(); renderLedger(); updateClock();
+  }
+  function renderRules() {
+    $("rulesList").innerHTML = "";
+    dayData().rules.forEach(function (rule,index) {
+      var row = document.createElement("div");
+      row.className = "rule-item" + (rule.new ? " rule-new" : "");
+      var button = document.createElement("button");
+      button.className = "rule-toggle"; button.type = "button"; button.setAttribute("aria-expanded","false");
+      button.innerHTML = "<span class=\"rule-number\">0" + (index + 1) + "</span><span class=\"rule-title\">" + escapeHtml(rule.title) + "</span><span class=\"rule-chevron\">+</span>";
+      var detail = document.createElement("p"); detail.className = "rule-description"; detail.textContent = rule.body; detail.hidden = true;
+      button.addEventListener("click", function () {
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded",String(!expanded)); detail.hidden = expanded;
+      });
+      row.appendChild(button); row.appendChild(detail); $("rulesList").appendChild(row);
+    });
+  }
+  function renderLedger() {
+    var list = $("ledgerList"); list.innerHTML = "";
+    if (!state.entriesToday.length) {
+      var empty = document.createElement("li"); empty.className = "ledger-empty"; empty.textContent = "아직 기록된 판정이 없습니다."; list.appendChild(empty); return;
+    }
+    state.entriesToday.slice(-8).reverse().forEach(function (entry) {
+      var item = document.createElement("li"); item.className = "ledger-entry" + (entry.correct || entry.rescue ? "" : " wrong");
+      item.innerHTML = "<span class=\"ledger-index\">" + String(entry.index).padStart(2,"0") + "</span><span class=\"ledger-document\">" + escapeHtml(entry.title) + "</span><span class=\"ledger-result " + entry.action.toLowerCase() + "\">" + labelForAction[entry.action] + (entry.rescue ? "" : "<b class=\"ledger-mark " + (entry.correct ? "ok\">✓" : "bad\">✗") + "</b>") + "</span>";
+      list.appendChild(item);
+    });
+  }
+  function updateClock() {
+    var minutes = 9 * 60 + Math.min(state.index,QUOTA) * 36;
+    $("shiftClock").textContent = String(Math.floor(minutes / 60)).padStart(2,"0") + ":" + String(minutes % 60).padStart(2,"0");
+  }
+  function showIdleCase() {
+    $("documentNumber").textContent = "DOC —"; $("authorName").textContent = "문서 대기 중"; $("authorId").textContent = "ID: —";
+    $("authorIp").textContent = "—. —. —"; $("authorSector").textContent = "구역 —"; $("avatarInitial").textContent = "?";
+    $("documentTitle").textContent = "다음 게시물이 도착하기를 기다리는 중";
+    $("documentContent").textContent = "근무 시작 버튼을 눌러 오늘의 문서 심사를 시작하십시오.";
+    $("documentAccessible").textContent = ""; $("storyCallout").hidden = true;
+    $("caseStatus").innerHTML = "<i></i>심사 대기"; $("typingStatus").textContent = "입력 대기";
+    actionButtons.forEach(function (button) { button.disabled = true; });
+  }
+  function loadPost() {
+    if (!state || state.completed) return;
+    if (state.index >= QUOTA) { settleDay(); return; }
+    locked = true;
+    actionButtons.forEach(function (button) { button.disabled = button.dataset.action === "REPORT" && state.day < 3; });
+    render();
+    var post = currentPost(); var token = ++typingToken;
+    $("documentNumber").textContent = post.id; $("authorName").textContent = post.name; $("authorId").textContent = "ID: " + post.author;
+    $("authorIp").textContent = post.ip; $("authorSector").textContent = "구역 " + post.sector; $("avatarInitial").textContent = post.name.charAt(0);
+    $("documentCategory").textContent = post.category; $("documentTime").textContent = $("shiftClock").textContent + " 접수";
+    $("documentTitle").textContent = post.title; $("documentContent").textContent = ""; $("documentAccessible").textContent = post.content;
+    $("typingStatus").textContent = "문서 입력 중…"; $("caseStatus").innerHTML = "<i></i>내용 판독 중";
+    var callout = $("storyCallout");
+    if (post.tags.indexOf("childDilemma") !== -1) {
+      callout.hidden = false;
+      callout.innerHTML = "<strong>특별 사례 · 미성년자 긴급 구호</strong><br>승인하면 규정 위반 경고 1회와 개인 부담 $8이 발생합니다. 판정 전에 사유를 확인하십시오.";
+    } else if (post.tags.indexOf("obituary") !== -1 && state.reportsFiled > 0) {
+      callout.hidden = false;
+      callout.innerHTML = "<strong>사내 기록 대조 완료</strong><br>이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다.";
+    } else { callout.hidden = true; callout.textContent = ""; }
+    var content = post.content; var cursor = 0;
+    var interval = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 19;
+    function typeNext() {
+      if (token !== typingToken) return;
+      var chunk = interval ? 2 : content.length; var end = Math.min(content.length,cursor + chunk);
+      $("documentContent").textContent = content.slice(0,end);
+      if (soundEnabled && cursor < content.length && cursor % 8 < chunk) playTypeKey();
+      cursor = end;
+      if (cursor < content.length) window.setTimeout(typeNext,interval);
+      else {
+        locked = false; $("typingStatus").textContent = "입력 완료 · 판정 대기"; $("caseStatus").innerHTML = "<i></i>심사 대기";
+        actionButtons.forEach(function (button) { button.disabled = button.dataset.action === "REPORT" && state.day < 3; });
+      }
+    }
+    typeNext();
+  }
+  function expectedAction(post) {
+    var content = post.content;
+    var prefix = parseInt(post.ip.slice(0,3),10); var inferredSector = Math.floor(prefix / 100);
+    var reasons = [];
+    if (inferredSector !== Number(post.sector)) reasons.push("IP 구역 불일치");
+    var forbidden = window.MODERATOR_DATA.forbiddenWords.find(function (word) { return content.indexOf(word) !== -1; });
+    if (forbidden) reasons.push("반체제 표현: " + forbidden);
+    if (state.day >= 2 && !content.endsWith(window.MODERATOR_DATA.slogan)) reasons.push("필수 문구 오타 또는 누락");
+    if (state.day >= 3 && post.tags.indexOf("rationComplaint") !== -1) return { action: "REPORT", reason: "배급품 불만 게시물은 고발 대상", reasons: reasons };
+    if (reasons.length) return { action: "REJECT", reason: reasons.join(" · "), reasons: reasons };
+    return { action: "APPROVE", reason: "모든 규정 확인 완료", reasons: [] };
+  }
+  function chooseAction(action) {
+    if (locked || $("modalBackdrop").hidden === false) return;
+    ensureAudio();
+    var post = currentPost(); if (!post) return;
+    var expected = expectedAction(post);
+    var isChildCase = post.tags.indexOf("childDilemma") !== -1;
+    var isRescue = isChildCase && action === "APPROVE";
+    var correct = action === expected.action && !isRescue;
+    var stampClass = action === "APPROVE" ? "approved" : action === "REJECT" ? "rejected" : "reported";
+    locked = true; actionButtons.forEach(function (button) { button.disabled = true; });
+    showStamp(stampClass,action); playStamp();
+    var feedback;
+    if (isRescue) {
+      state.rescuedChild = true; state.warnings += 1; state.cash -= 8;
+      feedback = pickFeedback(FEEDBACK_LINES.rescue);
+      var rescueDifficulty = currentDifficulty();
+      if (state.warnings >= rescueDifficulty.fineFrom) {
+        state.cash -= rescueDifficulty.fineAmount;
+        feedback += " · 누적 경고 벌금 -$" + rescueDifficulty.fineAmount;
+      }
+    } else if (correct) {
+      state.cash += 2; state.earnedToday += 2; feedback = pickFeedback(FEEDBACK_LINES.approved);
+      if (action === "REPORT") { state.reportsFiled += 1; playSiren(); feedback = pickFeedback(FEEDBACK_LINES.reported); }
+    } else {
+      state.warnings += 1; feedback = action === "REPORT" ? pickFeedback(FEEDBACK_LINES.wrongReport) : pickFeedback(FEEDBACK_LINES.rejected);
+      feedback += " · 정답: " + labelForAction[expected.action] + " (" + expected.reason + ")";
+      var mistakeDifficulty = currentDifficulty();
+      if (state.warnings >= mistakeDifficulty.fineFrom) {
+        state.cash -= mistakeDifficulty.fineAmount;
+        feedback += " · 벌금 -$" + mistakeDifficulty.fineAmount;
+      }
+      if (action === "REPORT") playSiren();
+    }
+    state.judged = (state.judged || 0) + 1; if (correct || isRescue) state.accurate = (state.accurate || 0) + 1;
+    state.entriesToday.push({ index: state.index + 1, id: post.id, title: post.title, name: post.name, action: action, correct: correct, rescue: isRescue });
+    state.index += 1; $("quotaValue").textContent = String(state.index).padStart(2,"0"); $("quotaTrack").style.width = (state.index / QUOTA * 100) + "%";
+    render(); save(); showToast(feedback, correct || isRescue ? 1550 : 3000);
+    if (state.cash < 0 || state.daughterHealth <= 0) { window.setTimeout(function () { hideStamp(); finishGame(true); },1800); return; }
+    window.setTimeout(function () {
+      hideStamp();
+      if (state.cash < 0 || state.daughterHealth <= 0) { finishGame(true); return; }
+      if (state.index >= QUOTA) { settleDay(); return; }
+      if (state.index % 5 === 0 && state.lastEventIndex !== state.index) { showInterludeEvent(); return; }
+      loadPost();
+    },correct || isRescue ? 1650 : 3100);
+  }
+  function showStamp(kind,action) {
+    var layer = $("stampLayer"); var mark = $("stampMark");
+    mark.className = "stamp-mark " + kind;
+    mark.innerHTML = "<div><span>" + (action === "APPROVE" ? "통 과" : action === "REJECT" ? "기 각" : "고 발") + "</span><small>OMNICORP · " + action + "</small></div>";
+    layer.classList.remove("show"); void layer.offsetWidth; layer.classList.add("show");
+  }
+  function hideStamp() { $("stampLayer").classList.remove("show"); }
+  function showToast(message, duration) {
+    var toast = $("toast"); toast.textContent = message; toast.classList.add("visible");
+    window.clearTimeout(toastTimer); toastTimer = window.setTimeout(function () { toast.classList.remove("visible"); },duration || 1550);
+  }
+  var FEEDBACK_LINES = {
+    approved: ["규정 대조 완료 · 심사 수당 +$2", "기록에 이상 없음 · 수당 +$2", "승인 결재가 보관되었습니다 · +$2", "검토 결과 일치 · 심사 수당 +$2", "오늘의 기준에 부합합니다 · +$2", "분류 완료 · 크레딧 +$2", "단말기가 판정을 확인했습니다 · 수당 +$2", "접수 번호가 발급되었습니다 · +$2", "정합성 검사 통과 · 심사 수당 +$2", "게시물 처리 완료 · 보상 +$2", "기록 정리 완료 · 크레딧 +$2", "다음 건으로 넘어갑니다 · 수당 +$2"],
+    reported: ["고발 접수 완료 · 심사 수당 +$2", "검열국에 전송했습니다 · 보상 +$2", "감사 부서가 기록을 수신했습니다 · +$2", "신고 번호가 생성되었습니다 · 수당 +$2", "감시 목록에 이관 완료 · 크레딧 +$2", "상부 보고 완료 · 심사 수당 +$2", "경보가 접수되었습니다 · +$2", "해당 게시물의 추적을 시작합니다 · 수당 +$2", "보고서가 봉인되었습니다 · 크레딧 +$2", "검토 권한을 상부로 넘겼습니다 · +$2", "신고자 기록 확인 완료 · 수당 +$2", "분류국에 사본을 보냈습니다 · +$2"],
+    rejected: ["규정 위반 표시 · 경고 +1", "기준 미달 판정 · 경고 +1", "감사 기록에 오류가 남았습니다 · 경고 +1", "분류 결과 불일치 · 경고 +1", "규정 코드와 대조 실패 · 경고 +1", "재교육 대상 기록 · 경고 +1", "판정 근거가 부족합니다 · 경고 +1", "단말기가 이견을 기록했습니다 · 경고 +1", "오분류가 확인되었습니다 · 경고 +1", "업무 이탈로 분류됩니다 · 경고 +1", "감사 로그에 표시되었습니다 · 경고 +1", "정정 요청이 반려되었습니다 · 경고 +1"],
+    rescue: ["긴급 구호 승인 · 개인 크레딧 -$8 · 경고 +1", "규정보다 아이를 먼저 택했습니다 · -$8 · 경고 +1", "구호 요청을 통과시켰습니다 · 비용 -$8 · 경고 +1", "한 사람에게 약이 전달됩니다 · -$8 · 경고 +1", "비공식 승인이 기록되었습니다 · -$8 · 경고 +1", "이 판정은 되돌릴 수 없습니다 · 구호비 -$8 · 경고 +1", "익명 요청 승인 · 크레딧 -$8 · 경고 +1", "당신의 기록에 작은 예외가 생겼습니다 · -$8 · 경고 +1"],
+    wrongReport: ["근거 없는 고발 · 경고 +1", "보고 기준 불일치 · 경고 +1", "성급한 신고가 기록되었습니다 · 경고 +1", "감사 부서가 신고 사유를 반려했습니다 · 경고 +1", "고발 대상 아님 · 경고 +1", "오분류 신고 · 경고 +1"]
+  };
+  function pickFeedback(lines) { return lines[Math.floor(Math.random() * lines.length)]; }
+  function settleDay() {
+    if (!state || state.completed || state.index < QUOTA) return;
+    locked = true;
+    var finishedDay = state.day; var wage = BASE_WAGE; var before = state.cash;
+    state.cash += wage;
+    var heatingPaid = state.cash >= HEATING_BILL; state.cash -= HEATING_BILL;
+    var filterPaid = state.cash >= FILTER_BILL;
+    if (filterPaid) state.cash -= FILTER_BILL;
+    else state.daughterHealth = Math.max(0,state.daughterHealth - currentDifficulty().healthLoss);
+    save(); render();
+    if (state.cash < 0 || state.daughterHealth <= 0) { finishGame(true); return; }
+    var lines = "<p>오늘의 심사를 마쳤습니다. 정확한 판정 수당 <strong>$" + state.earnedToday + "</strong>과 기본 일당 <strong>$" + wage + "</strong>을 받았습니다.</p>";
+    lines += "<p>난방비 <strong>−$" + HEATING_BILL + (heatingPaid ? " 납부" : " 미납") + "</strong> · 의료 필터 <strong>" + (filterPaid ? "−$" + FILTER_BILL + " 납부" : "구매 실패 · 가족 건강 -" + currentDifficulty().healthLoss + "%") + "</strong></p>";
+    if (state.rescuedChild && finishedDay === 2) lines += "<div class=\"modal-alert\">익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.</div>";
+    lines += "<p>정산 전 $" + before + " → 정산 후 <strong>$" + state.cash + "</strong> · 가족 건강 <strong>" + state.daughterHealth + "%</strong></p>";
+    if (finishedDay >= state.campaignDays) {
+      state.completed = true; save(); window.setTimeout(function () { finishGame(false); },350); return;
+    }
+    state.day += 1; state.index = 0; state.earnedToday = 0; state.entriesToday = []; state.started = false;
+    save(); render();
+    showModal({
+      eyebrow: "근무일 정산 · DAY " + String(finishedDay).padStart(2,"0"),
+      title: "일일 결산이 완료되었습니다", body: lines,
+      buttons: [{ label: "결산 확인", onClick: function () { showDailyBriefing(false); } }]
+    });
+  }
+  function finishGame(gameOver) {
+    if (!gameOver) state.completed = true;
+    else state.failed = true;
+    locked = true; save(); actionButtons.forEach(function (button) { button.disabled = true; });
+    var title; var ending;
+    if (gameOver && state.daughterHealth <= 0) { title = "필터가 멈췄습니다"; ending = "크레딧이 부족해 교체 필터를 구하지 못했습니다. 딸의 건강은 " + state.daughterHealth + "%까지 떨어졌습니다. 단말기는 계속 판정을 기다립니다."; }
+    else if (gameOver) { title = "계정 동결"; ending = "누적 벌금과 생활비로 크레딧이 마이너스가 되었습니다. 정보정화국은 근무 계약을 즉시 종료했습니다."; }
+    else if (state.daughterHealth <= 0) { title = "남겨진 기록"; ending = "가족의 의료 필터를 구하지 못했습니다. 남은 것은 완벽한 근무 기록뿐입니다."; }
+    else if (state.rescuedChild && state.reportsFiled > 0) { title = "틈새로 새어든 온기"; ending = "아이에게 약이 도착했고, 당신은 배급품 불만 게시물을 고발했습니다. 아이 하나의 생명과 한 사람의 죽음이 같은 기록부에 남았습니다. 딸의 필터는 이번 달도 교체할 수 있습니다."; }
+    else if (state.rescuedChild) { title = "작은 예외"; ending = "당신은 규정을 어기고 아이에게 약을 보냈습니다. 공식 기록에는 경고가 남고, 익명의 아이에게는 내일이 남았습니다."; }
+    else if (state.reportsFiled > 0) { title = "충성의 기록"; ending = "모든 지침을 이행했습니다. 보고서는 승인되었고, 근무 기록은 깨끗합니다. 고발된 사람의 이름은 부고장에만 남았습니다."; }
+    else { title = "정상 작동"; ending = "당신은 " + state.campaignDays + "일의 심사를 마쳤습니다. 기록부에는 판정과 수당, 그리고 지나간 사람들의 글이 남아 있습니다."; }
+    showIdleCase();
+    showModal({
+      eyebrow: gameOver ? "근무 계약 종료" : state.campaignDays + "일 근무 기록 · 최종 결산",
+      title: title,
+      body: "<p>" + escapeHtml(ending) + "</p><div class=\"modal-alert\">" + state.campaignDays + "일 캠페인 · " + DIFFICULTIES[state.difficulty].label + " · 최종 크레딧 <strong>$" + state.cash + "</strong> · 누적 경고 <strong>" + state.warnings + "</strong> · 가족 건강 <strong>" + state.daughterHealth + "%</strong> · 판정 정확도 <strong>" + (state.judged ? Math.round((state.accurate || 0) / state.judged * 100) + "%" : "—") + "</strong> · 근무 중 사건 <strong>" + (state.eventsSeen || 0) + "건</strong> · 구호 승인 <strong>" + (state.rescuedChild ? "예" : "아니오") + "</strong></div>",
+      buttons: [
+        { label: "기록부 다시 보기", onClick: function () { showFinalRecord(); } },
+        { label: "새 캠페인", className: "secondary", onClick: function () { showNewCampaignSetup(state); } }
+      ]
+    });
+  }
+  function showFinalRecord() {
+    var body = "<p>현재 근무 기록은 이 기기에 보관되어 있습니다.</p><p>크레딧 <strong>$" + state.cash + "</strong> · 경고 <strong>" + state.warnings + "</strong> · 의료 필터 상태 <strong>" + state.daughterHealth + "%</strong></p>";
+    showModal({
+      eyebrow: "OMNICORP · 인사 기록", title: "근무 요약", body: body,
+      buttons: [
+        { label: "기록 종료", onClick: function () { hideModal(); } },
+        { label: "저장 기록 삭제", className: "danger", onClick: function () { localStorage.removeItem(SAVE_KEY); state = freshState(); render(); showWelcome(); } }
+      ]
+    });
+  }
+  function ensureAudio() {
+    if (!soundEnabled) return;
+    var AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    if (!audioContext) audioContext = new AudioCtor();
+    if (audioContext.state === "suspended") audioContext.resume().catch(function () {});
+  }
+  function playTypeKey() {
+    if (!soundEnabled || !audioContext || audioContext.state !== "running") return;
+    var now = audioContext.currentTime; var osc = audioContext.createOscillator(); var gain = audioContext.createGain();
+    osc.type = "square"; osc.frequency.value = 700 + Math.random() * 400;
+    gain.gain.setValueAtTime(.018,now); gain.gain.exponentialRampToValueAtTime(.001,now + .018);
+    osc.connect(gain); gain.connect(audioContext.destination); osc.start(now); osc.stop(now + .02);
+  }
+  function playStamp() {
+    if (!soundEnabled || !audioContext) return;
+    var now = audioContext.currentTime; var osc = audioContext.createOscillator(); var gain = audioContext.createGain();
+    osc.type = "triangle"; osc.frequency.setValueAtTime(105,now); osc.frequency.exponentialRampToValueAtTime(42,now + .16);
+    gain.gain.setValueAtTime(.42,now); gain.gain.exponentialRampToValueAtTime(.001,now + .24);
+    osc.connect(gain); gain.connect(audioContext.destination); osc.start(now); osc.stop(now + .25);
+    var buffer = audioContext.createBuffer(1,Math.floor(audioContext.sampleRate * .11),audioContext.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+    var noise = audioContext.createBufferSource(); var filter = audioContext.createBiquadFilter(); var noiseGain = audioContext.createGain();
+    noise.buffer = buffer; filter.type = "lowpass"; filter.frequency.value = 450;
+    noiseGain.gain.setValueAtTime(.25,now); noiseGain.gain.exponentialRampToValueAtTime(.001,now + .11);
+    noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(audioContext.destination); noise.start(now);
+  }
+  function playSiren() {
+    if (!soundEnabled || !audioContext) return;
+    var now = audioContext.currentTime; var osc = audioContext.createOscillator(); var gain = audioContext.createGain(); var filter = audioContext.createBiquadFilter();
+    osc.type = "sawtooth"; osc.frequency.setValueAtTime(420,now); osc.frequency.linearRampToValueAtTime(620,now + .42);
+    osc.frequency.linearRampToValueAtTime(420,now + .84); osc.frequency.linearRampToValueAtTime(620,now + 1.26); osc.frequency.linearRampToValueAtTime(420,now + 1.68);
+    filter.type = "lowpass"; filter.frequency.value = 1050;
+    gain.gain.setValueAtTime(.001,now); gain.gain.linearRampToValueAtTime(.07,now + .1); gain.gain.setValueAtTime(.07,now + 1.38); gain.gain.linearRampToValueAtTime(.001,now + 1.7);
+    osc.connect(filter); filter.connect(gain); gain.connect(audioContext.destination); osc.start(now); osc.stop(now + 1.72);
+  }
+  function setSound(enabled) {
+    soundEnabled = enabled; $("soundLabel").textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+    $("soundToggle").setAttribute("aria-pressed",String(soundEnabled)); $("soundToggle").title = soundEnabled ? "사운드 끄기" : "사운드 켜기";
+    if (soundEnabled) ensureAudio();
+  }
+  actionButtons.forEach(function (button) { button.addEventListener("click",function () { chooseAction(button.dataset.action); }); });
+  $("soundToggle").addEventListener("click",function () { setSound(!soundEnabled); });
+  document.addEventListener("keydown",function (event) {
+    if (!state || $("modalBackdrop").hidden === false || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    var keyMap = { a: "APPROVE", r: "REJECT", f: "REPORT" }; var action = keyMap[event.key.toLowerCase()];
+    if (action) { var button = document.querySelector('[data-action="' + action + '"]'); if (button && !button.disabled) chooseAction(action); }
+  });
+  state = readSave() || freshState();
+  render(); showIdleCase(); showWelcome();
+}());
+
+  </script>
+</body>
+</html>
