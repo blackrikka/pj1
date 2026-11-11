@@ -231,6 +231,8 @@ func _boot_sequence() -> void:
 		var shown := 0.0
 		var last_snd := 0
 		while shown < s.length() and not boot_skip:
+			if not is_inside_tree():
+				return
 			shown += get_process_delta_time() * 240.0
 			var n := mini(int(shown), s.length())
 			boot_label.text = text + s.substr(0, n) + "█"
@@ -238,6 +240,8 @@ func _boot_sequence() -> void:
 				last_snd = n
 				Sfx.play("key", -16.0, randf_range(0.9, 1.2))
 			await get_tree().process_frame
+		if not is_inside_tree():
+			return
 		text += s + "\n"
 		boot_label.text = text + "█"
 		Sfx.play("beep", -14.0)

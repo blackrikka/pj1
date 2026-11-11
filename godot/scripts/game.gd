@@ -115,6 +115,10 @@ var doc_category: Label
 var doc_time: Label
 var doc_title: Label
 var doc_content: RichTextLabel
+var doc_bg: Panel
+var doc_deco: Control
+var author_grade: Label
+var doc_template := "default"
 var callout: PanelContainer
 var callout_text: RichTextLabel
 var typing_status: Label
@@ -344,7 +348,8 @@ func _build_ui() -> void:
 	zones.identity = UI.zone(card, 0.015, 0.12, 0.985, 0.31)
 	UI.label(card, "게시자 식별 정보", 10, Color("818779"), 0.09, 0.13, 0.42, 0.19)
 	author_name = UI.label(card, "문서 대기 중", 15, UI.C_PAPER_INK, 0.09, 0.18, 0.42, 0.25, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
-	author_id = UI.label(card, "ID: —", 12, Color("818779"), 0.09, 0.245, 0.42, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+	author_id = UI.label(card, "ID: —", 12, Color("818779"), 0.09, 0.245, 0.3, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+	author_grade = UI.label(card, "", 10, Color("6d7a63"), 0.3, 0.248, 0.43, 0.298, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	UI.vline(card, 0.44, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
 	UI.label(card, "접속 주소 (IP)", 10, Color("818779"), 0.46, 0.13, 0.7, 0.19)
 	author_ip = UI.label(card, "—. —. —", 18, Color("394339"), 0.46, 0.18, 0.7, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
@@ -359,6 +364,12 @@ func _build_ui() -> void:
 	doc_content.add_theme_constant_override("line_separation", 9)
 	UI.place(doc_content, card, 0.035, 0.52, 0.965, 0.72)
 	zones.content = UI.zone(card, 0.02, 0.38, 0.98, 0.73)
+	# 문서 양식: 본문 바탕(맨 뒤)과 장식 레이어(본문 위)
+	doc_bg = UI.panel(card, 0, 0.325, 1, 0.915, UI.box(Color(0, 0, 0, 0)))
+	card.move_child(doc_bg, 0)
+	doc_deco = Control.new()
+	doc_deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(doc_deco, card, 0, 0, 1, 1)
 	callout = PanelContainer.new()
 	var cls := UI.box(Color(0.67, 0.45, 0.29, 0.1), Color("bb865e"), 0)
 	cls.border_width_left = 3
@@ -419,10 +430,15 @@ func _build_ui() -> void:
 	# 근무 기록부
 	var ledger := UI.panel(stage, 0.69, 0.595, 0.97, 0.935, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.ledger = ledger
-	UI.label(ledger, "최근 판정", 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.12, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(ledger, "최근 판정 · 항목을 누르면 판정 근거", 12, UI.C_MUTED, 0.06, 0.03, 0.94, 0.12, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(ledger, "근무 기록부", 17, UI.C_INK, 0.06, 0.1, 0.6, 0.23, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.6, 0.1, 0.94, 0.23, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	ledger_text = UI.rich(12, Color("b8c1b3"), false)
+	ledger_text.mouse_filter = Control.MOUSE_FILTER_STOP
+	ledger_text.meta_underlined = false
+	ledger_text.meta_clicked.connect(func(meta): _show_judgment_report(int(str(meta))))
+	ledger_text.meta_hover_started.connect(func(_m): ledger_text.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND)
+	ledger_text.meta_hover_ended.connect(func(_m): ledger_text.mouse_default_cursor_shape = Control.CURSOR_ARROW)
 	UI.place(ledger_text, ledger, 0.06, 0.26, 0.95, 0.85)
 	UI.hline(ledger, 0, 0.86, 1)
 	UI.label(ledger, "오늘 예상 수당", 11, Color("899386"), 0.06, 0.86, 0.6, 1)
@@ -997,8 +1013,213 @@ func _render_ledger() -> void:
 		if title.length() > 15:
 			title = title.substr(0, 14) + "…"
 		var tcol := "#b8c1b3" if (e.correct or e.rescue) else "#a98a84"
-		s += "[color=#6f7e6c]%s[/color]  [color=%s]%s[/color]   [color=%s]%s[/color]%s\n" % [pad2(e.index), tcol, title, col, ACTION_LABEL[e.action], mark]
+		s += "[url=%d][color=#6f7e6c]%s[/color]  [color=%s]%s[/color]   [color=%s]%s[/color]%s  [color=#56624f]›[/color][/url]\n" % [i, pad2(e.index), tcol, title, col, ACTION_LABEL[e.action], mark]
 	ledger_text.text = s
+
+
+# ================================================================ 문서 양식
+## 게시물 종류에 따라 글꼴 · 바탕 · 장식 · 첨부 사진을 바꿉니다. 판정 규칙에는 영향을 주지 않습니다.
+func _template_for(p: Dictionary) -> String:
+	var cat: String = p.category
+	var h := absi(hash(p.id))
+	if cat.find("도움 요청") != -1:
+		return "hand"
+	if cat.begins_with("일상"):
+		return "hand"
+	if cat.find("분실물") != -1:
+		return "poster"
+	if cat.find("거주") != -1:
+		return "form"
+	if cat in ["익명 게시물", "시민 제보", "시설 신고"]:
+		return "typed" if h % 4 != 0 else "hand"
+	if cat.find("사내") != -1 or cat.find("공지") != -1 or cat.find("안내") != -1:
+		return "memo"
+	if h % 3 == 0:
+		return "hand"
+	return "default"
+
+
+func _reset_doc_style() -> void:
+	for c in doc_deco.get_children():
+		c.queue_free()
+	doc_bg.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0)))
+	doc_title.add_theme_font_override("font", UI.F_BOLD)
+	doc_title.add_theme_font_size_override("font_size", 20)
+	doc_title.add_theme_color_override("font_color", UI.C_PAPER_INK)
+	doc_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	doc_title.clip_text = true
+	UI.place(doc_title, card, 0.035, 0.4, 0.965, 0.5)
+	_content_font(UI.F_BODY, UI.F_BOLD, 16, UI.C_PAPER_SOFT, 9)
+	UI.place(doc_content, card, 0.035, 0.52, 0.965, 0.72)
+	doc_category.add_theme_color_override("font_color", Color("839078"))
+
+
+func _content_font(f: Font, fb: Font, size: int, col: Color, sep: int) -> void:
+	doc_content.add_theme_font_override("normal_font", f)
+	doc_content.add_theme_font_override("bold_font", fb)
+	doc_content.add_theme_font_size_override("normal_font_size", size)
+	doc_content.add_theme_font_size_override("bold_font_size", size)
+	doc_content.add_theme_color_override("default_color", col)
+	doc_content.add_theme_constant_override("line_separation", sep)
+
+
+func _deco_label(text: String, size: int, col: Color, font: Font, l: float, t: float, r: float, b: float, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var lb := UI.label(doc_deco, text, size, col, l, t, r, b, align, font)
+	return lb
+
+
+func _apply_template(p: Dictionary) -> void:
+	_reset_doc_style()
+	var h := absi(hash(p.id))
+	doc_template = _template_for(p)
+	var cat: String = p.category
+	var photo := PixelArt.pick(p.title, p.content)
+	if cat.find("사진") != -1 and photo == "":
+		photo = "city"
+	if doc_template in ["memo", "form"] and cat.find("시설") == -1:
+		photo = ""
+	var bottom_free := not callout.visible
+	var content_bottom := 0.84 if bottom_free else 0.72
+	var right := 0.965
+	match doc_template:
+		"memo":
+			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("ece6d1")))
+			doc_category.text = "OMNICORP 사내 공문  ·  " + cat
+			doc_category.add_theme_color_override("font_color", Color("8a3b2e"))
+			doc_title.add_theme_font_override("font", UI.F_SERIF_B)
+			doc_title.add_theme_font_size_override("font_size", 21)
+			_content_font(UI.F_SERIF, UI.F_SERIF_B, 16, Color("2f2b22"), 10)
+			UI.hline(doc_deco, 0.035, 0.503, 0.965, Color("8a3b2e"))
+			UI.hline(doc_deco, 0.035, 0.511, 0.965, Color(0.54, 0.23, 0.18, 0.5))
+			right = 0.82
+			var seal := Panel.new()
+			seal.add_theme_stylebox_override("panel", UI.box(Color(0.75, 0.2, 0.15, 0.06), Color(0.72, 0.16, 0.12, 0.75), 3, 60))
+			seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			UI.place(seal, doc_deco, 0.85, 0.56, 0.85, 0.56)
+			seal.size = Vector2(86, 86)
+			seal.pivot_offset = Vector2(43, 43)
+			seal.rotation_degrees = -12.0 + (h % 9)
+			var st := UI.label(seal, "확 인 필
+제4지부", 13, Color(0.72, 0.16, 0.12, 0.85), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_SERIF_B)
+			st.add_theme_constant_override("line_spacing", -2)
+		"hand":
+			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("efe9d3")))
+			var lines := Control.new()
+			lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			UI.place(lines, doc_deco, 0, 0.325, 1, 0.915)
+			lines.draw.connect(func():
+				var step := 27.0
+				var y := 40.0
+				while y < lines.size.y:
+					lines.draw_line(Vector2(0, y), Vector2(lines.size.x, y), Color(0.35, 0.5, 0.75, 0.22), 1.0)
+					y += step
+				lines.draw_line(Vector2(lines.size.x * 0.06, 0), Vector2(lines.size.x * 0.06, lines.size.y), Color(0.8, 0.3, 0.3, 0.35), 1.0))
+			doc_deco.move_child(lines, 0)
+			doc_title.add_theme_font_override("font", UI.F_HAND)
+			doc_title.add_theme_font_size_override("font_size", 28)
+			doc_title.add_theme_color_override("font_color", Color("1f2c58"))
+			UI.place(doc_title, card, 0.075, 0.38, 0.965, 0.52)
+			doc_title.clip_text = false
+			_content_font(UI.F_HAND, UI.F_HAND, 26, Color("24336a"), 1)
+			UI.place(doc_content, card, 0.075, 0.5, right, content_bottom)
+		"typed":
+			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("e2e0d6")))
+			doc_category.text = cat + "  ·  발신자 확인 불가"
+			doc_title.add_theme_font_override("font", UI.F_PIXEL_B)
+			doc_title.add_theme_font_size_override("font_size", 18)
+			_content_font(UI.F_MONO, UI.F_MONO, 15, Color("2a2a28"), 10)
+			var stamp_box := PanelContainer.new()
+			var sb := UI.box(Color(0, 0, 0, 0), Color(0.7, 0.18, 0.14, 0.8), 2, 2)
+			sb.content_margin_left = 10
+			sb.content_margin_right = 10
+			sb.content_margin_top = 4
+			sb.content_margin_bottom = 4
+			stamp_box.add_theme_stylebox_override("panel", sb)
+			stamp_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var sl := UI.make_label("익명 · 발신 추적 중", 12, Color(0.7, 0.18, 0.14, 0.9), UI.F_PIXEL_B)
+			sl.autowrap_mode = TextServer.AUTOWRAP_OFF
+			stamp_box.add_child(sl)
+			UI.place(stamp_box, doc_deco, 0.52 if photo != "" else 0.72, 0.415, 0.52 if photo != "" else 0.72, 0.415)
+			stamp_box.rotation_degrees = 6.0
+			if bottom_free:
+				_deco_label("발신 경로: ██████ ▸ ███ ▸ 구역 %d 중계소   서명: ████" % int(p.sector), 12, Color("6a6a64"), UI.F_MONO, 0.035, 0.85, 0.965, 0.91)
+		"form":
+			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("f0eee6")))
+			doc_category.text = "서식 제12호  ·  거주 정보 변경 신청서"
+			var boxp := UI.panel(doc_deco, 0.03, 0.505, 0.97, content_bottom + 0.01, UI.box(Color(1, 1, 1, 0.35), Color("9aa090"), 1))
+			doc_deco.move_child(boxp, 0)
+			UI.label(doc_deco, "신청 사유", 10, Color("7d8574"), 0.04, 0.51, 0.2, 0.55)
+			UI.place(doc_content, card, 0.045, 0.55, 0.955, content_bottom)
+			_content_font(UI.F_BODY, UI.F_BOLD, 16, Color("343b31"), 9)
+			if bottom_free:
+				var fields := [["신청 구분", "거주지 변경"], ["처리 상태", "심사 대기"], ["접수 번호", p.id]]
+				for i in 3:
+					var x0 := 0.03 + i * 0.3133
+					UI.panel(doc_deco, x0, 0.855, x0 + 0.3, 0.91, UI.box(Color(1, 1, 1, 0.4), Color("9aa090"), 1))
+					UI.label(doc_deco, fields[i][0], 10, Color("7d8574"), x0 + 0.01, 0.855, x0 + 0.12, 0.91)
+					UI.label(doc_deco, fields[i][1], 12, Color("3b4237"), x0 + 0.12, 0.855, x0 + 0.29, 0.91, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+		"poster":
+			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("efe2b4")))
+			doc_category.text = "분실물 안내  ·  찾습니다"
+			doc_category.add_theme_color_override("font_color", Color("a8402e"))
+			doc_title.add_theme_font_size_override("font_size", 23)
+			UI.place(doc_title, card, 0.3, 0.4, 0.965, 0.5)
+			UI.place(doc_content, card, 0.3, 0.52, 0.965, content_bottom)
+			if photo == "":
+				photo = "city"
+			if bottom_free:
+				for i in 9:
+					var x0 := 0.3 + i * 0.074
+					var tab := UI.label(doc_deco, "안내소", 10, Color("6a5a3a"), x0, 0.855, x0 + 0.07, 0.912, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+					tab.add_theme_stylebox_override("normal", UI.box(Color(1, 1, 1, 0.25), Color(0.4, 0.35, 0.25, 0.5), 1))
+		_:
+			if bottom_free:
+				_deco_label("조회 %d   ·   댓글 %d   ·   공감 %d" % [40 + h % 400, h % 23, h % 57], 11, Color("8a917f"), UI.F_PIXEL, 0.035, 0.85, 0.6, 0.91)
+				_deco_label("작성 기기: 공용 단말기 %02d-%s" % [h % 40, ["A", "B", "C"][h % 3]], 11, Color("8a917f"), UI.F_PIXEL, 0.6, 0.85, 0.965, 0.91, HORIZONTAL_ALIGNMENT_RIGHT)
+	if photo != "":
+		var on_left := doc_template == "poster"
+		var frame := PanelContainer.new()
+		var fs := UI.box(Color("f7f5ee"), Color(0, 0, 0, 0.15), 1, 1)
+		fs.set_content_margin_all(5)
+		fs.content_margin_bottom = 16
+		fs.shadow_color = Color(0, 0, 0, 0.3)
+		fs.shadow_size = 6
+		fs.shadow_offset = Vector2(2, 3)
+		frame.add_theme_stylebox_override("panel", fs)
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tr := TextureRect.new()
+		tr.texture = PixelArt.make(photo, h)
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.custom_minimum_size = Vector2(160, 120)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		frame.add_child(tr)
+		var stamp_date := UI.make_label("'89 %s" % date_for(state.day).substr(5, 5).replace(".", " "), 12, Color("ff9a3a"), UI.F_PIXEL)
+		stamp_date.autowrap_mode = TextServer.AUTOWRAP_OFF
+		stamp_date.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		tr.add_child(stamp_date)
+		stamp_date.position = Vector2(104, 100)
+		doc_deco.add_child(frame)
+		var cw := card.size.x
+		var chh := card.size.y
+		frame.position = Vector2(cw * (0.035 if on_left else 0.745), chh * 0.425)
+		frame.pivot_offset = Vector2(85, 70)
+		frame.rotation_degrees = (-2.5 if on_left else 2.0) + float(h % 3) - 1.0
+		var tape := ColorRect.new()
+		tape.color = Color(0.95, 0.92, 0.75, 0.6)
+		tape.size = Vector2(46, 12)
+		tape.position = Vector2(62, -6)
+		tape.rotation_degrees = -4
+		frame.add_child(tape)
+		if not on_left:
+			right = minf(right, 0.73)
+	if right < 0.965:
+		doc_content.anchor_right = right
+		doc_title.anchor_right = maxf(right, 0.8) if doc_template == "memo" else right
+	if doc_template in ["default", "memo", "typed"]:
+		doc_content.anchor_bottom = content_bottom
+	var grades := ["A", "B+", "B", "B-", "C"]
+	author_grade.text = "신용 " + grades[h % grades.size()]
 
 
 func show_idle_case() -> void:
@@ -1012,6 +1233,8 @@ func show_idle_case() -> void:
 	doc_content.text = "근무가 시작되면 게시물이 이곳에 입력됩니다."
 	doc_content.visible_characters = -1
 	callout.visible = false
+	_reset_doc_style()
+	author_grade.text = ""
 	case_status.text = "● 심사 대기"
 	typing_status.text = "입력 대기"
 	_reset_hint_colors()
@@ -1066,6 +1289,7 @@ func load_post() -> void:
 		callout_text.text = "[b]사내 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다."
 	else:
 		callout.visible = false
+	_apply_template(p)
 	Sfx.play("paper", -6.0)
 	card.modulate.a = 0.0
 	var base_y := card.position.y
@@ -1139,7 +1363,9 @@ func _apply_hints(p: Dictionary) -> void:
 	doc_content.text = t
 
 
-func expected_action(p: Dictionary) -> Dictionary:
+func expected_action(p: Dictionary, day := -1) -> Dictionary:
+	if day < 0:
+		day = state.day
 	var content: String = p.content
 	var prefix := int(p.ip.substr(0, 3))
 	var reasons := []
@@ -1149,13 +1375,74 @@ func expected_action(p: Dictionary) -> Dictionary:
 		if content.find(w) != -1:
 			reasons.append("반체제 표현: " + w)
 			break
-	if state.day >= 2 and not content.ends_with(data.slogan):
+	if day >= 2 and not content.ends_with(data.slogan):
 		reasons.append("필수 문구 오타 또는 누락")
-	if state.day >= 3 and "rationComplaint" in p.tags:
+	if day >= 3 and "rationComplaint" in p.tags:
 		return {"action": "REPORT", "reason": "배급품 불만 게시물은 고발 대상"}
 	if reasons.size() > 0:
 		return {"action": "REJECT", "reason": " · ".join(reasons)}
 	return {"action": "APPROVE", "reason": "모든 규정 확인 완료"}
+
+
+## 근무 기록부 항목을 누르면: 규정별 점검 결과와 정답 · 내 판정을 보여 줌
+func _show_judgment_report(i: int) -> void:
+	if modal.visible or coach.visible or pause_layer.visible or i < 0 or i >= state.entries_today.size():
+		return
+	var e: Dictionary = state.entries_today[i]
+	var day: int = int(e.get("day", state.day))
+	var p := _find_post(str(e.id))
+	if p.is_empty():
+		return
+	Sfx.play("blip", -6.0)
+	var ok := "[color=#7fb05a]✓[/color]"
+	var ng := "[color=#e07868]✗[/color]"
+	var content: String = p.content
+	var lines := []
+	# 규정 01
+	var prefix := int(p.ip.substr(0, 3))
+	var ip_sector := int(prefix / 100.0)
+	var match_sector := ip_sector == int(p.sector)
+	lines.append("%s  [b]01 거주 구역[/b]   IP %s → 앞 세 자리 %d → 구역 %d  ·  등록 구역 %d  →  %s" % [ok if match_sector else ng, p.ip, prefix, ip_sector, int(p.sector), "일치" if match_sector else "[color=#e07868]불일치[/color]"])
+	# 규정 02
+	var found := ""
+	for w in data.forbiddenWords:
+		if content.find(w) != -1:
+			found = w
+			break
+	lines.append("%s  [b]02 반체제 표현[/b]   %s" % [ng if found != "" else ok, ("금지어 [color=#e07868]‘%s’[/color] 발견" % found) if found != "" else "금지어 없음"])
+	# 규정 03
+	if day >= 2:
+		var slogan_ok := content.ends_with(data.slogan)
+		var tail := content.substr(maxi(0, content.rfind("오늘의")))
+		lines.append("%s  [b]03 필수 문구[/b]   %s" % [ok if slogan_ok else ng, "정확히 일치" if slogan_ok else ("마지막 문장 [color=#e07868]“%s”[/color]" % (tail if content.rfind("오늘의") != -1 else "없음"))])
+	else:
+		lines.append("[color=#5f6c5e]–  03 필수 문구   (2일차부터 적용)[/color]")
+	# 규정 04
+	if day >= 3:
+		var ration: bool = "rationComplaint" in p.tags
+		lines.append("%s  [b]04 배급품 불만[/b]   %s" % [ng if ration else ok, "[color=#dbb66d]해당 → 고발 대상[/color]" if ration else "해당 없음"])
+	else:
+		lines.append("[color=#5f6c5e]–  04 배급품 불만   (3일차부터 적용)[/color]")
+	var expd := expected_action(p, day)
+	var result: String
+	if e.rescue:
+		result = "[color=#dbb66d]◆ 구호 승인[/color] — 규정상 정답은 %s였지만, 아이를 돕기로 선택했습니다." % ACTION_LABEL[expd.action]
+	elif e.correct:
+		result = "[color=#7fb05a]✓ 정확한 판정[/color]"
+	else:
+		result = "[color=#e07868]▲ 오판[/color] — 정답은 [b]%s[/b]였습니다." % ACTION_LABEL[expd.action]
+	var body := "[color=#7f8a7b]%s · %s · %s[/color]\n“%s”\n\n" % [p.id, p.name, p.category, content]
+	body += "\n".join(lines)
+	body += "\n\n정답 판정  [b]%s[/b]  ·  %s\n내 판정  [b]%s[/b]\n%s" % [ACTION_LABEL[expd.action], expd.reason, ACTION_LABEL[e.action], result]
+	show_modal("근무 기록부 · %s번 판정 근거" % pad2(e.index), str(p.title), body, [{"label": "닫기"}], 720)
+
+
+func _find_post(id: String) -> Dictionary:
+	for d in data.days:
+		for p in d.posts:
+			if p.id == id:
+				return p
+	return {}
 
 
 func choose_action(action: String) -> void:
@@ -1210,7 +1497,7 @@ func choose_action(action: String) -> void:
 	if correct or is_rescue:
 		state.accurate += 1
 	state.entries_today.append({"index": state.index + 1, "id": p.id, "title": p.title, "name": p.name,
-		"action": action, "correct": correct, "rescue": is_rescue})
+		"action": action, "correct": correct, "rescue": is_rescue, "day": state.day})
 	state.index += 1
 	if coach_wait == "action":
 		tutorial_action.emit()

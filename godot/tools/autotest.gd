@@ -43,6 +43,9 @@ class Driver extends Node:
 		return false
 
 	func _run() -> void:
+		if OS.get_environment("DOC_GALLERY") != "":
+			await _doc_gallery()
+			return
 		if OS.get_environment("SHOT_SETTINGS") != "":
 			await _settings_shots()
 			return
@@ -183,6 +186,61 @@ class Driver extends Node:
 		await shot("96_load")
 		get_tree().quit()
 
+
+	## 문서 양식 견본: 종류별 게시물을 띄워 저장
+	func _doc_gallery() -> void:
+		await wait(1.0)
+		Crt.auto_freq = 0
+		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": false}
+		get_tree().change_scene_to_file("res://game.tscn")
+		await wait(1.0)
+		var g = scene()
+		g.state.started = true
+		g.state.prologue_seen = true
+		g.prologue.visible = false
+		g.intro.visible = false
+		g._clear_modal()
+		var picks := [[1, 0], [1, 1], [1, 2], [1, 3], [1, 8], [1, 12], [2, 3], [3, 2], [1, 10], [3, 12]]
+		for pk in picks:
+			g.state.day = pk[0]
+			g.state.index = pk[1]
+			g.state.reports_filed = 1 if pk[0] == 3 else 0
+			g.load_post()
+			await wait(0.4)
+			if g.typing:
+				g.doc_content.visible_characters = -1
+				g._finish_typing()
+			await wait(0.5)
+			await shot("g_%s" % g.current_post().id)
+		# 오판 표시
+		g.state.day = 1
+		g.state.index = 10
+		g.state.tutorial = false
+		g.load_post()
+		await wait(0.3)
+		g.doc_content.visible_characters = -1
+		g._finish_typing()
+		await wait(0.2)
+		g.choose_action("REJECT")
+		await wait(0.9)
+		await shot("g_misjudge")
+		await wait(3.5)
+		g.state.day = 2
+		g.state.index = 3
+		g.load_post()
+		g.doc_content.visible_characters = -1
+		g._finish_typing()
+		await wait(0.2)
+		g.choose_action("APPROVE")   # 아이 구호
+		await wait(2.2)
+		g._show_judgment_report(0)
+		await wait(0.6)
+		await shot("g_report_misjudge")
+		g._clear_modal()
+		g._show_judgment_report(1)
+		await wait(0.6)
+		await shot("g_report_rescue")
+		get_tree().quit()
 
 	func _settings_shots() -> void:
 		await wait(1.0)

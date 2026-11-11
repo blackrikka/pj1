@@ -33,8 +33,24 @@
 
 저장 위치: `%APPDATA%\Godot\app_userdata\THE MODERATOR\`
 
+## 문서 양식
+게시물 종류마다 다른 양식으로 표시됩니다 (판정 규칙에는 영향 없음).
+| 종류 | 양식 |
+|---|---|
+| 사내 게시판 · 공지 · 안내 | 사내 공문: 명조체, 붉은 이중선, ‘확인필’ 직인 |
+| 도움 요청 · 일상 | 줄 노트에 손글씨 (오타가 더 눈에 덜 띔) |
+| 익명 게시물 · 제보 · 신고 | 타자기체, ‘익명 · 발신 추적 중’ 도장, 가려진 발신 경로 |
+| 거주지 변경 | 신청서 서식 (신청 구분 · 처리 상태 · 접수 번호) |
+| 분실물 | ‘찾습니다’ 전단, 뜯는 안내 쪽지 |
+| 사진이 어울리는 글 | 코드로 그린 픽셀 사진 첨부 (`scripts/pixel_art.gd`) |
+
+근무 기록부의 항목을 누르면 규정별 점검 결과(✓/✗)와 정답 · 내 판정을 보여 줍니다.
+
 ## 글꼴
-`fonts/`의 Galmuri(Lee Minseo)와 Pretendard(Kil Hyung-jin)는 SIL Open Font License 1.1이며 라이선스 전문이 함께 들어 있습니다.
+`fonts/`의 글꼴은 모두 SIL Open Font License 1.1이며 라이선스 전문이 함께 들어 있습니다.
+- Galmuri — Lee Minseo
+- Pretendard — Kil Hyung-jin
+- 나눔손글씨 펜, 나눔명조 — NAVER Corporation (펜 글꼴은 fontsource 분할본을 하나로 합친 것)
 
 ## Windows exe 빌드
 에디터: 프로젝트 → 내보내기 → *Windows Desktop* → 프로젝트 내보내기 (내보내기 템플릿 4.3 필요).
