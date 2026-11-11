@@ -47,6 +47,7 @@ func _ready() -> void:
 	else:
 		language = _system_language()
 	apply()
+	apply_display()
 
 
 func apply() -> void:
@@ -56,9 +57,19 @@ func apply() -> void:
 	Crt.set_user_level(crt_level)
 	Crt.auto_freq = glitch_freq
 	Crt.set_wobble(wobble_level)
-	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != want and DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_mode(want)
+
+
+## 창 모드는 ‘화면 모드’를 바꿀 때와 시작할 때만 적용
+## (다른 설정을 바꿀 때마다 적용하면 최대화한 창이 원래 크기로 줄어듦)
+func apply_display() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var mode := DisplayServer.window_get_mode()
+	var is_full := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	if fullscreen and not is_full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	elif not fullscreen and is_full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 func save_settings() -> void:
@@ -82,7 +93,7 @@ func chars_per_second() -> float:
 
 func toggle_fullscreen() -> void:
 	fullscreen = not fullscreen
-	apply()
+	apply_display()
 	save_settings()
 
 

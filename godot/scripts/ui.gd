@@ -510,7 +510,7 @@ static func _build_general() -> VBoxContainer:
 	preview.ready.connect(func(): _run_preview(preview))
 	v.add_child(_setting_row(UI.t("화면 모드"), _option([UI.t("창 모드"), UI.t("전체 화면")], 1 if Settings.fullscreen else 0, func(i):
 		Settings.fullscreen = i == 1
-		Settings.apply()
+		Settings.apply_display()
 		Settings.save_settings())))
 	return v
 
