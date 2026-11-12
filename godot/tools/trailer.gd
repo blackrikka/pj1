@@ -152,9 +152,12 @@ class Director extends Node:
 
 	func slam() -> void:
 		await wait(0.12)
-		fx.play(["impactPunch_heavy_000", "impactPunch_heavy_001", "impactPunch_heavy_002"][randi() % 3], -1.0, randf_range(0.85, 0.95), true)
-		fx.play("impactWood_heavy_000", -7.0, 0.8)
-		fx.play("lowFrequency_explosion_001", -11.0, 1.0)
+		# 쾅: 펀치 + 나무 + 둔탁한 금속판 + 저주파 폭발 몸통
+		fx.play(["impactPunch_heavy_000", "impactPunch_heavy_001", "impactPunch_heavy_002"][randi() % 3], 0.0, randf_range(0.8, 0.88), true)
+		fx.play("impactWood_heavy_000", -3.0, 0.7)
+		fx.play("impactPlate_heavy_000", -9.0, 0.6)
+		fx.play("explosionCrunch_000", -12.0, 0.55)
+		fx.play("lowFrequency_explosion_001", -3.0, 0.9)
 		Crt.glitch_burst(0.35, 0.12, false)
 		await shake(12.0)
 
@@ -263,7 +266,7 @@ class Director extends Node:
 			stamp(w[0], w[1], w[2], 230, w[3])
 			await slam()
 			if w[0] == "고발":
-				Sfx.play("siren", -14.0)
+				fx.play("airraid", -9.0, 1.0, true)
 			await wait(0.45)
 		await wait(0.6)
 		await fade_out()
@@ -276,20 +279,18 @@ class Director extends Node:
 		await type(enemy, 0.08)
 		var tail := text("과 전쟁 중이었다.", 33, UI.C_INK, 380)
 		await type(tail)
-		fx.swell("spaceEngineLow_000", -30.0, -6.0, 1.15)
+		fx.swell("spaceEngineLow_000", -36.0, -18.0, 1.15)
 		await wait(1.15)
-		Crt.glitch_burst(0.9, 0.5)
-		fx.play("computerNoise_002", -8.0)
-		for gi in 4:
-			get_tree().create_timer(gi * 0.09, true, false, true).timeout.connect(func(): fx.play("glitch_00%d" % (gi + 1), -4.0))
+		Crt.glitch_burst(0.9, 0.5, false)
+		fx.play("glitch_002", -16.0, 0.8)
 		for i in 8:
 			enemy.text = ["남부 연맹", "동부 연맹", "■■ 연맹", "남부 ■■"][i % 4]
 			enemy.position.x = randf_range(-16, 16)
 			await wait(0.06)
 		enemy.position.x = 0
 		enemy.text = "동부 연맹"
-		fx.play("impactMetal_heavy_001", -4.0, 0.7, true)
-		fx.play("lowFrequency_explosion_001", -6.0)
+		fx.play("impactSoft_heavy_000", -6.0, 0.7, true)
+		fx.play("lowFrequency_explosion_001", -16.0, 0.85)
 		await wait(0.6)
 		await caption("어제의 진실은 오늘의 오류입니다.", 540, UI.C_AMBER, 22)
 		await wait(1.1)
@@ -311,8 +312,8 @@ class Director extends Node:
 		var noise := "▓▒░█#%&@*"
 		var src_name := name_lb.text
 		var src_sub := sub.text
-		Crt.glitch_burst(1.0, 1.8)
-		fx.swell("computerNoise_002", -4.0, -14.0, 1.6)
+		Crt.glitch_burst(1.0, 1.8, false)
+		fx.swell("computerNoise_002", -22.0, -34.0, 1.6)
 		var steps := 22
 		for k in steps:
 			var gone := int(float(k) / (steps - 6) * src_name.length())   # 뒤에서부터 깨진 글자 수
@@ -337,9 +338,8 @@ class Director extends Node:
 				gl.text = out
 				gl.position.x = name_lb.position.x + (8 if gi == 0 else -8) + randf_range(-6, 6)
 				gl.position.y = 230 + randf_range(-4, 4)
-			if k % 4 == 0:
-				fx.play("glitch_00%d" % (randi() % 4 + 1), -3.0, randf_range(0.8, 1.2))
-				fx.play("scratch_001", -10.0, randf_range(0.7, 1.0))
+			if k % 6 == 0:
+				fx.play("glitch_00%d" % (randi() % 4 + 1), -18.0, randf_range(0.8, 1.0))
 			if k % 6 == 3:
 				await shake(8.0, 3)
 			await wait(0.06)
@@ -347,7 +347,7 @@ class Director extends Node:
 		sub.text = ""
 		for gl in ghosts:
 			gl.queue_free()
-		Crt.glitch_burst(0.6, 0.25)
+		Crt.glitch_burst(0.6, 0.25, false)
 		await wait(0.6)   # 한순간 정적
 		stamp("삭제", RED, Vector2(640, 280), 200, -10)
 		await slam()

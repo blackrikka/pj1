@@ -113,6 +113,20 @@ func _build() -> void:
 		var f: float = 300.0 + 140.0 * sin(PI * t / 0.7)
 		var env: float = sin(PI * t / 0.7)
 		return (sin(TAU * f * t) * 0.5 + sin(TAU * f * 2.01 * t) * 0.2) * env * 0.18)
+	# 멀리서 울리는 공습경보 (고발): 톱니파가 천천히 올라갔다 내려옴 + 느린 떨림, 저역 통과로 먹먹하게
+	var sl := [0.0, 0.0]
+	sounds.airraid = _wav(2.6, func(t: float) -> float:
+		var up: float = clampf(t / 0.9, 0.0, 1.0)
+		var down: float = clampf((t - 1.7) / 0.9, 0.0, 1.0)
+		var f: float = 260.0 + 300.0 * (up * up * (3.0 - 2.0 * up)) - 220.0 * down
+		f *= 1.0 + 0.012 * sin(TAU * 5.5 * t)
+		sl[1] += f / RATE
+		var ph: float = fmod(sl[1], 1.0)
+		var saw: float = ph * 2.0 - 1.0
+		var tone: float = saw * 0.5 + sin(TAU * sl[1]) * 0.5 + sin(TAU * sl[1] * 2.0) * 0.15
+		sl[0] += (tone - sl[0]) * 0.12
+		var env: float = clampf(t / 0.25, 0.0, 1.0) * (1.0 - down * 0.9)
+		return sl[0] * env * 0.7)
 	# 전자음 한 음 (엔딩 칸)
 	sounds.note = _wav(0.5, func(t: float) -> float:
 		return (sin(TAU * 880.0 * t) * 0.6 + sin(TAU * 1760.0 * t) * 0.2) * exp(-t * 6.0) * 0.4)

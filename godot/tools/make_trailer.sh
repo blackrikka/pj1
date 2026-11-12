@@ -11,6 +11,6 @@ DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/raw.avi")
 ffmpeg -v error -y -f lavfi -i "aevalsrc='0.16*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*0.07*t))+0.11*sin(2*PI*82.41*t)*(0.6+0.4*sin(2*PI*0.05*t+1))+0.05*sin(2*PI*110*t+2*sin(2*PI*0.3*t))+0.30*sin(2*PI*46*t)*exp(-9*mod(t,1.8))+0.018*sin(2*PI*659.3*t)*(0.5+0.5*sin(2*PI*0.11*t))|0.16*sin(2*PI*55.3*t)*(0.6+0.4*sin(2*PI*0.07*t+0.5))+0.11*sin(2*PI*82.6*t)*(0.6+0.4*sin(2*PI*0.05*t+2))+0.05*sin(2*PI*110.4*t+2*sin(2*PI*0.3*t))+0.30*sin(2*PI*46*t)*exp(-9*mod(t,1.8))+0.018*sin(2*PI*987.8*t)*(0.5+0.5*sin(2*PI*0.13*t))':s=48000:d=$DUR" \
   -af "lowpass=f=1800,aecho=0.6:0.5:400:0.25,afade=t=in:d=3,afade=t=out:st=$(echo "$DUR-4" | bc):d=4" "$OUT/music.wav"
 ffmpeg -v error -y -i "$OUT/raw.avi" -i "$OUT/music.wav" \
-  -filter_complex "[0:a]volume=1.0[g];[1:a]volume=0.8[m];[g][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a];[0:v]fade=t=out:st=$(echo "$DUR-0.8" | bc):d=0.8,format=yuv420p[v]" \
+  -filter_complex "[0:a]volume=1.0[g];[1:a]volume=0.8[m];[g][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.72:level=false[a];[0:v]fade=t=out:st=$(echo "$DUR-0.8" | bc):d=0.8,format=yuv420p[v]" \
   -map "[v]" -map "[a]" -c:v libx264 -preset slow -crf 22 -c:a aac -b:a 192k -movflags +faststart "$OUT/TheModerator-trailer.mp4"
 echo "$OUT/TheModerator-trailer.mp4"
