@@ -265,24 +265,60 @@ class Director extends Node:
 		await wait(1.1)
 		await fade_out()
 
-	## 5. 이름이 지워짐
+	## 5. 이름이 지워짐: 노이즈가 크게 끼고 글자가 뒤에서부터 깨져 사라짐
 	func scene_erase() -> void:
 		var name_lb := text("Ezra Hale", 66, UI.C_INK, 230)
 		await type(name_lb, 0.09)
 		var sub := text("USR-4417 · 구역 4 · 인쇄소 ‘한빛’", 22, SOFT, 330, false)
 		await type(sub, 0.03)
+		await wait(0.6)
+		# RGB 가 어긋난 잔상 두 겹
+		var ghosts := []
+		for gc in [Color(1, 0.2, 0.2, 0.55), Color(0.2, 0.9, 1, 0.45)]:
+			var gl := text(name_lb.text, 66, gc, 230)
+			gl.visible_characters = -1
+			ghosts.append(gl)
+		var noise := "▓▒░█#%&@*"
+		var src_name := name_lb.text
+		var src_sub := sub.text
+		Crt.glitch_burst(1.0, 1.8)
+		Sfx.play("static", 0.0)
+		var steps := 22
+		for k in steps:
+			var gone := int(float(k) / (steps - 6) * src_name.length())   # 뒤에서부터 깨진 글자 수
+			var out := ""
+			for ci in src_name.length():
+				var from_end := src_name.length() - 1 - ci
+				if from_end < gone - 3:
+					out += " "
+				elif from_end < gone or randf() < 0.15:
+					out += noise[randi() % noise.length()]
+				else:
+					out += src_name[ci]
+			name_lb.text = out
+			var so := ""
+			for ci in src_sub.length():
+				so += (noise[randi() % noise.length()] if randf() < float(k) / steps else src_sub[ci]) if src_sub[ci] != " " else " "
+			sub.text = so
+			name_lb.position.x = randf_range(-26, 26)
+			name_lb.modulate.a = 1.0 if randf() > 0.25 else 0.35
+			for gi in ghosts.size():
+				var gl: Label = ghosts[gi]
+				gl.text = out
+				gl.position.x = name_lb.position.x + (8 if gi == 0 else -8) + randf_range(-6, 6)
+				gl.position.y = 230 + randf_range(-4, 4)
+			if k % 4 == 0:
+				Sfx.play("static", -6.0, randf_range(0.8, 1.3))
+			if k % 6 == 3:
+				await shake(8.0, 3)
+			await wait(0.06)
+		name_lb.text = ""
+		sub.text = ""
+		for gl in ghosts:
+			gl.queue_free()
+		Crt.glitch_burst(0.6, 0.25)
 		await wait(0.5)
-		var bar := ColorRect.new()
-		bar.color = Color("020302")
-		bar.position = Vector2(330, 232)
-		bar.size = Vector2(0, 130)
-		stage.add_child(bar)
-		Sfx.play("static", -6.0)
-		var tw := create_tween()
-		tw.tween_property(bar, "size:x", 620.0, 0.55).set_trans(Tween.TRANS_QUAD)
-		await tw.finished
-		await wait(0.3)
-		stamp("삭제", RED, Vector2(640, 295), 200, -10)
+		stamp("삭제", RED, Vector2(640, 280), 200, -10)
 		await slam()
 		await caption("그는 처음부터 없던 사람입니다.", 500, UI.C_INK, 33)
 		await wait(1.1)
