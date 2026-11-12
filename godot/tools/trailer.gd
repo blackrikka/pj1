@@ -161,7 +161,7 @@ class Director extends Node:
 		var t: Control = get_tree().current_scene
 		t.scale = Vector2(1.55, 1.55)   # 작은 BIOS 글자를 영상에서 읽히게 확대
 		t.position = Vector2(-60, -40)
-		while is_instance_valid(t) and t.boot_layer.visible and t.boot_layer.modulate.a > 0.6:
+		while is_instance_valid(t) and t.boot_layer.visible and t.boot_layer.modulate.a > 0.995:
 			await get_tree().process_frame
 		layer.visible = true
 		get_tree().unload_current_scene()
@@ -203,7 +203,7 @@ class Director extends Node:
 		look.tween_property(iris, "position", Vector2(-50, -50), 0.6).set_trans(Tween.TRANS_SINE)
 		await caption("2089년, 유니타스 연방.", 450, UI.C_INK, 33)
 		await wait(0.2)
-		await caption("수호자는 잠들지 않습니다.", 515, SOFT, 22)
+		await caption("당신은 언제나 관찰 대상입니다.", 515, SOFT, 22)
 		await wait(1.2)
 		await fade_out()
 
@@ -214,7 +214,7 @@ class Director extends Node:
 			["이번 주 배급", "배급 우유가 물처럼 묽었습니다.", "오늘의 질서가 내일의 번영입니다."],
 			["시장에 들어온 전복", "새벽부터 줄을 섰습니다.", "오늘의 질서가 내일의 번연입니다."],
 		]
-		var cap := text("당신은 검열국 옴니코프의 심사원.", 33, UI.C_INK, 70)
+		var cap := text("당신은 검열국 옴니코프의 심사원입니다.", 33, UI.C_INK, 70)
 		for i in posts.size():
 			var target := Vector2(640 + (i - 1) * 40, 360 + (i - 1) * 14)
 			var p := paper(520, 200, Vector2(640, 900), [-4.0, 3.0, -1.5][i])
@@ -227,7 +227,7 @@ class Director extends Node:
 			tw.tween_property(p, "position", target - p.size / 2, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			await wait(0.5)
 		await type(cap)
-		await caption("시민의 글을 읽고, 판정합니다.", 600, SOFT, 22)
+		await caption("시민의 글을 읽고, 판정하십시오.", 600, SOFT, 22)
 		await wait(0.5)
 
 	## 3. 도장 몽타주 (서류 위에 그대로)
@@ -261,7 +261,7 @@ class Director extends Node:
 		enemy.text = "동부 연맹"
 		Sfx.play("error", -4.0)
 		await wait(0.6)
-		await caption("어제의 진실은, 오늘 정정됩니다.", 540, UI.C_AMBER, 22)
+		await caption("어제의 진실은 오늘의 오류입니다.", 540, UI.C_AMBER, 22)
 		await wait(1.1)
 		await fade_out()
 
@@ -284,7 +284,7 @@ class Director extends Node:
 		await wait(0.3)
 		stamp("삭제", RED, Vector2(640, 295), 200, -10)
 		await slam()
-		await caption("그런 사람은 존재한 적이 없습니다.", 500, UI.C_INK, 33)
+		await caption("그는 처음부터 없던 사람입니다.", 500, UI.C_INK, 33)
 		await wait(1.1)
 		await fade_out()
 
@@ -315,7 +315,7 @@ class Director extends Node:
 		box.add_child(l2)
 		await type(l2)
 		await wait(0.4)
-		await caption("체제의 틈에서, 누군가 당신을 부릅니다.", 480, UI.C_AMBER, 22)
+		await caption("응답할지는 당신의 선택입니다.", 480, UI.C_AMBER, 22)
 		await wait(1.1)
 		await fade_out()
 
@@ -348,7 +348,7 @@ class Director extends Node:
 		var h1 := text("하루 벌어,", 33, UI.C_INK, 290)
 		h1.position.x = 330
 		await type(h1)
-		var h2 := text("하루 삽니다.", 33, UI.C_INK, 350)
+		var h2 := text("하루 사는 삶입니다.", 33, UI.C_INK, 350)
 		h2.position.x = 330
 		await type(h2)
 		await wait(1.2)
@@ -378,7 +378,7 @@ class Director extends Node:
 			lb.text = lb.text.replace("???", "■■■")
 			Sfx.play("blip", -4.0, 1.0 + k * 0.03)
 			await wait(0.25)
-		await caption("당신의 선택이, 기록이 됩니다.", 400, UI.C_INK, 33)
+		await caption("당신의 선택이 곧 기록입니다.", 400, UI.C_INK, 33)
 		await caption("엔딩 15종 · 히든 엔딩 3종", 460, UI.C_AMBER, 22)
 		await wait(1.0)
 		await fade_out()
@@ -391,7 +391,9 @@ class Director extends Node:
 		await caption("“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”", 340, SOFT, 22)
 		await wait(0.3)
 		await caption("오늘의 질서가 내일의 번영입니다.", 410, UI.C_AMBER, 22)
-		await wait(1.8)
+		await wait(0.4)
+		await caption("지금 근무를 시작하십시오.", 480, UI.C_INK, 33)
+		await wait(1.6)
 		await Crt.power_off(0.6)
 		await wait(1.0)
 
