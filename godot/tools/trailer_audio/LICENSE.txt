@@ -1,5 +1,5 @@
 Sound effects in this folder are from Kenney's audio packs
-(Impact Sounds, Interface Sounds, Sci-fi Sounds) by Kenney (www.kenney.nl).
+(Impact Sounds, Interface Sounds, Sci-fi Sounds, UI Audio) by Kenney (www.kenney.nl).
 
 License: Creative Commons Zero (CC0) 1.0 Universal
 http://creativecommons.org/publicdomain/zero/1.0/

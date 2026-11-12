@@ -68,14 +68,30 @@ class Director extends Node:
 		return lb
 
 	## 한 글자씩 타이핑 + 타자 소리
+	## 한 글자씩 타이핑 + 실제 키보드처럼 타닥거리는 소리 (녹음된 스위치 소리, 간격 · 세기 · 높이를 조금씩 흔듦)
+	const KEYS := ["switch16", "switch19", "switch20", "switch22", "switch23", "switch25"]
+	var last_key := -1
+
+	func key_sound(ch: String) -> void:
+		if ch == " ":
+			fx.play("switch35", -6.0, randf_range(0.95, 1.05))
+			return
+		var k := randi() % KEYS.size()
+		if k == last_key:
+			k = (k + 1) % KEYS.size()
+		last_key = k
+		fx.play(KEYS[k], randf_range(-7.0, -3.0), randf_range(0.94, 1.08))
+
 	func type(lb: Label, speed := 0.045, bell := false) -> void:
 		var t := lb.text
 		lb.visible_characters = 0
 		for i in t.length():
 			lb.visible_characters = i + 1
-			if t[i] != " ":
-				fx.play(["tick_001", "tick_002", "tick_004"][randi() % 3], -15.0, randf_range(0.9, 1.1))
-			await wait(speed if t[i] != " " else 0.02)
+			key_sound(t[i])
+			var gap := speed * randf_range(0.7, 1.35)
+			if t[i] == " " or t[i] == ",":
+				gap += speed * 0.6
+			await wait(gap)
 		if bell:
 			fx.play("select_003", -16.0, 0.8, true)
 
