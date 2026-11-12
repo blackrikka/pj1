@@ -87,13 +87,13 @@ class Director extends Node:
 		g.state.index = index
 		g.locked = false
 		g.load_post()
-		await wait(0.9)
+		await wait(0.5)
 		g.doc_content.visible_characters = -1
 		g._finish_typing()
 		await wait(read)
 		var a: String = action if action != "" else g.expected_action(g.current_post()).action
 		g.choose_action(a)
-		await wait(1.6)
+		await wait(1.1)
 
 	func run() -> void:
 		Crt.auto_freq = 1
@@ -107,30 +107,28 @@ class Director extends Node:
 		await show_card([line("이 나라에서 맑은 공기는 배급품이고,", 28), line("말은 검열국 옴니코프의 허가가 필요합니다.", 28)], 2.4)
 		# 2. 타이틀 부팅
 		get_tree().change_scene_to_file("res://title.tscn")
-		await wait(5.8)
+		await wait(4.6)
 		await show_card([line("당신은 옴니코프 제4지부 심사원.", 30), line("시민의 글을 승인하고, 기각하고, 고발합니다.", 24, Color("b9c4ad"), UI.F_MED)], 2.2)
 		# 3. 근무
 		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": false}
 		Saves.pending_state = null
 		get_tree().change_scene_to_file("res://game.tscn")
-		await wait(1.2)
+		await wait(0.15)
+		scene().prologue.visible = false
+		await wait(0.35)
 		var g = game_prep(4)
 		Crt.set_context("play")
-		await judge(g, 4, 0)
-		await judge(g, 4, 1, "", 1.2)
-		await judge(g, 4, 4, "", 1.2)
-		await wait(0.6)
+		await judge(g, 4, 1, "", 1.0)
 		g._clear_modal()
 		# 4. 바뀌는 규정
 		await show_card([line("규정은 매일 바뀝니다.", 32), line("어제의 적이 오늘의 동맹이 되고,", 24, Color("b9c4ad"), UI.F_MED), line("어제의 사람이 오늘은 존재하지 않습니다.", 24, Color("b9c4ad"), UI.F_MED)], 2.4)
 		g = game_prep(9)
-		g._set_tab("rules")
-		await judge(g, 9, 2, "", 2.2)
+		await judge(g, 9, 2, "", 1.2)
 		# 5. 오판
-		await judge(g, 9, 13, "APPROVE", 2.0)
-		await wait(1.2)
+		await judge(g, 9, 13, "APPROVE", 1.0)
+		await wait(0.6)
 		g._show_judgment_report(g.state.entries_today.size() - 1)
-		await wait(3.2)
+		await wait(2.0)
 		g.close_report()
 		# 6. 알 수 없는 번호
 		await show_card([line("그리고 어느 날,", 30), line("알 수 없는 번호에서 메시지가 옵니다.", 26, Color("e07868"))], 1.8)
@@ -141,9 +139,9 @@ class Director extends Node:
 		g.state.index = 3
 		g.locked = false
 		g.load_post()
-		await wait(1.8)
+		await wait(1.0)
 		g._open_mail(g.state.inbox.size() - 1)
-		await wait(3.2)
+		await wait(2.0)
 		g._set_tab("rules")
 		# 7. 생계
 		await show_card([line("하루 벌어, 하루 삽니다.", 32), line("필터 · 난방 · 빵 · 집세 · 그리고 리나의 부탁.", 24, Color("b9c4ad"), UI.F_MED)], 2.0)
@@ -152,26 +150,26 @@ class Director extends Node:
 		g.state.daughter_health = 72
 		g.state.index = 0
 		g.show_budget(6)
-		await wait(1.6)
+		await wait(0.9)
 		if g.budget_rows.size() > 2:
 			g.budget_rows[1].emit_signal("pressed")
-			await wait(0.9)
+			await wait(0.5)
 			g.budget_rows[2].emit_signal("pressed")
-			await wait(1.4)
+			await wait(0.8)
 		g.modal_buttons[0].emit_signal("pressed")
-		await wait(1.0)
+		await wait(0.6)
 		Crt.set_context("cinematic")
-		await wait(5.0)
+		await wait(3.0)
 		# 8. 엔딩
 		await show_card([line("당신의 선택이, 기록이 됩니다.", 32), line("엔딩 15종 · 히든 엔딩 3종", 24, Color("dbb66d"), UI.F_MED)], 2.0)
 		for id in ["eye", "drawing", "normal", "ink", "silent", "filter"]:
 			Saves.unlock_ending(id)
 		get_tree().change_scene_to_file("res://title.tscn")
-		await wait(5.6)
+		await wait(0.3)
+		scene().boot_skip = true
+		await wait(1.0)
 		scene()._open_endings()
-		await wait(3.0)
-		scene()._close_panel()
-		await wait(0.6)
+		await wait(2.2)
 		# 9. 마무리
 		await show_card([line("THE MODERATOR", 72, UI.C_GREEN_B, UI.F_PIXEL_B), line("“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”", 22, Color("b9c4ad"), UI.F_MED),
 			line("", 10), line("오늘의 질서가 내일의 번영입니다.", 20, Color("dbb66d"), UI.F_MED)], 3.6)
