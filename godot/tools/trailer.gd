@@ -65,11 +65,26 @@ class Director extends Node:
 		await tw2.finished
 		card.visible = false
 
+	## 게임 화면 전체(root)를 확대해 target 이 화면 가운데 오게 함 (카메라가 다가가는 느낌)
+	func zoom_to(root: Control, target: Control, dur: float) -> void:
+		var r := target.get_global_rect()
+		var vp := get_viewport().get_visible_rect().size
+		var f := minf(vp.x / r.size.x, vp.y / r.size.y) * 0.92
+		var c := r.get_center()
+		root.pivot_offset = c - root.global_position
+		var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(root, "scale", Vector2(f, f), dur)
+		tw.tween_property(root, "position", root.position + vp / 2 - c, dur)
+		await tw.finished
+
+
 	func line(t: String, size := 30, col := Color("e9eedf"), font: Font = null) -> Array:
 		return [t, size, col, font if font else UI.F_PIXEL_B]
 
 	func game_prep(day: int) -> Node:
 		var g = scene()
+		g.scale = Vector2.ONE
+		g.position = Vector2.ZERO
 		g.prologue.visible = false
 		g.intro.visible = false
 		g._clear_modal()
@@ -137,13 +152,15 @@ class Director extends Node:
 		g.state.index = 3
 		g.locked = false
 		g.load_post()
-		await wait(1.0)
+		await wait(0.9)
 		g._open_mail(g.state.inbox.size() - 1)
-		await wait(2.0)
-		g._set_tab("rules")
+		await wait(0.2)
+		await zoom_to(g, g.mail_box.get_parent(), 0.7)
+		await wait(2.8)
 		# 7. 생계
 		await show_card([line("하루 벌어, 하루 삽니다.", 33), line("필터 · 난방 · 빵 · 집세 · 그리고 리나의 부탁.", 22, Color("b9c4ad"), UI.F_PIXEL)], 1.2)
 		g = game_prep(6)
+		g._set_tab("rules")
 		g.state.cash = 31
 		g.state.daughter_health = 72
 		g.state.index = 0
