@@ -140,9 +140,7 @@ class Director extends Node:
 		Crt.auto_freq = 1
 		Crt.set_context("cinematic")
 		Crt.power = 0.0
-		await wait(0.5)
-		Crt.power_on(1.0)
-		await wait(0.8)
+		await scene_boot()
 		await scene_eye()
 		await scene_papers()
 		await scene_stamps()
@@ -153,6 +151,23 @@ class Director extends Node:
 		await scene_endings()
 		await scene_logo()
 		get_tree().quit()
+
+	## 0. 게임을 켤 때의 실제 부팅 화면 (브라운관 전원 · BIOS 타이핑). 메뉴가 뜨기 직전에 암전
+	func scene_boot() -> void:
+		layer.visible = false
+		get_tree().change_scene_to_file("res://title.tscn")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var t: Control = get_tree().current_scene
+		t.scale = Vector2(1.55, 1.55)   # 작은 BIOS 글자를 영상에서 읽히게 확대
+		t.position = Vector2(-60, -40)
+		while is_instance_valid(t) and t.boot_layer.visible and t.boot_layer.modulate.a > 0.6:
+			await get_tree().process_frame
+		layer.visible = true
+		get_tree().unload_current_scene()
+		Crt.set_context("cinematic")
+		await wait(0.8)
+
 
 	## 1. 렌즈가 뜸
 	func scene_eye() -> void:
