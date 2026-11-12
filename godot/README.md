@@ -197,6 +197,15 @@ python3 tools/gen_images.py --import ~/Downloads/photos    # 4:3으로 잘라 32
 - 나눔손글씨 펜, 나눔명조 — NAVER Corporation (펜 글꼴은 fontsource 분할본을 하나로 합친 것)
 - Noto Sans JP, Noto Serif JP — Adobe / Google, Yomogi — The Yomogi Project Authors (일본어, 부분 글꼴)
 
+## 홍보 영상
+
+`tools/trailer.gd`가 실제 게임 장면을 자동으로 연출하고, Godot 무비 메이커가 30fps로 녹화합니다(약 84초).
+`tools/make_trailer.sh`가 배경음(ffmpeg로 합성한 드론 · 맥박, 외부 음원 없음)을 게임 효과음과 섞어 mp4로 만듭니다.
+
+```bash
+cd godot && xvfb-run -a tools/make_trailer.sh <godot 실행 파일> /tmp/trailer   # → /tmp/trailer/TheModerator-trailer.mp4
+```
+
 ## Windows exe 빌드
 에디터: 프로젝트 → 내보내기 → *Windows Desktop* → 프로젝트 내보내기 (내보내기 템플릿 4.3 필요).
 
