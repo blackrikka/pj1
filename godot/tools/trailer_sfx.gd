@@ -1,5 +1,6 @@
 extends Node
-## 홍보 영상 전용 효과음 (코드로 합성 · 외부 음원 없음). 잔향 버스 "TrailerFX" 로도 보냄.
+## 홍보 영상 전용 효과음. 실제 녹음은 tools/trailer_audio/ (Kenney CC0), 바람 소리 등 일부만 코드로 합성.
+## 잔향 버스 "TrailerFX" 로도 보냄.
 
 const RATE := 44100
 var sounds := {}
@@ -117,7 +118,26 @@ func _build() -> void:
 		return (sin(TAU * 880.0 * t) * 0.6 + sin(TAU * 1760.0 * t) * 0.2) * exp(-t * 6.0) * 0.4)
 
 
-func play(name: String, vol_db := 0.0, pitch := 1.0, reverb := false) -> void:
+## tools/trailer_audio/<이름>.ogg 를 읽어 둠
+func _sample(name: String) -> AudioStream:
+	if not sounds.has(name):
+		sounds[name] = load("res://tools/trailer_audio/%s.ogg" % name)
+	return sounds[name]
+
+
+## 소리를 서서히 키우거나 줄임 (라이저 · 잡음 깔기). seconds 뒤에 멈춤
+func swell(name: String, from_db: float, to_db: float, seconds: float, reverb := false) -> AudioStreamPlayer:
+	var p := play(name, from_db, 1.0, reverb)
+	var tw := create_tween()
+	tw.tween_property(p, "volume_db", to_db, seconds)
+	tw.tween_callback(p.stop)
+	tw.tween_callback(p.queue_free)
+	return p
+
+
+func play(name: String, vol_db := 0.0, pitch := 1.0, reverb := false) -> AudioStreamPlayer:
+	if not sounds.has(name):
+		_sample(name)
 	var p := AudioStreamPlayer.new()
 	p.stream = sounds[name]
 	p.volume_db = vol_db
@@ -126,3 +146,4 @@ func play(name: String, vol_db := 0.0, pitch := 1.0, reverb := false) -> void:
 	add_child(p)
 	p.play()
 	p.finished.connect(p.queue_free)
+	return p

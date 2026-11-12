@@ -1,0 +1,8 @@
+Sound effects in this folder are from Kenney's audio packs
+(Impact Sounds, Interface Sounds, Sci-fi Sounds) by Kenney (www.kenney.nl).
+
+License: Creative Commons Zero (CC0) 1.0 Universal
+http://creativecommons.org/publicdomain/zero/1.0/
+You may use these files in personal and commercial projects. Credit is appreciated but not required.
+
+Used only for the promotional video (tools/trailer.gd); not included in game exports (tools/* is excluded).
