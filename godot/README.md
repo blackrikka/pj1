@@ -202,7 +202,8 @@ python3 tools/gen_images.py --import ~/Downloads/photos    # 4:3으로 잘라 32
 `tools/trailer.gd`는 게임 화면을 녹화하지 않고, 게임의 요소로 만든 **모션 그래픽**을 Godot 무비 메이커로 녹화합니다(약 53초).
 게임을 켤 때의 실제 부팅 화면(브라운관 전원 · BIOS 타이핑) → 렌즈 눈이 뜨임 → 서류가 쌓임 → 승인 · 기각 · 고발 도장 → 남부 연맹이 동부 연맹으로 정정됨 → Ezra Hale 삭제 →
 알 수 없는 번호의 메시지 → 퇴근 후 가계부 영수증 → 엔딩 18칸 → 로고. 모든 문구는 도트 글꼴로 한 글자씩 타이핑되고 타자 소리가 납니다.
-`tools/make_trailer.sh`가 배경음(ffmpeg로 합성, 외부 음원 없음)을 효과음과 섞어 mp4로 만듭니다.
+효과음은 `tools/trailer_sfx.gd`가 코드로 합성합니다(타자기 · 종 · 저음 충격 · 휙 · 라이저 · 디지털 끊김 · 진동 · 도트 프린터 · 서보, 잔향 버스와 리미터 포함).
+`tools/make_trailer.sh`가 배경음(ffmpeg로 합성, 외부 음원 없음)을 섞어 mp4로 만듭니다.
 
 ```bash
 cd godot && xvfb-run -a tools/make_trailer.sh <godot 실행 파일> /tmp/trailer   # → /tmp/trailer/TheModerator-trailer.mp4

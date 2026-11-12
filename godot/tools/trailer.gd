@@ -16,9 +16,12 @@ const AMBER := Color("c98b1e")
 class Director extends Node:
 	var stage: Control
 	var layer: CanvasLayer
+	var fx: Node   # 영상 전용 효과음 (tools/trailer_sfx.gd)
 
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
+		fx = preload("res://tools/trailer_sfx.gd").new()
+		add_child(fx)
 		layer = CanvasLayer.new()
 		layer.layer = 50
 		add_child(layer)
@@ -65,18 +68,21 @@ class Director extends Node:
 		return lb
 
 	## 한 글자씩 타이핑 + 타자 소리
-	func type(lb: Label, speed := 0.045) -> void:
+	func type(lb: Label, speed := 0.045, bell := false) -> void:
 		var t := lb.text
 		lb.visible_characters = 0
 		for i in t.length():
 			lb.visible_characters = i + 1
 			if t[i] != " ":
-				Sfx.play("key", -8.0, randf_range(0.85, 1.25))
+				fx.play("clack", -5.0, randf_range(0.88, 1.18))
+				Sfx.play("key", -20.0, randf_range(0.85, 1.25))
 			await wait(speed if t[i] != " " else 0.02)
+		if bell:
+			fx.play("ding", -10.0, 1.0, true)
 
 	func caption(t: String, y := 600.0, col := SOFT, size := 22) -> Label:
 		var lb := text(t, size, col, y, size >= 30)
-		await type(lb)
+		await type(lb, 0.045, size >= 30)
 		return lb
 
 	func shake(amount := 10.0, n := 6) -> void:
@@ -131,7 +137,8 @@ class Director extends Node:
 
 	func slam() -> void:
 		await wait(0.12)
-		Sfx.play("stamp", 0.0)
+		Sfx.play("stamp", -2.0)
+		fx.play("boom", -1.0, randf_range(0.95, 1.05), true)
 		Crt.glitch_burst(0.35, 0.12, false)
 		await shake(12.0)
 
@@ -192,11 +199,16 @@ class Director extends Node:
 		dot.size = Vector2(42, 42)
 		dot.position = Vector2(29, 29)
 		iris.add_child(dot)
-		Sfx.play("power", -8.0, 1.4)
+		Sfx.play("power", -10.0, 1.4)
+		fx.play("boom", -8.0, 0.8, true)
+		fx.play("whoosh", -6.0, 0.7)
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(lid, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 		tw.tween_property(iris, "modulate:a", 1.0, 0.6).set_delay(0.4)
 		await tw.finished
+		fx.play("servo", -4.0)
+		get_tree().create_timer(0.7, true, false, true).timeout.connect(func(): fx.play("servo", -5.0, 1.15))
+		get_tree().create_timer(1.7, true, false, true).timeout.connect(func(): fx.play("servo", -6.0, 0.9))
 		var look := create_tween()
 		look.tween_property(iris, "position", Vector2(-110, -50), 0.7).set_trans(Tween.TRANS_SINE)
 		look.tween_property(iris, "position", Vector2(10, -50), 1.0).set_trans(Tween.TRANS_SINE)
@@ -222,7 +234,8 @@ class Director extends Node:
 			paper_line(p, posts[i][0], 22, 40, INK, true)
 			paper_line(p, posts[i][1], 22, 90)
 			paper_line(p, posts[i][2], 22, 130)
-			Sfx.play("paper", -4.0)
+			fx.play("whoosh", -3.0, randf_range(0.9, 1.2))
+			Sfx.play("paper", -9.0)
 			var tw := create_tween()
 			tw.tween_property(p, "position", target - p.size / 2, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			await wait(0.5)
@@ -250,16 +263,19 @@ class Director extends Node:
 		await type(enemy, 0.08)
 		var tail := text("과 전쟁 중이었다.", 33, UI.C_INK, 380)
 		await type(tail)
-		await wait(0.9)
+		fx.play("riser", -4.0)
+		await wait(1.15)
 		Crt.glitch_burst(0.9, 0.5)
-		Sfx.play("static", -4.0)
+		Sfx.play("static", -6.0)
+		fx.play("stutter", -2.0)
 		for i in 8:
 			enemy.text = ["남부 연맹", "동부 연맹", "■■ 연맹", "남부 ■■"][i % 4]
 			enemy.position.x = randf_range(-16, 16)
 			await wait(0.06)
 		enemy.position.x = 0
 		enemy.text = "동부 연맹"
-		Sfx.play("error", -4.0)
+		fx.play("thud", 0.0, 1.0, true)
+		Sfx.play("error", -8.0)
 		await wait(0.6)
 		await caption("어제의 진실은 오늘의 오류입니다.", 540, UI.C_AMBER, 22)
 		await wait(1.1)
@@ -282,7 +298,8 @@ class Director extends Node:
 		var src_name := name_lb.text
 		var src_sub := sub.text
 		Crt.glitch_burst(1.0, 1.8)
-		Sfx.play("static", 0.0)
+		Sfx.play("static", -2.0)
+		fx.play("stutter", -2.0)
 		var steps := 22
 		for k in steps:
 			var gone := int(float(k) / (steps - 6) * src_name.length())   # 뒤에서부터 깨진 글자 수
@@ -308,7 +325,8 @@ class Director extends Node:
 				gl.position.x = name_lb.position.x + (8 if gi == 0 else -8) + randf_range(-6, 6)
 				gl.position.y = 230 + randf_range(-4, 4)
 			if k % 4 == 0:
-				Sfx.play("static", -6.0, randf_range(0.8, 1.3))
+				Sfx.play("static", -8.0, randf_range(0.8, 1.3))
+				fx.play("stutter", -6.0, randf_range(0.8, 1.4))
 			if k % 6 == 3:
 				await shake(8.0, 3)
 			await wait(0.06)
@@ -317,7 +335,7 @@ class Director extends Node:
 		for gl in ghosts:
 			gl.queue_free()
 		Crt.glitch_burst(0.6, 0.25)
-		await wait(0.5)
+		await wait(0.6)   # 한순간 정적
 		stamp("삭제", RED, Vector2(640, 280), 200, -10)
 		await slam()
 		await caption("그는 처음부터 없던 사람입니다.", 500, UI.C_INK, 33)
@@ -337,11 +355,12 @@ class Director extends Node:
 		var head := lab("▶ 새 메시지   ·   알 수 없는 번호", 22, UI.C_RED, UI.F_PIXEL_B)
 		head.position = Vector2(30, 24)
 		box.add_child(head)
-		Sfx.play("beep", -2.0)
+		fx.play("buzz", -2.0)
 		var tw := create_tween()
 		tw.tween_property(box, "position", Vector2(290, 170), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await tw.finished
-		Sfx.play("beep", -2.0, 1.3)
+		await wait(0.35)
+		fx.play("ping", -4.0, 1.0, true)
 		var l1 := lab("잉크 냄새, 아직 기억하나요?", 33, UI.C_INK, UI.F_PIXEL_B)
 		l1.position = Vector2(30, 84)
 		box.add_child(l1)
@@ -367,12 +386,13 @@ class Director extends Node:
 			paper_line(p, r[0], 22, y)
 			var b := paper_line(p, r[1], 22, y, r[2], true)
 			b.position.x = 260
-			Sfx.play("key", -4.0, 0.7)
+			fx.play("printer", -4.0, randf_range(0.95, 1.05))
 			await wait(0.28)
 			y += 40
 		paper_line(p, "-----------------------", 22, y, Color("8f927f"))
 		paper_line(p, "남은 돈       -$4", 33, y + 26, RED, true)
-		Sfx.play("error", -6.0)
+		fx.play("thud", -1.0, 0.9, true)
+		Sfx.play("error", -10.0)
 		await wait(0.4)
 		paper_line(p, "리나의 부탁 · 크레파스 $3", 22, y + 80, Color("6b6f5f"))
 		var strike := ColorRect.new()
@@ -412,7 +432,7 @@ class Director extends Node:
 			c.add_theme_stylebox_override("panel", UI.box(Color(0.11, 0.15, 0.12), col, 2, 3))
 			lb.add_theme_color_override("font_color", col)
 			lb.text = lb.text.replace("???", "■■■")
-			Sfx.play("blip", -4.0, 1.0 + k * 0.03)
+			fx.play("note", -4.0, pow(2.0, [0, 3, 5, 7, 12][[2, 9, 13, 5, 16].find(k)] / 12.0), true)
 			await wait(0.25)
 		await caption("당신의 선택이 곧 기록입니다.", 400, UI.C_INK, 33)
 		await caption("엔딩 15종 · 히든 엔딩 3종", 460, UI.C_AMBER, 22)
@@ -421,9 +441,14 @@ class Director extends Node:
 
 	## 9. 로고
 	func scene_logo() -> void:
+		fx.play("riser", -3.0)
+		await wait(1.2)
+		fx.play("boom", 0.0, 0.85, true)
+		Crt.glitch_burst(0.5, 0.2, false)
 		var logo := text("THE MODERATOR", 66, UI.C_GREEN_B, 240)
-		await type(logo, 0.07)
-		Sfx.play("chime", -4.0)
+		await type(logo, 0.06)
+		fx.play("ding", -6.0, 1.0, true)
+		Sfx.play("chime", -8.0)
 		await caption("“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”", 340, SOFT, 22)
 		await wait(0.3)
 		await caption("오늘의 질서가 내일의 번영입니다.", 410, UI.C_AMBER, 22)
