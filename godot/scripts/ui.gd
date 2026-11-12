@@ -2,37 +2,25 @@ class_name UI
 extends RefCounted
 ## 공용 UI 키트: 글꼴 · 색상 · 테마 · 레이아웃 헬퍼와 설정/저장 슬롯 패널 빌더.
 
-# 본문 · 명조 · 손글씨는 언어에 따라 바꿔 끼움 (일본어: 한자까지 있는 일본어 글꼴)
-const KO_BODY := preload("res://fonts/Pretendard-Regular.otf")
-const KO_MED := preload("res://fonts/Pretendard-Medium.otf")
-const KO_BOLD := preload("res://fonts/Pretendard-Bold.otf")
-const KO_HAND := preload("res://fonts/NanumPenScript.ttf")
-const KO_SERIF := preload("res://fonts/NanumMyeongjo.ttf")
-const KO_SERIF_B := preload("res://fonts/NanumMyeongjoBold.ttf")
-const JP_SANS := preload("res://fonts/NotoSansJP.ttf")
-const JP_SANS_B := preload("res://fonts/NotoSansJP-Bold.ttf")
-const JP_SERIF := preload("res://fonts/NotoSerifJP.ttf")
-const JP_HAND := preload("res://fonts/Yomogi.ttf")
-static var F_BODY: Font = KO_BODY
-static var F_MED: Font = KO_MED
-static var F_BOLD: Font = KO_BOLD
+# 화면의 모든 글자는 도트 글꼴(갈무리)로 통일. Pretendard · 나눔 · Noto 는 갈무리에 없는 글자(✓ · 일부 한자)만 대신 그림
 const F_PIXEL := preload("res://fonts/Galmuri11.ttf")
 const F_PIXEL_B := preload("res://fonts/Galmuri11-Bold.ttf")
 const F_MONO := preload("res://fonts/GalmuriMono11.ttf")
-static var F_HAND: Font = KO_HAND
-static var F_SERIF: Font = KO_SERIF
-static var F_SERIF_B: Font = KO_SERIF_B
+const KO_BODY := preload("res://fonts/Pretendard-Regular.otf")
+const JP_SANS := preload("res://fonts/NotoSansJP.ttf")
+static var F_BODY: Font = F_PIXEL
+static var F_MED: Font = F_PIXEL
+static var F_BOLD: Font = F_PIXEL_B
+static var F_HAND: Font = F_PIXEL
+static var F_SERIF: Font = F_MONO
+static var F_SERIF_B: Font = F_PIXEL_B
 
 
-## 언어에 맞는 글꼴로 교체 (다음에 만드는 화면부터 적용)
+## 언어에 맞는 글꼴 (갈무리 굵은체에는 일본어 가나가 없어 일본어는 굵은 글씨도 보통체)
 static func use_language_fonts(code: String) -> void:
 	var ja := code == "ja"
-	F_BODY = JP_SANS if ja else KO_BODY
-	F_MED = JP_SANS if ja else KO_MED
-	F_BOLD = JP_SANS_B if ja else KO_BOLD
-	F_HAND = JP_HAND if ja else KO_HAND
-	F_SERIF = JP_SERIF if ja else KO_SERIF
-	F_SERIF_B = JP_SERIF if ja else KO_SERIF_B
+	F_BOLD = F_PIXEL if ja else F_PIXEL_B
+	F_SERIF_B = F_PIXEL if ja else F_PIXEL_B
 	_theme = null
 
 const C_BG := Color("0d1310")
@@ -64,16 +52,22 @@ static func theme() -> Theme:
 	if _theme:
 		return _theme
 	# 글꼴에 없는 글자 · 기호는 다른 글꼴로 대체 (한 방향으로만: 순환하면 Godot 가 거부함)
-	#   손글씨 · 명조 → 본문 → 일본어 고딕 → 픽셀(Galmuri: 한 · 일 · 영 모두 있음)
-	var jp: Font = JP_SANS
-	if jp.fallbacks.is_empty():
-		jp.fallbacks = [F_PIXEL]
-	for f in [JP_SANS_B, JP_SERIF, JP_HAND, KO_BODY, KO_MED, KO_BOLD]:
+	#   갈무리 굵은체 · 고정폭 → 갈무리 → Pretendard → Noto Sans JP
+	var body: Font = KO_BODY
+	if body.fallbacks.is_empty():
+		body.fallbacks = [JP_SANS]
+	var px: FontFile = F_PIXEL
+	if px.fallbacks.is_empty():
+		px.fallbacks = [KO_BODY]
+	for f in [F_PIXEL_B, F_MONO]:
 		if f.fallbacks.is_empty():
-			f.fallbacks = [JP_SANS]
-	for f in [KO_HAND, KO_SERIF, KO_SERIF_B]:
-		if f.fallbacks.is_empty():
-			f.fallbacks = [KO_BODY]
+			f.fallbacks = [F_PIXEL]
+	# 도트가 번지지 않게 안티에일리어싱 · 서브픽셀 위치를 끔
+	for f in [F_PIXEL, F_PIXEL_B, F_MONO]:
+		var ff: FontFile = f
+		ff.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+		ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		ff.hinting = TextServer.HINTING_NONE
 	var t := Theme.new()
 	t.default_font = F_BODY
 	t.default_font_size = 14
@@ -428,7 +422,7 @@ static func build_settings() -> VBoxContainer:
 
 static func _build_general() -> VBoxContainer:
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
+	v.add_theme_constant_override("separation", 8)
 	var lang_names := []
 	var cur := 0
 	for i in Loc.LANGS.size():
@@ -493,14 +487,14 @@ static func _build_general() -> VBoxContainer:
 	v.add_child(_indent(wb_desc))
 
 	# 텍스트 속도: 고르면 아래 견본 문장이 그 속도로 타이핑됨
-	var preview := rich(15, C_PAPER_SOFT)
+	var preview := rich(13, C_PAPER_SOFT)
 	preview.text = UI.t("제 딸은 열 살입니다. 오늘의 질서가 내일의 번영입니다.")
 	var pv_box := PanelContainer.new()
 	var pvs := box(C_PAPER, Color(0.71, 0.76, 0.66, 0.5), 1, 2)
 	pvs.content_margin_left = 14
 	pvs.content_margin_right = 14
-	pvs.content_margin_top = 8
-	pvs.content_margin_bottom = 8
+	pvs.content_margin_top = 5
+	pvs.content_margin_bottom = 5
 	pv_box.add_theme_stylebox_override("panel", pvs)
 	pv_box.add_child(preview)
 	var speed_names := [UI.t("느림"), UI.t("보통"), UI.t("빠름"), UI.t("즉시")]

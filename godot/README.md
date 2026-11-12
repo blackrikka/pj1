@@ -11,7 +11,7 @@
 |---|---|
 | `title.tscn` · `scripts/title.gd` | 부팅 연출 · 타이틀 메뉴 (이어하기 / 새 게임 / 불러오기 / 설정 / 정보 / 종료) |
 | `game.tscn` · `scripts/game.gd` | 심사 화면 · 수습 기간 튜토리얼 · 일시 정지 · 정산 · 엔딩 |
-| `scripts/ui.gd` | 글꼴 · 색상 · 테마 · 공용 패널(설정, 저장 슬롯) |
+| `scripts/ui.gd` | 글꼴(갈무리 도트 글꼴로 통일) · 색상 · 테마 · 공용 패널(설정, 저장 슬롯) |
 | `scripts/saves.gd` | 자동 저장 + 수동 슬롯 3칸 (`user://save_*.json`) |
 | `scripts/settings.gd` | 볼륨 · 화면 효과(끔·약함·강함) · 지직임(끔·가끔·자주) · 울렁거림(끔·약함·강함) · 텍스트 속도 · 화면 모드 · 언어 · 단축키 |
 | `scripts/crt.gd` · `crt.gdshader` | 브라운관 질감(화면 효과) · 지직임 · 울렁거림(각각 따로 설정) · 전원 켜짐/꺼짐 |
@@ -42,7 +42,8 @@
 - 번역문에도 그 언어의 금지어(riot / 暴動 …)와 필수 문구 오타(prosperty / でず …)가 그대로 들어 있어야 합니다.
   `tools/i18n/build_lang.py`가 454개 게시물 전부를 번역문으로 판정해 원본과 같은지 검사합니다.
 - 번역 원본: `tools/i18n/ui_en.py`, `ui_ja.py` (화면 문구, `keys.json` 번호와 대응), `data_en.py`, `data_ja.py` (게시물 · 규정 · 사건 · 이야기)
-- 일본어는 한자까지 있는 Noto Sans JP · Noto Serif JP · Yomogi(손글씨)로 글꼴을 바꿔 끼웁니다. 게임에 쓰이는 글자만 남긴 부분 글꼴이라 번역을 고치면 다시 만들어야 합니다.
+- 화면의 모든 글자는 도트 글꼴 **갈무리**(보통 · 굵게 · 고정폭)입니다. 갈무리 굵은체에는 일본어 가나가 없어 일본어는 굵은 글씨도 보통체로 씁니다.
+  갈무리에 없는 글자(✓ 등)만 Pretendard → Noto Sans JP(게임에 쓰이는 글자만 남긴 부분 글꼴)가 대신 그립니다.
 
 번역을 고친 뒤:
 ```bash
@@ -192,15 +193,16 @@ python3 tools/gen_images.py --import ~/Downloads/photos    # 4:3으로 잘라 32
 
 ## 글꼴
 `fonts/`의 글꼴은 모두 SIL Open Font License 1.1이며 라이선스 전문이 함께 들어 있습니다.
-- Galmuri — Lee Minseo
-- Pretendard — Kil Hyung-jin
-- 나눔손글씨 펜, 나눔명조 — NAVER Corporation (펜 글꼴은 fontsource 분할본을 하나로 합친 것)
-- Noto Sans JP, Noto Serif JP — Adobe / Google, Yomogi — The Yomogi Project Authors (일본어, 부분 글꼴)
+- Galmuri — Lee Minseo (화면의 모든 글자)
+- Pretendard — Kil Hyung-jin (갈무리에 없는 기호만)
+- Noto Sans JP — Adobe / Google (갈무리에 없는 일본어 글자만, 부분 글꼴)
 
 ## 홍보 영상
 
-`tools/trailer.gd`가 실제 게임 장면을 자동으로 연출하고, Godot 무비 메이커가 30fps로 녹화합니다(약 70초. 자막은 게임의 도트 글꼴로 한 글자씩 타이핑되며 타자 소리가 남).
-`tools/make_trailer.sh`가 배경음(ffmpeg로 합성한 드론 · 맥박, 외부 음원 없음)을 게임 효과음과 섞어 mp4로 만듭니다.
+`tools/trailer.gd`는 게임 화면을 녹화하지 않고, 게임의 요소로 만든 **모션 그래픽**을 Godot 무비 메이커로 녹화합니다(약 49초).
+렌즈 눈이 뜨임 → 서류가 쌓임 → 승인 · 기각 · 고발 도장 → 남부 연맹이 동부 연맹으로 정정됨 → Ezra Hale 삭제 →
+알 수 없는 번호의 메시지 → 퇴근 후 가계부 영수증 → 엔딩 18칸 → 로고. 모든 문구는 도트 글꼴로 한 글자씩 타이핑되고 타자 소리가 납니다.
+`tools/make_trailer.sh`가 배경음(ffmpeg로 합성, 외부 음원 없음)을 효과음과 섞어 mp4로 만듭니다.
 
 ```bash
 cd godot && xvfb-run -a tools/make_trailer.sh <godot 실행 파일> /tmp/trailer   # → /tmp/trailer/TheModerator-trailer.mp4

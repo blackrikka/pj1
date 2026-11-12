@@ -1,204 +1,384 @@
 extends Node
-## 홍보 영상 연출 (내보내기에서 제외). 무비 메이커 모드로 녹화합니다.
+## 홍보 영상 (모션 그래픽 · 내보내기에서 제외). 게임 화면을 녹화하지 않고, 게임의 요소(렌즈 · 서류 · 도장 ·
+## 메시지 · 영수증 · 엔딩 칸)로 장면을 직접 만들어 무비 메이커로 녹화합니다.
 ## godot --path godot --write-movie out.avi --fixed-fps 30 res://tools/trailer.tscn
-## 이후 tools/make_trailer.sh 가 음악 · 인코딩을 맡습니다.
+## 음악 · 인코딩은 tools/make_trailer.sh
+
+const BG := Color("070b08")
+const SOFT := Color("b9c4ad")
+const PAPER := Color("e7e4d2")
+const INK := Color("262d25")
+const RED := Color("c4402f")
+const GREEN := Color("4f8a3a")
+const AMBER := Color("c98b1e")
+
 
 class Director extends Node:
+	var stage: Control
 	var layer: CanvasLayer
-	var card: ColorRect
-	var card_box: VBoxContainer
 
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
 		layer = CanvasLayer.new()
-		layer.layer = 90   # CRT(100) 아래: 자막 카드에도 브라운관 효과가 걸림
+		layer.layer = 50
 		add_child(layer)
-		card = ColorRect.new()
-		card.color = Color("050806")
-		card.set_anchors_preset(Control.PRESET_FULL_RECT)
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.visible = false
-		layer.add_child(card)
-		var center := CenterContainer.new()
-		center.set_anchors_preset(Control.PRESET_FULL_RECT)
-		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(center)
-		card_box = VBoxContainer.new()
-		card_box.add_theme_constant_override("separation", 14)
-		center.add_child(card_box)
+		var bg := ColorRect.new()
+		bg.color = BG
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(bg)
+		stage = Control.new()
+		stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(stage)
 		run()
+
+	# ------------------------------------------------------------ 도우미
+	## 줄바꿈 없는 라벨 (좁은 상자에서 글자가 세로로 꺾이지 않게)
+	func lab(t: String, size: int, col: Color, font: Font) -> Label:
+		var lb := UI.make_label(t, size, col, font)
+		lb.autowrap_mode = TextServer.AUTOWRAP_OFF
+		return lb
 
 	func wait(s: float) -> void:
 		await get_tree().create_timer(s, true, false, true).timeout
 
-	func scene() -> Node:
-		return get_tree().current_scene
-
-	## 자막 카드: lines = [[글, 크기, 색, 글꼴], ...]. 게임의 도트 글꼴로 한 글자씩 타이핑되고 타자 소리가 남
-	func show_card(lines: Array, hold: float, _unused := false) -> void:
-		for c in card_box.get_children():
+	func clear() -> void:
+		for c in stage.get_children():
 			c.queue_free()
-		var labels := []
-		for l in lines:
-			var lb := UI.make_label(l[0], l[1], l[2], l[3])
-			lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			lb.autowrap_mode = TextServer.AUTOWRAP_OFF
-			lb.visible_characters = 0
-			card_box.add_child(lb)
-			labels.append(lb)
-		card.visible = true
-		card.modulate.a = 0.0
+		stage.position = Vector2.ZERO
+
+	func fade_out(d := 0.35) -> void:
 		var tw := create_tween()
-		tw.tween_property(card, "modulate:a", 1.0, 0.25)
+		tw.tween_property(stage, "modulate:a", 0.0, d)
 		await tw.finished
-		for lb in labels:
-			var text: String = lb.text
-			for i in text.length():
-				lb.visible_characters = i + 1
-				if text[i] != " ":
-					Sfx.play("key", -9.0, randf_range(0.85, 1.25))
-				await wait(0.045 if text[i] != " " else 0.02)
-			await wait(0.18)
-		await wait(hold)
-		var tw2 := create_tween()
-		tw2.tween_property(card, "modulate:a", 0.0, 0.3)
-		await tw2.finished
-		card.visible = false
+		clear()
+		stage.modulate.a = 1.0
 
-	## 게임 화면 전체(root)를 확대해 target 이 화면 가운데 오게 함 (카메라가 다가가는 느낌)
-	func zoom_to(root: Control, target: Control, dur: float) -> void:
-		var r := target.get_global_rect()
-		var vp := get_viewport().get_visible_rect().size
-		var f := minf(vp.x / r.size.x, vp.y / r.size.y) * 0.92
-		var c := r.get_center()
-		root.pivot_offset = c - root.global_position
-		var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw.tween_property(root, "scale", Vector2(f, f), dur)
-		tw.tween_property(root, "position", root.position + vp / 2 - c, dur)
-		await tw.finished
+	## 가운데 정렬 글자 (y: 화면 위에서의 위치)
+	func text(t: String, size: int, col: Color, y: float, bold := true) -> Label:
+		var lb := lab(t, size, col, UI.F_PIXEL_B if bold else UI.F_PIXEL)
+		lb.autowrap_mode = TextServer.AUTOWRAP_OFF
+		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lb.size = Vector2(1280, size * 1.6)
+		lb.position = Vector2(0, y)
+		lb.visible_characters = 0
+		stage.add_child(lb)
+		return lb
 
+	## 한 글자씩 타이핑 + 타자 소리
+	func type(lb: Label, speed := 0.045) -> void:
+		var t := lb.text
+		lb.visible_characters = 0
+		for i in t.length():
+			lb.visible_characters = i + 1
+			if t[i] != " ":
+				Sfx.play("key", -8.0, randf_range(0.85, 1.25))
+			await wait(speed if t[i] != " " else 0.02)
 
-	func line(t: String, size := 30, col := Color("e9eedf"), font: Font = null) -> Array:
-		return [t, size, col, font if font else UI.F_PIXEL_B]
+	func caption(t: String, y := 600.0, col := SOFT, size := 22) -> Label:
+		var lb := text(t, size, col, y, size >= 30)
+		await type(lb)
+		return lb
 
-	func game_prep(day: int) -> Node:
-		var g = scene()
-		g.scale = Vector2.ONE
-		g.position = Vector2.ZERO
-		g.prologue.visible = false
-		g.intro.visible = false
-		g._clear_modal()
-		g.state.started = true
-		g.state.prologue_seen = true
-		g.state.day = day
-		g.state.entries_today = []
-		Crt.set_context("play")
-		return g
+	func shake(amount := 10.0, n := 6) -> void:
+		for i in n:
+			stage.position = Vector2(randf_range(-amount, amount), randf_range(-amount, amount))
+			await wait(0.025)
+			amount *= 0.75
+		stage.position = Vector2.ZERO
 
-	func judge(g, day: int, index: int, action := "", read := 1.6) -> void:
-		g.state.day = day
-		g.state.index = index
-		g.locked = false
-		g.load_post()
-		await wait(0.5)
-		g.doc_content.visible_characters = -1
-		g._finish_typing()
-		await wait(read)
-		var a: String = action if action != "" else g.expected_action(g.current_post()).action
-		g.choose_action(a)
-		await wait(1.1)
+	func paper(w: float, h: float, pos: Vector2, rot: float) -> Panel:
+		var p := Panel.new()
+		var sb := UI.box(PAPER, Color(0, 0, 0, 0.2), 1, 2)
+		sb.shadow_color = Color(0, 0, 0, 0.55)
+		sb.shadow_size = 14
+		sb.shadow_offset = Vector2(4, 6)
+		p.add_theme_stylebox_override("panel", sb)
+		p.size = Vector2(w, h)
+		p.pivot_offset = p.size / 2
+		p.position = pos - p.size / 2
+		p.rotation_degrees = rot
+		stage.add_child(p)
+		return p
 
+	func paper_line(p: Control, t: String, size: int, y: float, col := INK, bold := false) -> Label:
+		var lb := lab(t, size, col, UI.F_PIXEL_B if bold else UI.F_PIXEL)
+		lb.autowrap_mode = TextServer.AUTOWRAP_OFF
+		lb.position = Vector2(26, y)
+		p.add_child(lb)
+		return lb
+
+	## 게임과 같은 원형 도장 (크게 나타났다가 쾅)
+	func stamp(word: String, col: Color, center: Vector2, diameter := 240.0, rot := -12.0) -> Panel:
+		var s := Panel.new()
+		s.add_theme_stylebox_override("panel", UI.box(Color(col, 0.12), col, 7, int(diameter / 2)))
+		s.size = Vector2(diameter, diameter)
+		s.pivot_offset = s.size / 2
+		s.position = center - s.size / 2
+		s.rotation_degrees = rot
+		var lb := lab(word, 66 if diameter >= 220 else 44, col, UI.F_PIXEL_B)
+		lb.autowrap_mode = TextServer.AUTOWRAP_OFF
+		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lb.size = s.size
+		s.add_child(lb)
+		stage.add_child(s)
+		s.scale = Vector2(2.4, 2.4)
+		s.modulate.a = 0.0
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(s, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(s, "modulate:a", 1.0, 0.08)
+		return s
+
+	func slam() -> void:
+		await wait(0.12)
+		Sfx.play("stamp", 0.0)
+		Crt.glitch_burst(0.35, 0.12, false)
+		await shake(12.0)
+
+	# ------------------------------------------------------------ 장면
 	func run() -> void:
 		Crt.auto_freq = 1
-		Settings.text_speed = 1
 		Crt.set_context("cinematic")
 		Crt.power = 0.0
-		await wait(0.6)
+		await wait(0.5)
 		Crt.power_on(1.0)
-		# 1. 세계
-		await show_card([line("2089년, 유니타스 연방.", 33)], 1.0)
-		await show_card([line("이 나라에서 맑은 공기는 배급품이고,", 27), line("말은 검열국 옴니코프의 허가가 필요합니다.", 27)], 1.4)
-		# 2. 타이틀 부팅
-		get_tree().change_scene_to_file("res://title.tscn")
-		await wait(4.6)
-		await show_card([line("당신은 옴니코프 제4지부 심사원.", 33), line("시민의 글을 승인하고, 기각하고, 고발합니다.", 22, Color("b9c4ad"), UI.F_PIXEL)], 1.3)
-		# 3. 근무
-		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": false}
-		Saves.pending_state = null
-		get_tree().change_scene_to_file("res://game.tscn")
-		await wait(0.15)
-		scene().prologue.visible = false
-		await wait(0.35)
-		var g = game_prep(4)
-		Crt.set_context("play")
-		await judge(g, 4, 1, "", 1.0)
-		g._clear_modal()
-		# 4. 바뀌는 규정
-		await show_card([line("규정은 매일 바뀝니다.", 33), line("어제의 적이 오늘의 동맹이 되고,", 22, Color("b9c4ad"), UI.F_PIXEL), line("어제의 사람이 오늘은 존재하지 않습니다.", 22, Color("b9c4ad"), UI.F_PIXEL)], 1.4)
-		g = game_prep(9)
-		await judge(g, 9, 2, "", 1.2)
-		# 5. 오판
-		await judge(g, 9, 13, "APPROVE", 1.0)
-		await wait(0.6)
-		g._show_judgment_report(g.state.entries_today.size() - 1)
-		await wait(2.0)
-		g.close_report()
-		# 6. 알 수 없는 번호
-		await show_card([line("그리고 어느 날,", 33), line("알 수 없는 번호에서 메시지가 옵니다.", 22, Color("e07868"))], 1.1)
-		g = game_prep(4)
-		g.state.msgs_sent = []
-		g.state.resist_contacted = false
-		g.state.day = 4
-		g.state.index = 3
-		g.locked = false
-		g.load_post()
-		await wait(0.9)
-		g._open_mail(g.state.inbox.size() - 1)
-		await wait(0.2)
-		await zoom_to(g, g.mail_box.get_parent(), 0.7)
-		await wait(2.8)
-		# 7. 생계
-		await show_card([line("하루 벌어, 하루 삽니다.", 33), line("필터 · 난방 · 빵 · 집세 · 그리고 리나의 부탁.", 22, Color("b9c4ad"), UI.F_PIXEL)], 1.2)
-		g = game_prep(6)
-		g._set_tab("rules")
-		g.state.cash = 31
-		g.state.daughter_health = 72
-		g.state.index = 0
-		g.show_budget(6)
-		await wait(0.9)
-		if g.budget_rows.size() > 2:
-			g.budget_rows[1].emit_signal("pressed")
-			await wait(0.5)
-			g.budget_rows[2].emit_signal("pressed")
-			await wait(0.8)
-		g.modal_buttons[0].emit_signal("pressed")
-		await wait(0.6)
-		Crt.set_context("cinematic")
-		await wait(3.0)
-		# 8. 엔딩
-		await show_card([line("당신의 선택이, 기록이 됩니다.", 33), line("엔딩 15종 · 히든 엔딩 3종", 22, Color("dbb66d"), UI.F_PIXEL)], 1.2)
-		for id in ["eye", "drawing", "normal", "ink", "silent", "filter"]:
-			Saves.unlock_ending(id)
-		get_tree().change_scene_to_file("res://title.tscn")
-		await wait(0.3)
-		scene().boot_skip = true
-		await wait(1.0)
-		scene()._open_endings()
-		await wait(2.2)
-		# 9. 마무리
-		await show_card([line("THE MODERATOR", 66, UI.C_GREEN_B, UI.F_PIXEL_B), line("“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”", 22, Color("b9c4ad"), UI.F_PIXEL),
-			line("", 10), line("오늘의 질서가 내일의 번영입니다.", 22, Color("dbb66d"), UI.F_PIXEL)], 2.4)
-		card.visible = true
-		card.modulate.a = 1.0
-		for c in card_box.get_children():
-			c.queue_free()
-		var logo := UI.make_label("THE MODERATOR", 66, UI.C_GREEN_B, UI.F_PIXEL_B)
-		logo.autowrap_mode = TextServer.AUTOWRAP_OFF
-		card_box.add_child(logo)
 		await wait(0.8)
-		await Crt.power_off(0.6)
-		await wait(1.2)
+		await scene_eye()
+		await scene_papers()
+		await scene_stamps()
+		await scene_war()
+		await scene_erase()
+		await scene_message()
+		await scene_receipt()
+		await scene_endings()
+		await scene_logo()
 		get_tree().quit()
+
+	## 1. 렌즈가 뜸
+	func scene_eye() -> void:
+		var eye := Control.new()
+		eye.position = Vector2(640, 280)
+		stage.add_child(eye)
+		var lid := Panel.new()
+		lid.add_theme_stylebox_override("panel", UI.box(Color(0.05, 0.08, 0.06), UI.C_GREEN_B, 3, 70))
+		lid.size = Vector2(300, 140)
+		lid.position = -lid.size / 2
+		lid.pivot_offset = lid.size / 2
+		lid.scale = Vector2(1, 0.02)
+		eye.add_child(lid)
+		var iris := Panel.new()
+		iris.add_theme_stylebox_override("panel", UI.box(Color("0b120d"), UI.C_GREEN_B, 5, 50))
+		iris.size = Vector2(100, 100)
+		iris.position = Vector2(-50, -50)
+		iris.modulate.a = 0.0
+		eye.add_child(iris)
+		var dot := Panel.new()
+		dot.add_theme_stylebox_override("panel", UI.box(UI.C_GREEN_B, Color(0, 0, 0, 0), 0, 21))
+		dot.size = Vector2(42, 42)
+		dot.position = Vector2(29, 29)
+		iris.add_child(dot)
+		Sfx.play("power", -8.0, 1.4)
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(lid, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(iris, "modulate:a", 1.0, 0.6).set_delay(0.4)
+		await tw.finished
+		var look := create_tween()
+		look.tween_property(iris, "position", Vector2(-110, -50), 0.7).set_trans(Tween.TRANS_SINE)
+		look.tween_property(iris, "position", Vector2(10, -50), 1.0).set_trans(Tween.TRANS_SINE)
+		look.tween_property(iris, "position", Vector2(-50, -50), 0.6).set_trans(Tween.TRANS_SINE)
+		await caption("2089년, 유니타스 연방.", 450, UI.C_INK, 33)
+		await wait(0.2)
+		await caption("수호자는 잠들지 않습니다.", 515, SOFT, 22)
+		await wait(1.2)
+		await fade_out()
+
+	## 2. 서류가 쌓임
+	func scene_papers() -> void:
+		var posts := [
+			["퇴근길 꽃가게", "동생이 작은 꽃을 사 줬어요.", "오늘의 질서가 내일의 번영입니다."],
+			["이번 주 배급", "배급 우유가 물처럼 묽었습니다.", "오늘의 질서가 내일의 번영입니다."],
+			["시장에 들어온 전복", "새벽부터 줄을 섰습니다.", "오늘의 질서가 내일의 번연입니다."],
+		]
+		var cap := text("당신은 검열국 옴니코프의 심사원.", 33, UI.C_INK, 70)
+		for i in posts.size():
+			var target := Vector2(640 + (i - 1) * 40, 360 + (i - 1) * 14)
+			var p := paper(520, 200, Vector2(640, 900), [-4.0, 3.0, -1.5][i])
+			paper_line(p, "검토 문서  D%02d-%03d" % [4 + i, 3 + i * 4], 11, 14, Color("6b6f5f"))
+			paper_line(p, posts[i][0], 22, 40, INK, true)
+			paper_line(p, posts[i][1], 22, 90)
+			paper_line(p, posts[i][2], 22, 130)
+			Sfx.play("paper", -4.0)
+			var tw := create_tween()
+			tw.tween_property(p, "position", target - p.size / 2, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			await wait(0.5)
+		await type(cap)
+		await caption("시민의 글을 읽고, 판정합니다.", 600, SOFT, 22)
+		await wait(0.5)
+
+	## 3. 도장 몽타주 (서류 위에 그대로)
+	func scene_stamps() -> void:
+		var words := [["승인", GREEN, Vector2(470, 330), -14.0], ["기각", RED, Vector2(810, 390), 8.0], ["고발", AMBER, Vector2(640, 300), -6.0]]
+		for w in words:
+			stamp(w[0], w[1], w[2], 230, w[3])
+			await slam()
+			if w[0] == "고발":
+				Sfx.play("siren", -10.0)
+			await wait(0.45)
+		await wait(0.6)
+		await fade_out()
+
+	## 4. 전쟁 상대가 바뀜
+	func scene_war() -> void:
+		var head := text("우리는 언제나", 33, UI.C_INK, 200)
+		await type(head)
+		var enemy := text("남부 연맹", 66, UI.C_RED, 265)
+		await type(enemy, 0.08)
+		var tail := text("과 전쟁 중이었다.", 33, UI.C_INK, 380)
+		await type(tail)
+		await wait(0.9)
+		Crt.glitch_burst(0.9, 0.5)
+		Sfx.play("static", -4.0)
+		for i in 8:
+			enemy.text = ["남부 연맹", "동부 연맹", "■■ 연맹", "남부 ■■"][i % 4]
+			enemy.position.x = randf_range(-16, 16)
+			await wait(0.06)
+		enemy.position.x = 0
+		enemy.text = "동부 연맹"
+		Sfx.play("error", -4.0)
+		await wait(0.6)
+		await caption("어제의 진실은, 오늘 정정됩니다.", 540, UI.C_AMBER, 22)
+		await wait(1.1)
+		await fade_out()
+
+	## 5. 이름이 지워짐
+	func scene_erase() -> void:
+		var name_lb := text("Ezra Hale", 66, UI.C_INK, 230)
+		await type(name_lb, 0.09)
+		var sub := text("USR-4417 · 구역 4 · 인쇄소 ‘한빛’", 22, SOFT, 330, false)
+		await type(sub, 0.03)
+		await wait(0.5)
+		var bar := ColorRect.new()
+		bar.color = Color("020302")
+		bar.position = Vector2(330, 232)
+		bar.size = Vector2(0, 130)
+		stage.add_child(bar)
+		Sfx.play("static", -6.0)
+		var tw := create_tween()
+		tw.tween_property(bar, "size:x", 620.0, 0.55).set_trans(Tween.TRANS_QUAD)
+		await tw.finished
+		await wait(0.3)
+		stamp("삭제", RED, Vector2(640, 295), 200, -10)
+		await slam()
+		await caption("그런 사람은 존재한 적이 없습니다.", 500, UI.C_INK, 33)
+		await wait(1.1)
+		await fade_out()
+
+	## 6. 알 수 없는 번호
+	func scene_message() -> void:
+		var box := Panel.new()
+		var sb := UI.box(Color("121a14"), Color("8a3a32"), 2, 6)
+		sb.shadow_color = Color(0, 0, 0, 0.6)
+		sb.shadow_size = 20
+		box.add_theme_stylebox_override("panel", sb)
+		box.size = Vector2(700, 230)
+		box.position = Vector2(290, 760)
+		stage.add_child(box)
+		var head := lab("▶ 새 메시지   ·   알 수 없는 번호", 22, UI.C_RED, UI.F_PIXEL_B)
+		head.position = Vector2(30, 24)
+		box.add_child(head)
+		Sfx.play("beep", -2.0)
+		var tw := create_tween()
+		tw.tween_property(box, "position", Vector2(290, 170), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await tw.finished
+		Sfx.play("beep", -2.0, 1.3)
+		var l1 := lab("잉크 냄새, 아직 기억하나요?", 33, UI.C_INK, UI.F_PIXEL_B)
+		l1.position = Vector2(30, 84)
+		box.add_child(l1)
+		await type(l1, 0.06)
+		var l2 := lab("겁먹지 마세요. 우리는 같은 편입니다.", 22, SOFT, UI.F_PIXEL)
+		l2.position = Vector2(30, 152)
+		box.add_child(l2)
+		await type(l2)
+		await wait(0.4)
+		await caption("체제의 틈에서, 누군가 당신을 부릅니다.", 480, UI.C_AMBER, 22)
+		await wait(1.1)
+		await fade_out()
+
+	## 7. 영수증
+	func scene_receipt() -> void:
+		var p := paper(380, 480, Vector2(430, 360), -2.0)
+		paper_line(p, "퇴근 후 가계부", 22, 18, INK, true)
+		paper_line(p, "-----------------------", 22, 46, Color("8f927f"))
+		var rows := [["일당", "+$15", GREEN], ["판정 수당", "+$24", GREEN], ["의료 필터", "-$20", INK], ["난방 연료", "-$10", INK],
+			["식료품", "-$8", INK], ["집세", "-$25", RED]]
+		var y := 76.0
+		for r in rows:
+			paper_line(p, r[0], 22, y)
+			var b := paper_line(p, r[1], 22, y, r[2], true)
+			b.position.x = 260
+			Sfx.play("key", -4.0, 0.7)
+			await wait(0.28)
+			y += 40
+		paper_line(p, "-----------------------", 22, y, Color("8f927f"))
+		paper_line(p, "남은 돈       -$4", 33, y + 26, RED, true)
+		Sfx.play("error", -6.0)
+		await wait(0.4)
+		paper_line(p, "리나의 부탁 · 크레파스 $3", 22, y + 80, Color("6b6f5f"))
+		var strike := ColorRect.new()
+		strike.color = RED
+		strike.size = Vector2(0, 3)
+		strike.position = Vector2(24, y + 93)
+		p.add_child(strike)
+		create_tween().tween_property(strike, "size:x", 300.0, 0.35)
+		var h1 := text("하루 벌어,", 33, UI.C_INK, 290)
+		h1.position.x = 330
+		await type(h1)
+		var h2 := text("하루 삽니다.", 33, UI.C_INK, 350)
+		h2.position.x = 330
+		await type(h2)
+		await wait(1.2)
+		await fade_out()
+
+	## 8. 엔딩 칸
+	func scene_endings() -> void:
+		var cells := []
+		for i in 18:
+			var c := Panel.new()
+			var hidden := i >= 15
+			c.add_theme_stylebox_override("panel", UI.box(Color(0.07, 0.09, 0.08), Color(UI.C_AMBER, 0.5) if hidden else Color("2c352c"), 2, 3))
+			c.size = Vector2(150, 64)
+			c.position = Vector2(180 + (i % 6) * 155, 130 + int(i / 6) * 74)
+			var lb := lab(("H%d  ???" % (i - 14)) if hidden else ("%02d  ???" % (i + 1)), 22, Color("6f7a6c"), UI.F_PIXEL_B)
+			lb.position = Vector2(16, 18)
+			c.add_child(lb)
+			stage.add_child(c)
+			cells.append([c, lb])
+		await wait(0.4)
+		for k in [2, 9, 13, 5, 16]:
+			var c: Panel = cells[k][0]
+			var lb: Label = cells[k][1]
+			var col: Color = UI.C_AMBER if k >= 15 else UI.C_GREEN_B
+			c.add_theme_stylebox_override("panel", UI.box(Color(0.11, 0.15, 0.12), col, 2, 3))
+			lb.add_theme_color_override("font_color", col)
+			lb.text = lb.text.replace("???", "■■■")
+			Sfx.play("blip", -4.0, 1.0 + k * 0.03)
+			await wait(0.25)
+		await caption("당신의 선택이, 기록이 됩니다.", 400, UI.C_INK, 33)
+		await caption("엔딩 15종 · 히든 엔딩 3종", 460, UI.C_AMBER, 22)
+		await wait(1.0)
+		await fade_out()
+
+	## 9. 로고
+	func scene_logo() -> void:
+		var logo := text("THE MODERATOR", 66, UI.C_GREEN_B, 240)
+		await type(logo, 0.07)
+		Sfx.play("chime", -4.0)
+		await caption("“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”", 340, SOFT, 22)
+		await wait(0.3)
+		await caption("오늘의 질서가 내일의 번영입니다.", 410, UI.C_AMBER, 22)
+		await wait(1.8)
+		await Crt.power_off(0.6)
+		await wait(1.0)
 
 
 func _ready() -> void:

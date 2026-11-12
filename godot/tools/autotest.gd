@@ -663,7 +663,7 @@ func _ready() -> void:
 	if OS.get_environment("DEBUG_LOC") != "":
 		print("lang=", Loc.lang, " settings=", Settings.language, " locale=", TranslationServer.get_locale(), " fallback=", ProjectSettings.get_setting("internationalization/locale/fallback"))
 		print("t(새 게임)=", UI.t("새 게임"), " tr=", tr("새 게임"))
-		for f in [UI.KO_BODY, UI.JP_SANS, UI.F_PIXEL, UI.KO_HAND]:
+		for f in [UI.F_PIXEL, UI.F_PIXEL_B, UI.F_MONO, UI.KO_BODY, UI.JP_SANS]:
 			print(f.resource_path, " -> ", f.fallbacks.map(func(x): return x.resource_path))
 		get_tree().quit()
 		return
