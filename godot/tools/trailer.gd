@@ -34,8 +34,8 @@ class Director extends Node:
 	func scene() -> Node:
 		return get_tree().current_scene
 
-	## 자막 카드: lines = [[글, 크기, 색, 글꼴], ...]
-	func show_card(lines: Array, hold: float, type_first := false) -> void:
+	## 자막 카드: lines = [[글, 크기, 색, 글꼴], ...]. 게임의 도트 글꼴로 한 글자씩 타이핑되고 타자 소리가 남
+	func show_card(lines: Array, hold: float, _unused := false) -> void:
 		for c in card_box.get_children():
 			c.queue_free()
 		var labels := []
@@ -43,24 +43,22 @@ class Director extends Node:
 			var lb := UI.make_label(l[0], l[1], l[2], l[3])
 			lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			lb.autowrap_mode = TextServer.AUTOWRAP_OFF
+			lb.visible_characters = 0
 			card_box.add_child(lb)
 			labels.append(lb)
 		card.visible = true
 		card.modulate.a = 0.0
 		var tw := create_tween()
-		tw.tween_property(card, "modulate:a", 1.0, 0.35)
-		if type_first and labels.size() > 0:
-			var lb0: Label = labels[0]
-			lb0.visible_characters = 0
-			await tw.finished
-			var n := lb0.text.length()
-			for i in n:
-				lb0.visible_characters = i + 1
-				if lb0.text[i] != " ":
-					Sfx.play("key", -12.0, randf_range(0.85, 1.2))
-				await wait(0.055)
-		else:
-			await tw.finished
+		tw.tween_property(card, "modulate:a", 1.0, 0.25)
+		await tw.finished
+		for lb in labels:
+			var text: String = lb.text
+			for i in text.length():
+				lb.visible_characters = i + 1
+				if text[i] != " ":
+					Sfx.play("key", -9.0, randf_range(0.85, 1.25))
+				await wait(0.045 if text[i] != " " else 0.02)
+			await wait(0.18)
 		await wait(hold)
 		var tw2 := create_tween()
 		tw2.tween_property(card, "modulate:a", 0.0, 0.3)
@@ -68,7 +66,7 @@ class Director extends Node:
 		card.visible = false
 
 	func line(t: String, size := 30, col := Color("e9eedf"), font: Font = null) -> Array:
-		return [t, size, col, font if font else UI.F_BOLD]
+		return [t, size, col, font if font else UI.F_PIXEL_B]
 
 	func game_prep(day: int) -> Node:
 		var g = scene()
@@ -103,12 +101,12 @@ class Director extends Node:
 		await wait(0.6)
 		Crt.power_on(1.0)
 		# 1. 세계
-		await show_card([line("2089년, 유니타스 연방.", 34)], 1.6, true)
-		await show_card([line("이 나라에서 맑은 공기는 배급품이고,", 28), line("말은 검열국 옴니코프의 허가가 필요합니다.", 28)], 2.4)
+		await show_card([line("2089년, 유니타스 연방.", 33)], 1.0)
+		await show_card([line("이 나라에서 맑은 공기는 배급품이고,", 27), line("말은 검열국 옴니코프의 허가가 필요합니다.", 27)], 1.4)
 		# 2. 타이틀 부팅
 		get_tree().change_scene_to_file("res://title.tscn")
 		await wait(4.6)
-		await show_card([line("당신은 옴니코프 제4지부 심사원.", 30), line("시민의 글을 승인하고, 기각하고, 고발합니다.", 24, Color("b9c4ad"), UI.F_MED)], 2.2)
+		await show_card([line("당신은 옴니코프 제4지부 심사원.", 33), line("시민의 글을 승인하고, 기각하고, 고발합니다.", 22, Color("b9c4ad"), UI.F_PIXEL)], 1.3)
 		# 3. 근무
 		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": false}
 		Saves.pending_state = null
@@ -121,7 +119,7 @@ class Director extends Node:
 		await judge(g, 4, 1, "", 1.0)
 		g._clear_modal()
 		# 4. 바뀌는 규정
-		await show_card([line("규정은 매일 바뀝니다.", 32), line("어제의 적이 오늘의 동맹이 되고,", 24, Color("b9c4ad"), UI.F_MED), line("어제의 사람이 오늘은 존재하지 않습니다.", 24, Color("b9c4ad"), UI.F_MED)], 2.4)
+		await show_card([line("규정은 매일 바뀝니다.", 33), line("어제의 적이 오늘의 동맹이 되고,", 22, Color("b9c4ad"), UI.F_PIXEL), line("어제의 사람이 오늘은 존재하지 않습니다.", 22, Color("b9c4ad"), UI.F_PIXEL)], 1.4)
 		g = game_prep(9)
 		await judge(g, 9, 2, "", 1.2)
 		# 5. 오판
@@ -131,7 +129,7 @@ class Director extends Node:
 		await wait(2.0)
 		g.close_report()
 		# 6. 알 수 없는 번호
-		await show_card([line("그리고 어느 날,", 30), line("알 수 없는 번호에서 메시지가 옵니다.", 26, Color("e07868"))], 1.8)
+		await show_card([line("그리고 어느 날,", 33), line("알 수 없는 번호에서 메시지가 옵니다.", 22, Color("e07868"))], 1.1)
 		g = game_prep(4)
 		g.state.msgs_sent = []
 		g.state.resist_contacted = false
@@ -144,7 +142,7 @@ class Director extends Node:
 		await wait(2.0)
 		g._set_tab("rules")
 		# 7. 생계
-		await show_card([line("하루 벌어, 하루 삽니다.", 32), line("필터 · 난방 · 빵 · 집세 · 그리고 리나의 부탁.", 24, Color("b9c4ad"), UI.F_MED)], 2.0)
+		await show_card([line("하루 벌어, 하루 삽니다.", 33), line("필터 · 난방 · 빵 · 집세 · 그리고 리나의 부탁.", 22, Color("b9c4ad"), UI.F_PIXEL)], 1.2)
 		g = game_prep(6)
 		g.state.cash = 31
 		g.state.daughter_health = 72
@@ -161,7 +159,7 @@ class Director extends Node:
 		Crt.set_context("cinematic")
 		await wait(3.0)
 		# 8. 엔딩
-		await show_card([line("당신의 선택이, 기록이 됩니다.", 32), line("엔딩 15종 · 히든 엔딩 3종", 24, Color("dbb66d"), UI.F_MED)], 2.0)
+		await show_card([line("당신의 선택이, 기록이 됩니다.", 33), line("엔딩 15종 · 히든 엔딩 3종", 22, Color("dbb66d"), UI.F_PIXEL)], 1.2)
 		for id in ["eye", "drawing", "normal", "ink", "silent", "filter"]:
 			Saves.unlock_ending(id)
 		get_tree().change_scene_to_file("res://title.tscn")
@@ -171,13 +169,13 @@ class Director extends Node:
 		scene()._open_endings()
 		await wait(2.2)
 		# 9. 마무리
-		await show_card([line("THE MODERATOR", 72, UI.C_GREEN_B, UI.F_PIXEL_B), line("“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”", 22, Color("b9c4ad"), UI.F_MED),
-			line("", 10), line("오늘의 질서가 내일의 번영입니다.", 20, Color("dbb66d"), UI.F_MED)], 3.6)
+		await show_card([line("THE MODERATOR", 66, UI.C_GREEN_B, UI.F_PIXEL_B), line("“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”", 22, Color("b9c4ad"), UI.F_PIXEL),
+			line("", 10), line("오늘의 질서가 내일의 번영입니다.", 22, Color("dbb66d"), UI.F_PIXEL)], 2.4)
 		card.visible = true
 		card.modulate.a = 1.0
 		for c in card_box.get_children():
 			c.queue_free()
-		var logo := UI.make_label("THE MODERATOR", 72, UI.C_GREEN_B, UI.F_PIXEL_B)
+		var logo := UI.make_label("THE MODERATOR", 66, UI.C_GREEN_B, UI.F_PIXEL_B)
 		logo.autowrap_mode = TextServer.AUTOWRAP_OFF
 		card_box.add_child(logo)
 		await wait(0.8)

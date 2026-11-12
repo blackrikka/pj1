@@ -199,7 +199,7 @@ python3 tools/gen_images.py --import ~/Downloads/photos    # 4:3으로 잘라 32
 
 ## 홍보 영상
 
-`tools/trailer.gd`가 실제 게임 장면을 자동으로 연출하고, Godot 무비 메이커가 30fps로 녹화합니다(약 56초, 자막 카드 위주에 게임 화면은 짧게).
+`tools/trailer.gd`가 실제 게임 장면을 자동으로 연출하고, Godot 무비 메이커가 30fps로 녹화합니다(약 70초. 자막은 게임의 도트 글꼴로 한 글자씩 타이핑되며 타자 소리가 남).
 `tools/make_trailer.sh`가 배경음(ffmpeg로 합성한 드론 · 맥박, 외부 음원 없음)을 게임 효과음과 섞어 mp4로 만듭니다.
 
 ```bash
