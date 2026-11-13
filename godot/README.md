@@ -15,6 +15,7 @@
 | `scripts/saves.gd` | 자동 저장 + 수동 슬롯 3칸 (`user://save_*.json`) |
 | `scripts/settings.gd` | 볼륨 · 화면 효과(끔·약함·강함) · 지직임(끔·가끔·자주) · 울렁거림(끔·약함·강함) · 텍스트 속도 · 화면 모드 · 언어 · 단축키 |
 | `scripts/crt.gd` · `crt.gdshader` | 브라운관 질감(화면 효과) · 지직임 · 울렁거림(각각 따로 설정) · 전원 켜짐/꺼짐 |
+| `scripts/sfx.gd` · `audio/` | 효과음: 도장 · 타자 · 고발 · 지직임 · 버튼은 실제 녹음(Kenney CC0), BIOS 삑 · 전원 · 종이는 코드로 합성 |
 | `scripts/world.gd` · `data/world_posts.json` | 세계관(유니타스 연방): 국가 공문 메일 · 퇴근 후 장면 · 표어 · 관찰 경고 · 규정 08/09와 그 게시물 18건 |
 | `scripts/household.gd` | 퇴근 후 가계부: 필터 · 난방 · 식료품 · 집세 · 리나의 부탁, 포기했을 때의 밤 장면 |
 | `scripts/mail_data.gd` | 회사 메일 · 오늘의 특별 수칙 · ‘잉크’ 메시지 내용 |

@@ -1,14 +1,33 @@
 extends Node
-## 효과음 자동 로드. 모든 소리는 실행 시 코드로 합성합니다 (외부 오디오 파일 없음).
+## 효과음 자동 로드.
+## 도장 · 타자 · 고발 · 지직임 · 버튼 소리는 실제 녹음(audio/, Kenney CC0)을 쓰고,
+## BIOS 삑 · 브라운관 전원 · 종이 같은 단말기 소리는 실행 시 코드로 합성합니다.
+
+## 이름 → 겹쳐 낼 층들 [[파일 후보…], 음량 dB, 기본 음높이]. 후보는 돌아가며 고름 (같은 소리 연속 방지)
+const SAMPLES := {
+	"stamp": [[["impactPunch_heavy_000", "impactPunch_heavy_001", "impactPunch_heavy_002"], -1.0, 0.85],
+		[["impactWood_heavy_000"], -5.0, 0.75], [["lowFrequency_explosion_001"], -7.0, 0.9]],
+	"key": [[["switch16", "switch19", "switch20", "switch22", "switch23", "switch25"], -14.0, 1.0]],
+	"siren": [[["impactBell_heavy_002"], -9.0, 0.8]],
+	"static": [[["glitch_001", "glitch_002", "glitch_003", "glitch_004"], -12.0, 1.0]],
+	"blip": [[["select_001", "select_002"], -12.0, 1.0]],
+	"hover": [[["tick_001", "tick_002"], -20.0, 1.0]],
+	"confirm": [[["click_002", "click_003"], -14.0, 1.0]],
+	"error": [[["error_003", "error_004"], -14.0, 1.0]],
+	"chime": [[["confirmation_004"], -12.0, 1.0]],
+	"coin": [[["confirmation_003"], -12.0, 1.0]],
+}
 
 var sounds := {}
+var samples := {}      # 파일 이름 → AudioStream
+var last_pick := {}    # 이름 → 마지막으로 고른 후보 번호
 var players: Array = []
 var hum: AudioStreamPlayer
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for i in 10:
+	for i in 16:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		players.append(p)
@@ -79,7 +98,42 @@ func _wav(seconds: float, gen: Callable) -> AudioStreamWAV:
 	return w
 
 
+func _sample(file: String) -> AudioStream:
+	if not samples.has(file):
+		var path := "res://audio/%s.ogg" % file
+		samples[file] = load(path) if ResourceLoader.exists(path) else null
+	return samples[file]
+
+
+func _free_player() -> AudioStreamPlayer:
+	for p in players:
+		if not p.playing:
+			return p
+	return null
+
+
 func play(name: String, vol_db := 0.0, pitch := 1.0) -> void:
+	if SAMPLES.has(name):
+		var played := false
+		for li in SAMPLES[name].size():
+			var layer: Array = SAMPLES[name][li]
+			var files: Array = layer[0]
+			var key := "%s:%d" % [name, li]
+			var k := randi() % files.size()
+			if files.size() > 1 and k == last_pick.get(key, -1):
+				k = (k + 1) % files.size()
+			last_pick[key] = k
+			var st := _sample(files[k])
+			var p := _free_player()
+			if st == null or p == null:
+				continue
+			p.stream = st
+			p.volume_db = vol_db + float(layer[1])
+			p.pitch_scale = pitch * float(layer[2])
+			p.play()
+			played = true
+		if played:
+			return
 	if not sounds.has(name):
 		return
 	for p in players:
