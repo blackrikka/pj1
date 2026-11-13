@@ -1373,11 +1373,11 @@ func _apply_template(p: Dictionary) -> void:
 				lines.draw_line(Vector2(lines.size.x * 0.06, 0), Vector2(lines.size.x * 0.06, lines.size.y), Color(0.8, 0.3, 0.3, 0.35), 1.0))
 			doc_deco.move_child(lines, 0)
 			doc_title.add_theme_font_override("font", UI.F_HAND)
-			doc_title.add_theme_font_size_override("font_size", 22)   # 도트 글꼴은 폭이 넓어 손글씨 시절보다 작게
+			doc_title.add_theme_font_size_override("font_size", 23 if Loc.lang == "ja" else 28)
 			doc_title.add_theme_color_override("font_color", Color("1f2c58"))
 			UI.place(doc_title, card, 0.075, 0.38, 0.965, 0.52)
 			doc_title.clip_text = false
-			_content_font(UI.F_HAND, UI.F_HAND, 18, Color("24336a"), 9)   # 줄 간격 27px = 공책 줄 간격
+			_content_font(UI.F_HAND, UI.F_HAND, 19 if Loc.lang == "ja" else 26, Color("24336a"), 4 if Loc.lang == "ja" else 1)
 			UI.place(doc_content, card, 0.075, 0.5, right, content_bottom)
 		"typed":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("e2e0d6")))

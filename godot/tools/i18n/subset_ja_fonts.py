@@ -15,7 +15,7 @@ chars |= {chr(c) for c in range(0x3000, 0x30FF + 1)}    # 기호 · 히라가나
 chars |= {chr(c) for c in range(0xFF01, 0xFF5F)}        # 전각 영숫자
 chars |= set("・…—–―‘’“”「」『』【】〜×÷→←↑↓▲▶◆●▣▤⚑✓◇")
 unicodes = sorted(ord(c) for c in chars)
-for name in ["NotoSansJP"]:   # 갈무리에 없는 일본어 글자만 대신 그림
+for name in ["NotoSansJP", "Yomogi"]:   # Noto: 갈무리에 없는 일본어 글자 · Yomogi: 일본어 손글씨 게시글
     f = TTFont(os.path.join(src, name + "-full.ttf"))
     opts = subset.Options()
     opts.layout_features = ["*"]

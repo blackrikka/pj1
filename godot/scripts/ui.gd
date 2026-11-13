@@ -2,16 +2,19 @@ class_name UI
 extends RefCounted
 ## 공용 UI 키트: 글꼴 · 색상 · 테마 · 레이아웃 헬퍼와 설정/저장 슬롯 패널 빌더.
 
-# 화면의 모든 글자는 도트 글꼴(갈무리)로 통일. Pretendard · 나눔 · Noto 는 갈무리에 없는 글자(✓ · 일부 한자)만 대신 그림
+# 화면의 글자는 도트 글꼴(갈무리)로 통일. 단, 손글씨 게시글만 손글씨 글꼴(나눔손글씨 펜 · 일본어 Yomogi)
+# Pretendard · Noto 는 갈무리에 없는 글자(✓ · 일부 한자)만 대신 그림
 const F_PIXEL := preload("res://fonts/Galmuri11.ttf")
 const F_PIXEL_B := preload("res://fonts/Galmuri11-Bold.ttf")
 const F_MONO := preload("res://fonts/GalmuriMono11.ttf")
 const KO_BODY := preload("res://fonts/Pretendard-Regular.otf")
 const JP_SANS := preload("res://fonts/NotoSansJP.ttf")
+const KO_HAND := preload("res://fonts/NanumPenScript.ttf")
+const JP_HAND := preload("res://fonts/Yomogi.ttf")
 static var F_BODY: Font = F_PIXEL
 static var F_MED: Font = F_PIXEL
 static var F_BOLD: Font = F_PIXEL_B
-static var F_HAND: Font = F_PIXEL
+static var F_HAND: Font = KO_HAND
 static var F_SERIF: Font = F_MONO
 static var F_SERIF_B: Font = F_PIXEL_B
 
@@ -21,6 +24,7 @@ static func use_language_fonts(code: String) -> void:
 	var ja := code == "ja"
 	F_BOLD = F_PIXEL if ja else F_PIXEL_B
 	F_SERIF_B = F_PIXEL if ja else F_PIXEL_B
+	F_HAND = JP_HAND if ja else KO_HAND
 	_theme = null
 
 const C_BG := Color("0d1310")
@@ -59,7 +63,7 @@ static func theme() -> Theme:
 	var px: FontFile = F_PIXEL
 	if px.fallbacks.is_empty():
 		px.fallbacks = [KO_BODY]
-	for f in [F_PIXEL_B, F_MONO]:
+	for f in [F_PIXEL_B, F_MONO, KO_HAND, JP_HAND]:
 		if f.fallbacks.is_empty():
 			f.fallbacks = [F_PIXEL]
 	# 도트가 번지지 않게 안티에일리어싱 · 서브픽셀 위치를 끔

@@ -42,7 +42,7 @@
 - 번역문에도 그 언어의 금지어(riot / 暴動 …)와 필수 문구 오타(prosperty / でず …)가 그대로 들어 있어야 합니다.
   `tools/i18n/build_lang.py`가 454개 게시물 전부를 번역문으로 판정해 원본과 같은지 검사합니다.
 - 번역 원본: `tools/i18n/ui_en.py`, `ui_ja.py` (화면 문구, `keys.json` 번호와 대응), `data_en.py`, `data_ja.py` (게시물 · 규정 · 사건 · 이야기)
-- 화면의 모든 글자는 도트 글꼴 **갈무리**(보통 · 굵게 · 고정폭)입니다. 갈무리 굵은체에는 일본어 가나가 없어 일본어는 굵은 글씨도 보통체로 씁니다.
+- 화면의 글자는 도트 글꼴 **갈무리**(보통 · 굵게 · 고정폭)입니다. 단, 손글씨 게시글만 손글씨 글꼴(나눔손글씨 펜, 일본어는 Yomogi 부분 글꼴)을 씁니다. 갈무리 굵은체에는 일본어 가나가 없어 일본어는 굵은 글씨도 보통체로 씁니다.
   갈무리에 없는 글자(✓ 등)만 Pretendard → Noto Sans JP(게임에 쓰이는 글자만 남긴 부분 글꼴)가 대신 그립니다.
 
 번역을 고친 뒤:
@@ -196,6 +196,7 @@ python3 tools/gen_images.py --import ~/Downloads/photos    # 4:3으로 잘라 32
 - Galmuri — Lee Minseo (화면의 모든 글자)
 - Pretendard — Kil Hyung-jin (갈무리에 없는 기호만)
 - Noto Sans JP — Adobe / Google (갈무리에 없는 일본어 글자만, 부분 글꼴)
+- 나눔손글씨 펜 — NAVER Corporation, Yomogi — The Yomogi Project Authors (손글씨 게시글, Yomogi는 부분 글꼴)
 
 ## 홍보 영상
 
