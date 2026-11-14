@@ -32,7 +32,7 @@ const TUT_INTRO := {
 		["identity", "[b]규정 01 · 거주 구역 대조[/b]\n[b]접속 주소(IP)의 앞 세 자리를 100으로 나눈 몫[/b]이 거주 구역입니다.\n예) 401.12.88 → 401 → 구역 4\n오른쪽 [b]거주 구역[/b]과 다르면 기각합니다."],
 		["content", "[b]규정 02 · 반체제 표현[/b]\n본문에 [b]폭동 · 파업 · 저항 · 반체제 · 전복 · 조직[/b] 중 하나라도 있으면 기각합니다. 선의의 제보라도 예외는 없습니다."],
 		["buttons", "[b]판정[/b]\n[b]승인(A) · 기각(R) · 고발(F)[/b] 중 하나를 고릅니다. 고발은 3일차에 열립니다.\n문서가 입력되는 동안 [b]Space[/b]로 건너뛸 수 있습니다."],
-		["", "첫 게시물이 도착합니다. 안내를 따라 판정해 보십시오.\n[color=#7f8a7b]Esc를 누르면 언제든 일시 정지하고 저장할 수 있습니다.[/color]"],
+		["", "첫 게시물이 도착합니다. 안내를 따라 판정하십시오.\n[color=#7f8a7b]Esc를 누르면 언제든 일시 정지하고 저장할 수 있습니다.[/color]"],
 	],
 	2: [
 		["rules", "[b]새 규정 03 · 필수 문구[/b]\n오늘부터 모든 게시물은 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 [b]정확히[/b] 끝나야 합니다.\n오타 한 글자, 마침표 하나 차이도 위반입니다."],
@@ -53,7 +53,7 @@ const TUT_POSTS := {
 	"D1-004": {"expect": "REJECT", "steps": [
 		["content", "본문에 금지어 [b]‘폭동’[/b]이 들어 있습니다. 위험을 알리려는 제보라도 예외는 없습니다.\n[b]기각(R)[/b]하십시오."]]},
 	"D1-005": {"steps": [
-		["", "좋습니다. 이제부터는 [b]혼자 판단[/b]해 보십시오.\n헷갈리면 오른쪽 규정집을 다시 읽으십시오. 다섯 건마다 근무 사이 사건이 일어나며, 선택에 따라 크레딧과 가족 건강이 달라집니다."]]},
+		["", "좋습니다. 이제부터는 [b]혼자 판단[/b]하십시오.\n헷갈리면 오른쪽 규정집을 다시 읽으십시오. 다섯 건마다 근무 사이 사건이 일어나며, 선택에 따라 크레딧과 가족 건강이 달라집니다."]]},
 	"D2-001": {"expect": "APPROVE", "steps": [
 		["content", "마지막 문장이 필수 문구와 정확히 일치합니다. IP 302 → 구역 3, 등록 구역 3.\n[b]승인(A)[/b]하십시오."]]},
 	"D2-003": {"steps": [
@@ -1984,7 +1984,7 @@ func choose_action(action: String) -> void:
 		return
 	if guided_expect != "" and action != guided_expect:
 		Sfx.play("error", -4.0)
-		show_toast(UI.t("안내를 따라 %s(%s)을 선택해 보십시오.") % [UI.t(ACTION_LABEL[guided_expect]), Settings.key_name(ACTION_KEY[guided_expect])], 1.6)
+		show_toast(UI.t("안내를 따라 %s(%s)을 선택하십시오.") % [UI.t(ACTION_LABEL[guided_expect]), Settings.key_name(ACTION_KEY[guided_expect])], 1.6)
 		_shake(4.0)
 		return
 	var p := current_post()
