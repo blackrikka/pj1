@@ -462,7 +462,7 @@ class Director extends Node:
 		var logo := text("THE MODERATOR", 66, UI.C_GREEN_B, 240)
 		await type(logo, 0.06)
 		fx.play("impactBell_heavy_002", -16.0, 1.0, true)
-		await caption("“말은 허가된다 · 과거는 정정된다 · 시민은 관찰된다”", 340, SOFT, 22)
+		await caption("“심사받지 않은 글은 없다 · 허가받지 않은 말은 없다 · 예외는 없다”", 340, SOFT, 22)
 		await wait(0.3)
 		await caption("오늘의 질서가 내일의 번영입니다.", 410, UI.C_AMBER, 22)
 		await wait(0.4)

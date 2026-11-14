@@ -110,7 +110,7 @@ func _build() -> void:
 	logo.add_theme_constant_override("shadow_outline_size", 14)
 	var sub := UI.label(root, UI.t("유니타스 검열국 옴니코프 심사 터미널"), 22, UI.C_INK, 0.06, 0.33, 0.6, 0.39, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	sub.name = "Sub"
-	var slogan := UI.label(root, UI.t(World.TRIAD), 14, UI.C_MUTED, 0.06, 0.39, 0.6, 0.44)
+	var slogan := UI.label(root, UI.t(World.TRIAD), 14, UI.C_MUTED, 0.06, 0.39, 0.64, 0.44)
 	slogan.name = "Slogan"
 
 	# 메뉴
