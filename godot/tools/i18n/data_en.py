@@ -246,3 +246,35 @@ EVENTS += [
      ("Hand it to Security unread · $+2", "Security puts the note in an envelope and writes your name down separately."),
      ("Flush it away", "The note disappears into the swirl. You will never know what it said.")),
 ]
+
+# 중후반 이야기: 옆자리 04-C 레나 (world_posts.json LA-/LU-)
+WORLD.update({
+    "LA-1": ("Looking for a thermos", "This is reviewer 04-C of Branch 4. I left a blue thermos in the break room. There's a little star drawn on the lid." + _S, "Ministry board"),
+    "LA-2": ("Sorry for my slow verdicts", "I'm sorry to the people next to me that my verdicts have been slow lately. My child has a cough and I haven't been sleeping." + _S, "Ministry board"),
+    "LU-0": ("Taking 04-C's papers", "Lena at 04-C is on leave this week, they say. 04-D will hold any urgent papers for her." + _S, "Ministry board"),
+    "LU-1": ("Returning a thermos", "I found Lena's blue thermos from 04-C, but her seat is empty. I'll leave it at the guard's office." + _S, "Lost & found"),
+    "LU-2": ("The child at the playground", "Does anyone know Lena Ostrova's child? She's been sitting alone on the playground swing for three days." + _S, "Request for help"),
+    "LU-3": ("Birthday card", "Our crew passed around a birthday card for Lena, but there's nowhere to deliver it. Does anyone know her address?" + _S, "Ministry board"),
+})
+
+# 근무 중 사건 추가분 2 (events.json 43~48번째)
+EVENTS += [
+    ("A note from 04-C", "A folded note comes over from 04-C next to you. ‘Do I have to reject this one? It looks like a child wrote it.’",
+     ("Write an answer and pass it back · Warning +1", "You write down a single rule number and hand the note back. The lens may have watched it go."),
+     ("Tear up the note in front of the lens", "The note drops into the bin. 04-C goes back to staring at the screen.")),
+    ("Ration cards in the hallway", "Someone whispers at the end of the hallway. “Four ration cards and I'll swap you a filter cartridge coupon.”",
+     ("Make the swap · $-4 · Health +6", "You tuck the coupon into your inside pocket. You can only hope it's real."),
+     ("Pretend you didn't hear", "The whisper moves on to the next person.")),
+    ("Loyalty oath renewal", "At lunch the loyalty oath renewal comes round for signatures. One line differs from last month's oath.",
+     ("Just sign it", "Your signature disappears among hundreds of others."),
+     ("Ask what changed · Warning +1", "Instead of answering, the clerk writes down your staff number.")),
+    ("The lens in the blackout", "A power cut plunges the office into darkness. Only the red light of the terminal lens stays on.",
+     ("Sit still at your desk · $+1", "When the lights return, the supervisor glances your way and writes something down. A model conduct bonus has been added."),
+     ("Go to the window and look out", "The whole city is dark. Only the Guardian's portraits in the street catch the emergency lights.")),
+    ("A single sweet", "{name} takes a sweet from a drawer and hands it over. \"For your daughter. My kid got it from the Observer Corps.\"",
+     ("Take it · Health +2", "A tiny eye is printed on the wrapper. Rina will still be happy."),
+     ("Politely decline", "{name} puts the sweet back in the drawer. The drawer is full of the same sweets.")),
+    ("A call from Records Correction", "Records Correction calls. They want one post you approved last week rewritten as ‘rejected’.",
+     ("Rewrite it · $+3", "One line in the record changes. Last week's you is now someone who rejected that post."),
+     ("Keep the original verdict · Warning +1", "The clerk hangs up without a word. The next day the record has already been changed.")),
+]

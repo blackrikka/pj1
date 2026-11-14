@@ -107,7 +107,9 @@ const VOSS_MEMO := {
 	6: "구역 4에서 지하 인쇄물이 다시 돌고 있습니다. 발행인을 아는 직원이 있다면, 그 직원의 판정을 특히 눈여겨보겠습니다.",
 	8: "어젯밤 구역 4에서 연행이 있었습니다. 동요하는 게시물이 늘 것입니다. 규정은 바뀌지 않습니다.",
 	10: "감사일입니다. 지금까지의 정확도와 고발 기록이 당신의 다음 계약을 결정합니다.",
+	15: "동료의 공백은 당신의 기회입니다. 04-C의 할당량 일부가 당신에게 넘어갑니다. 실망시키지 마십시오.",
 	20: "근무 20일차. 당신의 판정 기록은 지부 평균을 웃돌고 있습니다. 계속하십시오.",
+	25: "감사 부서는 당신의 기록을 ‘모범 사례’로 분류했습니다. 모범 사례는 더 자주, 더 꼼꼼히 검토됩니다.",
 	30: "최종 감사입니다. 30일 동안의 모든 판정이 검토됩니다. 오늘 하루도 규정대로.",
 }
 const EVENING_GENERIC := [
@@ -1967,8 +1969,9 @@ func _extra_rules(day: int) -> Array:
 		elif r.no == 8:
 			body = body % [UI.t(World.ENEMY_NAME[World.enemy(day)]), UI.t(World.ENEMY_NAME[World.outdated_enemy(day)])]
 		elif r.no == 9:
-			body = body % World.UNPERSON
-		out.append([r.no, UI.t(r.title), body, int(r.from) == day or (r.no == 8 and day == World.WAR_BACK)])
+			body = body % ", ".join(World.unpersons(day))
+		var renewed: bool = (r.no == 8 and day in World.WAR_FLIPS) or (r.no == 9 and day == int(World.UNPERSONS[1][1]))
+		out.append([r.no, UI.t(r.title), body, int(r.from) == day or renewed])
 	return out
 
 
