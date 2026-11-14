@@ -135,7 +135,7 @@ static func box(bg: Color, border := Color(0, 0, 0, 0), bw := 0, radius := 0) ->
 	s.border_color = border
 	s.set_border_width_all(bw)
 	# 단말기 화면처럼 각지게: 작은 둥근 모서리는 없앰 (원형 도장 · 렌즈처럼 큰 반지름만 유지)
-	var r := radius if radius >= 20 else 0
+	var r := radius if radius >= 8 else 0
 	s.set_corner_radius_all(r)
 	s.anti_aliasing = r > 0
 	return s

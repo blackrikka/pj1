@@ -6,7 +6,7 @@ class_name World
 ## - 기록 정정: 사라진 사람은 처음부터 없던 사람이 됨
 ## 문자열은 한국어 원문이며 화면에 쓸 때 UI.t 로 번역함.
 
-const TRIAD := "“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”"
+const TRIAD := "“말은 허가된다 · 과거는 정정된다 · 시민은 관찰된다”"
 const WATCHING := "   |   관찰 중"
 const IDLE_WARNING := "단말기 04-B · 화면에서 눈을 떼지 마십시오. 시선 기록은 보관됩니다."
 const IDLE_SECONDS := 40.0

@@ -653,7 +653,7 @@ UI = {
 656: "Probation is over. From today you are a full reviewer.\nTerminal 04-B lights up, and a red light comes on in the lens above the screen.\n\n[color=#dbb66d]Today's order is tomorrow's prosperity.[/color]",
 657: "Observation lens ...................... ACTIVE",
 658: "Slogan contest results",
-659: "“Silence is safety · Forgetting is peace · Watching is love”",
+659: "“Speech is licensed · The past is corrected · Citizens are observed”",
 660: "   |   Being observed",
 661: "Terminal 04-B · Do not look away from the screen. Gaze records are archived.",
 662: "Office of the Guardian",

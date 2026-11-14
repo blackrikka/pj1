@@ -123,7 +123,7 @@ func _build() -> void:
 		b.pressed.connect(func(): _on_menu(key))
 		menu_box.add_child(b)
 		menu_buttons[key] = b
-	info_label = UI.label(root, "", 13, UI.C_SOFT, 0.36, 0.5, 0.62, 0.6, HORIZONTAL_ALIGNMENT_LEFT, null, VERTICAL_ALIGNMENT_TOP)
+	info_label = UI.label(root, "", 13, UI.C_SOFT, 0.36, 0.5, 0.67, 0.6, HORIZONTAL_ALIGNMENT_LEFT, null, VERTICAL_ALIGNMENT_TOP)
 
 	# 엠블럼 (오른쪽)
 	emblem = Control.new()
