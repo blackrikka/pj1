@@ -7,7 +7,7 @@ class_name World
 ## 문자열은 한국어 원문이며 화면에 쓸 때 UI.t 로 번역함.
 
 const TRIAD := "“침묵은 안전이다 · 망각은 평화다 · 감시는 사랑이다”"
-const WATCHING := "   |   ● 관찰 중"
+const WATCHING := "   |   관찰 중"
 const IDLE_WARNING := "단말기 04-B · 화면에서 눈을 떼지 마십시오. 시선 기록은 보관됩니다."
 const IDLE_SECONDS := 40.0
 

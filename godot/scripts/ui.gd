@@ -134,8 +134,10 @@ static func box(bg: Color, border := Color(0, 0, 0, 0), bw := 0, radius := 0) ->
 	s.bg_color = bg
 	s.border_color = border
 	s.set_border_width_all(bw)
-	s.set_corner_radius_all(radius)
-	s.anti_aliasing = radius > 0
+	# 단말기 화면처럼 각지게: 작은 둥근 모서리는 없앰 (원형 도장 · 렌즈처럼 큰 반지름만 유지)
+	var r := radius if radius >= 20 else 0
+	s.set_corner_radius_all(r)
+	s.anti_aliasing = r > 0
 	return s
 
 
@@ -306,15 +308,14 @@ static func _wire_sfx(b: BaseButton) -> void:
 static func dialog(width: float, eyebrow: String, title: String) -> Array:
 	var pc := PanelContainer.new()
 	var s := box(Color("19221c"), Color(0.68, 0.76, 0.59, 0.35), 1, 3)
-	s.shadow_color = Color(0, 0, 0, 0.6)
-	s.shadow_size = 40
+	s.shadow_size = 0
 	s.set_content_margin_all(0)
 	pc.add_theme_stylebox_override("panel", s)
 	pc.custom_minimum_size = Vector2(width, 0)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 0)
 	pc.add_child(outer)
-	outer.add_child(strip(UI.t("●  UNITAS · OMNICORP"), "TERMINAL 04-B"))
+	outer.add_child(strip(UI.t("UNITAS · OMNICORP"), "TERMINAL 04-B"))
 	var m := MarginContainer.new()
 	m.add_theme_constant_override("margin_left", 30)
 	m.add_theme_constant_override("margin_right", 30)

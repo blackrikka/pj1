@@ -96,8 +96,8 @@ func _build() -> void:
 	add_child(root)
 
 	# 상단 바
-	UI.label(root, UI.t("◇  UNITAS · OMNICORP 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(root, "●  TERMINAL 04-B  ONLINE", 12, UI.C_GREEN, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(root, UI.t("UNITAS · OMNICORP 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(root, "TERMINAL 04-B  ONLINE", 12, UI.C_GREEN, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	UI.hline(root, 0.06, 0.09, 0.94)
 
 	# 로고

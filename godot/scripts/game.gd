@@ -316,7 +316,7 @@ func _fresh_state(diff_key: String, days: int, tutorial: bool) -> Dictionary:
 
 func save_game() -> void:
 	if Saves.write("auto", state):
-		save_label.text = UI.t("●  자동 저장됨")
+		save_label.text = UI.t("자동 저장됨")
 		var tw := create_tween()
 		save_label.modulate.a = 1.0
 		tw.tween_property(save_label, "modulate:a", 0.45, 1.2)
@@ -393,14 +393,13 @@ func _build_ui() -> void:
 	# 상단 바
 	var top := UI.panel(stage, 0, 0, 1, 0.085, UI.box(Color(0.05, 0.075, 0.06, 0.9)))
 	UI.hline(top, 0, 1, 1)
-	UI.label(top, "◇", 26, UI.C_GREEN, 0.018, 0, 0.05, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	UI.label(top, UI.t("옴니코프 · 제4지부"), 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92)
+	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.03, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	UI.label(top, UI.t("제4지부 단말기 04-B"), 11, UI.C_MUTED, 0.03, 0.5, 0.3, 0.92, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	tut_badge = UI.label(top, UI.t("수습 기간"), 12, UI.C_AMBER, 0.3, 0.2, 0.46, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	tut_badge.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
 	date_label = UI.label(top, "", 12, Color("929a8e"), 0.5, 0, 0.84, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var menu_btn := Button.new()
-	menu_btn.text = UI.t("≡  메뉴  Esc")
+	menu_btn.text = UI.t("[Esc] 메뉴")
 	menu_btn.focus_mode = Control.FOCUS_NONE
 	UI.style_button(menu_btn, Color(0, 0, 0, 0), UI.C_LINE, Color("a6b19f"), 12, UI.F_PIXEL)
 	UI.place(menu_btn, top, 0.86, 0.2, 0.98, 0.8)
@@ -410,7 +409,6 @@ func _build_ui() -> void:
 	subtitle_label = UI.label(stage, "", 12, UI.C_MUTED, 0.03, 0.1, 0.55, 0.135, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	day_label = UI.label(stage, "DAY 01", 24, UI.C_GREEN_B, 0.03, 0.135, 0.2, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	day_name_label = UI.label(stage, "", 22, UI.C_INK, 0.165, 0.135, 0.5, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
-	UI.label(stage, "SHIFT TIME", 12, UI.C_MUTED, 0.5, 0.1, 0.66, 0.135, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	clock_label = UI.label(stage, "09:00", 24, UI.C_INK, 0.5, 0.135, 0.66, 0.2, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 
 	# 지표
@@ -422,6 +420,7 @@ func _build_ui() -> void:
 	UI.label(met, UI.t("오늘 처리량"), 11, Color("99a294"), 0.025, 0.06, 0.24, 0.3)
 	quota_label = UI.label(met, "00 / 15", 24, UI.C_INK, 0.025, 0.28, 0.24, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	var qbg := ColorRect.new()
+	qbg.visible = false   # 진행 막대는 쓰지 않음 (숫자만)
 	qbg.color = Color("33402f")
 	UI.place(qbg, met, 0.025, 0.78, 0.23, 0.82)
 	quota_fill = ColorRect.new()
@@ -436,6 +435,7 @@ func _build_ui() -> void:
 	UI.label(met, UI.t("가족 의료 필터"), 11, Color("99a294"), 0.775, 0.06, 0.98, 0.3)
 	health_label = UI.label(met, "100%", 24, UI.C_AMBER, 0.775, 0.28, 0.98, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	var hbg := ColorRect.new()
+	hbg.visible = false
 	hbg.color = Color("33402f")
 	UI.place(hbg, met, 0.775, 0.78, 0.97, 0.82)
 	health_fill = ColorRect.new()
@@ -449,8 +449,8 @@ func _build_ui() -> void:
 	cs.shadow_offset = Vector2(0, 6)
 	card = UI.panel(stage, 0.03, 0.35, 0.66, 0.765, cs)
 	UI.panel(card, 0, 0, 1, 0.11, UI.box(UI.C_PAPER_TOP))
-	doc_num = UI.label(card, UI.t("▤  검토 문서   DOC —"), 12, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	case_status = UI.label(card, UI.t("● 심사 대기"), 12, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	doc_num = UI.label(card, UI.t("검토 문서   DOC —"), 12, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	case_status = UI.label(card, UI.t("심사 대기"), 12, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var av_bg := UI.panel(card, 0.025, 0.145, 0.075, 0.285, UI.box(Color("c7cebc"), Color("b4bca7"), 1, 2))
 	avatar = UI.label(av_bg, "?", 18, Color("526249"), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	zones.identity = UI.zone(card, 0.015, 0.12, 0.985, 0.31)
@@ -492,7 +492,6 @@ func _build_ui() -> void:
 	callout.add_child(callout_text)
 	callout.visible = false
 	UI.hline(card, 0, 0.92, 1, Color(0.2, 0.24, 0.2, 0.13))
-	UI.label(card, UI.t("●  원본 데이터 무결성 확인"), 10, Color("858b7b"), 0.025, 0.92, 0.5, 1)
 	typing_status = UI.label(card, UI.t("입력 대기"), 12, Color("858b7b"), 0.5, 0.92, 0.975, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 판정 버튼
@@ -500,20 +499,18 @@ func _build_ui() -> void:
 	key_hint = UI.label(stage, "", 12, Color("6f7a6d"), 0.3, 0.775, 0.66, 0.805, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	zones.buttons = UI.zone(stage, 0.025, 0.802, 0.665, 0.908)
 	var specs := [
-		[UI.t("✓  승인  APPROVE"), Color("2c3f30"), Color("6a8a63"), Color("cdebb5")],
-		[UI.t("×  기각  REJECT"), Color("4a3230"), Color("9a675c"), Color("f2b6a9")],
-		[UI.t("⚑  고발  REPORT"), Color("2a2e2c"), Color("6d746e"), Color("d6d7cb")],
+		["", Color("2c3f30"), Color("6a8a63"), Color("cdebb5")],
+		["", Color("4a3230"), Color("9a675c"), Color("f2b6a9")],
+		["", Color("2a2e2c"), Color("6d746e"), Color("d6d7cb")],
 	]
 	for i in 3:
 		var b := Button.new()
 		b.text = specs[i][0]
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = true
-		UI.style_button(b, specs[i][1], specs[i][2], specs[i][3], 15)
+		UI.style_button(b, specs[i][1], specs[i][2], specs[i][3], 16, UI.F_PIXEL_B)
 		var x0 := 0.03 + i * 0.2133
 		UI.place(b, stage, x0, 0.81, x0 + 0.2033, 0.9)
-		var key_tag := UI.label(b, "", 12, Color(specs[i][3], 0.5), 0.86, 0.06, 0.98, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
-		key_tag.name = "Key"
 		var act: String = ACTIONS[i]
 		b.pressed.connect(func(): choose_action(act))
 		b.mouse_entered.connect(func():
@@ -521,15 +518,11 @@ func _build_ui() -> void:
 				Sfx.play("hover", -12.0))
 		action_buttons.append(b)
 	zones.report = UI.zone(stage, 0.4566, 0.802, 0.6699, 0.908)
-	UI.label(stage, UI.t("▣  모든 판정은 되돌릴 수 없으며 국가 기록에 영구 보관됩니다."), 11, Color("6c776a"), 0.03, 0.905, 0.66, 0.935)
 
 	# 규정집
 	var rules := UI.panel(stage, 0.69, 0.105, 0.97, 0.58, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.rules = rules
-	UI.label(rules, UI.t("직원용 열람 자료"), 12, UI.C_MUTED, 0.06, 0.02, 0.8, 0.075, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	_build_mail_ui(rules)
-	var seal := UI.label(rules, UI.t("규정"), 12, Color("dd8c7b"), 0.8, 0.045, 0.94, 0.125, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	seal.add_theme_stylebox_override("normal", UI.box(Color(0, 0, 0, 0), Color("a9675e"), 1, 2))
 	rules_text = UI.rich(12, Color("c4cbbd"), false)
 	UI.place(rules_text, rules, 0.06, 0.165, 0.95, 0.98)
 	rules_text.scroll_active = true
@@ -538,7 +531,6 @@ func _build_ui() -> void:
 	# 근무 기록부
 	var ledger := UI.panel(stage, 0.69, 0.595, 0.97, 0.935, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.ledger = ledger
-	UI.label(ledger, UI.t("최근 판정 · 항목을 누르면 판정 근거"), 12, UI.C_MUTED, 0.06, 0.03, 0.94, 0.12, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(ledger, UI.t("근무 기록부"), 17, UI.C_INK, 0.06, 0.1, 0.6, 0.23, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.6, 0.1, 0.94, 0.23, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	ledger_text = UI.rich(12, Color("b8c1b3"), false)
@@ -553,14 +545,11 @@ func _build_ui() -> void:
 	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 0.86, 0.94, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 
 	# 상태 바
-	UI.label(stage, "●  TERMINAL 04-B · INTERNAL NETWORK", 12, Color("5f6c5e"), 0.03, 0.952, 0.4, 0.992, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
-	UI.label(stage, UI.t("OMNICORP © 2089 · 수호자는 잠들지 않습니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.69, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 도장
 	var ss := UI.box(Color(0.09, 0.17, 0.11, 0.8), UI.C_GREEN, 9, 138)
-	ss.shadow_color = Color(UI.C_GREEN, 0.35)
-	ss.shadow_size = 30
+	ss.shadow_size = 0
 	stamp = UI.panel(self, 0.5, 0.5, 0.5, 0.5, ss)
 	stamp.offset_left = -150
 	stamp.offset_right = 150
@@ -578,8 +567,7 @@ func _build_ui() -> void:
 	ms.content_margin_right = 26
 	ms.content_margin_top = 10
 	ms.content_margin_bottom = 10
-	ms.shadow_color = Color(0.7, 0.1, 0.05, 0.45)
-	ms.shadow_size = 18
+	ms.shadow_size = 0
 	misjudge.add_theme_stylebox_override("panel", ms)
 	misjudge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	misjudge_label = UI.make_label("", 22, Color("fff1ec"), UI.F_PIXEL_B)
@@ -597,19 +585,15 @@ func _build_ui() -> void:
 
 	# 토스트
 	toast = PanelContainer.new()
-	var ts := UI.box(Color(0.08, 0.12, 0.09, 0.97), Color("61785a"), 1, 3)
-	ts.content_margin_left = 20
-	ts.content_margin_right = 20
-	ts.content_margin_top = 11
-	ts.content_margin_bottom = 11
-	ts.shadow_color = Color(0, 0, 0, 0.4)
-	ts.shadow_size = 12
+	# 단말기 메시지 줄 (판정 버튼 아래): 화면 가운데 떠오르는 알림 대신
+	var ts := UI.box(Color(0, 0, 0, 0))
 	toast.add_theme_stylebox_override("panel", ts)
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(toast, self, 0.12, 0.765, 0.88, 0.765)
-	toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	toast_label = UI.make_label("", 14, Color("dce9cf"), UI.F_MED)
-	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UI.place(toast, stage, 0.03, 0.905, 0.665, 0.95)
+	toast_label = UI.make_label("", 13, Color("cfe0bd"), UI.F_PIXEL)
+	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	toast_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	toast_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	toast.add_child(toast_label)
 	toast.modulate.a = 0.0
 
@@ -1112,7 +1096,7 @@ func show_daily_briefing() -> void:
 	_deliver_day_mail()
 	var unread := _unread_count()
 	if unread > 0:
-		body += UI.t("\n\n[color=#a6c79a]✉ 메일함에 읽지 않은 메일 %d통이 있습니다. 오늘의 특별 수칙을 확인하십시오.[/color]") % unread
+		body += UI.t("\n\n[color=#a6c79a]메일함에 읽지 않은 메일 %d통이 있습니다. 오늘의 특별 수칙을 확인하십시오.[/color]") % unread
 	var eyebrow := (UI.t("수습 기간 %d / 3 · ") % state.day if in_tutorial() else "") + UI.t("근무 지침 · ") + date_for(state.day)
 	show_modal(eyebrow, "DAY %s — %s" % [pad2(state.day), d.name], body,
 		[{"label": UI.t("지침 확인 · 심사 시작"), "on": func(): _begin_day()}])
@@ -1217,8 +1201,8 @@ func render() -> void:
 ## 현재 단축키 설정을 화면 표기에 반영
 func _refresh_keys() -> void:
 	for i in 3:
-		action_buttons[i].get_node("Key").text = Settings.key_name(ACTION_KEY[ACTIONS[i]])
-	key_hint.text = UI.t("%s · %s · %s 판정   |   %s 타이핑 건너뛰기") % [Settings.key_name("approve"), Settings.key_name("reject"), Settings.key_name("report"), Settings.key_name("skip")]
+		action_buttons[i].text = "[%s] %s" % [Settings.key_name(ACTION_KEY[ACTIONS[i]]), UI.t(ACTION_LABEL[ACTIONS[i]])]
+	key_hint.text = UI.t("[%s] 타이핑 넘기기") % Settings.key_name("skip")
 	pro_hint.text = UI.t("%s · Enter · 클릭  다음      Esc  건너뛰기") % Settings.key_name("skip")
 
 
@@ -1241,7 +1225,7 @@ func _render_rules() -> void:
 	var short: String = UI.t(MailData.SPECIAL_RULES[rk].short)
 	if rk == "sector":
 		short = short % MailData.rule_sector(state.day)
-	s += UI.t("[bgcolor=#dbb66d22][color=#dbb66d] ◆ 오늘의 특별 수칙: %s [/color][/bgcolor]\n") % short
+	s += UI.t("[bgcolor=#dbb66d22][color=#dbb66d] 오늘의 특별 수칙: %s [/color][/bgcolor]\n") % short
 	s += UI.t("[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오. 예외는 허용되지 않습니다.[/color]\n")
 	var i := 0
 	var canon_rules: Array = day_data().rules
@@ -1266,7 +1250,7 @@ func _render_ledger() -> void:
 	for i in range(entries.size() - 1, start - 1, -1):
 		var e: Dictionary = entries[i]
 		var col: String = {"APPROVE": "#a7cf82", "REJECT": "#e28f80", "REPORT": "#c7cab8"}[e.action]
-		var mark := UI.t("  [color=#dbb66d]◆ 구호[/color]") if e.rescue else ("  [color=#a7cf82]✓[/color]" if e.correct else UI.t("  [bgcolor=#b8382c][color=#fff1ec] ▲ 오판 [/color][/bgcolor]"))
+		var mark := UI.t("  [color=#dbb66d]구호[/color]") if e.rescue else ("  [color=#a7cf82]✓[/color]" if e.correct else UI.t("  [bgcolor=#b8382c][color=#fff1ec] ▲ 오판 [/color][/bgcolor]"))
 		var title: String = Loc.post_view(_find_post(str(e.id))).get("title", e.title)
 		if title.length() > 15:
 			title = title.substr(0, 14) + "…"
@@ -1485,7 +1469,7 @@ func _apply_template(p: Dictionary) -> void:
 
 
 func show_idle_case() -> void:
-	doc_num.text = UI.t("▤  검토 문서   DOC —")
+	doc_num.text = UI.t("검토 문서   DOC —")
 	author_name.text = UI.t("문서 대기 중")
 	author_id.text = "ID: —"
 	author_ip.text = "—. —. —"
@@ -1497,7 +1481,7 @@ func show_idle_case() -> void:
 	callout.visible = false
 	_reset_doc_style()
 	author_grade.text = ""
-	case_status.text = UI.t("● 심사 대기")
+	case_status.text = UI.t("심사 대기")
 	typing_status.text = UI.t("입력 대기")
 	_reset_hint_colors()
 	_set_buttons(false)
@@ -1532,7 +1516,7 @@ func load_post() -> void:
 	_check_messages()
 	render()
 	var p := current_post()
-	doc_num.text = UI.t("▤  검토 문서   ") + p.id
+	doc_num.text = UI.t("검토 문서   ") + p.id
 	var v := Loc.post_view(p)
 	author_name.text = p.name
 	author_id.text = "ID: " + p.author
@@ -1545,7 +1529,7 @@ func load_post() -> void:
 	doc_content.text = v.content
 	doc_content.visible_characters = 0
 	typing_status.text = UI.t("문서 입력 중…")
-	case_status.text = UI.t("● 내용 판독 중")
+	case_status.text = UI.t("내용 판독 중")
 	var tags: Array = p.tags
 	if "childDilemma" in tags:
 		callout.visible = true
@@ -1612,7 +1596,7 @@ func _finish_typing() -> void:
 	typing = false
 	doc_content.visible_characters = -1
 	typing_status.text = UI.t("입력 완료 · 판정 대기")
-	case_status.text = UI.t("● 심사 대기")
+	case_status.text = UI.t("심사 대기")
 	var p := current_post()
 	if in_tutorial() and TUT_POSTS.has(p.id) and not coach_skip_all:
 		var spec: Dictionary = TUT_POSTS[p.id]
@@ -2148,7 +2132,7 @@ func _shake(power: float) -> void:
 
 
 func show_toast(msg: String, seconds := 1.6) -> void:
-	toast_label.text = msg
+	toast_label.text = "> " + msg.replace("\n", "  ")
 	if toast_tween:
 		toast_tween.kill()
 	toast_tween = create_tween()
@@ -2688,7 +2672,7 @@ func _refresh_mail_tab() -> void:
 	if tab_mail == null:
 		return
 	var n := _unread_count()
-	tab_mail.text = UI.t("메일함") + ("  ● %d" % n if n > 0 else "")
+	tab_mail.text = UI.t("메일함") + (" (%d)" % n if n > 0 else "")
 	tab_mail.add_theme_color_override("font_color", UI.C_AMBER if n > 0 else UI.C_SOFT)
 	if mail_tab == "mail" and mail_open_i < 0:
 		_show_mail_list()
@@ -2906,7 +2890,7 @@ func _choose_reply(i: int, ci: int) -> void:
 func _notify(i: int) -> void:
 	notify_index = i
 	var it: Dictionary = state.inbox[i]
-	notify_label.text = "[color=#e07868][b]▶ %s[/b][/color]  [color=#a08a80]%s[/color]\n%s" % [UI.t("새 메시지"), UI.t(it.from), _mail_subject(it)]
+	notify_label.text = "[color=#e07868][b]%s[/b][/color]  [color=#a08a80]%s[/color]\n%s" % [UI.t("새 메시지"), UI.t(it.from), _mail_subject(it)]
 	notify_box.visible = true
 	notify_box.modulate.a = 0.0
 	if notify_tween:
