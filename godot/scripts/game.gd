@@ -393,8 +393,9 @@ func _build_ui() -> void:
 	# 상단 바
 	var top := UI.panel(stage, 0, 0, 1, 0.085, UI.box(Color(0.05, 0.075, 0.06, 0.9)))
 	UI.hline(top, 0, 1, 1)
-	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.03, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	UI.label(top, UI.t("제4지부 단말기 04-B"), 11, UI.C_MUTED, 0.03, 0.5, 0.3, 0.92, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(top, "◇", 26, UI.C_GREEN, 0.018, 0, 0.05, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	UI.label(top, UI.t("제4지부 단말기 04-B"), 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	tut_badge = UI.label(top, UI.t("수습 기간"), 12, UI.C_AMBER, 0.3, 0.2, 0.46, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	tut_badge.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
 	date_label = UI.label(top, "", 12, Color("929a8e"), 0.5, 0, 0.84, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
@@ -545,7 +546,9 @@ func _build_ui() -> void:
 	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 0.86, 0.94, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 
 	# 상태 바
-	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.69, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(stage, "●  TERMINAL 04-B · INTERNAL NETWORK", 12, Color("5f6c5e"), 0.03, 0.952, 0.4, 0.992, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	UI.label(stage, UI.t("OMNICORP © 2089 · 수호자는 잠들지 않습니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 도장
 	var ss := UI.box(Color(0.09, 0.17, 0.11, 0.8), UI.C_GREEN, 9, 138)
