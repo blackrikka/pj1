@@ -999,6 +999,14 @@ func _play_pages(pages: Array) -> void:
 		Sfx.play("paper", -8.0)
 		await prologue_advance
 	Crt.glitch_burst(0.35, 0.2, false)
+	# 이야기 장면 뒤에는 언제나 DAY 카드가 이어짐: 검은 카드 화면을 먼저 깔아 두고 사라지게 해서
+	# 그 사이에 근무 화면이 비치지 않게 함 (이전에는 0.6초 동안 근무 화면이 드러났다가 DAY 카드가 덮었음)
+	intro.visible = true
+	intro.modulate.a = 1.0
+	intro_day.text = ""
+	intro_sub.text = ""
+	intro_line.anchor_left = 0.5
+	intro_line.anchor_right = 0.5
 	var tw := create_tween()
 	tw.tween_property(prologue, "modulate:a", 0.0, 0.6)
 	await tw.finished
