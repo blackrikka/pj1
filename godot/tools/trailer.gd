@@ -448,7 +448,6 @@ class Director extends Node:
 			fx.play("glass_001", -9.0, pow(2.0, [0, 3, 5, 7, 12][[2, 9, 13, 5, 16].find(k)] / 12.0) * 0.8, true)
 			await wait(0.25)
 		await caption("당신의 선택이 곧 기록입니다.", 400, UI.C_INK, 33)
-		await caption("엔딩 15종 · 히든 엔딩 3종", 460, UI.C_AMBER, 22)
 		await wait(1.0)
 		await fade_out()
 
