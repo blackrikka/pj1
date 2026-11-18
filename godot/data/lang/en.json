@@ -798,7 +798,15 @@
   "지도가 또 바뀌었습니다. 리나는 이제 지우개를 쓰지 않고 그 위에 새로 칠합니다.\n교과서의 바다가 점점 검어집니다.": "The map has changed again. Rina no longer uses her eraser; she just colors over it.\nThe sea in her textbook grows darker and darker.",
   "제4지부 단말기 04-B": "Branch 4 · Terminal 04-B",
   "[Esc] 메뉴": "[Esc] Menu",
-  "[%s] 타이핑 넘기기": "[%s] Skip typing"
+  "[%s] 타이핑 넘기기": "[%s] Skip typing",
+  "체험판 종료": "Demo complete",
+  "체험판 · 정식 출시를 기대해 주세요": "Demo · Look forward to the full release",
+  "\n\n[color=#a7cf82]여기까지가 체험판입니다. 플레이해 주셔서 감사합니다.\n옛 동료의 이야기, 바뀌는 전황, 더 많은 규정과 엔딩이 정식 출시에서 이어집니다.[/color]": "\n\n[color=#a7cf82]This is where the demo ends. Thank you for playing.\nYour old colleague's story, the shifting war, and more rules and endings continue in the full release.[/color]",
+  "체험판 · 새 근무 등록": "Demo · New shift",
+  "체험판을 시작하시겠습니까?": "Start the demo?",
+  "이것은 [color=#dbb66d]체험판[/color]입니다. 수습 기간(DAY 1~3)을 포함한 [b]5일[/b]의 근무를 플레이할 수 있습니다.\n\n옛 동료의 이야기, 바뀌는 전황, 더 많은 규정과 엔딩은 정식 출시에서 만날 수 있습니다.\n\n[color=#a7cf82]정식 출시를 기대해 주세요.[/color]": "This is a [color=#dbb66d]demo[/color]. You can play [b]5 days[/b] of work, including the probation period (DAY 1-3).\n\nYour old colleague's story, the shifting war, and more rules and endings await in the full release.\n\n[color=#a7cf82]Look forward to the full release.[/color]",
+  "체험판 시작 (DAY 1~5)": "Start demo (DAY 1-5)",
+  "체험판에서는 일부 엔딩만 열립니다. 정식 출시를 기대해 주세요.": "Only some endings are available in the demo. Look forward to the full release."
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",

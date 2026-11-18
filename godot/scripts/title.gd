@@ -101,7 +101,7 @@ func _build() -> void:
 	UI.hline(root, 0.06, 0.09, 0.94)
 
 	# 로고
-	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY", 12, UI.C_AMBER, 0.06, 0.16, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY" + ("  ·  BETA" if Build.is_beta() else ""), 12, UI.C_AMBER, 0.06, 0.16, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	eyebrow.name = "Eyebrow"
 	logo = UI.label(root, "THE MODERATOR", 60, UI.C_GREEN_B, 0.055, 0.2, 0.75, 0.33, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	logo.add_theme_color_override("font_shadow_color", Color(0.65, 0.9, 0.45, 0.35))
@@ -165,7 +165,7 @@ func _build() -> void:
 	# 하단
 	UI.hline(root, 0.06, 0.935, 0.94)
 	footer_hint = UI.label(root, "", 12, Color("5f6c5e"), 0.06, 0.945, 0.6, 0.99, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(root, "v1.2 · OMNICORP © 2089", 12, Color("5f6c5e"), 0.6, 0.945, 0.94, 0.99, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(root, ("v1.2-beta 체험판" if Build.is_beta() else "v1.2") + " · OMNICORP © 2089", 12, Color("5f6c5e"), 0.6, 0.945, 0.94, 0.99, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 패널 레이어
 	panel_layer = ColorRect.new()
@@ -413,6 +413,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 새 게임: 먼저 수습 기간(튜토리얼) 진행 여부를 묻습니다.
 func _open_new_game() -> void:
+	if Build.is_beta():
+		_open_beta_new_game()
+		return
 	var d := UI.dialog(620, UI.t("새 근무 등록"), UI.t("수습 기간을 진행하시겠습니까?"))
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
@@ -432,6 +435,31 @@ func _open_new_game() -> void:
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)
+	_show_panel(d[0])
+
+
+## 체험판: 조건 선택 없이 짧은 근무(수습 1~3 + 4~5일)로 바로 시작
+func _open_beta_new_game() -> void:
+	var d := UI.dialog(640, UI.t("체험판 · 새 근무 등록"), UI.t("체험판을 시작하시겠습니까?"))
+	var v: VBoxContainer = d[1]
+	var r := UI.rich(15, UI.C_SOFT)
+	r.custom_minimum_size = Vector2(580, 0)
+	r.text = UI.t("이것은 [color=#dbb66d]체험판[/color]입니다. 수습 기간(DAY 1~3)을 포함한 [b]5일[/b]의 근무를 플레이할 수 있습니다.
+
+옛 동료의 이야기, 바뀌는 전황, 더 많은 규정과 엔딩은 정식 출시에서 만날 수 있습니다.
+
+[color=#a7cf82]정식 출시를 기대해 주세요.[/color]")
+	v.add_child(r)
+	if not Saves.meta("auto").is_empty():
+		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 12, UI.C_AMBER))
+	var start := UI.primary_button(UI.t("체험판 시작 (DAY 1~5)"))
+	start.pressed.connect(func():
+		Saves.pending_new = {"difficulty": "medium", "campaign_days": Build.BETA_DAYS, "tutorial": true, "choose_after_tutorial": false}
+		Saves.pending_state = null
+		Crt.change_scene("res://game.tscn"))
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
+	back.pressed.connect(func(): _close_panel())
+	v.add_child(UI.button_row([start, back]))
 	_show_panel(d[0])
 
 
@@ -555,6 +583,8 @@ func _open_endings() -> void:
 		col.add_child(sub)
 		pc.add_child(col)
 		(hgrid if hidden else grid).add_child(pc)
+	if Build.is_beta():
+		v.add_child(UI.make_label(UI.t("체험판에서는 일부 엔딩만 열립니다. 정식 출시를 기대해 주세요."), 12, UI.C_AMBER))
 	v.add_child(grid)
 	v.add_child(UI.make_label(UI.t("히든 엔딩  %d / %d") % [hidden_seen, hidden_total], 13, UI.C_AMBER, UI.F_BOLD))
 	v.add_child(hgrid)

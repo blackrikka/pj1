@@ -218,6 +218,35 @@ python3 tools/gen_images.py --import ~/Downloads/photos    # 4:3으로 잘라 32
 cd godot && xvfb-run -a tools/make_trailer.sh <godot 실행 파일> /tmp/trailer   # → /tmp/trailer/TheModerator-trailer.mp4
 ```
 
+## 베타 체험판 · 암호화 빌드
+
+### 베타 (콘텐츠 제한)
+`scripts/build.gd` 의 `Build.is_beta()` 가 참이면 체험판으로 동작합니다. 내보내기 기능 태그 `beta`
+(export_presets.cfg 의 `custom_features="beta"`, 프리셋 "Windows Desktop (beta)") 로 켜집니다.
+에디터·테스트에서는 `FORCE_BETA=1` 환경변수로 켤 수 있습니다.
+
+제한: 새 게임이 수습 1~3일 + 4~5일의 **5일 근무**로 고정됩니다(난이도 선택·30일 없음). 11일차 이후 이야기
+(옆자리 04-C · 전황 추가 정정 · 규정 06~09)와 그에 묶인 엔딩은 나오지 않습니다. 타이틀·HUD·엔딩에 체험판
+표기와 "정식 출시를 기대해 주세요" 문구가 붙습니다.
+
+### 암호화 (리버싱 · 데이터 추출 방지)
+PCK 를 AES-256 으로 암호화합니다. **클라이언트 빌드는 완벽히 보호되지 않습니다**(키가 실행 파일에 들어가므로
+작정하면 추출 가능). 목표는 casual 데이터 추출·소스 복원의 문턱을 높이는 것입니다.
+
+1. 64자리 16진수 키를 만들어 `godot/.encryption_key` 에 둡니다(git 에 커밋되지 않음).
+2. 그 키로 Windows 내보내기 템플릿을 컴파일합니다(공식 템플릿으로는 안 됩니다):
+   ```bash
+   # Godot 소스에서 (mingw 는 posix 스레드여야 함)
+   SCRIPT_AES256_ENCRYPTION_KEY=$(cat godot/.encryption_key)      scons platform=windows arch=x86_64 target=template_release use_mingw=yes -j4
+   ```
+3. 암호화 베타를 내보냅니다:
+   ```bash
+   cd godot && tools/build_beta_encrypted.sh <godot_실행파일> <컴파일된_template_release.exe>
+   # → build/beta/TheModerator-beta.exe (단일 파일, 암호화된 PCK 내장)
+   ```
+스크립트는 `script_encryption_key` 와 커스텀 템플릿 경로를 export_presets.cfg 에 임시 주입했다가 복원하므로,
+키가 저장소에 남지 않습니다.
+
 ## Windows exe 빌드
 에디터: 프로젝트 → 내보내기 → *Windows Desktop* → 프로젝트 내보내기 (내보내기 템플릿 4.3 필요).
 

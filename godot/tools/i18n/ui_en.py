@@ -794,4 +794,12 @@ UI = {
 797: "Branch 4 · Terminal 04-B",
 798: "[Esc] Menu",
 799: "[%s] Skip typing",
+800: "Demo complete",
+801: "Demo · Look forward to the full release",
+802: "\n\n[color=#a7cf82]This is where the demo ends. Thank you for playing.\nYour old colleague's story, the shifting war, and more rules and endings continue in the full release.[/color]",
+803: "Demo · New shift",
+804: "Start the demo?",
+805: "This is a [color=#dbb66d]demo[/color]. You can play [b]5 days[/b] of work, including the probation period (DAY 1-3).\n\nYour old colleague's story, the shifting war, and more rules and endings await in the full release.\n\n[color=#a7cf82]Look forward to the full release.[/color]",
+806: "Start demo (DAY 1-5)",
+807: "Only some endings are available in the demo. Look forward to the full release.",
 }

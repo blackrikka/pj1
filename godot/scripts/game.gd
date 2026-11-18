@@ -397,6 +397,9 @@ func _build_ui() -> void:
 	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	UI.label(top, UI.t("제4지부 단말기 04-B"), 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	tut_badge = UI.label(top, UI.t("수습 기간"), 12, UI.C_AMBER, 0.3, 0.2, 0.46, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	if Build.is_beta():
+		var beta_chip := UI.label(top, "BETA", 11, Color("dbb66d"), 0.465, 0.22, 0.52, 0.78, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+		beta_chip.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
 	tut_badge.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
 	date_label = UI.label(top, "", 12, Color("929a8e"), 0.5, 0, 0.84, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var menu_btn := Button.new()
@@ -2523,14 +2526,18 @@ func show_ending(game_over: bool) -> void:
 	v.custom_minimum_size = Vector2(820, 0)
 	v.add_theme_constant_override("separation", 16)
 	center.add_child(v)
-	var eb := UI.make_label((UI.t("근무 계약 종료") if game_over else UI.t("%d일 근무 기록 · 최종 결산") % state.campaign_days) + "  ·  " + date_for(state.day), 12, UI.C_RED if game_over else UI.C_AMBER, UI.F_PIXEL)
+	var beta := Build.is_beta()
+	var eb_text := (UI.t("체험판 종료") if beta else (UI.t("근무 계약 종료") if game_over else UI.t("%d일 근무 기록 · 최종 결산") % state.campaign_days))
+	var eb := UI.make_label(eb_text + "  ·  " + date_for(state.day), 12, UI.C_RED if (game_over and not beta) else UI.C_AMBER, UI.F_PIXEL)
 	v.add_child(eb)
 	var hidden_end: bool = Endings.by_id(end_id).get("hidden", false)
-	var badge_head := UI.t("히든 엔딩") if hidden_end else UI.t("엔딩 %d / %d") % [Endings.index_of(end_id) + 1, Endings.main_count()]
-	var badge := UI.make_label(badge_head + (UI.t("  ·  새로 기록됨") if is_new else UI.t("  ·  이미 본 엔딩")), 12, UI.C_AMBER if hidden_end else (UI.C_GREEN_B if is_new else UI.C_MUTED), UI.F_PIXEL)
+	var badge_head := UI.t("체험판 · 정식 출시를 기대해 주세요") if beta else (UI.t("히든 엔딩") if hidden_end else UI.t("엔딩 %d / %d") % [Endings.index_of(end_id) + 1, Endings.main_count()])
+	var badge := UI.make_label(badge_head + ("" if beta else (UI.t("  ·  새로 기록됨") if is_new else UI.t("  ·  이미 본 엔딩"))), 12, UI.C_AMBER if (hidden_end or beta) else (UI.C_GREEN_B if is_new else UI.C_MUTED), UI.F_PIXEL)
 	v.add_child(badge)
 	var tl := UI.make_label(title, 40, Color("eef1e3"), UI.F_BOLD)
 	v.add_child(tl)
+	if beta:
+		text += UI.t("\n\n[color=#a7cf82]여기까지가 체험판입니다. 플레이해 주셔서 감사합니다.\n옛 동료의 이야기, 바뀌는 전황, 더 많은 규정과 엔딩이 정식 출시에서 이어집니다.[/color]")
 	var body := UI.rich(17, UI.C_SOFT)
 	body.custom_minimum_size = Vector2(820, 0)
 	body.text = text
