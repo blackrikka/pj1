@@ -242,10 +242,11 @@ PCK 를 AES-256 으로 암호화합니다. **클라이언트 빌드는 완벽히
 3. 암호화 베타를 내보냅니다:
    ```bash
    cd godot && tools/build_beta_encrypted.sh <godot_실행파일> <컴파일된_template_release.exe>
-   # → build/beta/TheModerator-beta.exe (단일 파일, 암호화된 PCK 내장)
+   # → build/beta/TheModerator-beta.exe + TheModerator-beta.pck (두 파일을 같은 폴더에 두고 배포)
    ```
-스크립트는 `script_encryption_key` 와 커스텀 템플릿 경로를 export_presets.cfg 에 임시 주입했다가 복원하므로,
-키가 저장소에 남지 않습니다.
+키는 `GODOT_SCRIPT_ENCRYPTION_KEY` 환경변수로 넘기고, 커스텀 템플릿 경로만 export_presets.cfg 에 임시 주입했다가 복원하므로
+키가 저장소에 남지 않습니다. (Godot 4.3 은 export_presets.cfg 의 `script_encryption_key` 를 읽지 않습니다.
+거기 넣으면 키 없이 암호화되어 템플릿이 PCK 를 열지 못합니다.)
 
 ## Windows exe 빌드
 에디터: 프로젝트 → 내보내기 → *Windows Desktop* → 프로젝트 내보내기 (내보내기 템플릿 4.3 필요).

@@ -10,7 +10,7 @@
 # 사용법 (godot 폴더에서):
 #   tools/build_beta_encrypted.sh <godot_실행파일> <암호화_템플릿.exe>
 #
-# 결과: ../build/beta/TheModerator-beta.exe  (단일 파일, 암호화된 PCK 내장)
+# 결과: ../build/beta/TheModerator-beta.exe + TheModerator-beta.pck  (두 파일을 같은 폴더에 두고 배포)
 set -euo pipefail
 GODOT="${1:?godot 실행 파일 경로}"
 TEMPLATE="${2:?암호화 template_release exe 경로}"
@@ -22,7 +22,7 @@ PRESET="$HERE/export_presets.cfg"
 KEY="$(tr -d '[:space:]' < "$KEY_FILE")"
 TEMPLATE_ABS="$(cd "$(dirname "$TEMPLATE")" && pwd)/$(basename "$TEMPLATE")"
 
-# export_presets.cfg 백업 후, 베타 프리셋(preset.2)에 키와 커스텀 템플릿을 임시 주입
+# export_presets.cfg 백업 후, 베타 프리셋(preset.2)에 커스텀 템플릿 경로를 임시 주입
 BACKUP="$(mktemp)"; cp "$PRESET" "$BACKUP"
 cleanup() { cp "$BACKUP" "$PRESET"; rm -f "$BACKUP"; }
 trap cleanup EXIT
@@ -35,20 +35,19 @@ for ln in lines:
     s = ln.strip()
     if s.startswith("[preset."):
         sec = s
-    # 베타 프리셋에 암호화 키 추가
-    if sec == "[preset.2]" and s.startswith("script_export_mode="):
-        out.append('script_encryption_key="%s"' % key.lower())
     # 베타 프리셋 옵션에 커스텀 템플릿 경로 주입
     if sec == "[preset.2.options]" and s.startswith("custom_template/release="):
         out.append('custom_template/release="%s"' % template)
         continue
     out.append(ln)
 open(path, "w", encoding="utf-8").write("\n".join(out))
-print("injected key + template into preset.2")
+print("injected template into preset.2")
 PY
 
-mkdir -p "$HERE/../build/beta"
+rm -rf "$HERE/../build/beta"; mkdir -p "$HERE/../build/beta"
 echo "=== exporting beta (encrypted) ==="
-"$GODOT" --headless --path "$HERE" --export-release "Windows Desktop (beta)" "$HERE/../build/beta/TheModerator-beta.exe"
+# Godot 4.3 은 키를 export_presets.cfg 가 아닌 .godot/export_credentials.cfg 또는
+# 환경변수 GODOT_SCRIPT_ENCRYPTION_KEY 에서만 읽습니다. 환경변수로 넘깁니다.
+GODOT_SCRIPT_ENCRYPTION_KEY="$KEY" "$GODOT" --headless --path "$HERE" --export-release "Windows Desktop (beta)" "$HERE/../build/beta/TheModerator-beta.exe"
 echo "=== done: build/beta/TheModerator-beta.exe ==="
 ls -la "$HERE/../build/beta/"
