@@ -23,6 +23,14 @@ var samples := {}      # 파일 이름 → AudioStream
 var last_pick := {}    # 이름 → 마지막으로 고른 후보 번호
 var players: Array = []
 var hum: AudioStreamPlayer
+var bgm: AudioStreamPlayer
+var bgm_name := ""
+var bgm_tween: Tween
+
+## 배경음악: 이름 → [파일, 음량 dB]. 반복 재생, 같은 곡이 이미 나오는 중이면 이어서 둡니다.
+const MUSIC := {
+	"title": ["bgm_title", -9.0],
+}
 
 
 func _ready() -> void:
@@ -80,6 +88,39 @@ func _ready() -> void:
 	hum.volume_db = -18.0
 	add_child(hum)
 	hum.play()
+
+
+func play_music(name: String, fade := 1.5) -> void:
+	if not MUSIC.has(name) or (bgm_name == name and bgm != null and bgm.playing):
+		return
+	var path := "res://audio/%s.ogg" % MUSIC[name][0]
+	if not ResourceLoader.exists(path):
+		return
+	var st = load(path)
+	if st is AudioStreamOggVorbis:
+		st.loop = true
+	if bgm == null:
+		bgm = AudioStreamPlayer.new()
+		add_child(bgm)
+	if bgm_tween:
+		bgm_tween.kill()
+	bgm_name = name
+	bgm.stream = st
+	bgm.volume_db = -60.0
+	bgm.play()
+	bgm_tween = create_tween()
+	bgm_tween.tween_property(bgm, "volume_db", float(MUSIC[name][1]), fade)
+
+
+func stop_music(fade := 1.0) -> void:
+	if bgm == null or not bgm.playing:
+		return
+	bgm_name = ""
+	if bgm_tween:
+		bgm_tween.kill()
+	bgm_tween = create_tween()
+	bgm_tween.tween_property(bgm, "volume_db", -60.0, fade)
+	bgm_tween.tween_callback(bgm.stop)
 
 
 func _wav(seconds: float, gen: Callable) -> AudioStreamWAV:

@@ -239,6 +239,7 @@ signal tutorial_action
 
 
 func _ready() -> void:
+	Sfx.stop_music(1.2)   # 타이틀 음악은 게임에 들어가면 서서히 꺼짐
 	theme = UI.theme()
 	# 루트는 일시 정지 중에도 입력(Esc)을 받도록 ALWAYS, 게임 요소는 PAUSABLE
 	process_mode = Node.PROCESS_MODE_ALWAYS

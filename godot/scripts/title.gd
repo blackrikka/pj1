@@ -291,6 +291,7 @@ func _reveal() -> void:
 	menu_box.modulate.a = 0.0
 	create_tween().tween_property(menu_box, "modulate:a", 1.0, 0.5).set_delay(0.35)
 	Sfx.play("chime", -6.0)
+	Sfx.play_music("title")
 	var first: Button = menu_buttons["continue"] if not menu_buttons["continue"].disabled else menu_buttons["new"]
 	first.grab_focus()
 
