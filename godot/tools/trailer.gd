@@ -45,7 +45,10 @@ class Director extends Node:
 		await get_tree().create_timer(s, true, false, true).timeout
 
 	func clear() -> void:
+		# queue_free 만으로는 이번 프레임이 그려질 때까지 옛 화면이 남아, fade_out 직후 alpha 를 1 로 되돌리면
+		# 옛 장면이 한 프레임 번쩍입니다. 먼저 트리에서 떼어 바로 사라지게 합니다.
 		for c in stage.get_children():
+			stage.remove_child(c)
 			c.queue_free()
 		stage.position = Vector2.ZERO
 
