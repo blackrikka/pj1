@@ -7,6 +7,7 @@
 #   - 그 키로 컴파일한 Windows template_release 실행 파일
 #     (godot 소스에서  SCRIPT_AES256_ENCRYPTION_KEY=<키> scons platform=windows target=template_release use_mingw=yes)
 #
+# ALL=1 을 앞에 붙이면 일반 빌드 두 종류도 함께 내보냅니다.
 # 사용법 (godot 폴더에서):
 #   tools/build_beta_encrypted.sh <godot_실행파일> <암호화_템플릿.exe>
 #
@@ -36,7 +37,7 @@ for ln in lines:
     if s.startswith("[preset."):
         sec = s
     # 베타 프리셋 옵션에 커스텀 템플릿 경로 주입
-    if sec == "[preset.2.options]" and s.startswith("custom_template/release="):
+    if sec.endswith(".options]") and s.startswith("custom_template/release="):
         out.append('custom_template/release="%s"' % template)
         continue
     out.append(ln)
@@ -45,6 +46,13 @@ print("injected template into preset.2")
 PY
 
 rm -rf "$HERE/../build/beta"; mkdir -p "$HERE/../build/beta"
+# ALL=1 이면 일반 빌드(단일 exe · exe+pck)도 같은 템플릿(아이콘 포함)으로 내보냅니다.
+if [ "${ALL:-}" = 1 ]; then
+  for P in "Windows Desktop:windows/TheModerator.exe" "Windows Desktop (pck):windows_pck/TheModerator.exe"; do
+    mkdir -p "$HERE/../build/$(dirname "${P#*:}")"
+    "$GODOT" --headless --path "$HERE" --export-release "${P%%:*}" "$HERE/../build/${P#*:}"
+  done
+fi
 echo "=== exporting beta (encrypted) ==="
 # Godot 4.3 은 키를 export_presets.cfg 가 아닌 .godot/export_credentials.cfg 또는
 # 환경변수 GODOT_SCRIPT_ENCRYPTION_KEY 에서만 읽습니다. 환경변수로 넘깁니다.

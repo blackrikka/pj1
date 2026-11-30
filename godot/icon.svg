@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#151c19"/><rect x="34" y="34" width="60" height="60" transform="rotate(45 64 64)" fill="none" stroke="#a7cf82" stroke-width="6"/><text x="64" y="80" font-family="monospace" font-size="44" font-weight="bold" fill="#c4e99b" text-anchor="middle">O</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<rect x="6" y="6" width="244" height="244" rx="52" fill="#121815"/>
+<rect x="34" y="46" width="188" height="164" rx="14" fill="#0c100d" stroke="#8cb468" stroke-width="6"/>
+<polyline points="58,88 86,116 58,144" fill="none" stroke="#c4e99b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="100" y="96" width="76" height="16" rx="3" fill="#8cb468"/>
+<rect x="100" y="128" width="58" height="16" rx="3" fill="#8cb468"/>
+<rect x="168" y="121" width="26" height="30" fill="#c4e99b"/>
+</svg>
