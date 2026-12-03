@@ -186,6 +186,10 @@ var toast_tween: Tween
 var stamp: Panel
 var stamp_label: Label
 var stamp_sub: Label
+var stamp_top: Label
+var stamp_outer: Panel
+var stamp_inner: Panel
+const STAMP_SHADER := preload("res://scripts/stamp_ink.gdshader")
 var misjudge: PanelContainer
 var misjudge_label: Label
 var card_alert: Panel
@@ -557,17 +561,29 @@ func _build_ui() -> void:
 	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	UI.label(stage, UI.t("OMNICORP © 2089 · 수호자는 잠들지 않습니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
-	# 도장
-	var ss := UI.box(Color(0.09, 0.17, 0.11, 0.8), UI.C_GREEN, 9, 138)
-	ss.shadow_size = 0
+	# 도장: 관공서 사각 인장 (이중 사각 프레임 · 부서명 · 큰 글자 · 일련번호). 잉크가 덜 묻은 거친 질감은 셰이더로
+	var ss := StyleBoxEmpty.new()
 	stamp = UI.panel(self, 0.5, 0.5, 0.5, 0.5, ss)
-	stamp.offset_left = -150
-	stamp.offset_right = 150
-	stamp.offset_top = -150
-	stamp.offset_bottom = 150
-	stamp.pivot_offset = Vector2(150, 150)
-	stamp_label = UI.label(stamp, "", 52, UI.C_GREEN, 0, 0.28, 1, 0.62, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BOLD)
-	stamp_sub = UI.label(stamp, "", 12, UI.C_GREEN, 0, 0.6, 1, 0.72, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	stamp.offset_left = -215
+	stamp.offset_right = 215
+	stamp.offset_top = -120
+	stamp.offset_bottom = 120
+	stamp.pivot_offset = Vector2(215, 120)
+	var ink := ShaderMaterial.new()
+	ink.shader = STAMP_SHADER
+	stamp.material = ink
+	stamp_outer = UI.panel(stamp, 0, 0, 1, 1, UI.box(Color(0, 0, 0, 0), Color.WHITE, 10))
+	stamp_inner = UI.panel(stamp, 0, 0, 1, 1, UI.box(Color(0, 0, 0, 0), Color.WHITE, 3))
+	stamp_inner.offset_left = 18
+	stamp_inner.offset_top = 18
+	stamp_inner.offset_right = -18
+	stamp_inner.offset_bottom = -18
+	stamp_top = UI.label(stamp, "OMNICORP · BUREAU 04", 15, Color.WHITE, 0, 0.1, 1, 0.26, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	stamp_label = UI.label(stamp, "", 76, Color.WHITE, 0, 0.26, 1, 0.72, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BOLD)
+	stamp_sub = UI.label(stamp, "", 14, Color.WHITE, 0, 0.74, 1, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	for c in [stamp_outer, stamp_inner, stamp_top, stamp_label, stamp_sub]:
+		c.use_parent_material = true
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stamp.visible = false
 
 	# 오판 표시: 도장 위를 가로지르는 붉은 띠
@@ -1312,6 +1328,7 @@ func _reset_doc_style() -> void:
 	_content_font(UI.F_BODY, UI.F_BOLD, 16, UI.C_PAPER_SOFT, 9)
 	UI.place(doc_content, card, 0.035, 0.52, 0.965, 0.72)
 	doc_category.add_theme_color_override("font_color", Color("839078"))
+	UI.place(doc_category, card, 0.035, 0.34, 0.6, 0.4)
 
 
 func _content_font(f: Font, fb: Font, size: int, col: Color, sep: int) -> void:
@@ -1374,7 +1391,7 @@ func _align_hand() -> void:
 	var ts: int = doc_title.get_theme_font_size("font_size")
 	var bs: int = doc_content.get_theme_font_size("normal_font_size")
 	var rest := 3.0   # 글자가 줄 바로 위에 살짝 떠 있게
-	hand_r0 = roundf(ch * 0.455)
+	hand_r0 = roundf(ch * 0.47)
 	var title_top := hand_r0 - rest - _shaped_ascent(ts)
 	var body_top := hand_r0 + hand_step - rest - _shaped_ascent(bs)
 	doc_title.anchor_top = title_top / ch
@@ -1448,6 +1465,7 @@ func _apply_template(p: Dictionary) -> void:
 			doc_content.offset_top = 0
 			UI.place(doc_title, card, 0.075, 0.38, 0.965, 0.52)
 			UI.place(doc_content, card, 0.075, 0.5, right, content_bottom)
+			UI.place(doc_category, card, 0.075, 0.325, 0.6, 0.375)   # 분류 글씨도 본문 글과 같은 왼쪽 선에 맞춤
 			_align_hand()
 			if not card.resized.is_connected(_align_hand):
 				card.resized.connect(_align_hand)
@@ -2149,17 +2167,17 @@ func choose_action(action: String) -> void:
 
 # ================================================================ 연출
 func show_stamp(action: String) -> void:
-	var col: Color = {"APPROVE": UI.C_GREEN, "REJECT": Color("eb635b"), "REPORT": Color("d1d1c2")}[action]
-	var bg: Color = {"APPROVE": Color(0.09, 0.17, 0.11, 0.82), "REJECT": Color(0.23, 0.1, 0.09, 0.85), "REPORT": Color(0.09, 0.1, 0.1, 0.88)}[action]
-	var s := stamp.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-	s.bg_color = bg
-	s.border_color = col
-	s.shadow_color = Color(col, 0.35)
-	stamp.add_theme_stylebox_override("panel", s)
+	# 종이 위에 찍히는 잉크 색
+	var col: Color = {"APPROVE": Color("4f8a3a"), "REJECT": Color("c4402f"), "REPORT": Color("464e54")}[action]
+	for pn in [stamp_outer, stamp_inner]:
+		var sb := pn.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		sb.border_color = col
+		pn.add_theme_stylebox_override("panel", sb)
 	stamp_label.text = {"APPROVE": UI.t("통 과"), "REJECT": UI.t("기 각"), "REPORT": UI.t("고 발")}[action]
-	stamp_label.add_theme_color_override("font_color", col)
-	stamp_sub.text = "OMNICORP · " + action
-	stamp_sub.add_theme_color_override("font_color", col)
+	for lb in [stamp_top, stamp_label, stamp_sub]:
+		lb.add_theme_color_override("font_color", col)
+	var code: String = {"APPROVE": "APPROVED", "REJECT": "REJECTED", "REPORT": "REPORTED"}[action]
+	stamp_sub.text = "No. 2089-%02d%02d-%04d · %s" % [int(state.day) % 100, (int(state.index) + 1) % 100, (int(state.day) * 211 + int(state.index) * 37 + 97) % 10000, code]
 	stamp.visible = true
 	stamp.modulate.a = 0.0
 	stamp.scale = Vector2(2.6, 2.6)
