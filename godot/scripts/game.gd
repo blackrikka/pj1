@@ -167,6 +167,9 @@ var doc_bg: Panel
 var doc_deco: Control
 var author_grade: Label
 var doc_template := "default"
+var hand_step := 30.0       # 노트 줄 간격
+var hand_r0 := 0.0          # 첫 줄(제목 밑선) 위치 (카드 안 y)
+var hand_lines: Control
 var callout: PanelContainer
 var callout_text: RichTextLabel
 var typing_status: Label
@@ -1325,6 +1328,63 @@ func _deco_label(text: String, size: int, col: Color, font: Font, l: float, t: f
 	return lb
 
 
+## 손글씨 폰트로 본문을 그릴 때 RichTextLabel 이 실제로 쓰는 한 줄 높이 (줄 간격 0 기준).
+## Font.get_height 와 값이 달라서, 같은 설정의 임시 라벨로 직접 잽니다.
+var _pitch_cache := {}
+func _hand_line_pitch(size: int) -> float:
+	var key := "%s:%d" % [Loc.lang, size]
+	if _pitch_cache.has(key):
+		return _pitch_cache[key]
+	var rl := RichTextLabel.new()
+	rl.scroll_active = false
+	rl.fit_content = true
+	rl.visible = false
+	rl.add_theme_font_override("normal_font", UI.F_HAND)
+	rl.add_theme_font_size_override("normal_font_size", size)
+	rl.add_theme_constant_override("line_separation", 0)
+	rl.size = Vector2(400, 200)
+	add_child(rl)
+	var smp := _hand_sample()
+	rl.text = smp + "\n" + smp
+	var pitch := float(rl.get_line_offset(1) - rl.get_line_offset(0))
+	rl.queue_free()
+	if pitch < 8.0:
+		pitch = ceilf(UI.F_HAND.get_height(size))
+	_pitch_cache[key] = pitch
+	return pitch
+
+
+## 언어마다 글줄 높이를 정하는 글자가 달라서(한글 · 가나 · 라틴) 그 언어의 대표 글자로 잼
+func _hand_sample() -> String:
+	return {"ja": "あ市", "en": "Ag"}.get(Loc.lang, "가")
+
+
+## 실제로 그려지는 글줄의 밑선 높이 (Font.get_ascent 는 폰트 전체 값이라 실제와 다름)
+func _shaped_ascent(size: int) -> float:
+	var tl := TextLine.new()
+	tl.add_string(_hand_sample(), UI.F_HAND, size)
+	return tl.get_line_ascent()
+
+
+## 손글씨 노트: 제목 밑선을 첫 줄에, 본문 첫 줄을 둘째 줄에 올리고 이후 줄도 같은 간격으로 이어지게 배치
+func _align_hand() -> void:
+	if doc_template != "hand" or card == null or card.size.y < 50.0:
+		return
+	var ch := card.size.y
+	var ts: int = doc_title.get_theme_font_size("font_size")
+	var bs: int = doc_content.get_theme_font_size("normal_font_size")
+	var rest := 3.0   # 글자가 줄 바로 위에 살짝 떠 있게
+	hand_r0 = roundf(ch * 0.455)
+	var title_top := hand_r0 - rest - _shaped_ascent(ts)
+	var body_top := hand_r0 + hand_step - rest - _shaped_ascent(bs)
+	doc_title.anchor_top = title_top / ch
+	doc_title.offset_top = 0
+	doc_content.anchor_top = body_top / ch
+	doc_content.offset_top = 0
+	if hand_lines != null and is_instance_valid(hand_lines):
+		hand_lines.queue_redraw()
+
+
 func _apply_template(p: Dictionary) -> void:
 	_reset_doc_style()
 	var h := absi(hash(p.id))
@@ -1362,24 +1422,35 @@ func _apply_template(p: Dictionary) -> void:
 			st.add_theme_constant_override("line_spacing", -2)
 		"hand":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("efe9d3")))
+			var ja := Loc.lang == "ja"
+			var body_size := 19 if ja else 26
+			var title_size := 23 if ja else 28
+			# 노트 줄에 글을 맞춤: 줄 간격 = 본문 한 줄 높이 + 여유, 모든 줄의 밑선이 노트 줄 위에 놓이게 함
+			var natural := _hand_line_pitch(body_size)
+			var hand_sep := 7 if ja else 5
+			hand_step = natural + hand_sep   # 줄 간격이 정확히 이 값이 되도록 (정수 line_separation)
 			var lines := Control.new()
 			lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			UI.place(lines, doc_deco, 0, 0.325, 1, 0.915)
+			UI.place(lines, doc_deco, 0, 0, 1, 1)
 			lines.draw.connect(func():
-				var step := 27.0
-				var y := 40.0
-				while y < lines.size.y:
+				var y := hand_r0
+				while y < lines.size.y * 0.915:
 					lines.draw_line(Vector2(0, y), Vector2(lines.size.x, y), Color(0.35, 0.5, 0.75, 0.22), 1.0)
-					y += step
-				lines.draw_line(Vector2(lines.size.x * 0.06, 0), Vector2(lines.size.x * 0.06, lines.size.y), Color(0.8, 0.3, 0.3, 0.35), 1.0))
+					y += hand_step
+				lines.draw_line(Vector2(lines.size.x * 0.06, hand_r0 - hand_step), Vector2(lines.size.x * 0.06, lines.size.y * 0.915), Color(0.8, 0.3, 0.3, 0.35), 1.0))
 			doc_deco.move_child(lines, 0)
+			hand_lines = lines
 			doc_title.add_theme_font_override("font", UI.F_HAND)
-			doc_title.add_theme_font_size_override("font_size", 23 if Loc.lang == "ja" else 28)
+			doc_title.add_theme_font_size_override("font_size", title_size)
 			doc_title.add_theme_color_override("font_color", Color("1f2c58"))
-			UI.place(doc_title, card, 0.075, 0.38, 0.965, 0.52)
 			doc_title.clip_text = false
-			_content_font(UI.F_HAND, UI.F_HAND, 19 if Loc.lang == "ja" else 26, Color("24336a"), 4 if Loc.lang == "ja" else 1)
+			_content_font(UI.F_HAND, UI.F_HAND, body_size, Color("24336a"), hand_sep)
+			doc_content.offset_top = 0
+			UI.place(doc_title, card, 0.075, 0.38, 0.965, 0.52)
 			UI.place(doc_content, card, 0.075, 0.5, right, content_bottom)
+			_align_hand()
+			if not card.resized.is_connected(_align_hand):
+				card.resized.connect(_align_hand)
 		"typed":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("e2e0d6")))
 			doc_category.text = vcat + UI.t("  ·  발신자 확인 불가")
