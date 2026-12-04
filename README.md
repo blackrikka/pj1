@@ -36,6 +36,9 @@
 Godot 4.3으로 만든 Windows 데스크톱 게임입니다. 처음 만든 웹 버전(`index.html`)도 함께 들어 있습니다.
 Godot 4.3 에디터에서 `godot/project.godot`를 열고 F5로 실행합니다. 구조, 번역 작업, 빌드 방법은 [`godot/README.md`](godot/README.md)를 보세요.
 
+### 라이선스
+게임 코드와 문서는 [MIT 라이선스](LICENSE)입니다. 글꼴(`godot/fonts/`)과 효과음(`godot/audio/`)은 각각의 원래 라이선스를 따릅니다.
+
 ### 크레딧
 - 모티브: 조지 오웰의 『1984』. 이름과 문구는 이 게임을 위해 새로 지었습니다.
 - 글꼴: 갈무리, 나눔손글씨 펜, Yomogi, Pretendard, Noto Sans JP (각 라이선스는 `godot/fonts/`)
@@ -76,6 +79,9 @@ Read the post, check it against the rulebook, stamp it. One verdict can change s
 A Windows desktop game made with Godot 4.3. The original web version (`index.html`) is included as well.
 Open `godot/project.godot` in the Godot 4.3 editor and press F5. For the project structure, translation workflow and build instructions, see [`godot/README.md`](godot/README.md) (written in Korean).
 
+### License
+The game code and documentation are under the [MIT License](LICENSE). Fonts (`godot/fonts/`) and sound effects (`godot/audio/`) keep their own original licenses.
+
 ### Credits
 - Inspired by George Orwell's *1984*. All names and slogans were invented for this game.
 - Fonts: Galmuri, Nanum Pen Script, Yomogi, Pretendard, Noto Sans JP (licenses in `godot/fonts/`)
@@ -115,6 +121,9 @@ Open `godot/project.godot` in the Godot 4.3 editor and press F5. For the project
 ### 開発
 Godot 4.3 で作った Windows デスクトップゲームです。最初に作ったウェブ版(`index.html`)も含まれています。
 Godot 4.3 エディタで `godot/project.godot` を開き、F5 で実行します。構成・翻訳作業・ビルド方法は [`godot/README.md`](godot/README.md)(韓国語)を参照してください。
+
+### ライセンス
+ゲームのコードとドキュメントは [MIT ライセンス](LICENSE) です。フォント(`godot/fonts/`)と効果音(`godot/audio/`)は、それぞれ元のライセンスに従います。
 
 ### クレジット
 - モチーフ: ジョージ・オーウェル『1984年』。名前や標語はこのゲームのために新しく作りました。
