@@ -43,7 +43,7 @@ Godot 4.3 에디터에서 `godot/project.godot`를 열고 F5로 실행합니다.
 - 모티브: 조지 오웰의 『1984』. 이름과 문구는 이 게임을 위해 새로 지었습니다.
 - 글꼴: 갈무리, 나눔손글씨 펜, Yomogi, Pretendard, Noto Sans JP (각 라이선스는 `godot/fonts/`)
 - 효과음: Kenney (CC0), 일부는 코드로 합성
-- 게시물 첨부 사진은 이미지 생성 AI로 만들었습니다.
+- 게시물 첨부 사진은 코드로 그린 64×48 도트 그림에 낡은 필름 효과를 입힌 것입니다.
 
 ---
 
@@ -86,7 +86,7 @@ The game code and documentation are under the [MIT License](LICENSE). Fonts (`go
 - Inspired by George Orwell's *1984*. All names and slogans were invented for this game.
 - Fonts: Galmuri, Nanum Pen Script, Yomogi, Pretendard, Noto Sans JP (licenses in `godot/fonts/`)
 - Sound effects: Kenney (CC0), some synthesized in code
-- The photos attached to posts were made with an image-generation AI.
+- The photos attached to posts are 64×48 pixel pictures drawn in code, with an aged-film effect applied.
 
 ---
 
@@ -129,4 +129,4 @@ Godot 4.3 エディタで `godot/project.godot` を開き、F5 で実行しま�
 - モチーフ: ジョージ・オーウェル『1984年』。名前や標語はこのゲームのために新しく作りました。
 - フォント: Galmuri、Nanum Pen Script、Yomogi、Pretendard、Noto Sans JP(各ライセンスは `godot/fonts/`)
 - 効果音: Kenney(CC0)。一部はコードで合成
-- 投稿に添付された写真は、画像生成AIで作成しました。
+- 投稿に添付された写真は、コードで描いた64×48のドット絵に古いフィルム風の加工を施したものです。
