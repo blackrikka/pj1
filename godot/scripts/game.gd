@@ -187,9 +187,10 @@ var stamp: Panel
 var stamp_label: Label
 var stamp_sub: Label
 var stamp_top: Label
-var stamp_outer: Panel
-var stamp_inner: Panel
-const STAMP_SHADER := preload("res://scripts/stamp_ink.gdshader")
+var stamp_bar_title: ColorRect
+var stamp_title: Label
+var stamp_fill: ColorRect
+var stamp_sig: UI.Signature
 var misjudge: PanelContainer
 var misjudge_label: Label
 var card_alert: Panel
@@ -617,42 +618,56 @@ func _build_ui() -> void:
 	watcher.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(watcher, self, 0, 0, 1, 1)
 
-	# 도장: 관공서 사각 인장 (이중 사각 프레임 · 부서명 · 큰 글자 · 일련번호). 잉크가 덜 묻은 거친 질감은 셰이더로
-	var ss := StyleBoxEmpty.new()
-	stamp = UI.panel(self, 0.5, 0.5, 0.5, 0.5, ss)
+	# 판정 처리 창: OS 진행 창 + 전자결재 서명 (도장 대신)
+	stamp = UI.panel(self, 0.37, 0.46, 0.37, 0.46, UI.bevel(UI.OS_FACE, true, 0.0))
 	stamp.offset_left = -215
 	stamp.offset_right = 215
-	stamp.offset_top = -120
-	stamp.offset_bottom = 120
-	stamp.pivot_offset = Vector2(215, 120)
-	var ink := ShaderMaterial.new()
-	ink.shader = STAMP_SHADER
-	stamp.material = ink
-	stamp_outer = UI.panel(stamp, 0, 0, 1, 1, UI.box(Color(0, 0, 0, 0), Color.WHITE, 10))
-	stamp_inner = UI.panel(stamp, 0, 0, 1, 1, UI.box(Color(0, 0, 0, 0), Color.WHITE, 3))
-	stamp_inner.offset_left = 18
-	stamp_inner.offset_top = 18
-	stamp_inner.offset_right = -18
-	stamp_inner.offset_bottom = -18
-	stamp_top = UI.label(stamp, "OMNICORP · BUREAU 04", 15, Color.WHITE, 0, 0.1, 1, 0.26, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	stamp_label = UI.label(stamp, "", 76, Color.WHITE, 0, 0.26, 1, 0.72, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BOLD)
-	stamp_sub = UI.label(stamp, "", 14, Color.WHITE, 0, 0.74, 1, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
-	for c in [stamp_outer, stamp_inner, stamp_top, stamp_label, stamp_sub]:
-		c.use_parent_material = true
+	stamp.offset_top = -112
+	stamp.offset_bottom = 112
+	stamp.pivot_offset = Vector2(215, 112)
+	stamp_bar_title = ColorRect.new()
+	stamp_bar_title.color = UI.OS_TITLE
+	stamp_bar_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(stamp_bar_title, stamp, 0, 0, 1, 0)
+	stamp_bar_title.offset_left = 4
+	stamp_bar_title.offset_right = -4
+	stamp_bar_title.offset_top = 4
+	stamp_bar_title.offset_bottom = 24
+	stamp_title = UI.label(stamp_bar_title, "", 12, UI.OS_TITLE_TXT, 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	stamp_title.offset_left = 8
+	stamp_top = UI.label(stamp, "", 13, UI.OS_INK, 0.04, 0, 0.96, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	_pin(stamp_top, 34, 56, 0.0)
+	var bar_bg := UI.inset(stamp, 0.04, 0, 0.96, 0, Color("22281f"))
+	_pin(bar_bg, 62, 80, 0.0)
+	stamp_fill = ColorRect.new()
+	stamp_fill.color = Color("a7cf82")
+	stamp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(stamp_fill, bar_bg, 0, 0, 0, 1)
+	stamp_fill.offset_left = 3
+	stamp_fill.offset_top = 3
+	stamp_fill.offset_bottom = -3
+	stamp_label = UI.label(stamp, "", 36, Color.WHITE, 0.04, 0, 0.5, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	_pin(stamp_label, 94, 146, 0.0)
+	var sig_box := UI.inset(stamp, 0.52, 0, 0.96, 0, Color("e6e2cf"))
+	_pin(sig_box, 90, 150, 0.0)
+	stamp_sig = UI.Signature.new()
+	stamp_sig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(stamp_sig, sig_box, 0, 0, 1, 1)
+	UI.label(sig_box, UI.t("전자결재 서명"), 9, Color("7a7560"), 0.05, 0, 0.95, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	stamp_sub = UI.label(stamp, "", 11, Color("4a463a"), 0.04, 0, 0.96, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	_pin(stamp_sub, 160, 202, 0.0)
+	for c in [stamp_bar_title, stamp_title, stamp_top, stamp_fill, stamp_label, stamp_sub, stamp_sig]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stamp.visible = false
 
 	# 오판 표시: 도장 위를 가로지르는 붉은 띠
 	misjudge = PanelContainer.new()
-	var ms := UI.box(Color("b8382c"), Color("ffb4a6"), 2, 2)
-	ms.content_margin_left = 26
-	ms.content_margin_right = 26
-	ms.content_margin_top = 10
-	ms.content_margin_bottom = 10
-	ms.shadow_size = 0
+	var ms := UI.bevel(Color("d6a79c"), true, 12.0)
+	ms.content_margin_left = 22
+	ms.content_margin_right = 22
 	misjudge.add_theme_stylebox_override("panel", ms)
 	misjudge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	misjudge_label = UI.make_label("", 22, Color("fff1ec"), UI.F_PIXEL_B)
+	misjudge_label = UI.make_label("", 17, Color("5a1610"), UI.F_PIXEL_B)
 	misjudge_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	misjudge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	misjudge.add_child(misjudge_label)
@@ -2236,42 +2251,56 @@ func choose_action(action: String) -> void:
 
 # ================================================================ 연출
 func show_stamp(action: String) -> void:
-	# 종이 위에 찍히는 잉크 색
-	var col: Color = {"APPROVE": Color("4f8a3a"), "REJECT": Color("c4402f"), "REPORT": Color("464e54")}[action]
-	for pn in [stamp_outer, stamp_inner]:
-		var sb := pn.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-		sb.border_color = col
-		pn.add_theme_stylebox_override("panel", sb)
-	stamp_label.text = {"APPROVE": UI.t("통 과"), "REJECT": UI.t("기 각"), "REPORT": UI.t("고 발")}[action]
-	for lb in [stamp_top, stamp_label, stamp_sub]:
-		lb.add_theme_color_override("font_color", col)
-	var code: String = {"APPROVE": "APPROVED", "REJECT": "REJECTED", "REPORT": "REPORTED"}[action]
-	stamp_sub.text = "No. 2089-%02d%02d-%04d · %s" % [int(state.day) % 100, (int(state.index) + 1) % 100, (int(state.day) * 211 + int(state.index) * 37 + 97) % 10000, code]
+	var col: Color = {"APPROVE": Color("2f6a2a"), "REJECT": Color("a8322a"), "REPORT": Color("3a4248")}[action]
+	var verb: String = UI.t(ACTION_LABEL[action])
+	var p := current_post()
+	stamp_title.text = UI.t("결재 처리  —  ") + str(p.id)
+	stamp_bar_title.color = UI.OS_TITLE
+	stamp_top.text = UI.t("게시물을 [%s] 처리하는 중…") % verb
+	stamp_fill.anchor_right = 0.0
+	stamp_fill.offset_right = 0
+	stamp_label.text = ""
+	stamp_label.add_theme_color_override("font_color", col)
+	stamp_sub.text = ""
+	stamp_sig.progress = 0.0
+	stamp_sig.reseed(int(state.day) * 977 + int(state.index) * 31 + 5)
+	stamp_sig.col = Color("1d2a52")
 	stamp.visible = true
 	stamp.modulate.a = 0.0
-	stamp.scale = Vector2(2.6, 2.6)
-	stamp.rotation_degrees = -21.0
+	stamp.scale = Vector2(0.94, 0.94)
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(stamp, "modulate:a", 1.0, 0.12)
-	tw.tween_property(stamp, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(stamp, "rotation_degrees", -3.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	get_tree().create_timer(0.16, false).timeout.connect(func():
-		Sfx.play("stamp")
-		_shake(5.0))
+	tw.tween_property(stamp, "modulate:a", 1.0, 0.08)
+	tw.tween_property(stamp, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Sfx.play("confirm", -8.0)
+	var bar := create_tween()
+	bar.tween_property(stamp_fill, "anchor_right", 1.0, 0.42)
+	bar.parallel().tween_property(stamp_fill, "offset_right", -3.0, 0.42)
+	for i in 5:
+		get_tree().create_timer(0.07 * i + 0.05, false).timeout.connect(func(): Sfx.play("key", -14.0, 1.0 + i * 0.08))
+	var code: String = {"APPROVE": UI.t("승인됨"), "REJECT": UI.t("기각됨"), "REPORT": UI.t("고발됨")}[action]
+	var no := "No. 2089-%02d%02d-%04d" % [int(state.day) % 100, (int(state.index) + 1) % 100, (int(state.day) * 211 + int(state.index) * 37 + 97) % 10000]
+	bar.tween_callback(func():
+		stamp_top.text = UI.t("처리 완료  ·  전자결재 서명을 기록합니다")
+		stamp_label.text = code
+		stamp_sub.text = "%s\nop-04B · %s %s" % [no, date_for(state.day).split(" ")[0], clock_label.text]
+		Sfx.play("stamp", -6.0)
+		_shake(3.0)
+		var sg := create_tween()
+		sg.tween_property(stamp_sig, "progress", 1.0, 0.38))
 
 
 ## 오판: 도장 위 붉은 띠 "오판 · 정답: ○○" + 문서 카드 붉은 테두리 깜빡임
 func show_misjudge(correct_action: String, tut: bool) -> void:
-	misjudge_label.text = UI.t("▲ 오판  ·  정답: %s%s") % [UI.t(ACTION_LABEL[correct_action]), UI.t("  (수습)") if tut else ""]
+	misjudge_label.text = UI.t("⚠ 오류  ·  판정이 규정과 다릅니다. 정답: %s%s") % [UI.t(ACTION_LABEL[correct_action]), UI.t("  (수습)") if tut else ""]
 	await wait(0.34)
 	misjudge.visible = true
 	misjudge.reset_size()
 	var sz := misjudge.get_combined_minimum_size()
 	misjudge.size = sz
 	misjudge.pivot_offset = sz / 2
-	var target := size / 2 - sz / 2 + Vector2(0, 110)
-	misjudge.position = target + Vector2(-60, 0)
-	misjudge.rotation_degrees = -7.0
+	var target := Vector2(size.x * 0.37, size.y * 0.46) - sz / 2 + Vector2(14, 138)
+	misjudge.position = target + Vector2(0, -20)
+	misjudge.rotation_degrees = 0.0
 	misjudge.modulate.a = 0.0
 	misjudge.scale = Vector2(1.4, 1.4)
 	var tw := create_tween().set_parallel(true)

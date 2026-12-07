@@ -863,7 +863,15 @@
   "문서 열람.exe  —  검토 단말 04-B": "Document Viewer.exe  —  Review Terminal 04-B",
   "근무 현황": "Shift Status",
   "규정집 · 메일함": "Rules · Mail",
-  "판정기록.log": "judgments.log"
+  "판정기록.log": "judgments.log",
+  "전자결재 서명": "E-signature",
+  "결재 처리  —  ": "Approval processing  —  ",
+  "게시물을 [%s] 처리하는 중…": "Processing post as [%s]…",
+  "승인됨": "Approved",
+  "기각됨": "Rejected",
+  "고발됨": "Reported",
+  "처리 완료  ·  전자결재 서명을 기록합니다": "Done  ·  recording your e-signature",
+  "⚠ 오류  ·  판정이 규정과 다릅니다. 정답: %s%s": "⚠ Error  ·  judgment does not match the rules. Correct: %s%s"
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",

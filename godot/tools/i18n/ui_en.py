@@ -859,4 +859,12 @@ UI = {
 862: "Shift Status",
 863: "Rules · Mail",
 864: "judgments.log",
+865: "E-signature",
+866: "Approval processing  —  ",
+867: "Processing post as [%s]…",
+868: "Approved",
+869: "Rejected",
+870: "Reported",
+871: "Done  ·  recording your e-signature",
+872: "⚠ Error  ·  judgment does not match the rules. Correct: %s%s",
 }

@@ -475,6 +475,47 @@ static func inset(parent: Control, l: float, t: float, r: float, b: float, face 
 	return p
 
 
+## 전자결재 서명: 손으로 휘갈긴 듯한 선이 progress(0~1)만큼 그려짐
+class Signature extends Control:
+	var progress := 0.0:
+		set(v):
+			progress = v
+			queue_redraw()
+	var col := Color("1d2a52")
+	var pts := PackedVector2Array()
+
+	func reseed(seed_v: int) -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_v
+		pts = PackedVector2Array()
+		var n := 70
+		var f1 := rng.randf_range(2.0, 3.2)
+		var f2 := rng.randf_range(5.0, 7.0)
+		var a1 := rng.randf_range(0.22, 0.32)
+		var a2 := rng.randf_range(0.05, 0.12)
+		var ph := rng.randf() * TAU
+		for i in n:
+			var t := float(i) / (n - 1)
+			var env := sin(t * PI) * 0.85 + 0.15
+			var y := 0.55 - t * 0.14 + (sin(t * TAU * f1 + ph) * a1 + sin(t * TAU * f2) * a2) * env
+			pts.append(Vector2(0.06 + t * 0.86, clampf(y, 0.08, 0.95)))
+
+	func _draw() -> void:
+		if pts.size() < 2:
+			return
+		var upto := int(round(progress * (pts.size() - 1)))
+		if upto < 1:
+			return
+		var out := PackedVector2Array()
+		for i in upto + 1:
+			out.append(Vector2(pts[i].x * size.x, pts[i].y * size.y))
+		draw_polyline(out, col, 2.0, false)
+		# 밑줄
+		if progress > 0.8:
+			var w := (progress - 0.8) / 0.2
+			draw_line(Vector2(size.x * 0.08, size.y * 0.9), Vector2(size.x * (0.08 + 0.8 * w), size.y * 0.86), col, 1.5)
+
+
 ## 패널 네 모서리의 단말기식 꺾쇠 표시
 class Brackets extends Control:
 	var col := Color(0.66, 0.81, 0.51, 0.55)
