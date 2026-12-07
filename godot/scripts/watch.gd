@@ -34,11 +34,12 @@ var _blink := true
 
 
 func _ready() -> void:
-	rec_label = UI.label(self, "", 12, Color("d9d3c4"), 0.545, 0.0, 0.70, 0.085, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	rec_label = UI.label(self, "", 12, Color("2d2a22"), 0.74, 0.945, 0.885, 1.0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	rec_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	foot = UI.label(self, "", 12, Color("647a62"), 0.03, 0.952, 0.4, 0.992, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	foot = UI.label(self, "", 12, Color("4a463a"), 0.325, 0.945, 0.735, 1.0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	foot.text = "●  TERMINAL 04-B · INTERNAL NETWORK"
-	banner = UI.label(self, "", 11, Color("ffe3dc"), 0.0, 0.086, 1.0, 0.106, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	foot.add_theme_color_override("font_color", Color("4a463a"))
+	banner = UI.label(self, "", 11, Color("ffe3dc"), 0.0, 0.0, 1.0, 0.03, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	banner.add_theme_stylebox_override("normal", UI.box(Color(0.55, 0.14, 0.1, 0.82)))
 	banner.visible = false
 
@@ -80,7 +81,7 @@ func judged(action_label: String, correct: bool, day: int) -> void:
 
 
 func audit(day: int) -> void:
-	var names := ["K. 하웰", "J. 세로", "감사 3팀", "관리 AI GUARDIAN"]
+	var names := ["K. 하웰", "J. 세로", "3팀", "GUARDIAN"]
 	auditor_name = names[randi() % names.size()]
 	auditor_t = 5.5
 	banner.visible = true
@@ -92,7 +93,7 @@ func audit(day: int) -> void:
 
 func _say(text: String, alert := false) -> void:
 	foot.text = text
-	foot.add_theme_color_override("font_color", Color("e0907e") if alert else Color("8fb08a"))
+	foot.add_theme_color_override("font_color", Color("a22f1f") if alert else Color("3d5a3a"))
 	log_t = 0.0
 
 
@@ -112,7 +113,7 @@ func _process(delta: float) -> void:
 		if s.contains("%s"):
 			s = s % str(maxi(judged_n, 1))
 		foot.text = s
-		foot.add_theme_color_override("font_color", Color("647a62"))
+		foot.add_theme_color_override("font_color", Color("4a463a"))
 	_blink = fmod(t, 1.2) < 0.7
 	rec_label.text = "      REC  " + _timecode()
 	var mp := get_local_mouse_position()
@@ -142,11 +143,11 @@ func _draw() -> void:
 		draw_rect(Rect2(sz.x - 5, 0, 5, sz.y), Color(RED, a * 6.0))
 	# 녹화 점
 	var bar_h := sz.y * 0.085
-	var rec_x := sz.x * 0.545 + 9.0
-	draw_circle(Vector2(rec_x, bar_h * 0.5), 5.0 * s, Color(RED, 1.0 if _blink else 0.18))
+	var rec_x := sz.x * 0.74 + 9.0
+	draw_circle(Vector2(rec_x, sz.y * 0.9725), 5.0 * s, Color(RED, 1.0 if _blink else 0.18))
 	# 감시 렌즈: 마우스 쪽을 바라보는 붉은 눈
-	lens_pos = Vector2(sz.x * 0.505, bar_h * 0.5)
-	var R := 13.0 * s
+	lens_pos = Vector2(sz.x * 0.91, sz.y * 0.9725)
+	var R := 11.0 * s
 	var open := 1.0 - (0.85 * flash if flash > 0.0 else 0.0)
 	draw_circle(lens_pos, R + 3.0, Color(RED, 0.10 + (0.25 if alert else 0.0) + flash * 0.3))
 	draw_arc(lens_pos, R, 0, TAU, 32, Color(0.55, 0.57, 0.52), 2.0)
@@ -158,7 +159,7 @@ func _draw() -> void:
 	draw_circle(lens_pos + off + Vector2(-2, -2), 1.6, Color(1, 1, 1, 0.65))
 	# 마우스를 따라오는 조준틀 (아주 은은하게)
 	var tp := track
-	if tp.y > bar_h and tp.x > 0 and tp.x < sz.x:
+	if tp.y < sz.y * 0.94 and tp.x > 0 and tp.x < sz.x:
 		var r := 15.0 + 2.0 * sin(t * 3.0)
 		var tc := Color(RED, 0.35) if alert else Color(GREEN, 0.20)
 		for c in [[1, 1], [-1, 1], [1, -1], [-1, -1]]:

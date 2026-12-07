@@ -853,7 +853,17 @@
   "생체 인증 · 시선 등록 ........ 확인": "Biometrics · gaze registration ........ OK",
   "Last login: 어제 18:02 · 단말기 04-B": "Last login: yesterday 18:02 · Terminal 04-B",
   "근무 프로그램을 시작합니다. 오늘의 질서가 내일의 번영입니다.": "Starting the work program. Today's order is tomorrow's prosperity.",
-  "고정": "Pin open"
+  "고정": "Pin open",
+  "휴지통": "Recycle Bin",
+  "가족.bmp": "family.bmp",
+  "메모.txt": "memo.txt",
+  "휴지통 · 삭제된 게시물 %d건. 비울 수 없습니다. 기록은 보관됩니다.": "Recycle Bin · %d deleted posts. It cannot be emptied. Records are kept.",
+  "가족.bmp · 리나가 필터 상자 옆에서 웃고 있습니다. 사진은 한 장뿐입니다.": "family.bmp · Lina smiles beside the filter box. It is the only photo you have.",
+  "메모.txt · ‘필터 · 난방 · 빵. 순서를 외우지 말 것. 매일 다르다.’": "memo.txt · 'Filter, heat, bread. Don't memorize the order. It changes every day.'",
+  "문서 열람.exe  —  검토 단말 04-B": "Document Viewer.exe  —  Review Terminal 04-B",
+  "근무 현황": "Shift Status",
+  "규정집 · 메일함": "Rules · Mail",
+  "판정기록.log": "judgments.log"
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",

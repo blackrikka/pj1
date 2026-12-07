@@ -304,6 +304,177 @@ static func _wire_sfx(b: BaseButton) -> void:
 	b.pressed.connect(func(): Sfx.play("confirm", -6.0))
 
 
+# ================================================================ 사무용 OS 창 (UNITAS OS)
+const OS_FACE := Color("b3ad97")
+const OS_LIGHT := Color("dcd7c2")
+const OS_SHADE := Color("736d59")
+const OS_EDGE := Color("1f1c15")
+const OS_TITLE := Color("3d5457")
+const OS_TITLE_TXT := Color("f0ead6")
+const OS_INK := Color("2d2a22")
+const OS_DESK := Color("647671")
+
+
+## 두 겹 입체 테두리 (튀어나온 / 들어간)
+class BevelBox extends StyleBox:
+	var face := Color("b3ad97")
+	var light := Color("dcd7c2")
+	var dark := Color("736d59")
+	var edge := Color("1f1c15")
+	var raised := true
+
+	func _draw(ci: RID, r: Rect2) -> void:
+		RenderingServer.canvas_item_add_rect(ci, r, edge)
+		var i := r.grow(-1.0)
+		RenderingServer.canvas_item_add_rect(ci, i, face)
+		var tl := light if raised else dark
+		var br := dark if raised else light
+		RenderingServer.canvas_item_add_rect(ci, Rect2(i.position, Vector2(i.size.x, 2)), tl)
+		RenderingServer.canvas_item_add_rect(ci, Rect2(i.position, Vector2(2, i.size.y)), tl)
+		RenderingServer.canvas_item_add_rect(ci, Rect2(i.position.x, i.end.y - 2, i.size.x, 2), br)
+		RenderingServer.canvas_item_add_rect(ci, Rect2(i.end.x - 2, i.position.y, 2, i.size.y), br)
+
+
+static func bevel(face := Color("b3ad97"), raised := true, margin := 6.0) -> BevelBox:
+	var b := BevelBox.new()
+	b.face = face
+	b.raised = raised
+	b.set_content_margin_all(margin)
+	return b
+
+
+## 사무용 버튼: 눌리면 안으로 들어감
+static func os_button(b: Button, face := Color("b3ad97"), fg := Color("2d2a22"), size := 13, font: Font = null) -> void:
+	b.add_theme_stylebox_override("normal", padded_bevel(face, true))
+	b.add_theme_stylebox_override("hover", padded_bevel(face.lightened(0.08), true))
+	b.add_theme_stylebox_override("pressed", padded_bevel(face.darkened(0.08), false))
+	b.add_theme_stylebox_override("hover_pressed", padded_bevel(face.darkened(0.04), false))
+	b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), Color("2d2a22"), 1, 0))
+	b.add_theme_stylebox_override("disabled", padded_bevel(face.darkened(0.12), true))
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, fg)
+	b.add_theme_color_override("font_disabled_color", Color(fg, 0.4))
+	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_override("font", font if font else F_BOLD)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+
+static func padded_bevel(face: Color, raised: bool) -> BevelBox:
+	var b := bevel(face, raised, 4.0)
+	b.content_margin_left = 10
+	b.content_margin_right = 10
+	return b
+
+
+## 바탕화면: 은은한 점 무늬 + 크게 비치는 감시 로고
+class Wall extends Control:
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("55665f"))
+		var y := 0.0
+		var odd := false
+		while y < size.y:
+			var x := 4.0 if odd else 0.0
+			while x < size.x:
+				draw_rect(Rect2(x, y, 2, 2), Color(0, 0, 0, 0.07))
+				x += 8.0
+			y += 4.0
+			odd = not odd
+		# 대형 로고 (눈)
+		var c := Vector2(size.x * 0.52, size.y * 0.5)
+		for r in [260.0, 200.0, 140.0]:
+			draw_arc(c, r, 0, TAU, 64, Color(0, 0, 0, 0.05), 6.0)
+		draw_circle(c, 70.0, Color(0.55, 0.15, 0.1, 0.06))
+
+
+## 바탕화면 아이콘 (도트 그림 + 이름)
+class DeskIcon extends Button:
+	var rows: Array = []
+	var caption := ""
+	const PAL := {"k": Color("1f1c15"), "w": Color("efeada"), "s": Color("a9b0aa"), "S": Color("6c7570"),
+		"y": Color("e0c470"), "b": Color("8a6a3e"), "r": Color("b0432f"), "g": Color("6f9a62"), "c": Color("cbc5b0")}
+
+	func _draw() -> void:
+		var cell := 3.0
+		var w := 12.0 * cell
+		var ox := floorf((size.x - w) * 0.5)
+		for y in rows.size():
+			var row: String = rows[y]
+			for x in row.length():
+				var ch := row[x]
+				if ch == ".":
+					continue
+				draw_rect(Rect2(ox + x * cell + 1, 6 + y * cell + 1, cell, cell), Color(0, 0, 0, 0.35))
+		for y in rows.size():
+			var row: String = rows[y]
+			for x in row.length():
+				var ch := row[x]
+				if ch == ".":
+					continue
+				draw_rect(Rect2(ox + x * cell, 6 + y * cell, cell, cell), PAL[ch])
+		var f: Font = UI.F_PIXEL
+		var tw := f.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var tx := floorf((size.x - tw) * 0.5)
+		var hov := is_hovered()
+		if hov:
+			draw_rect(Rect2(tx - 3, 47, tw + 6, 15), Color("3d5457"))
+		draw_string(f, Vector2(tx + 1, 59), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0, 0, 0, 0.55))
+		draw_string(f, Vector2(tx, 58), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f0ead6"))
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+
+static func desk_icon(parent: Control, caption: String, rows: Array, l: float, t: float) -> Button:
+	var b := DeskIcon.new()
+	b.rows = rows
+	b.caption = caption
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for st in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	place(b, parent, l, t, l, t)
+	b.offset_right = 78
+	b.offset_bottom = 66
+	return b
+
+
+## 창: [창 Panel, 본문 Control, 제목 Label, 제목줄 Control]. 본문은 제목줄 아래 안쪽 영역.
+static func window(parent: Control, l: float, t: float, r: float, b: float, title: String) -> Array:
+	var w := Panel.new()
+	w.add_theme_stylebox_override("panel", bevel(OS_FACE, true, 0.0))
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(w, parent, l, t, r, b)
+	var bar := ColorRect.new()
+	bar.color = OS_TITLE
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(bar, w, 0, 0, 1, 0)
+	bar.offset_left = 4
+	bar.offset_right = -4
+	bar.offset_top = 4
+	bar.offset_bottom = 24
+	var tl := label(bar, title, 12, OS_TITLE_TXT, 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_LEFT, F_PIXEL_B)
+	tl.offset_left = 8
+	var body := Control.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(body, w, 0, 0, 1, 1)
+	body.offset_left = 8
+	body.offset_right = -8
+	body.offset_top = 30
+	body.offset_bottom = -8
+	return [w, body, tl, bar]
+
+
+## 어두운 계기판 · 목록용으로 들어간 면
+static func inset(parent: Control, l: float, t: float, r: float, b: float, face := Color("19211c")) -> Panel:
+	var p := Panel.new()
+	var bb := bevel(face, false, 0.0)
+	p.add_theme_stylebox_override("panel", bb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(p, parent, l, t, r, b)
+	return p
+
+
 ## 패널 네 모서리의 단말기식 꺾쇠 표시
 class Brackets extends Control:
 	var col := Color(0.66, 0.81, 0.51, 0.55)

@@ -199,15 +199,16 @@ var modal_buttons: Array = []
 var budget_rows: Array = []
 var watcher: Watch = null
 var rules_panel: Control = null
+var win_a_body: Control = null
 var ledger_panel: Control = null
 var rules_open := false
 var rules_pinned := false    # 탭을 눌러 고정하면 마우스를 떼어도 닫히지 않음
 var rules_leave := 0.0
 var rules_pop := 0.0         # 알림으로 튀어나온 뒤 유지할 시간
 var rules_chev: Button = null
-const DRAWER_H := 0.53
-const DRAWER_TOP_OPEN := 0.42
-const DRAWER_TOP_SHUT := 0.938
+const DRAWER_H := 0.55
+const DRAWER_TOP_OPEN := 0.385
+const DRAWER_TOP_SHUT := 1.0
 var intro: ColorRect
 var intro_day: Label
 var intro_sub: Label
@@ -398,83 +399,72 @@ func wait(s: float) -> void:
 
 # ================================================================ UI 구성
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = UI.C_BG
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-	UI.panel(self, 0.05, 0.1, 0.72, 0.95, UI.box(Color(0.29, 0.37, 0.25, 0.06), Color(0, 0, 0, 0), 0, 400))
-	UI.backdrop(self)
+	var wall := UI.Wall.new()
+	wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(wall, self, 0, 0, 1, 1)
 
 	stage = Control.new()
 	stage.set_anchors_preset(Control.PRESET_FULL_RECT)
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(stage)
 
-	# 상단 바
-	var top := UI.panel(stage, 0, 0, 1, 0.085, UI.box(Color(0.05, 0.075, 0.06, 0.9)))
-	UI.hline(top, 0, 1, 1)
-	UI.label(top, "◇", 26, UI.C_GREEN, 0.018, 0, 0.05, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	UI.label(top, "OMNICORP", 12, UI.C_INK, 0.055, 0.1, 0.3, 0.55, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	UI.label(top, UI.t("제4지부 단말기 04-B"), 11, UI.C_MUTED, 0.055, 0.5, 0.3, 0.92, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	tut_badge = UI.label(top, UI.t("수습 기간"), 12, UI.C_AMBER, 0.3, 0.2, 0.46, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
-	if Build.is_beta():
-		var beta_chip := UI.label(top, "BETA", 11, Color("dbb66d"), 0.465, 0.22, 0.52, 0.78, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-		beta_chip.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
-	tut_badge.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
-	date_label = UI.label(top, "", 12, Color("929a8e"), 0.7, 0, 0.84, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
-	var menu_btn := Button.new()
-	menu_btn.text = UI.t("[Esc] 메뉴")
-	menu_btn.focus_mode = Control.FOCUS_NONE
-	UI.style_button(menu_btn, Color(0, 0, 0, 0), UI.C_LINE, Color("a6b19f"), 12, UI.F_PIXEL)
-	UI.place(menu_btn, top, 0.86, 0.2, 0.98, 0.8)
-	menu_btn.pressed.connect(open_pause)
+	# 바탕화면 아이콘
+	var ic_trash := UI.desk_icon(stage, UI.t("휴지통"), [
+		"...kkkkkk...", ".kkSSSSSSkk.", "..ksssssssk.", "..ksSsSsSsk.", "..ksSsSsSsk.", "..ksSsSsSsk.",
+		"..ksSsSsSsk.", "..ksSsSsSsk.", "..ksSsSsSsk.", "..kksssssskk", "...kkkkkkkk.", "............"], 0.012, 0.06)
+	var ic_photo := UI.desk_icon(stage, UI.t("가족.bmp"), [
+		"kkkkkkkkkkkk", "kwwwwwwwwwwk", "kwsssssssswk", "kwsyysssgswk", "kwsyysssgswk", "kwssssssggwk",
+		"kwssbbssggwk", "kwssbbssssswk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kkkkkkkkkkkk", "............"], 0.012, 0.21)
+	var ic_memo := UI.desk_icon(stage, UI.t("메모.txt"), [
+		"..kkkkkkkk..", "..kwwwwwwkk.", "..kwkkkkwwk.", "..kwwwwwwwk.", "..kwkkkkkwk.", "..kwwwwwwwk.",
+		"..kwkkkkwwk.", "..kwwwwwwwk.", "..kwkkkkkwk.", "..kwwwwwwwk.", "..kkkkkkkkk.", "............"], 0.012, 0.36)
+	ic_trash.pressed.connect(func(): show_toast(UI.t("휴지통 · 삭제된 게시물 %d건. 비울 수 없습니다. 기록은 보관됩니다.") % (int(state.get("judged", 0)) + 417), 3.0))
+	ic_photo.pressed.connect(func(): show_toast(UI.t("가족.bmp · 리나가 필터 상자 옆에서 웃고 있습니다. 사진은 한 장뿐입니다."), 3.4))
+	ic_memo.pressed.connect(func(): show_toast(UI.t("메모.txt · ‘필터 · 난방 · 빵. 순서를 외우지 말 것. 매일 다르다.’"), 3.4))
 
-	# 제목 줄
-	subtitle_label = UI.label(stage, "", 12, UI.C_MUTED, 0.03, 0.1, 0.55, 0.135, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	day_label = UI.label(stage, "DAY 01", 24, UI.C_GREEN_B, 0.03, 0.135, 0.2, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	day_name_label = UI.label(stage, "", 22, UI.C_INK, 0.165, 0.135, 0.5, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
-	clock_label = UI.label(stage, "09:00", 24, UI.C_INK, 0.5, 0.135, 0.66, 0.2, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+	# 창 A: 문서 열람 (플레이어가 실제로 판정하는 창)
+	var wa := UI.window(stage, 0.088, 0.035, 0.652, 0.93, UI.t("문서 열람.exe  —  검토 단말 04-B"))
+	win_a_body = wa[1]
+	tut_badge = UI.label(wa[3], UI.t("수습 기간"), 11, Color("e8c97a"), 0.6, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+	var beta_chip := UI.label(wa[3], "BETA", 11, Color("e8c97a"), 0.44, 0.1, 0.52, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	beta_chip.visible = Build.is_beta()
+	subtitle_label = UI.label(win_a_body, "", 12, UI.OS_INK, 0.01, 0.0, 0.99, 0.045, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 
-	# 지표
-	var met := UI.panel(stage, 0.03, 0.215, 0.66, 0.33, UI.box(Color(0.11, 0.145, 0.12, 0.85), UI.C_LINE, 1, 2))
-	UI.brackets(met)
-	zones.metrics = UI.zone(met, 0, 0, 0.745, 1)
-	zones.family = UI.zone(met, 0.75, 0, 1, 1)
-	for x in [0.25, 0.47, 0.75]:
-		UI.vline(met, x, 0.12, 0.88)
-	UI.label(met, UI.t("오늘 처리량"), 11, Color("99a294"), 0.025, 0.06, 0.24, 0.3)
-	quota_label = UI.label(met, "00 / 15", 24, UI.C_INK, 0.025, 0.28, 0.24, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	var qbg := ColorRect.new()
-	qbg.visible = false   # 진행 막대는 쓰지 않음 (숫자만)
-	qbg.color = Color("33402f")
-	UI.place(qbg, met, 0.025, 0.78, 0.23, 0.82)
-	quota_fill = ColorRect.new()
-	quota_fill.color = UI.C_GREEN
-	UI.place(quota_fill, qbg, 0, 0, 0, 1)
-	UI.label(met, UI.t("누적 경고"), 11, Color("99a294"), 0.275, 0.06, 0.46, 0.3)
-	warn_label = UI.label(met, UI.t("00 회"), 24, UI.C_INK, 0.275, 0.28, 0.46, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	warn_hint = UI.label(met, "", 10, Color("788374"), 0.275, 0.68, 0.465, 0.95)
-	UI.label(met, UI.t("보유 크레딧"), 11, Color("99a294"), 0.495, 0.06, 0.74, 0.3)
-	cash_label = UI.label(met, "$042", 24, UI.C_GREEN_B, 0.495, 0.28, 0.74, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	cash_hint = UI.label(met, "", 10, Color("788374"), 0.495, 0.68, 0.745, 0.95)
-	UI.label(met, UI.t("가족 의료 필터"), 11, Color("99a294"), 0.775, 0.06, 0.98, 0.3)
-	health_label = UI.label(met, "100%", 24, UI.C_AMBER, 0.775, 0.28, 0.98, 0.7, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	var hbg := ColorRect.new()
-	hbg.visible = false
-	hbg.color = Color("33402f")
-	UI.place(hbg, met, 0.775, 0.78, 0.97, 0.82)
-	health_fill = ColorRect.new()
-	health_fill.color = UI.C_GREEN
-	UI.place(health_fill, hbg, 0, 0, 1, 1)
+	# 창 B: 근무 현황
+	var wb := UI.window(stage, 0.664, 0.05, 0.985, 0.34, UI.t("근무 현황"))
+	var wb_body: Control = wb[1]
+	date_label = UI.label(wb[3], "", 11, Color("c9d3c8"), 0.3, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	day_label = UI.label(wb_body, "DAY 01", 22, UI.OS_INK, 0.0, 0.0, 0.4, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	day_name_label = UI.label(wb_body, "", 14, UI.OS_INK, 0.4, 0.0, 0.74, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	clock_label = UI.label(wb_body, "09:00", 22, UI.OS_INK, 0.72, 0.0, 1.0, 0.3, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+	var met := UI.inset(wb_body, 0, 0.33, 1, 1)
+	zones.metrics = UI.zone(met, 0, 0, 0.66, 1)
+	zones.family = UI.zone(met, 0.5, 0.38, 1, 0.74)
+	var dim := Color("99a294")
+	UI.label(met, UI.t("오늘 처리량"), 11, dim, 0.03, 0.03, 0.5, 0.17)
+	quota_label = UI.label(met, "00 / 15", 20, UI.C_INK, 0.03, 0.15, 0.5, 0.37, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(met, UI.t("누적 경고"), 11, dim, 0.53, 0.03, 0.98, 0.17)
+	warn_label = UI.label(met, UI.t("00 회"), 20, UI.C_INK, 0.53, 0.15, 0.98, 0.37, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(met, UI.t("보유 크레딧"), 11, dim, 0.03, 0.39, 0.5, 0.53)
+	cash_label = UI.label(met, "$042", 20, UI.C_GREEN_B, 0.03, 0.51, 0.5, 0.73, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(met, UI.t("가족 의료 필터"), 11, dim, 0.53, 0.39, 0.98, 0.53)
+	health_label = UI.label(met, "100%", 20, UI.C_AMBER, 0.53, 0.51, 0.98, 0.73, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	warn_hint = UI.label(met, "", 10, Color("788374"), 0.03, 0.76, 0.5, 0.98)
+	cash_hint = UI.label(met, "", 10, Color("788374"), 0.5, 0.76, 0.98, 0.98)
+	for hl in [warn_hint, cash_hint]:
+		hl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	UI.hline(met, 0.03, 0.375, 0.97, Color(0.75, 0.82, 0.68, 0.14))
+	UI.hline(met, 0.03, 0.745, 0.97, Color(0.75, 0.82, 0.68, 0.14))
+	UI.vline(met, 0.5, 0.06, 0.7, Color(0.75, 0.82, 0.68, 0.14))
+	for r in ["quota_fill", "health_fill"]:
+		var cr := ColorRect.new()
+		cr.visible = false
+		met.add_child(cr)
+		set(r, cr)
 
 	# 문서 카드
-	var cs := UI.box(UI.C_PAPER, Color(0.71, 0.76, 0.66, 0.5), 1, 2)
-	cs.shadow_color = Color(0, 0, 0, 0.35)
-	cs.shadow_size = 14
-	cs.shadow_offset = Vector2(0, 6)
-	card = UI.panel(stage, 0.03, 0.35, 0.66, 0.765, cs)
-	UI.brackets(card, Color(0.2, 0.26, 0.2, 0.55))
+	var cs := UI.bevel(UI.C_PAPER, false, 0.0)
+	card = UI.panel(win_a_body, 0, 0.055, 1, 0.775, cs)
 	UI.panel(card, 0, 0, 1, 0.11, UI.box(UI.C_PAPER_TOP))
 	doc_num = UI.label(card, UI.t("검토 문서   DOC —"), 12, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	case_status = UI.label(card, UI.t("심사 대기"), 12, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
@@ -522,68 +512,110 @@ func _build_ui() -> void:
 	typing_status = UI.label(card, UI.t("입력 대기"), 12, Color("858b7b"), 0.5, 0.92, 0.975, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 판정 버튼
-	UI.label(stage, UI.t("판정 기록"), 12, Color("b9c0b1"), 0.03, 0.775, 0.3, 0.805, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	key_hint = UI.label(stage, "", 12, Color("6f7a6d"), 0.3, 0.775, 0.66, 0.805, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
-	zones.buttons = UI.zone(stage, 0.025, 0.802, 0.665, 0.908)
+	UI.label(win_a_body, UI.t("판정 기록"), 12, UI.OS_INK, 0.0, 0.785, 0.3, 0.825, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	key_hint = UI.label(win_a_body, "", 12, Color("5e5a4a"), 0.3, 0.785, 1.0, 0.825, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	zones.buttons = UI.zone(win_a_body, 0, 0.83, 1, 0.94)
 	var specs := [
-		["", Color("2c3f30"), Color("6a8a63"), Color("cdebb5")],
-		["", Color("4a3230"), Color("9a675c"), Color("f2b6a9")],
-		["", Color("2a2e2c"), Color("6d746e"), Color("d6d7cb")],
+		["", Color("a9bd98"), Color("1f3a1a")],
+		["", Color("cba193"), Color("4a1610")],
+		["", Color("b3b5ae"), Color("26292a")],
 	]
 	for i in 3:
 		var b := Button.new()
 		b.text = specs[i][0]
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = true
-		UI.style_button(b, specs[i][1], specs[i][2], specs[i][3], 16, UI.F_PIXEL_B)
-		var x0 := 0.03 + i * 0.2133
-		UI.place(b, stage, x0, 0.81, x0 + 0.2033, 0.9)
+		UI.os_button(b, specs[i][1], specs[i][2], 17, UI.F_PIXEL_B)
+		var x0 := i * 0.3375
+		UI.place(b, win_a_body, x0, 0.83, x0 + 0.325, 0.94)
 		var act: String = ACTIONS[i]
 		b.pressed.connect(func(): choose_action(act))
 		b.mouse_entered.connect(func():
 			if not b.disabled:
 				Sfx.play("hover", -12.0))
 		action_buttons.append(b)
-	zones.report = UI.zone(stage, 0.4566, 0.802, 0.6699, 0.908)
+	zones.report = UI.zone(win_a_body, 0.675, 0.83, 1, 0.94)
 
-	# 규정집
-	var rules := UI.panel(self, 0.55, DRAWER_TOP_SHUT, 0.97, DRAWER_TOP_SHUT + DRAWER_H, UI.box(Color(UI.C_PANEL, 0.97), Color(0.66, 0.81, 0.51, 0.45), 1, 2))
+	# 규정집 · 메일함: 작업 표시줄 버튼으로 여는 창 (아래에서 튀어나옴)
+	var rules := UI.panel(stage, 0.26, DRAWER_TOP_SHUT, 0.65, DRAWER_TOP_SHUT + DRAWER_H, UI.bevel(UI.OS_FACE, true, 0.0))
 	zones.rules = rules
 	rules_panel = rules
-	UI.brackets(rules)
+	var rbar := ColorRect.new()
+	rbar.color = UI.OS_TITLE
+	rbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(rbar, rules, 0, 0, 1, 0)
+	rbar.offset_left = 4
+	rbar.offset_right = -4
+	rbar.offset_top = 4
+	rbar.offset_bottom = 24
+	UI.label(rbar, UI.t("규정집 · 메일함"), 12, UI.OS_TITLE_TXT, 0.0, 0, 0.8, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B).offset_left = 8
+	var rins := UI.inset(rules, 0, 0, 1, 1)
+	rins.offset_left = 8
+	rins.offset_right = -8
+	rins.offset_top = 30
+	rins.offset_bottom = -8
 	_build_mail_ui(rules)
 	rules_text = UI.rich(12, Color("c4cbbd"), false)
-	UI.place(rules_text, rules, 0.06, 0.165, 0.95, 0.98)
+	UI.place(rules_text, rules, 0.04, 0.0, 0.96, 1.0)
+	rules_text.offset_top = 38
+	rules_text.offset_bottom = -14
 	rules_text.scroll_active = true
 	rules_text.mouse_filter = Control.MOUSE_FILTER_PASS
 
-	# 근무 기록부
-	var ledger := UI.panel(stage, 0.69, 0.105, 0.97, 0.935, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
+	# 창 C: 판정 기록
+	var wc := UI.window(stage, 0.672, 0.365, 0.98, 0.93, UI.t("판정기록.log"))
+	save_label = UI.label(wc[3], UI.t("기록 저장 대기"), 10, Color("b4c0b2"), 0.4, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	var ledger := UI.inset(wc[1], 0, 0, 1, 1)
 	zones.ledger = ledger
-	UI.brackets(ledger)
 	ledger_panel = ledger
-	_pin(UI.label(ledger, UI.t("근무 기록부"), 17, UI.C_INK, 0.06, 0, 0.6, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD), 20, 54, 0.0)
-	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.6, 0, 0.94, 0, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
-	_pin(ledger_count, 20, 54, 0.0)
+	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.5, 0, 0.96, 0, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	_pin(ledger_count, 8, 28, 0.0)
+	_pin(UI.label(ledger, UI.t("근무 기록부"), 15, UI.C_INK, 0.05, 0, 0.6, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD), 8, 30, 0.0)
 	ledger_text = UI.rich(12, Color("b8c1b3"), false)
 	ledger_text.mouse_filter = Control.MOUSE_FILTER_STOP
 	ledger_text.meta_underlined = false
 	ledger_text.meta_clicked.connect(func(meta): _show_judgment_report(int(str(meta))))
 	ledger_text.meta_hover_started.connect(func(_m): ledger_text.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND)
 	ledger_text.meta_hover_ended.connect(func(_m): ledger_text.mouse_default_cursor_shape = Control.CURSOR_ARROW)
-	UI.place(ledger_text, ledger, 0.06, 0, 0.95, 1)
-	ledger_text.offset_top = 62
-	ledger_text.offset_bottom = -38
-	_pin(UI.hline(ledger, 0, 1, 1), -34, -33, 1.0)
-	_pin(UI.label(ledger, UI.t("오늘 예상 수당"), 11, Color("899386"), 0.06, 1, 0.6, 1), -34, 0, 1.0)
-	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 1, 0.94, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
-	_pin(earnings_label, -34, 0, 1.0)
+	UI.place(ledger_text, ledger, 0.05, 0, 0.96, 1)
+	ledger_text.offset_top = 38
+	ledger_text.offset_bottom = -34
+	_pin(UI.hline(ledger, 0, 1, 1), -30, -29, 1.0)
+	_pin(UI.label(ledger, UI.t("오늘 예상 수당"), 11, Color("899386"), 0.05, 1, 0.6, 1), -28, -2, 1.0)
+	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 1, 0.96, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+	_pin(earnings_label, -28, -2, 1.0)
 
-	# 상태 바
+	# 작업 표시줄
+	var tb := UI.panel(stage, 0, 0.945, 1, 1, UI.bevel(UI.OS_FACE, true, 0.0))
+	var menu_btn := Button.new()
+	menu_btn.text = UI.t("[Esc] 메뉴")
+	menu_btn.focus_mode = Control.FOCUS_NONE
+	UI.os_button(menu_btn, UI.OS_FACE, UI.OS_INK, 12, UI.F_PIXEL_B)
+	UI.place(menu_btn, tb, 0.006, 0, 0.098, 1)
+	menu_btn.offset_top = 6
+	menu_btn.offset_bottom = -6
+	menu_btn.pressed.connect(open_pause)
+	for t_btn in [tab_rules, tab_mail]:
+		tb.add_child(t_btn)
+	UI.place(tab_rules, tb, 0.108, 0, 0.205, 1)
+	UI.place(tab_mail, tb, 0.21, 0, 0.31, 1)
+	for t_btn in [tab_rules, tab_mail]:
+		t_btn.offset_top = 6
+		t_btn.offset_bottom = -6
+	rules_chev = Button.new()
+	rules_chev.text = "×"
+	rules_chev.focus_mode = Control.FOCUS_NONE
+	UI.os_button(rules_chev, UI.OS_FACE, UI.OS_INK, 12, UI.F_PIXEL_B)
+	UI.place(rules_chev, rules, 1, 0, 1, 0)
+	rules_chev.offset_left = -26
+	rules_chev.offset_right = -6
+	rules_chev.offset_top = 5
+	rules_chev.offset_bottom = 23
+	rules_chev.add_theme_stylebox_override("normal", UI.padded_bevel(UI.OS_FACE, true))
+	rules_chev.pressed.connect(_chev_click)
 	watcher = Watch.new()
 	watcher.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(watcher, self, 0, 0, 1, 1)
-	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 
 	# 도장: 관공서 사각 인장 (이중 사각 프레임 · 부서명 · 큰 글자 · 일련번호). 잉크가 덜 묻은 거친 질감은 셰이더로
 	var ss := StyleBoxEmpty.new()
@@ -639,8 +671,8 @@ func _build_ui() -> void:
 	var ts := UI.box(Color(0, 0, 0, 0))
 	toast.add_theme_stylebox_override("panel", ts)
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(toast, stage, 0.03, 0.905, 0.665, 0.95)
-	toast_label = UI.make_label("", 13, Color("cfe0bd"), UI.F_PIXEL)
+	UI.place(toast, win_a_body, 0.0, 0.945, 1.0, 1.0)
+	toast_label = UI.make_label("", 12, Color("2f3d2a"), UI.F_PIXEL)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	toast_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -850,6 +882,9 @@ func coach_show(target_key: String, text: String, wait_mode: String, step_info: 
 		rules_pinned = true
 		if not rules_open:
 			_set_rules_open(true, false)
+	elif rules_pinned:
+		rules_pinned = false
+		_set_rules_open(false, false)
 	var target := _coach_target(target_key)
 	coach.visible = true
 	coach_wait = wait_mode
@@ -2679,60 +2714,27 @@ func show_ending(game_over: bool) -> void:
 
 
 # ================================================================ 메일함 · 메시지
-func _tab_button(text: String, g: ButtonGroup) -> Button:
+func _tab_button(text: String, _g) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.toggle_mode = true
-	b.button_group = g
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(0, 30)
-	b.add_theme_stylebox_override("normal", UI.padded(UI.box(Color(0, 0, 0, 0), Color("3b473a"), 1, 2), 10, 4))
-	b.add_theme_stylebox_override("hover", UI.padded(UI.box(Color("1f2b22"), Color("6b8560"), 1, 2), 10, 4))
-	b.add_theme_stylebox_override("pressed", UI.padded(UI.box(Color("26381f"), UI.C_GREEN, 1, 2), 10, 4))
-	b.add_theme_stylebox_override("hover_pressed", UI.padded(UI.box(Color("2b4024"), UI.C_GREEN_B, 1, 2), 10, 4))
-	b.add_theme_color_override("font_color", UI.C_SOFT)
-	b.add_theme_color_override("font_pressed_color", UI.C_GREEN_B)
-	b.add_theme_color_override("font_hover_pressed_color", UI.C_GREEN_B)
-	b.add_theme_font_override("font", UI.F_BOLD)
-	b.add_theme_font_size_override("font_size", 13)
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	UI.os_button(b, UI.OS_FACE, UI.OS_INK, 12, UI.F_PIXEL_B)
+	b.add_theme_stylebox_override("hover_pressed", UI.padded_bevel(UI.OS_FACE.darkened(0.04), false))
 	return b
 
 
 func _build_mail_ui(rules: Control) -> void:
-	var g := ButtonGroup.new()
-	tab_rules = _tab_button(UI.t("오늘의 규정집"), g)
-	tab_mail = _tab_button(UI.t("메일함"), g)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	UI.place(h, rules, 0, 0, 1, 0)
-	h.offset_left = 14
-	h.offset_top = 10
-	h.offset_right = -52
-	h.offset_bottom = 44
-	h.add_child(tab_rules)
-	h.add_child(tab_mail)
-	tab_rules.button_pressed = true
+	tab_rules = _tab_button(UI.t("오늘의 규정집"), null)
+	tab_mail = _tab_button(UI.t("메일함"), null)
 	tab_rules.pressed.connect(func(): _tab_click("rules"))
 	tab_mail.pressed.connect(func(): _tab_click("mail"))
-	rules_chev = Button.new()
-	rules_chev.focus_mode = Control.FOCUS_NONE
-	rules_chev.flat = true
-	rules_chev.add_theme_font_override("font", UI.F_PIXEL_B)
-	rules_chev.add_theme_font_size_override("font_size", 14)
-	rules_chev.add_theme_color_override("font_color", UI.C_GREEN)
-	rules_chev.add_theme_color_override("font_hover_color", UI.C_GREEN_B)
-	rules_chev.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	UI.place(rules_chev, rules, 1, 0, 1, 0)
-	rules_chev.offset_left = -46
-	rules_chev.offset_right = -10
-	rules_chev.offset_top = 10
-	rules_chev.offset_bottom = 44
-	rules_chev.pressed.connect(_chev_click)
 	zones.mail = tab_mail
 	mail_box = Control.new()
 	mail_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(mail_box, rules, 0.05, 0.165, 0.95, 0.98)
+	UI.place(mail_box, rules, 0.04, 0.0, 0.96, 1.0)
+	mail_box.offset_top = 38
+	mail_box.offset_bottom = -14
 	mail_box.visible = false
 	mail_list = UI.rich(12, Color("c4cbbd"), false)
 	UI.place(mail_list, mail_box, 0, 0, 1, 1)
@@ -2804,7 +2806,7 @@ func _refresh_mail_tab() -> void:
 		return
 	var n := _unread_count()
 	tab_mail.text = UI.t("메일함") + (" (%d)" % n if n > 0 else "")
-	tab_mail.add_theme_color_override("font_color", UI.C_AMBER if n > 0 else UI.C_SOFT)
+	tab_mail.add_theme_color_override("font_color", Color("a22f1f") if n > 0 else UI.OS_INK)
 	if mail_tab == "mail" and mail_open_i < 0:
 		_show_mail_list()
 
@@ -2824,11 +2826,12 @@ func _set_rules_open(open: bool, animate := true) -> void:
 	var changed := open != rules_open
 	rules_open = open
 	var top := DRAWER_TOP_OPEN if open else DRAWER_TOP_SHUT
-	rules_chev.text = "▾" if rules_pinned else "▴"
-	rules_chev.tooltip_text = UI.t("접기") if rules_pinned else UI.t("고정")
+	rules_chev.tooltip_text = UI.t("접기")
 	if not open:
 		rules_text.visible = false
 		mail_box.visible = false
+		tab_rules.set_pressed_no_signal(false)
+		tab_mail.set_pressed_no_signal(false)
 	else:
 		_set_tab(mail_tab, false)
 	if animate and changed:
@@ -2887,7 +2890,11 @@ func _update_drawer(delta: float) -> void:
 			_set_rules_open(false, false)
 		return
 	rules_pop = maxf(0.0, rules_pop - delta)
-	var inside := rules_panel.get_global_rect().grow(8.0).has_point(get_global_mouse_position())
+	var mp := get_global_mouse_position()
+	var inside := (rules_open and rules_panel.get_global_rect().grow(8.0).has_point(mp)) \
+		or tab_rules.get_global_rect().has_point(mp) or tab_mail.get_global_rect().has_point(mp)
+	if inside and not rules_open:
+		mail_tab = "mail" if tab_mail.get_global_rect().has_point(mp) else "rules"
 	if inside:
 		rules_leave = 0.0
 		if not rules_open:
@@ -2903,8 +2910,8 @@ func _set_tab(t: String, sound := true) -> void:
 	mail_tab = t
 	rules_text.visible = t == "rules"
 	mail_box.visible = t == "mail"
-	tab_rules.set_pressed_no_signal(t == "rules")
-	tab_mail.set_pressed_no_signal(t == "mail")
+	tab_rules.set_pressed_no_signal(rules_open and t == "rules")
+	tab_mail.set_pressed_no_signal(rules_open and t == "mail")
 	if t == "mail":
 		_show_mail_list()
 	if sound:
