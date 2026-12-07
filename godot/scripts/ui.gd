@@ -108,16 +108,16 @@ static func theme() -> Theme:
 
 
 static func style_button_theme(t: Theme, type: String) -> void:
-	t.set_stylebox("normal", type, padded(box(Color("223026"), Color("4d6347"), 1, 2)))
-	t.set_stylebox("hover", type, padded(box(Color("2c3f30"), Color("7f9d6e"), 1, 2)))
-	t.set_stylebox("pressed", type, padded(box(Color("1a241d"), Color("7f9d6e"), 1, 2)))
-	t.set_stylebox("focus", type, box(Color(0, 0, 0, 0), C_GREEN_B, 2, 2))
-	t.set_stylebox("disabled", type, padded(box(Color("161d18"), Color("2c362e"), 1, 2)))
-	t.set_color("font_color", type, C_INK)
-	t.set_color("font_hover_color", type, C_GREEN_B)
-	t.set_color("font_pressed_color", type, C_GREEN_B)
-	t.set_color("font_focus_color", type, C_INK)
-	t.set_color("font_disabled_color", type, Color(C_MUTED, 0.6))
+	t.set_stylebox("normal", type, padded_bevel(OS_FACE, true))
+	t.set_stylebox("hover", type, padded_bevel(OS_FACE.lightened(0.08), true))
+	t.set_stylebox("pressed", type, padded_bevel(OS_FACE.darkened(0.08), false))
+	t.set_stylebox("focus", type, box(Color(0, 0, 0, 0), OS_INK, 1, 0))
+	t.set_stylebox("disabled", type, padded_bevel(OS_FACE.darkened(0.12), true))
+	t.set_color("font_color", type, OS_INK)
+	t.set_color("font_hover_color", type, OS_INK)
+	t.set_color("font_pressed_color", type, OS_INK)
+	t.set_color("font_focus_color", type, OS_INK)
+	t.set_color("font_disabled_color", type, Color(OS_INK, 0.4))
 	t.set_font("font", type, F_MED)
 
 
@@ -245,7 +245,7 @@ static func style_button(b: Button, bg: Color, border: Color, fg: Color, size :=
 static func primary_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	style_button(b, Color("3b5239"), Color("7f9d6e"), Color("e0efd2"), 14)
+	os_button(b, Color("a9bd98"), Color("1f3a1a"), 14)
 	b.custom_minimum_size = Vector2(0, 44)
 	_wire_sfx(b)
 	return b
@@ -254,10 +254,7 @@ static func primary_button(text: String) -> Button:
 static func secondary_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	style_button(b, Color(0.1, 0.13, 0.11, 0.6), Color("4a5a47"), Color("b3bdad"), 14, F_MED)
-	# 마우스를 올렸을 때만 강조 (기본 상태는 모든 선택지가 같은 모양)
-	b.add_theme_stylebox_override("hover", padded(box(Color("26381f"), C_GREEN_B, 1, 2)))
-	b.add_theme_color_override("font_hover_color", C_GREEN_B)
+	os_button(b, OS_FACE, OS_INK, 14, F_MED)
 	b.custom_minimum_size = Vector2(0, 44)
 	_wire_sfx(b)
 	return b
@@ -266,7 +263,7 @@ static func secondary_button(text: String) -> Button:
 static func danger_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	style_button(b, Color("583933"), Color("9a645a"), Color("f6cbbf"), 14)
+	os_button(b, Color("cba193"), Color("4a1610"), 14)
 	b.custom_minimum_size = Vector2(0, 44)
 	_wire_sfx(b)
 	return b
@@ -577,33 +574,46 @@ static func backdrop(parent: Control) -> void:
 ## 대화상자 틀: [PanelContainer, 내용 VBox] 반환
 static func dialog(width: float, eyebrow: String, title: String) -> Array:
 	var pc := PanelContainer.new()
-	var s := box(Color("19221c"), Color(0.68, 0.76, 0.59, 0.35), 1, 3)
-	s.shadow_size = 0
-	s.set_content_margin_all(0)
-	pc.add_theme_stylebox_override("panel", s)
+	pc.add_theme_stylebox_override("panel", bevel(OS_FACE, true, 4.0))
 	pc.custom_minimum_size = Vector2(width, 0)
-	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 0)
-	pc.add_child(outer)
-	var accent := ColorRect.new()
-	accent.color = Color(0.66, 0.81, 0.51, 0.75)
-	accent.custom_minimum_size = Vector2(0, 3)
-	outer.add_child(accent)
-	outer.add_child(strip(UI.t("UNITAS · OMNICORP"), "● REC · TERMINAL 04-B"))
+	var frame := VBoxContainer.new()
+	frame.add_theme_constant_override("separation", 4)
+	pc.add_child(frame)
+	# 제목줄
+	var bar := PanelContainer.new()
+	var bs := box(OS_TITLE)
+	bs.content_margin_left = 10
+	bs.content_margin_right = 8
+	bs.content_margin_top = 3
+	bs.content_margin_bottom = 3
+	bar.add_theme_stylebox_override("panel", bs)
+	var bh := HBoxContainer.new()
+	bar.add_child(bh)
+	var tl := make_label("UNITAS OS  —  " + (eyebrow if eyebrow != "" else UI.t("시스템 메시지")), 12, OS_TITLE_TXT, F_PIXEL_B)
+	tl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tl.clip_text = true
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bh.add_child(tl)
+	var rec := make_label("● REC", 10, Color("e0907e"), F_PIXEL)
+	rec.autowrap_mode = TextServer.AUTOWRAP_OFF
+	bh.add_child(rec)
+	frame.add_child(bar)
+	# 어두운 내용면
+	var inner := PanelContainer.new()
+	var ins := bevel(Color("19221c"), false, 0.0)
+	inner.add_theme_stylebox_override("panel", ins)
+	frame.add_child(inner)
 	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_left", 30)
-	m.add_theme_constant_override("margin_right", 30)
-	m.add_theme_constant_override("margin_top", 24)
-	m.add_theme_constant_override("margin_bottom", 26)
-	outer.add_child(m)
+	m.add_theme_constant_override("margin_left", 28)
+	m.add_theme_constant_override("margin_right", 28)
+	m.add_theme_constant_override("margin_top", 22)
+	m.add_theme_constant_override("margin_bottom", 24)
+	inner.add_child(m)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	m.add_child(v)
-	if eyebrow != "":
-		v.add_child(make_label(eyebrow, 12, Color("9dba87"), F_PIXEL))
 	if title != "":
-		var tl := make_label(title, 26, Color("eef1e3"), F_BOLD)
-		v.add_child(tl)
+		v.add_child(make_label(title, 24, Color("eef1e3"), F_BOLD))
 	return [pc, v]
 
 

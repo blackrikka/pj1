@@ -867,4 +867,11 @@ UI = {
 870: "Reported",
 871: "Done  ·  recording your e-signature",
 872: "⚠ Error  ·  judgment does not match the rules. Correct: %s%s",
+873: "Judgment Review Report.pdf",
+874: "Signed",
+875: "Auto-check",
+876: "✓ Correct",
+877: "⚠ Misjudged",
+878: "△ Exception approved",
+879: "System message",
 }

@@ -871,7 +871,14 @@
   "기각됨": "Rejected",
   "고발됨": "Reported",
   "처리 완료  ·  전자결재 서명을 기록합니다": "Done  ·  recording your e-signature",
-  "⚠ 오류  ·  판정이 규정과 다릅니다. 정답: %s%s": "⚠ Error  ·  judgment does not match the rules. Correct: %s%s"
+  "⚠ 오류  ·  판정이 규정과 다릅니다. 정답: %s%s": "⚠ Error  ·  judgment does not match the rules. Correct: %s%s",
+  "판정 검토 보고서.pdf": "Judgment Review Report.pdf",
+  "서명됨": "Signed",
+  "자동 대조": "Auto-check",
+  "✓ 적정": "✓ Correct",
+  "⚠ 오판": "⚠ Misjudged",
+  "△ 예외 승인": "△ Exception approved",
+  "시스템 메시지": "System message"
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",

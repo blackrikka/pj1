@@ -842,14 +842,11 @@ func _build_coach() -> void:
 		coach.add_child(d)
 		coach_dims.append(d)
 	coach_frame = Panel.new()
-	coach_frame.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0), UI.C_AMBER, 2, 4))
+	coach_frame.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0), UI.C_AMBER, 2, 0))
 	coach_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	coach.add_child(coach_frame)
 	coach_box = PanelContainer.new()
-	var s := UI.box(Color("1f2a21"), UI.C_AMBER, 1, 4)
-	s.set_content_margin_all(18)
-	s.shadow_color = Color(0, 0, 0, 0.5)
-	s.shadow_size = 24
+	var s := UI.bevel(Color("232c27"), true, 18.0)
 	coach_box.add_theme_stylebox_override("panel", s)
 	coach_box.custom_minimum_size = Vector2(400, 0)
 	coach_box.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1922,11 +1919,9 @@ const R_AMBER := Color("a4701c")
 
 func _r_cell(text: String, size := 13, col := R_INK, font: Font = null, shaded := false, min_w := 0.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> PanelContainer:
 	var pc := PanelContainer.new()
-	var sb := UI.box(Color(0.42, 0.44, 0.36, 0.13) if shaded else Color(1, 1, 1, 0.0), R_LINE, 1)
+	var sb := UI.bevel(UI.OS_FACE if shaded else Color("f3f1e6"), shaded, 4.0)
 	sb.content_margin_left = 8
 	sb.content_margin_right = 8
-	sb.content_margin_top = 4
-	sb.content_margin_bottom = 4
 	pc.add_theme_stylebox_override("panel", sb)
 	var l := UI.make_label(text, size, col, font if font else UI.F_SERIF)
 	l.horizontal_alignment = align
@@ -1951,35 +1946,55 @@ func _r_section(v: VBoxContainer, title: String) -> void:
 	v.add_child(l)
 
 
-func _r_stamp(text: String, col: Color, size: float, font_size: int, rot: float) -> Panel:
-	var st := Panel.new()
-	st.add_theme_stylebox_override("panel", UI.box(Color(col, 0.05), Color(col, 0.85), 3, int(size / 2)))
-	st.custom_minimum_size = Vector2(size, size)
-	st.size = Vector2(size, size)
-	st.pivot_offset = Vector2(size / 2, size / 2)
-	st.rotation_degrees = rot
-	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := UI.label(st, text, font_size, Color(col, 0.9), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_SERIF_B)
-	l.add_theme_constant_override("line_spacing", -3)
-	return st
+func _r_badge(text: String, col: Color, font_size: int) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", UI.bevel(Color("f3f1e6"), true, 12.0))
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := UI.make_label(text, font_size, col, UI.F_SERIF_B)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	pc.add_child(l)
+	return pc
 
 
 func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: Dictionary, verdict: String) -> void:
 	if report_paper and is_instance_valid(report_paper):
 		report_paper.queue_free()
 	var paper := PanelContainer.new()
-	var ps := UI.box(Color("ebe7d6"), Color("c9c4ac"), 1, 1)
-	ps.set_content_margin_all(26)
-	ps.content_margin_top = 22
-	ps.shadow_color = Color(0, 0, 0, 0.55)
-	ps.shadow_size = 26
-	ps.shadow_offset = Vector2(0, 8)
-	paper.add_theme_stylebox_override("panel", ps)
+	paper.add_theme_stylebox_override("panel", UI.bevel(UI.OS_FACE, true, 4.0))
 	paper.custom_minimum_size = Vector2(780, 0)
 	paper.mouse_filter = Control.MOUSE_FILTER_STOP
+	var ov := VBoxContainer.new()
+	ov.add_theme_constant_override("separation", 4)
+	paper.add_child(ov)
+	var tbar := PanelContainer.new()
+	var tbs := UI.box(UI.OS_TITLE)
+	tbs.content_margin_left = 10
+	tbs.content_margin_right = 6
+	tbs.content_margin_top = 3
+	tbs.content_margin_bottom = 3
+	tbar.add_theme_stylebox_override("panel", tbs)
+	var tbh := HBoxContainer.new()
+	tbar.add_child(tbh)
+	var ttl := UI.make_label("%s  —  %s" % [UI.t("판정 검토 보고서.pdf"), str(e.id)], 12, UI.OS_TITLE_TXT, UI.F_PIXEL_B)
+	ttl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	ttl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tbh.add_child(ttl)
+	var xb := Button.new()
+	xb.text = "×"
+	xb.focus_mode = Control.FOCUS_NONE
+	UI.os_button(xb, UI.OS_FACE, UI.OS_INK, 12, UI.F_PIXEL_B)
+	xb.custom_minimum_size = Vector2(22, 18)
+	xb.pressed.connect(close_report)
+	tbh.add_child(xb)
+	ov.add_child(tbar)
+	var body := PanelContainer.new()
+	var bds := UI.bevel(Color("e6e3d3"), false, 22.0)
+	body.add_theme_stylebox_override("panel", bds)
+	ov.add_child(body)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
-	paper.add_child(v)
+	body.add_child(v)
 
 	# 머리: 제목 + 결재란
 	var head := HBoxContainer.new()
@@ -1999,15 +2014,10 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	sign.add_theme_constant_override("v_separation", -1)
 	for t in ["담당", "검토", "승인"]:
 		sign.add_child(_r_cell(UI.t(t), 11, R_SOFT, UI.F_SERIF, true, 62, HORIZONTAL_ALIGNMENT_CENTER))
-	var stamps := [["04-B", R_RED], [UI.t("자동\n대조"), R_RED], [UI.t("보류") if verdict == "ng" else UI.t("승인"), R_RED]]
-	for sd in stamps:
-		var cell := PanelContainer.new()
-		cell.add_theme_stylebox_override("panel", UI.box(Color(1, 1, 1, 0), R_LINE, 1))
-		cell.custom_minimum_size = Vector2(62, 54)
-		var cc := CenterContainer.new()
-		cell.add_child(cc)
-		cc.add_child(_r_stamp(sd[0], sd[1], 40, 10, randf_range(-14, 8)))
-		sign.add_child(cell)
+	var sig_txt := [UI.t("서명됨"), UI.t("자동 대조"), UI.t("보류") if verdict == "ng" else UI.t("승인")]
+	var sig_col := [R_GREEN, R_GREEN, R_RED if verdict == "ng" else R_GREEN]
+	for si in 3:
+		sign.add_child(_r_cell(sig_txt[si], 11, sig_col[si], UI.F_SERIF_B, false, 62, HORIZONTAL_ALIGNMENT_CENTER))
 	head.add_child(sign)
 	var rule := ColorRect.new()
 	rule.color = R_INK
@@ -2063,9 +2073,9 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	foot.add_child(fl)
 
 	# 판정 도장 (종이 오른쪽 아래)
-	var big_text: String = {"ok": UI.t("적 정"), "ng": UI.t("오 판"), "rescue": UI.t("예 외\n승 인")}[verdict]
+	var big_text: String = {"ok": UI.t("✓ 적정"), "ng": UI.t("⚠ 오판"), "rescue": UI.t("△ 예외 승인")}[verdict]
 	var big_col: Color = {"ok": R_GREEN, "ng": R_RED, "rescue": R_AMBER}[verdict]
-	var big := _r_stamp(big_text, big_col, 112, 26 if verdict != "rescue" else 20, -14.0)
+	var big := _r_badge(big_text, big_col, 22)
 
 	# 종이와 도장을 함께 움직이는 틀
 	var holder := Control.new()
@@ -2085,8 +2095,10 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	var target := Vector2((vp.x - ps2.x) / 2, (vp.y - ps2.y * sc) / 2)
 	holder.position = Vector2(target.x, -ps2.y * sc - 20)
 	holder.add_child(big)
-	big.position = Vector2(ps2.x - 160, ps2.y - 170)
-	big.scale = Vector2(2.2, 2.2)
+	big.reset_size()
+	big.pivot_offset = big.size / 2
+	big.position = Vector2(ps2.x - big.size.x - 40, ps2.y - big.size.y - 60)
+	big.scale = Vector2(1.5, 1.5)
 	big.modulate.a = 0.0
 	# 인쇄되어 나오듯 내려옴
 	var tw := holder.create_tween()
