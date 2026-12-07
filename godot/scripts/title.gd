@@ -94,12 +94,12 @@ func _ready() -> void:
 
 # ================================================================ 구성
 func _build() -> void:
-	var bg := ColorRect.new()
-	bg.color = UI.C_BG
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var glow := UI.panel(self, -0.2, -0.3, 0.75, 1.1, UI.box(Color(0.3, 0.42, 0.25, 0.07), Color(0, 0, 0, 0), 0, 600))
-	glow.modulate.a = 0.9
+	var wall := UI.Wall.new()
+	wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(wall, self, 0, 0, 1, 1)
+	var win := UI.window(self, 0.03, 0.04, 0.97, 0.96, "the_moderator.exe — UNITAS OS · 04-B")
+	var pane := UI.inset(win[1], 0, 0, 1, 1, UI.C_BG)
+	pane.clip_contents = true
 
 	# 흐르는 판정 로그 (배경)
 	log_label = Label.new()
@@ -108,14 +108,13 @@ func _build() -> void:
 	log_label.add_theme_color_override("font_color", Color(0.65, 0.81, 0.51, 0.09))
 	log_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	log_label.clip_text = true
-	UI.place(log_label, self, 0.56, 0.0, 0.99, 1.0)
+	UI.place(log_label, pane, 0.56, 0.0, 0.99, 1.0)
 	for i in 60:
 		_push_log()
 
 	root = Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(root)
+	UI.place(root, pane, 0, 0, 1, 1)
 
 	# 상단 바
 	UI.label(root, UI.t("UNITAS · OMNICORP 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
@@ -137,15 +136,15 @@ func _build() -> void:
 
 	# 메뉴
 	menu_box = VBoxContainer.new()
-	menu_box.add_theme_constant_override("separation", 4)
-	UI.place(menu_box, root, 0.06, 0.5, 0.34, 0.92)
+	menu_box.add_theme_constant_override("separation", 2)
+	UI.place(menu_box, root, 0.06, 0.47, 0.34, 0.97)
 	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["endings", "엔딩 기록"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
 		var b := _menu_button(UI.t(item[1]))
 		var key: String = item[0]
 		b.pressed.connect(func(): _on_menu(key))
 		menu_box.add_child(b)
 		menu_buttons[key] = b
-	info_label = UI.label(root, "", 13, UI.C_SOFT, 0.36, 0.5, 0.67, 0.6, HORIZONTAL_ALIGNMENT_LEFT, null, VERTICAL_ALIGNMENT_TOP)
+	info_label = UI.label(root, "", 13, UI.C_SOFT, 0.36, 0.47, 0.67, 0.6, HORIZONTAL_ALIGNMENT_LEFT, null, VERTICAL_ALIGNMENT_TOP)
 
 	# 엠블럼 (오른쪽)
 	emblem = Control.new()
@@ -208,9 +207,9 @@ func _menu_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = "   " + text
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 42)
+	b.custom_minimum_size = Vector2(0, 34)
 	b.add_theme_font_override("font", UI.F_PIXEL)
-	b.add_theme_font_size_override("font_size", 24)
+	b.add_theme_font_size_override("font_size", 21)
 	var clear := UI.box(Color(0, 0, 0, 0))
 	clear.content_margin_left = 10
 	b.add_theme_stylebox_override("normal", clear)

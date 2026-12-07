@@ -753,13 +753,18 @@ func _build_ui() -> void:
 	prologue.mouse_filter = Control.MOUSE_FILTER_STOP
 	prologue.visible = false
 	add_child(prologue)
-	pro_eyebrow = UI.label(prologue, "", 12, UI.C_AMBER, 0.18, 0.26, 0.82, 0.31, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.hline(prologue, 0.18, 0.315, 0.3, Color(UI.C_AMBER, 0.5))
+	var pw := UI.Wall.new()
+	pw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(pw, prologue, 0, 0, 1, 1)
+	var pwin := UI.window(prologue, 0.1, 0.1, 0.9, 0.9, UI.t("기록 열람.txt — UNITAS OS · 읽기 전용"))
+	var pin := UI.inset(pwin[1], 0, 0, 1, 1, Color("0c120e"))
+	pro_eyebrow = UI.label(pin, "", 12, UI.C_AMBER, 0.06, 0.08, 0.94, 0.15, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.hline(pin, 0.06, 0.16, 0.3, Color(UI.C_AMBER, 0.5))
 	pro_text = UI.rich(22, Color("dfe4d4"), false)
 	pro_text.add_theme_constant_override("line_separation", 12)
-	UI.place(pro_text, prologue, 0.18, 0.34, 0.82, 0.8)
-	pro_page = UI.label(prologue, "", 12, Color("5f6c5e"), 0.18, 0.86, 0.5, 0.9, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	pro_hint = UI.label(prologue, "", 12, Color("5f6c5e"), 0.5, 0.86, 0.82, 0.9, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.place(pro_text, pin, 0.06, 0.2, 0.94, 0.84)
+	pro_page = UI.label(pin, "", 12, Color("5f6c5e"), 0.06, 0.9, 0.5, 0.96, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	pro_hint = UI.label(pin, "", 12, Color("5f6c5e"), 0.5, 0.9, 0.94, 0.96, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	prologue.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			_prologue_next())
