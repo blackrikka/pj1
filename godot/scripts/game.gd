@@ -200,12 +200,14 @@ var budget_rows: Array = []
 var watcher: Watch = null
 var rules_panel: Control = null
 var ledger_panel: Control = null
-var rules_open := true
+var rules_open := false
+var rules_pinned := false    # 탭을 눌러 고정하면 마우스를 떼어도 닫히지 않음
+var rules_leave := 0.0
+var rules_pop := 0.0         # 알림으로 튀어나온 뒤 유지할 시간
 var rules_chev: Button = null
-const RULES_BOTTOM_OPEN := 0.58
-const RULES_BOTTOM_SHUT := 0.185
-const LEDGER_TOP_OPEN := 0.595
-const LEDGER_TOP_SHUT := 0.2
+const DRAWER_H := 0.53
+const DRAWER_TOP_OPEN := 0.42
+const DRAWER_TOP_SHUT := 0.938
 var intro: ColorRect
 var intro_day: Label
 var intro_sub: Label
@@ -282,7 +284,7 @@ func _ready() -> void:
 	shown_cash = state.cash
 	render()
 	show_idle_case()
-	_set_rules_open(in_tutorial(), false)   # 규정집 · 메일함은 접어 두고, 필요할 때 펼침 (수습 기간에는 펼침)
+	_set_rules_open(false, false)   # 규정집 · 메일함은 화면 아래에 숨겨 두고, 마우스를 대거나 알림이 오면 튀어나옴
 	Crt.set_context("play")
 	if not state.started and not state.completed and not state.failed:
 		Crt.set_context("cinematic")
@@ -545,7 +547,7 @@ func _build_ui() -> void:
 	zones.report = UI.zone(stage, 0.4566, 0.802, 0.6699, 0.908)
 
 	# 규정집
-	var rules := UI.panel(stage, 0.69, 0.105, 0.97, 0.58, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
+	var rules := UI.panel(self, 0.55, DRAWER_TOP_SHUT, 0.97, DRAWER_TOP_SHUT + DRAWER_H, UI.box(Color(UI.C_PANEL, 0.97), Color(0.66, 0.81, 0.51, 0.45), 1, 2))
 	zones.rules = rules
 	rules_panel = rules
 	UI.brackets(rules)
@@ -556,7 +558,7 @@ func _build_ui() -> void:
 	rules_text.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	# 근무 기록부
-	var ledger := UI.panel(stage, 0.69, 0.595, 0.97, 0.935, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
+	var ledger := UI.panel(stage, 0.69, 0.105, 0.97, 0.935, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.ledger = ledger
 	UI.brackets(ledger)
 	ledger_panel = ledger
@@ -582,7 +584,6 @@ func _build_ui() -> void:
 	watcher.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(watcher, self, 0, 0, 1, 1)
 	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
-	UI.label(stage, UI.t("OMNICORP © 2089 · 수호자는 잠들지 않습니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 도장: 관공서 사각 인장 (이중 사각 프레임 · 부서명 · 큰 글자 · 일련번호). 잉크가 덜 묻은 거친 질감은 셰이더로
 	var ss := StyleBoxEmpty.new()
@@ -845,8 +846,10 @@ func _coach_target(key: String) -> Control:
 
 
 func coach_show(target_key: String, text: String, wait_mode: String, step_info: String) -> void:
-	if target_key in ["rules", "mail", "ledger"] and not rules_open:
-		_set_rules_open(true, false)
+	if target_key in ["rules", "mail"]:
+		rules_pinned = true
+		if not rules_open:
+			_set_rules_open(true, false)
 	var target := _coach_target(target_key)
 	coach.visible = true
 	coach_wait = wait_mode
@@ -901,6 +904,7 @@ func coach_show(target_key: String, text: String, wait_mode: String, step_info: 
 
 
 func coach_hide() -> void:
+	rules_pinned = false
 	coach.visible = false
 	coach_wait = ""
 	if coach_tween:
@@ -1698,6 +1702,7 @@ var idle_warned := false
 
 
 func _process(delta: float) -> void:
+	_update_drawer(delta)
 	# 텔레스크린: 판정을 기다리는 게시물 앞에서 오래 손을 놓으면 단말기가 경고
 	if not locked and not typing and not modal.visible and not prologue.visible and not get_tree().paused and coach_wait == "" and not in_tutorial():
 		idle_time += delta
@@ -2723,7 +2728,7 @@ func _build_mail_ui(rules: Control) -> void:
 	rules_chev.offset_right = -10
 	rules_chev.offset_top = 10
 	rules_chev.offset_bottom = 44
-	rules_chev.pressed.connect(func(): _set_rules_open(not rules_open))
+	rules_chev.pressed.connect(_chev_click)
 	zones.mail = tab_mail
 	mail_box = Control.new()
 	mail_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2779,6 +2784,8 @@ func _build_notify() -> void:
 	notify_box.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			notify_box.visible = false
+			rules_pinned = true
+			_set_rules_open(true)
 			_set_tab("mail")
 			if notify_index >= 0:
 				_open_mail(notify_index))
@@ -2810,44 +2817,89 @@ func _pin(c: Control, top: float, bottom: float, anchor_y: float) -> void:
 	c.offset_bottom = bottom
 
 
-## 규정집 · 메일함 서랍: 닫으면 탭 줄만 남고 근무 기록부가 위로 넓어짐
+## 규정집 · 메일함 서랍: 화면 아래에 탭 줄만 보이다가 마우스를 대거나 알림이 오면 위로 튀어나옴
 func _set_rules_open(open: bool, animate := true) -> void:
 	if rules_panel == null:
 		return
+	var changed := open != rules_open
 	rules_open = open
-	rules_chev.text = "▴" if open else "▾"
-	rules_chev.tooltip_text = UI.t("접기") if open else UI.t("펼치기")
-	var rb := RULES_BOTTOM_OPEN if open else RULES_BOTTOM_SHUT
-	var lt := LEDGER_TOP_OPEN if open else LEDGER_TOP_SHUT
+	var top := DRAWER_TOP_OPEN if open else DRAWER_TOP_SHUT
+	rules_chev.text = "▾" if rules_pinned else "▴"
+	rules_chev.tooltip_text = UI.t("접기") if rules_pinned else UI.t("고정")
 	if not open:
 		rules_text.visible = false
 		mail_box.visible = false
-	if animate:
-		Sfx.play("blip", -12.0)
-		var tw := create_tween().set_parallel(true)
-		tw.tween_property(rules_panel, "anchor_bottom", rb, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(ledger_panel, "anchor_top", lt, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		if open:
-			tw.chain().tween_callback(func(): _set_tab(mail_tab, false))
 	else:
-		rules_panel.anchor_bottom = rb
-		ledger_panel.anchor_top = lt
-		if open:
-			_set_tab(mail_tab, false)
+		_set_tab(mail_tab, false)
+	if animate and changed:
+		Sfx.play("blip", -12.0, 1.2 if open else 0.8)
+		if drawer_tween:
+			drawer_tween.kill()
+		drawer_tween = create_tween().set_parallel(true)
+		var tr := Tween.TRANS_BACK if open else Tween.TRANS_CUBIC
+		drawer_tween.tween_property(rules_panel, "anchor_top", top, 0.28 if open else 0.2).set_trans(tr).set_ease(Tween.EASE_OUT)
+		drawer_tween.tween_property(rules_panel, "anchor_bottom", top + DRAWER_H, 0.28 if open else 0.2).set_trans(tr).set_ease(Tween.EASE_OUT)
+	else:
+		rules_panel.anchor_top = top
+		rules_panel.anchor_bottom = top + DRAWER_H
+
+
+var drawer_tween: Tween = null
+
+
+## 알림 등으로 서랍을 잠시 튀어나오게 함
+func _pop_drawer(tab: String, seconds := 4.5) -> void:
+	mail_tab = tab
+	rules_pop = seconds
+	_set_rules_open(true)
+
+
+func _chev_click() -> void:
+	if rules_pinned:
+		rules_pinned = false
+		_set_rules_open(false)
+	else:
+		rules_pinned = true
+		_set_rules_open(true)
 
 
 func _tab_click(t: String) -> void:
-	if rules_open and mail_tab == t:
+	if rules_pinned and mail_tab == t:
+		rules_pinned = false
 		_set_rules_open(false)
-	else:
+		return
+	rules_pinned = true
+	if not rules_open:
+		_set_rules_open(true)
+	_set_tab(t)
+
+
+func _drawer_overlay_blocked() -> bool:
+	return modal.visible or report_layer.visible or pause_layer.visible or prologue.visible or intro.visible or ending.visible or get_tree().paused
+
+
+## 마우스가 서랍 위에 있으면 열고, 벗어나면 잠시 뒤 닫음
+func _update_drawer(delta: float) -> void:
+	if rules_panel == null:
+		return
+	if _drawer_overlay_blocked():
+		if rules_open and not rules_pinned:
+			_set_rules_open(false, false)
+		return
+	rules_pop = maxf(0.0, rules_pop - delta)
+	var inside := rules_panel.get_global_rect().grow(8.0).has_point(get_global_mouse_position())
+	if inside:
+		rules_leave = 0.0
 		if not rules_open:
 			_set_rules_open(true)
-		_set_tab(t)
+	elif rules_open and not rules_pinned and rules_pop <= 0.0:
+		rules_leave += delta
+		if rules_leave > 0.45:
+			rules_leave = 0.0
+			_set_rules_open(false)
 
 
 func _set_tab(t: String, sound := true) -> void:
-	if not rules_open:
-		_set_rules_open(true)
 	mail_tab = t
 	rules_text.visible = t == "rules"
 	mail_box.visible = t == "mail"
@@ -2989,6 +3041,9 @@ func _open_mail(i: int) -> void:
 		return
 	if mail_tab != "mail":
 		_set_tab("mail")
+	if not rules_open:
+		rules_pinned = true
+		_set_rules_open(true)
 	var it: Dictionary = inbox[i]
 	it.read = true
 	mail_open_i = i
@@ -3059,6 +3114,7 @@ func _choose_reply(i: int, ci: int) -> void:
 
 func _notify(i: int) -> void:
 	notify_index = i
+	_pop_drawer("mail")
 	var it: Dictionary = state.inbox[i]
 	notify_label.text = "[color=#e07868][b]%s[/b][/color]  [color=#a08a80]%s[/color]\n%s" % [UI.t("새 메시지"), UI.t(it.from), _mail_subject(it)]
 	notify_box.visible = true
@@ -3231,7 +3287,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	var is_next := ke.keycode in [KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")
 	var key: int = ke.keycode
 	if Settings.is_key(ke, "mail") and not prologue.visible and not modal.visible and coach_wait == "":
-		_set_tab("mail" if (mail_tab != "mail" or not rules_open) else "rules")
+		var to := "mail" if (mail_tab != "mail" or not rules_open) else "rules"
+		if not rules_open:
+			rules_pinned = true
+			_set_rules_open(true)
+		_set_tab(to)
 		get_viewport().set_input_as_handled()
 		return
 	if prologue.visible:

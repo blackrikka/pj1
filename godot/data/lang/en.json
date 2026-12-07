@@ -852,7 +852,8 @@
   "@bar:검열 엔진 적재": "@bar:Loading censorship engine",
   "생체 인증 · 시선 등록 ........ 확인": "Biometrics · gaze registration ........ OK",
   "Last login: 어제 18:02 · 단말기 04-B": "Last login: yesterday 18:02 · Terminal 04-B",
-  "근무 프로그램을 시작합니다. 오늘의 질서가 내일의 번영입니다.": "Starting the work program. Today's order is tomorrow's prosperity."
+  "근무 프로그램을 시작합니다. 오늘의 질서가 내일의 번영입니다.": "Starting the work program. Today's order is tomorrow's prosperity.",
+  "고정": "Pin open"
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",

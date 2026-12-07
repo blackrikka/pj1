@@ -848,4 +848,5 @@ UI = {
 851: "Biometrics · gaze registration ........ OK",
 852: "Last login: yesterday 18:02 · Terminal 04-B",
 853: "Starting the work program. Today's order is tomorrow's prosperity.",
+854: "Pin open",
 }
