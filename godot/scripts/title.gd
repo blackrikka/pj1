@@ -110,7 +110,7 @@ func _build() -> void:
 	# 흐르는 판정 로그 (배경)
 	log_label = Label.new()
 	log_label.add_theme_font_override("font", UI.F_MONO)
-	log_label.add_theme_font_size_override("font_size", 12)
+	log_label.add_theme_font_size_override("font_size", 14)
 	log_label.add_theme_color_override("font_color", Color(0.5, 0.65, 0.8, 0.09))
 	log_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	log_label.clip_text = true
@@ -123,12 +123,12 @@ func _build() -> void:
 	UI.place(root, pane, 0, 0, 1, 1)
 
 	# 상단 바
-	UI.label(root, UI.t("UNITAS · OMNICORP 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(root, "TERMINAL 04-B  ONLINE", 12, T_COOL, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(root, UI.t("UNITAS · OMNICORP 제4지부"), 14, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(root, "TERMINAL 04-B  ONLINE", 14, T_COOL, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	UI.hline(root, 0.06, 0.09, 0.94)
 
 	# 로고
-	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY" + ("  ·  BETA" if Build.is_beta() else ""), 12, UI.C_AMBER, 0.06, 0.15, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY" + ("  ·  BETA" if Build.is_beta() else ""), 14, UI.C_AMBER, 0.06, 0.15, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	eyebrow.name = "Eyebrow"
 	logo = UI.label(root, "THE MODERATOR", 60, T_ACC_B, 0.055, 0.2, 0.75, 0.34, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	logo.add_theme_color_override("font_shadow_color", Color(0.95, 0.7, 0.3, 0.35))
@@ -188,15 +188,15 @@ func _build() -> void:
 	dot.position = Vector2(14, 14)
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	eye_pupil.add_child(dot)
-	counter_label = UI.label(root, "", 12, UI.C_MUTED, 0.62, 0.78, 0.98, 0.92, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	counter_label = UI.label(root, "", 14, UI.C_MUTED, 0.62, 0.78, 0.98, 0.92, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 
 	# 작업 표시줄
 	var tbar := Panel.new()
 	tbar.add_theme_stylebox_override("panel", UI.bevel(UI.OS_FACE, true, 0.0))
 	tbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(tbar, self, 0, 0.945, 1, 1)
-	footer_hint = UI.label(tbar, "", 12, UI.OS_INK, 0.012, 0, 0.62, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(tbar, ("v1.2-beta 체험판" if Build.is_beta() else "v1.2") + " · OMNICORP © 2089", 12, UI.OS_INK, 0.62, 0, 0.99, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	footer_hint = UI.label(tbar, "", 14, UI.OS_INK, 0.012, 0, 0.62, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(tbar, ("v1.2-beta 체험판" if Build.is_beta() else "v1.2") + " · OMNICORP © 2089", 14, UI.OS_INK, 0.62, 0, 0.99, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 패널 레이어
 	panel_layer = ColorRect.new()
@@ -480,7 +480,7 @@ func _open_new_game() -> void:
 	r.text = UI.t("처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘어나고, 화면 안내를 따라 실습 게시물을 판정합니다. 오답을 내도 경고와 벌금이 쌓이지 않습니다.\n\n수습 기간에서만 볼 수 있는 이야기가 있습니다. 난이도와 근무 기간은 수습을 마친 뒤 정합니다.")
 	v.add_child(r)
 	if not Saves.meta("auto").is_empty():
-		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 12, UI.C_AMBER))
+		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 14, UI.C_AMBER))
 	var yes := UI.secondary_button(UI.t("예, 수습 기간부터 (권장)"))
 	yes.pressed.connect(func():
 		Saves.pending_new = {"difficulty": "medium", "campaign_days": 10, "tutorial": true, "choose_after_tutorial": true}
@@ -508,7 +508,7 @@ func _open_beta_new_game() -> void:
 [color=#a7cf82]정식 출시를 기대해 주세요.[/color]")
 	v.add_child(r)
 	if not Saves.meta("auto").is_empty():
-		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 12, UI.C_AMBER))
+		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 14, UI.C_AMBER))
 	var start := UI.primary_button(UI.t("체험판 시작 (DAY 1~5)"))
 	start.pressed.connect(func():
 		Saves.pending_new = {"difficulty": "medium", "campaign_days": Build.BETA_DAYS, "tutorial": true, "choose_after_tutorial": false}
@@ -558,7 +558,7 @@ func _open_conditions() -> void:
 	v.add_child(lrow)
 
 	if not Saves.meta("auto").is_empty():
-		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 12, UI.C_AMBER))
+		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 14, UI.C_AMBER))
 	var start := UI.primary_button(UI.t("근무 시작"))
 	start.pressed.connect(func():
 		Saves.pending_new = {"difficulty": ng_diff, "campaign_days": ng_len, "tutorial": false}
@@ -634,18 +634,18 @@ func _open_endings() -> void:
 			sub_text = UI.t("힌트: ") + UI.t(e.hint)
 		else:
 			sub_text = UI.t("힌트: ") + "????"
-		var sub := UI.make_label(sub_text, 11, UI.C_SOFT if got else Color("6f7a6c"))
+		var sub := UI.make_label(sub_text, 13, UI.C_SOFT if got else Color("6f7a6c"))
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sub.custom_minimum_size = Vector2(252, 0)
 		col.add_child(sub)
 		pc.add_child(col)
 		(hgrid if hidden else grid).add_child(pc)
 	if Build.is_beta():
-		v.add_child(UI.make_label(UI.t("체험판에서는 일부 엔딩만 열립니다. 정식 출시를 기대해 주세요."), 12, UI.C_AMBER))
+		v.add_child(UI.make_label(UI.t("체험판에서는 일부 엔딩만 열립니다. 정식 출시를 기대해 주세요."), 14, UI.C_AMBER))
 	v.add_child(grid)
 	v.add_child(UI.make_label(UI.t("히든 엔딩  %d / %d") % [hidden_seen, hidden_total], 13, UI.C_AMBER, UI.F_BOLD))
 	v.add_child(hgrid)
-	v.add_child(UI.make_label(UI.t("붉은 테두리는 근무 계약이 중간에 끝나는 엔딩입니다."), 11, UI.C_MUTED))
+	v.add_child(UI.make_label(UI.t("붉은 테두리는 근무 계약이 중간에 끝나는 엔딩입니다."), 13, UI.C_MUTED))
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)

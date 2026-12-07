@@ -426,15 +426,15 @@ func _build_ui() -> void:
 	# 창 A: 문서 열람 (플레이어가 실제로 판정하는 창)
 	var wa := UI.window(stage, 0.088, 0.035, 0.652, 0.93, UI.t("문서 열람.exe  —  검토 단말 04-B"))
 	win_a_body = wa[1]
-	tut_badge = UI.label(wa[3], UI.t("수습 기간"), 11, Color("e8c97a"), 0.6, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
-	var beta_chip := UI.label(wa[3], "BETA", 11, Color("e8c97a"), 0.44, 0.1, 0.52, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	tut_badge = UI.label(wa[3], UI.t("수습 기간"), 13, Color("e8c97a"), 0.6, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+	var beta_chip := UI.label(wa[3], "BETA", 13, Color("e8c97a"), 0.44, 0.1, 0.52, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	beta_chip.visible = Build.is_beta()
-	subtitle_label = UI.label(win_a_body, "", 12, UI.OS_INK, 0.01, 0.0, 0.99, 0.045, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	subtitle_label = UI.label(win_a_body, "", 14, UI.OS_INK, 0.01, 0.0, 0.99, 0.045, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 
 	# 창 B: 근무 현황
 	var wb := UI.window(stage, 0.664, 0.05, 0.985, 0.34, UI.t("근무 현황"))
 	var wb_body: Control = wb[1]
-	date_label = UI.label(wb[3], "", 11, Color("c9d3c8"), 0.3, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	date_label = UI.label(wb[3], "", 13, Color("c9d3c8"), 0.3, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	day_label = UI.label(wb_body, "DAY 01", 22, UI.OS_INK, 0.0, 0.0, 0.4, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	day_name_label = UI.label(wb_body, "", 14, UI.OS_INK, 0.4, 0.0, 0.74, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	clock_label = UI.label(wb_body, "09:00", 22, UI.OS_INK, 0.72, 0.0, 1.0, 0.3, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
@@ -450,8 +450,8 @@ func _build_ui() -> void:
 	cash_label = UI.label(met, "$042", 20, UI.C_GREEN_B, 0.03, 0.51, 0.5, 0.73, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(met, UI.t("가족 의료 필터"), 11, dim, 0.53, 0.39, 0.98, 0.53)
 	health_label = UI.label(met, "100%", 20, UI.C_AMBER, 0.53, 0.51, 0.98, 0.73, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	warn_hint = UI.label(met, "", 10, Color("788374"), 0.03, 0.76, 0.5, 0.98)
-	cash_hint = UI.label(met, "", 10, Color("788374"), 0.5, 0.76, 0.98, 0.98)
+	warn_hint = UI.label(met, "", 12, Color("788374"), 0.03, 0.76, 0.5, 0.98)
+	cash_hint = UI.label(met, "", 12, Color("788374"), 0.5, 0.76, 0.98, 0.98)
 	for hl in [warn_hint, cash_hint]:
 		hl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	UI.hline(met, 0.03, 0.375, 0.97, Color(0.75, 0.82, 0.68, 0.14))
@@ -467,24 +467,24 @@ func _build_ui() -> void:
 	var cs := UI.bevel(UI.C_PAPER, false, 0.0)
 	card = UI.panel(win_a_body, 0, 0.055, 1, 0.775, cs)
 	UI.panel(card, 0, 0, 1, 0.11, UI.box(UI.C_PAPER_TOP))
-	doc_num = UI.label(card, UI.t("검토 문서   DOC —"), 12, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	case_status = UI.label(card, UI.t("심사 대기"), 12, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	doc_num = UI.label(card, UI.t("검토 문서   DOC —"), 14, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	case_status = UI.label(card, UI.t("심사 대기"), 14, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var av_bg := UI.panel(card, 0.025, 0.145, 0.075, 0.285, UI.box(Color("c7cebc"), Color("b4bca7"), 1, 2))
 	avatar = UI.label(av_bg, "?", 18, Color("526249"), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	zones.identity = UI.zone(card, 0.015, 0.12, 0.985, 0.31)
-	UI.label(card, UI.t("게시자 식별 정보"), 10, Color("818779"), 0.09, 0.13, 0.42, 0.19)
+	UI.label(card, UI.t("게시자 식별 정보"), 13, Color("818779"), 0.09, 0.13, 0.42, 0.19)
 	author_name = UI.label(card, UI.t("문서 대기 중"), 15, UI.C_PAPER_INK, 0.09, 0.18, 0.42, 0.25, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
-	author_id = UI.label(card, "ID: —", 12, Color("818779"), 0.09, 0.245, 0.3, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
-	author_grade = UI.label(card, "", 10, Color("6d7a63"), 0.3, 0.248, 0.43, 0.298, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	author_id = UI.label(card, "ID: —", 14, Color("818779"), 0.09, 0.245, 0.3, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+	author_grade = UI.label(card, "", 13, Color("6d7a63"), 0.3, 0.248, 0.43, 0.298, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	UI.vline(card, 0.44, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
-	UI.label(card, UI.t("접속 주소 (IP)"), 10, Color("818779"), 0.46, 0.13, 0.7, 0.19)
+	UI.label(card, UI.t("접속 주소 (IP)"), 13, Color("818779"), 0.46, 0.13, 0.7, 0.19)
 	author_ip = UI.label(card, "—. —. —", 18, Color("394339"), 0.46, 0.18, 0.7, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 	UI.vline(card, 0.72, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
-	UI.label(card, UI.t("등록 거주 구역"), 10, Color("818779"), 0.74, 0.13, 0.975, 0.19)
+	UI.label(card, UI.t("등록 거주 구역"), 13, Color("818779"), 0.74, 0.13, 0.975, 0.19)
 	author_sector = UI.label(card, UI.t("구역 —"), 18, Color("394339"), 0.74, 0.18, 0.975, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	UI.hline(card, 0, 0.32, 1, Color(0.2, 0.24, 0.2, 0.13))
-	doc_category = UI.label(card, UI.t("시민 게시물"), 11, Color("839078"), 0.035, 0.34, 0.6, 0.4)
-	doc_time = UI.label(card, "08:59", 12, Color("839078"), 0.6, 0.34, 0.965, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	doc_category = UI.label(card, UI.t("시민 게시물"), 13, Color("839078"), 0.035, 0.34, 0.6, 0.4)
+	doc_time = UI.label(card, "08:59", 14, Color("839078"), 0.6, 0.34, 0.965, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	doc_title = UI.label(card, UI.t("다음 게시물이 도착하기를 기다리는 중"), 20, UI.C_PAPER_INK, 0.035, 0.4, 0.965, 0.5, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	doc_content = UI.rich(16, UI.C_PAPER_SOFT, false)
 	doc_content.add_theme_constant_override("line_separation", 9)
@@ -510,11 +510,11 @@ func _build_ui() -> void:
 	callout.add_child(callout_text)
 	callout.visible = false
 	UI.hline(card, 0, 0.92, 1, Color(0.2, 0.24, 0.2, 0.13))
-	typing_status = UI.label(card, UI.t("입력 대기"), 12, Color("858b7b"), 0.5, 0.92, 0.975, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	typing_status = UI.label(card, UI.t("입력 대기"), 14, Color("858b7b"), 0.5, 0.92, 0.975, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 판정 버튼
-	UI.label(win_a_body, UI.t("판정 기록"), 12, UI.OS_INK, 0.0, 0.785, 0.3, 0.825, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	key_hint = UI.label(win_a_body, "", 12, Color("5e5a4a"), 0.3, 0.785, 1.0, 0.825, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(win_a_body, UI.t("판정 기록"), 14, UI.OS_INK, 0.0, 0.785, 0.3, 0.825, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	key_hint = UI.label(win_a_body, "", 14, Color("5e5a4a"), 0.3, 0.785, 1.0, 0.825, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	zones.buttons = UI.zone(win_a_body, 0, 0.83, 1, 0.94)
 	var specs := [
 		["", Color("a9bd98"), Color("1f3a1a")],
@@ -549,7 +549,7 @@ func _build_ui() -> void:
 	rbar.offset_right = -4
 	rbar.offset_top = 4
 	rbar.offset_bottom = 24
-	UI.label(rbar, UI.t("규정집 · 메일함"), 12, UI.OS_TITLE_TXT, 0.0, 0, 0.8, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B).offset_left = 8
+	UI.label(rbar, UI.t("규정집 · 메일함"), 14, UI.OS_TITLE_TXT, 0.0, 0, 0.8, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B).offset_left = 8
 	var rins := UI.inset(rules, 0, 0, 1, 1)
 	rins.offset_left = 8
 	rins.offset_right = -8
@@ -565,11 +565,11 @@ func _build_ui() -> void:
 
 	# 창 C: 판정 기록
 	var wc := UI.window(stage, 0.672, 0.365, 0.98, 0.93, UI.t("판정기록.log"))
-	save_label = UI.label(wc[3], UI.t("기록 저장 대기"), 10, Color("b4c0b2"), 0.4, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	save_label = UI.label(wc[3], UI.t("기록 저장 대기"), 13, Color("b4c0b2"), 0.4, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var ledger := UI.inset(wc[1], 0, 0, 1, 1)
 	zones.ledger = ledger
 	ledger_panel = ledger
-	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.5, 0, 0.96, 0, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	ledger_count = UI.label(ledger, "00 / 15", 14, Color("93a189"), 0.5, 0, 0.96, 0, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	_pin(ledger_count, 8, 28, 0.0)
 	_pin(UI.label(ledger, UI.t("근무 기록부"), 15, UI.C_INK, 0.05, 0, 0.6, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD), 8, 30, 0.0)
 	ledger_text = UI.rich(12, Color("b8c1b3"), false)
@@ -582,8 +582,8 @@ func _build_ui() -> void:
 	ledger_text.offset_top = 38
 	ledger_text.offset_bottom = -34
 	_pin(UI.hline(ledger, 0, 1, 1), -30, -29, 1.0)
-	_pin(UI.label(ledger, UI.t("오늘 예상 수당"), 11, Color("899386"), 0.05, 1, 0.6, 1), -28, -2, 1.0)
-	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 1, 0.96, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+	_pin(UI.label(ledger, UI.t("오늘 예상 수당"), 13, Color("899386"), 0.05, 1, 0.6, 1), -28, -2, 1.0)
+	earnings_label = UI.label(ledger, "$00", 14, UI.C_GREEN_B, 0.6, 1, 0.96, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 	_pin(earnings_label, -28, -2, 1.0)
 
 	# 작업 표시줄
@@ -633,7 +633,7 @@ func _build_ui() -> void:
 	stamp_bar_title.offset_right = -4
 	stamp_bar_title.offset_top = 4
 	stamp_bar_title.offset_bottom = 24
-	stamp_title = UI.label(stamp_bar_title, "", 12, UI.OS_TITLE_TXT, 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	stamp_title = UI.label(stamp_bar_title, "", 14, UI.OS_TITLE_TXT, 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	stamp_title.offset_left = 8
 	stamp_top = UI.label(stamp, "", 13, UI.OS_INK, 0.04, 0, 0.96, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	_pin(stamp_top, 34, 56, 0.0)
@@ -653,8 +653,8 @@ func _build_ui() -> void:
 	stamp_sig = UI.Signature.new()
 	stamp_sig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(stamp_sig, sig_box, 0, 0, 1, 1)
-	UI.label(sig_box, UI.t("전자결재 서명"), 9, Color("7a7560"), 0.05, 0, 0.95, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	stamp_sub = UI.label(stamp, "", 11, Color("4a463a"), 0.04, 0, 0.96, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(sig_box, UI.t("전자결재 서명"), 13, Color("7a7560"), 0.05, 0, 0.95, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	stamp_sub = UI.label(stamp, "", 13, Color("4a463a"), 0.04, 0, 0.96, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	_pin(stamp_sub, 160, 202, 0.0)
 	for c in [stamp_bar_title, stamp_title, stamp_top, stamp_fill, stamp_label, stamp_sub, stamp_sig]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -687,7 +687,7 @@ func _build_ui() -> void:
 	toast.add_theme_stylebox_override("panel", ts)
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(toast, win_a_body, 0.0, 0.945, 1.0, 1.0)
-	toast_label = UI.make_label("", 12, Color("2f3d2a"), UI.F_PIXEL)
+	toast_label = UI.make_label("", 14, Color("2f3d2a"), UI.F_PIXEL)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	toast_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -758,13 +758,13 @@ func _build_ui() -> void:
 	UI.place(pw, prologue, 0, 0, 1, 1)
 	var pwin := UI.window(prologue, 0.1, 0.1, 0.9, 0.9, UI.t("기록 열람.txt — UNITAS OS · 읽기 전용"))
 	var pin := UI.inset(pwin[1], 0, 0, 1, 1, Color("0c120e"))
-	pro_eyebrow = UI.label(pin, "", 12, UI.C_AMBER, 0.06, 0.08, 0.94, 0.15, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	pro_eyebrow = UI.label(pin, "", 14, UI.C_AMBER, 0.06, 0.08, 0.94, 0.15, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.hline(pin, 0.06, 0.16, 0.3, Color(UI.C_AMBER, 0.5))
 	pro_text = UI.rich(22, Color("dfe4d4"), false)
 	pro_text.add_theme_constant_override("line_separation", 12)
 	UI.place(pro_text, pin, 0.06, 0.2, 0.94, 0.84)
-	pro_page = UI.label(pin, "", 12, Color("5f6c5e"), 0.06, 0.9, 0.5, 0.96, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	pro_hint = UI.label(pin, "", 12, Color("5f6c5e"), 0.5, 0.9, 0.94, 0.96, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	pro_page = UI.label(pin, "", 14, Color("5f6c5e"), 0.06, 0.9, 0.5, 0.96, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	pro_hint = UI.label(pin, "", 14, Color("5f6c5e"), 0.5, 0.9, 0.94, 0.96, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	prologue.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			_prologue_next())
@@ -867,7 +867,7 @@ func _build_coach() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	coach_box.add_child(v)
-	coach_hint = UI.make_label(UI.t("수습 안내"), 12, UI.C_AMBER, UI.F_PIXEL)
+	coach_hint = UI.make_label(UI.t("수습 안내"), 14, UI.C_AMBER, UI.F_PIXEL)
 	v.add_child(coach_hint)
 	coach_text = UI.rich(14, UI.C_INK)
 	coach_text.custom_minimum_size = Vector2(364, 0)
@@ -880,7 +880,7 @@ func _build_coach() -> void:
 	skip.focus_mode = Control.FOCUS_NONE
 	skip.add_theme_color_override("font_color", UI.C_MUTED)
 	skip.add_theme_color_override("font_hover_color", UI.C_SOFT)
-	skip.add_theme_font_size_override("font_size", 12)
+	skip.add_theme_font_size_override("font_size", 14)
 	skip.pressed.connect(func():
 		coach_skip_all = true
 		if coach_wait == "next":
@@ -1572,7 +1572,7 @@ func _apply_template(p: Dictionary) -> void:
 			sb.content_margin_bottom = 4
 			stamp_box.add_theme_stylebox_override("panel", sb)
 			stamp_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var sl := UI.make_label(UI.t("익명 · 발신 추적 중"), 12, Color(0.7, 0.18, 0.14, 0.9), UI.F_PIXEL_B)
+			var sl := UI.make_label(UI.t("익명 · 발신 추적 중"), 14, Color(0.7, 0.18, 0.14, 0.9), UI.F_PIXEL_B)
 			sl.autowrap_mode = TextServer.AUTOWRAP_OFF
 			stamp_box.add_child(sl)
 			var sx := 0.5 if photo != "" else 0.7
@@ -1580,13 +1580,13 @@ func _apply_template(p: Dictionary) -> void:
 			stamp_box.rotation_degrees = -4.0
 			stamp_box.visible = bottom_free   # 아래 안내 칸이 있으면 겹치지 않게 숨김
 			if bottom_free:
-				_deco_label(UI.t("발신 경로: ██████ ▸ ███ ▸ 구역 %d 중계소   서명: ████") % int(p.sector), 12, Color("6a6a64"), UI.F_MONO, 0.035, 0.85, 0.48 if photo != "" else 0.68, 0.91)
+				_deco_label(UI.t("발신 경로: ██████ ▸ ███ ▸ 구역 %d 중계소   서명: ████") % int(p.sector), 14, Color("6a6a64"), UI.F_MONO, 0.035, 0.85, 0.48 if photo != "" else 0.68, 0.91)
 		"form":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("f0eee6")))
 			doc_category.text = UI.t("서식 제12호  ·  거주 정보 변경 신청서")
 			var boxp := UI.panel(doc_deco, 0.03, 0.505, 0.97, content_bottom + 0.01, UI.box(Color(1, 1, 1, 0.35), Color("9aa090"), 1))
 			doc_deco.move_child(boxp, 0)
-			UI.label(doc_deco, UI.t("신청 사유"), 10, Color("7d8574"), 0.04, 0.51, 0.2, 0.55)
+			UI.label(doc_deco, UI.t("신청 사유"), 13, Color("7d8574"), 0.04, 0.51, 0.2, 0.55)
 			UI.place(doc_content, card, 0.045, 0.55, 0.955, content_bottom)
 			_content_font(UI.F_BODY, UI.F_BOLD, 16, Color("343b31"), 9)
 			if bottom_free:
@@ -1594,8 +1594,8 @@ func _apply_template(p: Dictionary) -> void:
 				for i in 3:
 					var x0 := 0.03 + i * 0.3133
 					UI.panel(doc_deco, x0, 0.855, x0 + 0.3, 0.91, UI.box(Color(1, 1, 1, 0.4), Color("9aa090"), 1))
-					UI.label(doc_deco, fields[i][0], 10, Color("7d8574"), x0 + 0.01, 0.855, x0 + 0.12, 0.91)
-					UI.label(doc_deco, fields[i][1], 12, Color("3b4237"), x0 + 0.12, 0.855, x0 + 0.29, 0.91, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+					UI.label(doc_deco, fields[i][0], 13, Color("7d8574"), x0 + 0.01, 0.855, x0 + 0.12, 0.91)
+					UI.label(doc_deco, fields[i][1], 14, Color("3b4237"), x0 + 0.12, 0.855, x0 + 0.29, 0.91, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 		"poster":
 			doc_bg.add_theme_stylebox_override("panel", UI.box(Color("efe2b4")))
 			doc_category.text = UI.t("분실물 안내  ·  찾습니다")
@@ -1608,12 +1608,12 @@ func _apply_template(p: Dictionary) -> void:
 			if bottom_free:
 				for i in 9:
 					var x0 := 0.3 + i * 0.074
-					var tab := UI.label(doc_deco, UI.t("안내소"), 10, Color("6a5a3a"), x0, 0.855, x0 + 0.07, 0.912, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+					var tab := UI.label(doc_deco, UI.t("안내소"), 13, Color("6a5a3a"), x0, 0.855, x0 + 0.07, 0.912, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 					tab.add_theme_stylebox_override("normal", UI.box(Color(1, 1, 1, 0.25), Color(0.4, 0.35, 0.25, 0.5), 1))
 		_:
 			if bottom_free:
-				_deco_label(UI.t("조회 %d   ·   댓글 %d   ·   공감 %d") % [40 + h % 400, h % 23, h % 57], 11, Color("8a917f"), UI.F_PIXEL, 0.035, 0.85, 0.6, 0.91)
-				_deco_label(UI.t("작성 기기: 공용 단말기 %02d-%s") % [h % 40, ["A", "B", "C"][h % 3]], 11, Color("8a917f"), UI.F_PIXEL, 0.6, 0.85, 0.965, 0.91, HORIZONTAL_ALIGNMENT_RIGHT)
+				_deco_label(UI.t("조회 %d   ·   댓글 %d   ·   공감 %d") % [40 + h % 400, h % 23, h % 57], 13, Color("8a917f"), UI.F_PIXEL, 0.035, 0.85, 0.6, 0.91)
+				_deco_label(UI.t("작성 기기: 공용 단말기 %02d-%s") % [h % 40, ["A", "B", "C"][h % 3]], 13, Color("8a917f"), UI.F_PIXEL, 0.6, 0.85, 0.965, 0.91, HORIZONTAL_ALIGNMENT_RIGHT)
 	if photo != "":
 		var on_left := doc_template == "poster"
 		var frame := PanelContainer.new()
@@ -1633,7 +1633,7 @@ func _apply_template(p: Dictionary) -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		frame.add_child(tr)
-		var stamp_date := UI.make_label("'89 %s" % date_for(state.day).substr(5, 5).replace(".", " "), 12, Color("ff9a3a"), UI.F_PIXEL)
+		var stamp_date := UI.make_label("'89 %s" % date_for(state.day).substr(5, 5).replace(".", " "), 14, Color("ff9a3a"), UI.F_PIXEL)
 		stamp_date.autowrap_mode = TextServer.AUTOWRAP_OFF
 		stamp_date.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		tr.add_child(stamp_date)
@@ -1989,7 +1989,7 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	tbar.add_theme_stylebox_override("panel", tbs)
 	var tbh := HBoxContainer.new()
 	tbar.add_child(tbh)
-	var ttl := UI.make_label("%s  —  %s" % [UI.t("판정 검토 보고서.pdf"), str(e.id)], 12, UI.OS_TITLE_TXT, UI.F_PIXEL_B)
+	var ttl := UI.make_label("%s  —  %s" % [UI.t("판정 검토 보고서.pdf"), str(e.id)], 14, UI.OS_TITLE_TXT, UI.F_PIXEL_B)
 	ttl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ttl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tbh.add_child(ttl)
@@ -2715,7 +2715,7 @@ func show_ending(game_over: bool) -> void:
 	v.add_theme_constant_override("separation", 10)
 	var hidden_end: bool = Endings.by_id(end_id).get("hidden", false)
 	var badge_head := UI.t("체험판 · 정식 출시를 기대해 주세요") if beta else (UI.t("히든 엔딩") if hidden_end else UI.t("엔딩 %d / %d") % [Endings.index_of(end_id) + 1, Endings.main_count()])
-	var badge := UI.make_label(badge_head + ("" if beta else (UI.t("  ·  새로 기록됨") if is_new else UI.t("  ·  이미 본 엔딩"))), 12, UI.C_AMBER if (hidden_end or beta) else (UI.C_GREEN_B if is_new else UI.C_MUTED), UI.F_PIXEL)
+	var badge := UI.make_label(badge_head + ("" if beta else (UI.t("  ·  새로 기록됨") if is_new else UI.t("  ·  이미 본 엔딩"))), 14, UI.C_AMBER if (hidden_end or beta) else (UI.C_GREEN_B if is_new else UI.C_MUTED), UI.F_PIXEL)
 	v.add_child(badge)
 	var tl := UI.make_label(title, 40, Color("eef1e3"), UI.F_BOLD)
 	v.add_child(tl)
@@ -2744,7 +2744,7 @@ func show_ending(game_over: bool) -> void:
 		pc.add_theme_stylebox_override("panel", sb)
 		pc.custom_minimum_size = Vector2(197, 0)
 		var sv := VBoxContainer.new()
-		sv.add_child(UI.make_label(st[0], 12, UI.C_MUTED))
+		sv.add_child(UI.make_label(st[0], 14, UI.C_MUTED))
 		sv.add_child(UI.make_label(st[1], 24, UI.C_GREEN_B, UI.F_PIXEL))
 		pc.add_child(sv)
 		grid.add_child(pc)
@@ -2809,7 +2809,7 @@ func _build_mail_ui(rules: Control) -> void:
 	back.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	back.add_theme_color_override("font_color", UI.C_MUTED)
 	back.add_theme_color_override("font_hover_color", UI.C_GREEN_B)
-	back.add_theme_font_size_override("font_size", 12)
+	back.add_theme_font_size_override("font_size", 14)
 	back.pressed.connect(func(): _show_mail_list())
 	mail_reader.add_child(back)
 	mail_head = UI.rich(12, UI.C_MUTED)
@@ -3135,7 +3135,7 @@ func _open_mail(i: int) -> void:
 		for ci in r.get("choices", []).size():
 			var b := UI.secondary_button(UI.t(r.choices[ci].label))
 			b.custom_minimum_size = Vector2(0, 32)
-			b.add_theme_font_size_override("font_size", 12)
+			b.add_theme_font_size_override("font_size", 14)
 			b.focus_mode = Control.FOCUS_NONE
 			var cidx: int = ci
 			b.pressed.connect(func(): _choose_reply(i, cidx))
@@ -3256,7 +3256,7 @@ func _pause_main() -> void:
 		var b: Button = UI.secondary_button(it[0])
 		b.pressed.connect(it[1])
 		v.add_child(b)
-	v.add_child(UI.make_label(UI.t("자동 저장은 판정할 때마다 이루어집니다."), 12, UI.C_MUTED))
+	v.add_child(UI.make_label(UI.t("자동 저장은 판정할 때마다 이루어집니다."), 14, UI.C_MUTED))
 	_pause_set(d[0])
 
 

@@ -402,13 +402,13 @@ class DeskIcon extends Button:
 					continue
 				draw_rect(Rect2(ox + x * cell, 6 + y * cell, cell, cell), PAL[ch])
 		var f: Font = UI.F_PIXEL
-		var tw := f.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var tw := f.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		var tx := floorf((size.x - tw) * 0.5)
-		var hov := is_hovered()
+		var hov := is_hovered() or has_focus()
 		if hov:
-			draw_rect(Rect2(tx - 3, 47, tw + 6, 15), Color("3d5457"))
-		draw_string(f, Vector2(tx + 1, 59), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0, 0, 0, 0.55))
-		draw_string(f, Vector2(tx, 58), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f0ead6"))
+			draw_rect(Rect2(tx - 3, 46, tw + 6, 17), Color("3d5457"))
+		draw_string(f, Vector2(tx + 1, 59), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0, 0, 0, 0.55))
+		draw_string(f, Vector2(tx, 58), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("f0ead6"))
 
 	func _process(_d: float) -> void:
 		self_modulate.a = 0.4 if disabled else 1.0
@@ -444,7 +444,7 @@ static func window(parent: Control, l: float, t: float, r: float, b: float, titl
 	bar.offset_right = -4
 	bar.offset_top = 4
 	bar.offset_bottom = 24
-	var tl := label(bar, title, 12, OS_TITLE_TXT, 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_LEFT, F_PIXEL_B)
+	var tl := label(bar, title, 14, OS_TITLE_TXT, 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_LEFT, F_PIXEL_B)
 	tl.offset_left = 8
 	var body := Control.new()
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -583,12 +583,12 @@ static func dialog(width: float, eyebrow: String, title: String) -> Array:
 	bar.add_theme_stylebox_override("panel", bs)
 	var bh := HBoxContainer.new()
 	bar.add_child(bh)
-	var tl := make_label("UNITAS OS  —  " + (eyebrow if eyebrow != "" else UI.t("시스템 메시지")), 12, OS_TITLE_TXT, F_PIXEL_B)
+	var tl := make_label("UNITAS OS  —  " + (eyebrow if eyebrow != "" else UI.t("시스템 메시지")), 14, OS_TITLE_TXT, F_PIXEL_B)
 	tl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tl.clip_text = true
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bh.add_child(tl)
-	var rec := make_label("● REC", 10, Color("e0907e"), F_PIXEL)
+	var rec := make_label("● REC", 13, Color("e0907e"), F_PIXEL)
 	rec.autowrap_mode = TextServer.AUTOWRAP_OFF
 	bh.add_child(rec)
 	frame.add_child(bar)
@@ -621,11 +621,11 @@ static func strip(left: String, right: String) -> Control:
 	pc.add_theme_stylebox_override("panel", s)
 	var h := HBoxContainer.new()
 	pc.add_child(h)
-	var a := make_label(left, 12, Color("8d9a8a"), F_PIXEL)
+	var a := make_label(left, 14, Color("8d9a8a"), F_PIXEL)
 	a.autowrap_mode = TextServer.AUTOWRAP_OFF
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
-	var b := make_label(right, 12, Color("5f6c5e"), F_PIXEL)
+	var b := make_label(right, 14, Color("5f6c5e"), F_PIXEL)
 	b.autowrap_mode = TextServer.AUTOWRAP_OFF
 	h.add_child(b)
 	return pc
@@ -735,7 +735,7 @@ static func _build_general() -> VBoxContainer:
 	vol_box.add_child(slider)
 	vol_box.add_child(vol_label)
 	v.add_child(_setting_row(UI.t("마스터 볼륨"), vol_box))
-	var fx_desc := make_label("", 12, C_MUTED)
+	var fx_desc := make_label("", 14, C_MUTED)
 	var fx_texts := [UI.t("브라운관 질감을 끕니다. (지직임 · 울렁거림은 따로 설정)"), UI.t("모든 화면에 옅은 주사선 · 약한 곡면"), UI.t("타이틀 · 컷신은 진하게, 근무 화면은 옅게")]
 	fx_desc.text = fx_texts[Settings.crt_level]
 	v.add_child(_setting_row(UI.t("화면 효과"), _option([UI.t("끔"), UI.t("약함"), UI.t("강함")], Settings.crt_level, func(i):
@@ -750,9 +750,9 @@ static func _build_general() -> VBoxContainer:
 		Settings.save_settings()
 		if i > 0:
 			Crt.glitch_burst(0.5 if i == 2 else 0.3, 0.25))))
-	var gl_desc := make_label(UI.t("근무 화면에서는 컷신보다 드물고 약하게 나옵니다."), 12, C_MUTED)
+	var gl_desc := make_label(UI.t("근무 화면에서는 컷신보다 드물고 약하게 나옵니다."), 14, C_MUTED)
 	v.add_child(_indent(gl_desc))
-	var wb_desc := make_label("", 12, C_MUTED)
+	var wb_desc := make_label("", 14, C_MUTED)
 	var wb_texts := [UI.t("화면이 흔들리지 않습니다."), UI.t("모든 화면에서 아주 살짝 흔들립니다."), UI.t("타이틀 · 컷신은 크게 울렁이고, 근무 화면은 살짝")]
 	wb_desc.text = wb_texts[Settings.wobble_level]
 	v.add_child(_setting_row(UI.t("울렁거림"), _option([UI.t("끔"), UI.t("약함"), UI.t("강함")], Settings.wobble_level, func(i):
@@ -791,7 +791,7 @@ static func _build_general() -> VBoxContainer:
 static func _section(title: String) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
-	var l := make_label(title, 12, Color("9dba87"), F_PIXEL)
+	var l := make_label(title, 14, Color("9dba87"), F_PIXEL)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	h.add_child(l)
 	var line := ColorRect.new()
@@ -812,7 +812,7 @@ static func build_keymap() -> VBoxContainer:
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 6)
 	v.add_child(grid)
-	var note := make_label(UI.t("칸을 누른 뒤 새 키를 누르십시오. Esc는 취소입니다. Esc · 1~3 · Enter는 고정 키입니다."), 12, C_MUTED)
+	var note := make_label(UI.t("칸을 누른 뒤 새 키를 누르십시오. Esc는 취소입니다. Esc · 1~3 · Enter는 고정 키입니다."), 14, C_MUTED)
 	var key_buttons := {}
 	var pending := {"action": "", "code": 0}
 	var refresh := func():
@@ -883,7 +883,7 @@ static func build_keymap() -> VBoxContainer:
 		b.custom_minimum_size = Vector2(0, 36)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_override("font", F_PIXEL)
-		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_font_size_override("font_size", 14)
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		key_buttons[action] = b
 		b.pressed.connect(func():

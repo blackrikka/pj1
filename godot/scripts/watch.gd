@@ -34,12 +34,12 @@ var _blink := true
 
 
 func _ready() -> void:
-	rec_label = UI.label(self, "", 12, Color("2d2a22"), 0.74, 0.945, 0.885, 1.0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	rec_label = UI.label(self, "", 14, Color("2d2a22"), 0.74, 0.945, 0.885, 1.0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	rec_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	foot = UI.label(self, "", 12, Color("4a463a"), 0.325, 0.945, 0.735, 1.0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	foot = UI.label(self, "", 14, Color("4a463a"), 0.325, 0.945, 0.735, 1.0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	foot.text = "●  TERMINAL 04-B · INTERNAL NETWORK"
 	foot.add_theme_color_override("font_color", Color("4a463a"))
-	banner = UI.label(self, "", 11, Color("ffe3dc"), 0.0, 0.0, 1.0, 0.03, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	banner = UI.label(self, "", 13, Color("ffe3dc"), 0.0, 0.0, 1.0, 0.03, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	banner.add_theme_stylebox_override("normal", UI.box(Color(0.55, 0.14, 0.1, 0.82)))
 	banner.visible = false
 

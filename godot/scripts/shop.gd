@@ -192,9 +192,9 @@ func setup(data: Dictionary) -> void:
 func _build_sign(data: Dictionary) -> void:
 	var sign_p := UI.panel(self, 0.03, 0.04, 0.68, 0.175, UI.box(Color("2a1410"), Color("7a3a2a"), 2, 2))
 	UI.label(sign_p, UI.t("제4구역 배급소"), 30, Color("f0d9a8"), 0.03, 0.08, 0.6, 0.62, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	UI.label(sign_p, "OMNICORP RATION STATION · No.4", 11, Color("a8826a"), 0.03, 0.62, 0.6, 0.93, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(sign_p, "OMNICORP RATION STATION · No.4", 13, Color("a8826a"), 0.03, 0.62, 0.6, 0.93, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(sign_p, UI.t("● 영업 중"), 13, Color("e8c97a"), 0.6, 0.1, 0.97, 0.45, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
-	UI.label(sign_p, UI.t("20:00 마감  ·  대기번호 %04d") % (randi() % 90 + 8), 12, Color("c5a37e"), 0.5, 0.45, 0.97, 0.72, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(sign_p, UI.t("20:00 마감  ·  대기번호 %04d") % (randi() % 90 + 8), 14, Color("c5a37e"), 0.5, 0.45, 0.97, 0.72, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var bar_bg := ColorRect.new()
 	bar_bg.color = Color(0, 0, 0, 0.45)
 	UI.place(bar_bg, sign_p, 0.64, 0.76, 0.97, 0.76)
@@ -202,8 +202,8 @@ func _build_sign(data: Dictionary) -> void:
 	var fill := ColorRect.new()
 	fill.color = Color("d79a45")
 	UI.place(fill, bar_bg, 0, 0, 0.86, 1)
-	UI.label(self, data.date, 11, Color("8e7a60"), 0.03, 0.18, 0.4, 0.215, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(self, UI.t("창구 너머의 직원은 당신의 사원증만 봅니다."), 11, Color("8e7a60"), 0.3, 0.18, 0.68, 0.215, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(self, data.date, 13, Color("8e7a60"), 0.03, 0.18, 0.4, 0.215, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(self, UI.t("창구 너머의 직원은 당신의 사원증만 봅니다."), 13, Color("8e7a60"), 0.3, 0.18, 0.68, 0.215, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 
 func _build_cards() -> void:
@@ -222,7 +222,7 @@ func _build_cards() -> void:
 		cards.append(b)
 		b.mouse_entered.connect(func(): Sfx.play("hover", -14.0))
 		# 번호
-		var num := UI.label(b, str(i + 1), 12, Color("a58a62"), 0.04, 0.02, 0.2, 0.09, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+		var num := UI.label(b, str(i + 1), 14, Color("a58a62"), 0.04, 0.02, 0.2, 0.09, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		# 도트 그림
 		var g := Goods.new()
@@ -259,7 +259,7 @@ func _build_cards() -> void:
 		sk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sk.clip_text = false
 		# 담음 표식
-		var mk := UI.label(b, UI.t("담음"), 12, Color("1a1208"), 0.62, 0.02, 0.97, 0.09, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+		var mk := UI.label(b, UI.t("담음"), 14, Color("1a1208"), 0.62, 0.02, 0.97, 0.09, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 		mk.add_theme_stylebox_override("normal", UI.box(SODIUM))
 		mk.visible = false
 		_marks.append(mk)
@@ -276,11 +276,11 @@ func _style_card(b: Button, on: bool) -> void:
 
 func _build_lina() -> void:
 	var p := UI.panel(self, 0.03, 0.815, 0.68, 0.97, UI.box(Color("17120d"), Color("3d3224"), 1, 0))
-	_lina_title = UI.label(p, UI.t("집에서 기다리는 리나"), 12, Color("c9a96b"), 0.025, 0.05, 0.4, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	_lina_title = UI.label(p, UI.t("집에서 기다리는 리나"), 14, Color("c9a96b"), 0.025, 0.05, 0.4, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	var names := [UI.t("필터"), UI.t("난방"), UI.t("식탁")]
 	for i in 3:
 		var y := 0.34 + i * 0.21
-		UI.label(p, names[i], 11, Color("a8987a"), 0.025, y, 0.1, y + 0.19, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+		UI.label(p, names[i], 13, Color("a8987a"), 0.025, y, 0.1, y + 0.19, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 		var bg := ColorRect.new()
 		bg.color = Color("2a2217")
 		UI.place(bg, p, 0.105, y + 0.05, 0.3, y + 0.15)
@@ -321,7 +321,7 @@ func _build_receipt(data: Dictionary) -> void:
 	confirm.mouse_entered.connect(func():
 		if not confirm.disabled:
 			Sfx.play("hover", -14.0))
-	UI.label(self, UI.t("구매 기록은 시민 등급 산정에 반영됩니다."), 10, Color("7c6a52"), 0.715, 0.9, 0.975, 0.97, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BODY, VERTICAL_ALIGNMENT_TOP)
+	UI.label(self, UI.t("구매 기록은 시민 등급 산정에 반영됩니다."), 13, Color("7c6a52"), 0.715, 0.9, 0.975, 0.97, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BODY, VERTICAL_ALIGNMENT_TOP)
 
 
 func _rrow(l: String, r: String, size := 12, col := INK, font: Font = null) -> HBoxContainer:
@@ -338,7 +338,7 @@ func _rrow(l: String, r: String, size := 12, col := INK, font: Font = null) -> H
 
 
 func _dash() -> Label:
-	var d := UI.make_label("- - - - - - - - - - - - - - - - - -", 10, Color(INK, 0.5), UI.F_PIXEL)
+	var d := UI.make_label("- - - - - - - - - - - - - - - - - -", 13, Color(INK, 0.5), UI.F_PIXEL)
 	d.autowrap_mode = TextServer.AUTOWRAP_OFF
 	d.clip_text = true
 	return d
@@ -374,7 +374,7 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 	var head := UI.make_label(UI.t("OMNICORP 배급청"), 15, INK, UI.F_BOLD)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_receipt_box.add_child(head)
-	var sub := UI.make_label(UI.t("제4구역 · 영수증"), 11, Color(INK, 0.7), UI.F_PIXEL)
+	var sub := UI.make_label(UI.t("제4구역 · 영수증"), 13, Color(INK, 0.7), UI.F_PIXEL)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_receipt_box.add_child(sub)
 	_receipt_box.add_child(_dash())
@@ -384,7 +384,7 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 			any = true
 			_receipt_box.add_child(_rrow(items[i].name, "$%d" % int(items[i].cost)))
 	if not any:
-		var e := UI.make_label(UI.t("(아직 아무것도 담지 않았습니다)"), 12, Color(INK, 0.55), UI.F_MED)
+		var e := UI.make_label(UI.t("(아직 아무것도 담지 않았습니다)"), 14, Color(INK, 0.55), UI.F_MED)
 		_receipt_box.add_child(e)
 	_receipt_box.add_child(_dash())
 	_receipt_box.add_child(_rrow(UI.t("합계"), "$%d" % spend, 13, INK, UI.F_BOLD))
