@@ -51,7 +51,7 @@ const SHELL_LINES := [
 var root: Control
 var log_label: Label
 var log_text := ""
-var menu_box: VBoxContainer
+var menu_box: Control
 var menu_buttons := {}
 var info_label: Label
 var panel_layer: Control
@@ -103,7 +103,7 @@ func _build() -> void:
 	var wall := UI.Wall.new()
 	wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(wall, self, 0, 0, 1, 1)
-	var win := UI.window(self, 0.03, 0.04, 0.97, 0.96, "the_moderator.exe — UNITAS OS · 04-B")
+	var win := UI.window(self, 0.14, 0.07, 0.92, 0.85, "the_moderator.exe — UNITAS OS · 04-B")
 	var pane := UI.inset(win[1], 0, 0, 1, 1, T_BG)
 	pane.clip_contents = true
 
@@ -128,34 +128,35 @@ func _build() -> void:
 	UI.hline(root, 0.06, 0.09, 0.94)
 
 	# 로고
-	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY" + ("  ·  BETA" if Build.is_beta() else ""), 12, UI.C_AMBER, 0.06, 0.16, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY" + ("  ·  BETA" if Build.is_beta() else ""), 12, UI.C_AMBER, 0.06, 0.15, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	eyebrow.name = "Eyebrow"
-	logo = UI.label(root, "THE MODERATOR", 60, T_ACC_B, 0.055, 0.2, 0.75, 0.33, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	logo = UI.label(root, "THE MODERATOR", 60, T_ACC_B, 0.055, 0.2, 0.75, 0.34, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	logo.add_theme_color_override("font_shadow_color", Color(0.95, 0.7, 0.3, 0.35))
 	logo.add_theme_constant_override("shadow_offset_x", 0)
 	logo.add_theme_constant_override("shadow_offset_y", 0)
 	logo.add_theme_constant_override("shadow_outline_size", 14)
-	var sub := UI.label(root, UI.t("유니타스 검열국 옴니코프 심사 터미널"), 22, UI.C_INK, 0.06, 0.33, 0.6, 0.39, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	var sub := UI.label(root, UI.t("유니타스 검열국 옴니코프 심사 터미널"), 22, UI.C_INK, 0.06, 0.35, 0.6, 0.42, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	sub.name = "Sub"
-	var slogan := UI.label(root, UI.t(World.TRIAD), 14, UI.C_MUTED, 0.06, 0.39, 0.64, 0.44)
+	var slogan := UI.label(root, UI.t(World.TRIAD), 14, UI.C_MUTED, 0.06, 0.43, 0.64, 0.49)
 	slogan.name = "Slogan"
 
-	# 메뉴
-	menu_box = VBoxContainer.new()
-	menu_box.add_theme_constant_override("separation", 2)
-	UI.place(menu_box, root, 0.06, 0.47, 0.34, 0.97)
+	# 바탕화면 아이콘 (메뉴)
+	menu_box = Control.new()
+	menu_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(menu_box, self, 0, 0, 1, 1)
+	var ic := 0
 	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["endings", "엔딩 기록"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
-		var b := _menu_button(UI.t(item[1]))
 		var key: String = item[0]
+		var b := _menu_icon(key, UI.t(item[1]), ic)
 		b.pressed.connect(func(): _on_menu(key))
-		menu_box.add_child(b)
 		menu_buttons[key] = b
-	info_label = UI.label(root, "", 13, UI.C_SOFT, 0.36, 0.47, 0.67, 0.6, HORIZONTAL_ALIGNMENT_LEFT, null, VERTICAL_ALIGNMENT_TOP)
+		ic += 1
+	info_label = UI.label(root, "", 14, UI.C_SOFT, 0.06, 0.58, 0.58, 0.8, HORIZONTAL_ALIGNMENT_LEFT, null, VERTICAL_ALIGNMENT_TOP)
 
 	# 엠블럼 (오른쪽)
 	emblem = Control.new()
 	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(emblem, root, 0.78, 0.5, 0.78, 0.5)
+	UI.place(emblem, root, 0.8, 0.48, 0.8, 0.48)
 	for i in 3:
 		var sq := Panel.new()
 		var sz := 220.0 - i * 60.0
@@ -187,12 +188,15 @@ func _build() -> void:
 	dot.position = Vector2(14, 14)
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	eye_pupil.add_child(dot)
-	counter_label = UI.label(root, "", 12, UI.C_MUTED, 0.66, 0.74, 0.9, 0.86, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+	counter_label = UI.label(root, "", 12, UI.C_MUTED, 0.62, 0.78, 0.98, 0.92, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 
-	# 하단
-	UI.hline(root, 0.06, 0.935, 0.94)
-	footer_hint = UI.label(root, "", 12, Color("5f6c5e"), 0.06, 0.945, 0.6, 0.99, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(root, ("v1.2-beta 체험판" if Build.is_beta() else "v1.2") + " · OMNICORP © 2089", 12, Color("5f6c5e"), 0.6, 0.945, 0.94, 0.99, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	# 작업 표시줄
+	var tbar := Panel.new()
+	tbar.add_theme_stylebox_override("panel", UI.bevel(UI.OS_FACE, true, 0.0))
+	tbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(tbar, self, 0, 0.945, 1, 1)
+	footer_hint = UI.label(tbar, "", 12, UI.OS_INK, 0.012, 0, 0.62, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(tbar, ("v1.2-beta 체험판" if Build.is_beta() else "v1.2") + " · OMNICORP © 2089", 12, UI.OS_INK, 0.62, 0, 0.99, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 패널 레이어
 	panel_layer = ColorRect.new()
@@ -209,37 +213,26 @@ func _build() -> void:
 	boot_label = UI.label(boot_layer, "", 14, UI.C_GREEN, 0.08, 0.1, 0.92, 0.9, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO, VERTICAL_ALIGNMENT_TOP)
 
 
-func _menu_button(text: String) -> Button:
-	var b := Button.new()
-	b.text = "   " + text
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 34)
-	b.add_theme_font_override("font", UI.F_PIXEL)
-	b.add_theme_font_size_override("font_size", 21)
-	var clear := UI.box(Color(0, 0, 0, 0))
-	clear.content_margin_left = 10
-	b.add_theme_stylebox_override("normal", clear)
-	b.add_theme_stylebox_override("hover", clear)
-	b.add_theme_stylebox_override("pressed", clear)
-	b.add_theme_stylebox_override("disabled", clear)
-	var sel := UI.box(T_ACC, Color(0, 0, 0, 0), 0, 0)
-	sel.content_margin_left = 10
-	b.add_theme_stylebox_override("focus", sel)
-	b.add_theme_color_override("font_color", UI.C_SOFT)
-	b.add_theme_color_override("font_hover_color", T_ACC_B)
-	b.add_theme_color_override("font_pressed_color", T_BG)
-	b.add_theme_color_override("font_focus_color", T_BG)
-	b.add_theme_color_override("font_hover_pressed_color", T_BG)
-	b.add_theme_color_override("font_disabled_color", Color(UI.C_MUTED, 0.35))
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+const ICONS := {
+	"continue": ["kkkkkkkkkkkk", "kwwwwwwwwwwk", "kwwgwwwwwwwk", "kwwggwwwwwwk", "kwwgggwwwwwk", "kwwggggwwwwk", "kwwgggwwwwwk", "kwwggwwwwwwk", "kwwgwwwwwwwk", "kkkkkkkkkkkk", "....kkkk....", "...kkkkkk..."],
+	"new": ["..kkkkkkkk..", "..kwwwwwwk..", "..kwwyywwk..", "..kyyyyyyk..", "..kyyyyyyk..", "..kwwyywwk..", "..kwwwwwwk..", "..kwsssswk..", "..kwwwwwwk..", "..kwsssswk..", "..kwwwwwwk..", "..kkkkkkkk.."],
+	"load": ["............", ".kkkkk......", ".kyyyyk.....", "kkkkkkkkkkk.", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kkkkkkkkkkkk"],
+	"endings": ["............", ".kkkkkkkkkk.", ".krrrrrrrrk.", ".krwwwwwwrk.", ".krwkkkkwrk.", ".krwwwwwwrk.", ".krwkkkkwrk.", ".krwwwwwwrk.", ".krrrrrrrrk.", ".kkkkkkkkkk.", "............", "............"],
+	"settings": ["kkkkkkkkkkkk", "kcccccccccck", "kckkkkkkkkck", "kcccyyccccck", "kckkkkkkkkck", "kcccccccccck", "kckkkkkkkkck", "kccccccyycck", "kckkkkkkkkck", "kcccccccccck", "kkkkkkkkkkkk", "............"],
+	"about": ["....kkkk....", "..kkwwwwkk..", ".kwwwkkwwwk.", ".kwwwwwwwwk.", ".kwwwkkwwwk.", ".kwwwkkwwwk.", ".kwwwkkwwwk.", ".kwwwkkwwwk.", ".kwwwwwwwwk.", "..kkwwwwkk..", "....kkkk....", "............"],
+	"quit": ["....kkkk....", "..kkrrrrkk..", ".krrrwwrrrk.", ".krrrwwrrrk.", ".krwrwwrwrk.", ".krwrwwrwrk.", ".krwwwwwwrk.", ".krrwwwwrrk.", ".krrrrrrrrk.", "..kkrrrrkk..", "....kkkk....", "............"],
+}
+
+
+func _menu_icon(key: String, text: String, idx: int) -> Button:
+	var b := UI.desk_icon(menu_box, text, ICONS[key], 0.014, 0.04 + idx * 0.128)
+	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_entered.connect(func():
 		if not b.disabled:
 			b.grab_focus())
 	b.focus_entered.connect(func():
-		b.text = "▶  " + b.text.strip_edges()
 		Sfx.play("hover", -8.0)
 		_update_info())
-	b.focus_exited.connect(func(): b.text = "   " + b.text.trim_prefix("▶  ").strip_edges())
 	b.pressed.connect(func(): Sfx.play("confirm", -4.0))
 	return b
 

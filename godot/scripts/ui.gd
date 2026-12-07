@@ -411,6 +411,7 @@ class DeskIcon extends Button:
 		draw_string(f, Vector2(tx, 58), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f0ead6"))
 
 	func _process(_d: float) -> void:
+		self_modulate.a = 0.4 if disabled else 1.0
 		queue_redraw()
 
 
