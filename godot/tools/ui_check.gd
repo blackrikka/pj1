@@ -74,6 +74,14 @@ class Shooter extends Node:
 		g.show_modal("TEST", "대화상자", "본문 확인", [{"label": "확인"}, {"label": "취소", "style": 1}])
 		await wait(0.6)
 		await shot("e_modal")
+		g._clear_modal()
+		g.show_day_intro()
+		await wait(1.2)
+		await shot("f_intro")
+		await wait(1.6)
+		g.show_ending(false)
+		await wait(3.2)
+		await shot("g_ending")
 		get_tree().quit()
 	
 

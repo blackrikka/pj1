@@ -709,17 +709,25 @@ func _build_ui() -> void:
 	intro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	intro.visible = false
 	add_child(intro)
-	UI.label(intro, UI.t("UNITAS · OMNICORP · 근무 개시"), 12, UI.C_MUTED, 0, 0.3, 1, 0.36, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
-	intro_day = UI.label(intro, "", 72, UI.C_GREEN_B, 0, 0.36, 1, 0.52, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	var iw := UI.Wall.new()
+	iw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(iw, intro, 0, 0, 1, 1)
+	var iwin := UI.window(intro, 0.27, 0.3, 0.73, 0.7, "shift.exe — " + UI.t("UNITAS · OMNICORP · 근무 개시"))
+	var ibody: Control = iwin[1]
+	var idisp := UI.inset(ibody, 0, 0, 1, 0.66)
+	intro_day = UI.label(idisp, "", 64, UI.C_GREEN_B, 0, 0.08, 1, 0.92, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	intro_day.add_theme_color_override("font_shadow_color", Color(0.65, 0.9, 0.45, 0.3))
-	intro_day.add_theme_constant_override("shadow_outline_size", 16)
-	intro_day.add_theme_constant_override("shadow_offset_x", 0)
-	intro_day.add_theme_constant_override("shadow_offset_y", 0)
+	intro_day.add_theme_constant_override("shadow_outline_size", 12)
+	var itrack := UI.inset(ibody, 0.02, 0.72, 0.98, 0.72, Color("0f1511"))
+	itrack.offset_bottom = 12
 	intro_line = ColorRect.new()
-	intro_line.color = Color(UI.C_GREEN, 0.6)
-	UI.place(intro_line, intro, 0.5, 0.54, 0.5, 0.54)
-	intro_line.offset_bottom = 2
-	intro_sub = UI.label(intro, "", 20, UI.C_INK, 0, 0.56, 1, 0.64, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
+	intro_line.color = Color("7fa86a")
+	UI.place(intro_line, itrack, 0.5, 0, 0.5, 1)
+	intro_line.offset_left = 2
+	intro_line.offset_right = -2
+	intro_line.offset_top = 2
+	intro_line.offset_bottom = -2
+	intro_sub = UI.label(ibody, "", 15, UI.OS_INK, 0, 0.82, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
 
 	# 일시 정지
 	report_layer = ColorRect.new()
@@ -1166,8 +1174,8 @@ func show_day_intro() -> void:
 		Sfx.play("key", -10.0, 0.8)
 		await wait(0.06)
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(intro_line, "anchor_left", 0.38, 0.4).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_property(intro_line, "anchor_right", 0.62, 0.4).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(intro_line, "anchor_left", 0.0, 0.5).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(intro_line, "anchor_right", 1.0, 0.5).set_trans(Tween.TRANS_CUBIC)
 	var sub: String = date_for(state.day) + "   ·   " + Loc.day_view(state.day, day_data()).name
 	if in_tutorial():
 		sub += UI.t("   ·   수습 %d / 3") % state.day
@@ -2688,17 +2696,18 @@ func show_ending(game_over: bool) -> void:
 			text += UI.t("\n\n구역 4 지하에서는 오늘도 ‘잉크’가 찍혀 나옵니다. 마지막 장 구석에, 당신이 아는 활자체로 작게 적혀 있습니다. ‘고마워.’")
 	for c in ending.get_children():
 		c.queue_free()
+	var ew := UI.Wall.new()
+	ew.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(ew, ending, 0, 0, 1, 1)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ending.add_child(center)
-	var v := VBoxContainer.new()
-	v.custom_minimum_size = Vector2(820, 0)
-	v.add_theme_constant_override("separation", 16)
-	center.add_child(v)
 	var beta := Build.is_beta()
 	var eb_text := (UI.t("체험판 종료") if beta else (UI.t("근무 계약 종료") if game_over else UI.t("%d일 근무 기록 · 최종 결산") % state.campaign_days))
-	var eb := UI.make_label(eb_text + "  ·  " + date_for(state.day), 12, UI.C_RED if (game_over and not beta) else UI.C_AMBER, UI.F_PIXEL)
-	v.add_child(eb)
+	var ed := UI.dialog(880, eb_text + " · " + date_for(state.day), "")
+	center.add_child(ed[0])
+	var v: VBoxContainer = ed[1]
+	v.add_theme_constant_override("separation", 10)
 	var hidden_end: bool = Endings.by_id(end_id).get("hidden", false)
 	var badge_head := UI.t("체험판 · 정식 출시를 기대해 주세요") if beta else (UI.t("히든 엔딩") if hidden_end else UI.t("엔딩 %d / %d") % [Endings.index_of(end_id) + 1, Endings.main_count()])
 	var badge := UI.make_label(badge_head + ("" if beta else (UI.t("  ·  새로 기록됨") if is_new else UI.t("  ·  이미 본 엔딩"))), 12, UI.C_AMBER if (hidden_end or beta) else (UI.C_GREEN_B if is_new else UI.C_MUTED), UI.F_PIXEL)
@@ -2707,7 +2716,7 @@ func show_ending(game_over: bool) -> void:
 	v.add_child(tl)
 	if beta:
 		text += UI.t("\n\n[color=#a7cf82]여기까지가 체험판입니다. 플레이해 주셔서 감사합니다.\n옛 동료의 이야기, 바뀌는 전황, 더 많은 규정과 엔딩이 정식 출시에서 이어집니다.[/color]")
-	var body := UI.rich(17, UI.C_SOFT)
+	var body := UI.rich(16, UI.C_SOFT)
 	body.custom_minimum_size = Vector2(820, 0)
 	body.text = text
 	v.add_child(body)
@@ -2726,8 +2735,7 @@ func show_ending(game_over: bool) -> void:
 		[UI.t("집세 연체"), UI.t("%d회") % int(state.get("rent_late", 0))], [UI.t("리나의 부탁"), "%d / %d" % [int(state.get("wishes_granted", 0)), int(state.get("wishes_total", 0))]]]
 	for st in stats:
 		var pc := PanelContainer.new()
-		var sb := UI.box(Color(0.11, 0.145, 0.12, 0.9), UI.C_LINE, 1, 2)
-		sb.set_content_margin_all(12)
+		var sb := UI.bevel(Color("0f1511"), false, 8.0)
 		pc.add_theme_stylebox_override("panel", sb)
 		pc.custom_minimum_size = Vector2(197, 0)
 		var sv := VBoxContainer.new()
