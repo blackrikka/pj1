@@ -304,6 +304,64 @@ static func _wire_sfx(b: BaseButton) -> void:
 	b.pressed.connect(func(): Sfx.play("confirm", -6.0))
 
 
+## 패널 네 모서리의 단말기식 꺾쇠 표시
+class Brackets extends Control:
+	var col := Color(0.66, 0.81, 0.51, 0.55)
+	var len := 12.0
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		for c in [[Vector2(0, 0), 1, 1], [Vector2(w, 0), -1, 1], [Vector2(0, h), 1, -1], [Vector2(w, h), -1, -1]]:
+			var p: Vector2 = c[0]
+			draw_line(p + Vector2(-1.0 * c[1], 0), p + Vector2(len * c[1], 0), col, 2.0)
+			draw_line(p + Vector2(0, -1.0 * c[2]), p + Vector2(0, len * c[2]), col, 2.0)
+
+
+static func brackets(parent: Control, color := Color(0.66, 0.81, 0.51, 0.55)) -> Control:
+	var b := Brackets.new()
+	b.col = color
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(b, parent, 0, 0, 1, 1)
+	return b
+
+
+## 근무 화면 배경: 희미한 격자와 가장자리를 어둡게 하는 비네팅
+class Grid extends Control:
+	func _draw() -> void:
+		var step := 48.0
+		var c := Color(0.66, 0.81, 0.51, 0.035)
+		var x := 0.0
+		while x < size.x:
+			draw_line(Vector2(x, 0), Vector2(x, size.y), c, 1.0)
+			x += step
+		var y := 0.0
+		while y < size.y:
+			draw_line(Vector2(0, y), Vector2(size.x, y), c, 1.0)
+			y += step
+
+
+static func backdrop(parent: Control) -> void:
+	var g := Grid.new()
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(g, parent, 0, 0, 1, 1)
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.55, 1.0])
+	grad.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.55)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 256
+	tex.height = 256
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(tr, parent, 0, 0, 1, 1)
+
+
 ## 대화상자 틀: [PanelContainer, 내용 VBox] 반환
 static func dialog(width: float, eyebrow: String, title: String) -> Array:
 	var pc := PanelContainer.new()
@@ -315,7 +373,11 @@ static func dialog(width: float, eyebrow: String, title: String) -> Array:
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 0)
 	pc.add_child(outer)
-	outer.add_child(strip(UI.t("UNITAS · OMNICORP"), "TERMINAL 04-B"))
+	var accent := ColorRect.new()
+	accent.color = Color(0.66, 0.81, 0.51, 0.75)
+	accent.custom_minimum_size = Vector2(0, 3)
+	outer.add_child(accent)
+	outer.add_child(strip(UI.t("UNITAS · OMNICORP"), "● REC · TERMINAL 04-B"))
 	var m := MarginContainer.new()
 	m.add_theme_constant_override("margin_left", 30)
 	m.add_theme_constant_override("margin_right", 30)

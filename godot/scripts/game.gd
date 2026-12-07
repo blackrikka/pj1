@@ -197,6 +197,7 @@ var modal: ColorRect
 var modal_box: Control = null
 var modal_buttons: Array = []
 var budget_rows: Array = []
+var watcher: Watch = null
 var intro: ColorRect
 var intro_day: Label
 var intro_sub: Label
@@ -392,6 +393,7 @@ func _build_ui() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	UI.panel(self, 0.05, 0.1, 0.72, 0.95, UI.box(Color(0.29, 0.37, 0.25, 0.06), Color(0, 0, 0, 0), 0, 400))
+	UI.backdrop(self)
 
 	stage = Control.new()
 	stage.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -409,7 +411,7 @@ func _build_ui() -> void:
 		var beta_chip := UI.label(top, "BETA", 11, Color("dbb66d"), 0.465, 0.22, 0.52, 0.78, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 		beta_chip.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
 	tut_badge.add_theme_stylebox_override("normal", UI.box(Color(0.6, 0.45, 0.2, 0.12), Color(UI.C_AMBER, 0.5), 1, 2))
-	date_label = UI.label(top, "", 12, Color("929a8e"), 0.5, 0, 0.84, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	date_label = UI.label(top, "", 12, Color("929a8e"), 0.7, 0, 0.84, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var menu_btn := Button.new()
 	menu_btn.text = UI.t("[Esc] 메뉴")
 	menu_btn.focus_mode = Control.FOCUS_NONE
@@ -425,6 +427,7 @@ func _build_ui() -> void:
 
 	# 지표
 	var met := UI.panel(stage, 0.03, 0.215, 0.66, 0.33, UI.box(Color(0.11, 0.145, 0.12, 0.85), UI.C_LINE, 1, 2))
+	UI.brackets(met)
 	zones.metrics = UI.zone(met, 0, 0, 0.745, 1)
 	zones.family = UI.zone(met, 0.75, 0, 1, 1)
 	for x in [0.25, 0.47, 0.75]:
@@ -460,6 +463,7 @@ func _build_ui() -> void:
 	cs.shadow_size = 14
 	cs.shadow_offset = Vector2(0, 6)
 	card = UI.panel(stage, 0.03, 0.35, 0.66, 0.765, cs)
+	UI.brackets(card, Color(0.2, 0.26, 0.2, 0.55))
 	UI.panel(card, 0, 0, 1, 0.11, UI.box(UI.C_PAPER_TOP))
 	doc_num = UI.label(card, UI.t("검토 문서   DOC —"), 12, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	case_status = UI.label(card, UI.t("심사 대기"), 12, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
@@ -534,6 +538,7 @@ func _build_ui() -> void:
 	# 규정집
 	var rules := UI.panel(stage, 0.69, 0.105, 0.97, 0.58, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.rules = rules
+	UI.brackets(rules)
 	_build_mail_ui(rules)
 	rules_text = UI.rich(12, Color("c4cbbd"), false)
 	UI.place(rules_text, rules, 0.06, 0.165, 0.95, 0.98)
@@ -543,6 +548,7 @@ func _build_ui() -> void:
 	# 근무 기록부
 	var ledger := UI.panel(stage, 0.69, 0.595, 0.97, 0.935, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.ledger = ledger
+	UI.brackets(ledger)
 	UI.label(ledger, UI.t("근무 기록부"), 17, UI.C_INK, 0.06, 0.1, 0.6, 0.23, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.6, 0.1, 0.94, 0.23, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	ledger_text = UI.rich(12, Color("b8c1b3"), false)
@@ -557,7 +563,9 @@ func _build_ui() -> void:
 	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 0.86, 0.94, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 
 	# 상태 바
-	UI.label(stage, "●  TERMINAL 04-B · INTERNAL NETWORK", 12, Color("5f6c5e"), 0.03, 0.952, 0.4, 0.992, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	watcher = Watch.new()
+	watcher.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(watcher, self, 0, 0, 1, 1)
 	save_label = UI.label(stage, UI.t("기록 저장 대기"), 12, Color("6f7c6d"), 0.4, 0.952, 0.6, 0.992, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	UI.label(stage, UI.t("OMNICORP © 2089 · 수호자는 잠들지 않습니다"), 12, Color("5f6c5e"), 0.6, 0.952, 0.97, 0.992, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
@@ -1695,6 +1703,8 @@ func _process(delta: float) -> void:
 
 
 func _finish_typing() -> void:
+	if watcher:
+		watcher.begin_case()
 	if not typing and not locked:
 		return
 	typing = false
@@ -2152,6 +2162,8 @@ func choose_action(action: String) -> void:
 	render()
 	save_game()
 	var ok := correct or is_rescue
+	if watcher and not tut:
+		watcher.judged(UI.t(ACTION_LABEL[action]), ok, int(state.day))
 	show_toast(feedback, 1.6 if ok else 3.0)
 	await wait(1.65 if ok else 3.0)
 	hide_stamp()
@@ -2336,29 +2348,6 @@ func _after_budget(finished_day: int) -> void:
 
 
 # ================================================================ 가계부
-func _budget_row_text(b: Dictionary, on: bool) -> String:
-	var it: Dictionary = Household.ITEMS[b.key]
-	var name: String = UI.t(it.name)
-	if b.key == "wish":
-		name += "  ·  " + UI.t(Household.WISHES[b.wish][0])
-	var skip: String = UI.t(it.skip)
-	match b.key:
-		"filter":
-			skip = skip % diff().health_loss
-		"heat":
-			skip = skip % Household.COLD_LOSS
-		"food":
-			skip = skip % Household.HUNGER_LOSS
-		"rent":
-			if int(state.get("rent_overdue", 0)) > 0:
-				skip = UI.t("이미 한 번 밀림 · 이번에도 못 내면 퇴거")
-		"wish":
-			skip = UI.t(Household.WISHES[b.wish][2])
-	var mark := "■" if on else "□"
-	var tail := UI.t("구매") if on else UI.t("포기")
-	return "%s   %s   $%d   ·   %s\n      %s" % [mark, name, int(b.cost), tail, (UI.t("빠뜨리면: ") + skip) if b.key != "wish" else skip]
-
-
 func show_budget(day: int) -> void:
 	locked = true
 	_clear_modal()
@@ -2374,74 +2363,66 @@ func show_budget(day: int) -> void:
 			left -= int(b.cost)
 		else:
 			picked[b.key] = false
-	var width := 760.0
-	var d := UI.dialog(width, UI.t("퇴근 후 가계부  ·  ") + date_for(day), UI.t("오늘 번 돈을 어디에 쓸까요"))
-	var v: VBoxContainer = d[1]
-	var intro_r := UI.rich(15, UI.C_SOFT)
-	intro_r.custom_minimum_size = Vector2(width - 60, 0)
-	intro_r.text = UI.t("지갑에 [b]%s[/b]. 배급소는 저녁 8시에 문을 닫습니다.\n[color=#7f8a7b]항목을 눌러 사거나 포기합니다. 숫자 키로도 고를 수 있습니다.[/color]") % money(state.cash)
-	v.add_child(intro_r)
-	budget_rows = []
-	var summary := UI.rich(16, UI.C_INK)
-	summary.custom_minimum_size = Vector2(width - 60, 0)
-	var confirm := UI.primary_button(UI.t("이대로 장보기"))
-	confirm.custom_minimum_size = Vector2(width - 60, 48)
+	# 배급소 장면 데이터
+	var items := []
+	for b in bills:
+		var it: Dictionary = Household.ITEMS[b.key]
+		var nm: String = UI.t(it.name)
+		var loss := 0
+		match b.key:
+			"filter": loss = int(diff().health_loss)
+			"heat": loss = Household.COLD_LOSS
+			"food": loss = Household.HUNGER_LOSS
+			"wish": loss = Household.WISH_GAIN
+		var d := {"key": b.key, "cost": int(b.cost), "name": nm, "skip": UI.t(it.skip), "loss": loss}
+		if b.key == "wish":
+			d.name = UI.t(Household.WISHES[b.wish][0])
+			d.skip = UI.t(Household.WISHES[b.wish][2])
+			d.wish = b.wish
+		match b.key:
+			"filter": d.skip = UI.t(it.skip) % loss
+			"heat": d.skip = UI.t(it.skip) % loss
+			"food":
+				d.skip = UI.t(it.skip) % loss
+				if day >= Household.PRICE_UP_DAY:
+					d.old = Household.food_price(0)
+			"rent":
+				if overdue > 0:
+					d.skip = UI.t("이미 한 번 밀림 · 이번에도 못 내면 퇴거")
+		items.append(d)
+	var shop := Shop.new()
+	shop.setup({"date": date_for(day), "cash": state.cash, "health": state.daughter_health, "items": items})
+	add_child(shop)
+	move_child(shop, pause_layer.get_index())
+	modal_box = shop
+	modal.visible = true   # 숫자 키 · 입력 잠금 판정에 사용 (배급소 장면이 위를 덮음)
+	budget_rows = shop.cards
+	modal_buttons = [shop.confirm]
 	var refresh := func():
 		var spend := 0
+		var sel := []
 		for i in bills.size():
-			var b: Dictionary = bills[i]
-			var on: bool = picked[b.key]
+			var on: bool = picked[bills[i].key]
+			sel.append(on)
 			if on:
-				spend += int(b.cost)
-			var row: Button = budget_rows[i]
-			row.text = ("%d  " % (i + 1)) + _budget_row_text(b, on)
-			var fg := UI.C_INK if on else Color("8a8f80")
-			if not on and b.key in ["filter", "rent"]:
-				fg = Color("e07868")
-			row.add_theme_color_override("font_color", fg)
-			row.add_theme_color_override("font_hover_color", fg)
-		var rest: int = state.cash - spend
-		summary.text = UI.t("지출 [b]$%d[/b]   ·   남는 돈 [b]%s[/b]") % [spend, money(rest)] + \
-			("" if rest >= 0 else UI.t("   [color=#e07868]돈이 모자랍니다. 무언가를 포기해야 합니다.[/color]"))
-		confirm.disabled = rest < 0
+				spend += int(bills[i].cost)
+		shop.refresh(sel, state.cash - spend, spend)
 	for i in bills.size():
-		var b: Dictionary = bills[i]
-		var row := Button.new()
-		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.focus_mode = Control.FOCUS_NONE
-		row.custom_minimum_size = Vector2(width - 60, 52)
-		row.add_theme_font_override("font", UI.F_MED)
-		row.add_theme_font_size_override("font_size", 14)
-		row.add_theme_stylebox_override("normal", UI.padded(UI.box(Color(0.1, 0.13, 0.11, 0.9), Color("3b473a"), 1, 2), 14, 6))
-		row.add_theme_stylebox_override("hover", UI.padded(UI.box(Color("1f2b22"), Color("6b8560"), 1, 2), 14, 6))
-		row.add_theme_stylebox_override("pressed", UI.padded(UI.box(Color("1f2b22"), Color("6b8560"), 1, 2), 14, 6))
-		row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var key: String = b.key
-		row.pressed.connect(func():
+		var key: String = bills[i].key
+		shop.cards[i].pressed.connect(func():
 			picked[key] = not picked[key]
 			Sfx.play("key", -6.0, 1.1 if picked[key] else 0.85)
 			refresh.call())
-		v.add_child(row)
-		budget_rows.append(row)
-	v.add_child(summary)
-	confirm.pressed.connect(func():
-		if confirm.disabled:
+	shop.confirm.pressed.connect(func():
+		if shop.confirm.disabled:
 			return
-		_apply_budget(day, bills, picked))
-	v.add_child(confirm)
+		await shop.pay()
+		if is_instance_valid(shop):
+			_apply_budget(day, bills, picked))
 	refresh.call()
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.add_child(d[0])
-	modal.add_child(center)
-	modal_box = center
-	modal_buttons = [confirm]
-	modal.visible = true
-	modal.modulate.a = 0.0
-	create_tween().tween_property(modal, "modulate:a", 1.0, 0.2)
-	await get_tree().process_frame
-	if is_instance_valid(confirm) and not confirm.disabled:
-		confirm.grab_focus()
+	shop.modulate.a = 0.0
+	create_tween().tween_property(shop, "modulate:a", 1.0, 0.35)
+	Sfx.play("paper", -8.0)
 
 
 func _apply_budget(day: int, bills: Array, picked: Dictionary) -> void:
