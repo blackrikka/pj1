@@ -874,4 +874,13 @@ UI = {
 877: "⚠ Misjudged",
 878: "△ Exception approved",
 879: "System message",
+880: "Record viewer.txt — UNITAS OS · Read-only",
+881: "Calling %04d  ·  Your number %04d",
+882: "Clerk: Next. Place your ID on the counter.",
+883: "Clerk: Confirmed. Proceed to checkout.",
+884: "Clerk: No filter? It goes on your record.",
+885: "Clerk: Unpaid rent is logged as overdue.",
+886: "Clerk: No food, then. I'll note that.",
+887: "Clerk: Heating is optional. Cold is not a violation.",
+888: "Clerk: Insufficient balance. Put something back.",
 }

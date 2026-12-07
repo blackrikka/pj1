@@ -436,6 +436,15 @@ static func window(parent: Control, l: float, t: float, r: float, b: float, titl
 	w.add_theme_stylebox_override("panel", bevel(OS_FACE, true, 0.0))
 	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place(w, parent, l, t, r, b)
+	var shadow := ColorRect.new()
+	shadow.color = Color(0, 0, 0, 0.28)
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shadow.show_behind_parent = true
+	place(shadow, w, 0, 0, 1, 1)
+	shadow.offset_left = 6
+	shadow.offset_top = 6
+	shadow.offset_right = 6
+	shadow.offset_bottom = 6
 	var bar := ColorRect.new()
 	bar.color = OS_TITLE
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE

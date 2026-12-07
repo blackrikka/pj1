@@ -3,7 +3,7 @@ extends CanvasLayer
 
 const LEVELS := [
 	{},
-	{"curvature": 0.035, "aberration": 0.7, "scan_strength": 0.12, "mask_strength": 0.10, "noise_strength": 0.02, "vignette_strength": 0.5},
+	{"curvature": 0.025, "aberration": 0.35, "scan_strength": 0.07, "mask_strength": 0.05, "noise_strength": 0.015, "vignette_strength": 0.4},
 	{"curvature": 0.07, "aberration": 1.4, "scan_strength": 0.22, "mask_strength": 0.22, "noise_strength": 0.045, "vignette_strength": 0.75},
 ]
 

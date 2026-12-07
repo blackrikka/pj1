@@ -64,6 +64,12 @@ var _marks: Array = []
 var _receipt_box: VBoxContainer
 var _receipt_paper: Control
 var _body: Control
+var _queue: Label
+var _call_no := 0
+var _my_no := 0
+var _qt := 0.0
+var _clerk: Label
+var _clock: Label
 var _paid: Label
 var _lina_bars: Array = []
 var _lina_quote: RichTextLabel
@@ -186,15 +192,29 @@ func setup(data: Dictionary) -> void:
 
 
 func _build_sign(data: Dictionary) -> void:
-	var win := UI.window(self, 0.03, 0.04, 0.68, 0.74, "ration.exe — " + UI.t("제4구역 배급소"))
+	var win := UI.window(self, 0.03, 0.04, 0.68, 0.72, "ration.exe — " + UI.t("제4구역 배급소"))
 	_body = win[1]
 	var head := UI.inset(_body, 0, 0, 1, 0.15)
 	UI.label(head, UI.t("제4구역 배급소"), 26, Color("f0d9a8"), 0.025, 0.06, 0.6, 0.66, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	UI.label(head, "OMNICORP RATION STATION · No.4", 13, Color("a8987a"), 0.025, 0.62, 0.6, 0.95, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(head, UI.t("● 영업 중"), 14, Color("e8c97a"), 0.6, 0.08, 0.975, 0.45, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
-	UI.label(head, UI.t("20:00 마감  ·  대기번호 %04d") % (randi() % 90 + 8), 14, Color("c5b58e"), 0.45, 0.48, 0.975, 0.92, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
-	var sub := UI.label(_body, data.date + "  ·  " + UI.t("창구 너머의 직원은 당신의 사원증만 봅니다."), 13, UI.OS_SHADE, 0.0, 0.155, 1.0, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	sub.offset_left = 4
+	_call_no = randi() % 60 + 20
+	_my_no = _call_no + 5 + randi() % 4
+	_queue = UI.label(head, "", 14, Color("c5b58e"), 0.4, 0.48, 0.975, 0.92, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	_queue.text = UI.t("호출 %04d  ·  내 번호 %04d") % [_call_no, _my_no]
+	_clerk = UI.label(_body, "", 14, UI.OS_INK, 0.0, 0.155, 1.0, 0.205, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	_clerk.offset_left = 6
+	_clerk.text = UI.t("창구 직원: 다음 분. 사원증을 올려 주세요.")
+	# 작업 표시줄
+	var tbar := Panel.new()
+	tbar.add_theme_stylebox_override("panel", UI.bevel(UI.OS_FACE, true, 0.0))
+	tbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(tbar, self, 0, 0.945, 1, 1)
+	var tab := UI.label(tbar, "ration.exe", 13, UI.OS_INK, 0.012, 0.12, 0.16, 0.88, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	tab.add_theme_stylebox_override("normal", UI.bevel(UI.OS_FACE.darkened(0.06), false, 2.0))
+	UI.label(tbar, data.date + "  ·  TERMINAL 04-B", 13, UI.OS_INK, 0.2, 0, 0.7, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(tbar, "● REC", 13, Color("a8322a"), 0.78, 0, 0.88, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	_clock = UI.label(tbar, "19:42", 14, UI.OS_INK, 0.89, 0, 0.99, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 
 
 func _build_cards() -> void:
@@ -265,7 +285,7 @@ func _style_card(b: Button, on: bool) -> void:
 
 
 func _build_lina() -> void:
-	var lw := UI.window(self, 0.03, 0.76, 0.68, 0.97, UI.t("집에서 기다리는 리나") + " — family.log")
+	var lw := UI.window(self, 0.03, 0.74, 0.68, 0.93, UI.t("집에서 기다리는 리나") + " — family.log")
 	var p := UI.inset(lw[1], 0, 0, 1, 1)
 	_lina_title = UI.label(p, UI.t("집에서 기다리는 리나"), 14, Color("c9a96b"), 0.025, 0.05, 0.4, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	var names := [UI.t("필터"), UI.t("난방"), UI.t("식탁")]
@@ -286,7 +306,7 @@ func _build_lina() -> void:
 
 
 func _build_receipt(data: Dictionary) -> void:
-	var rw := UI.window(self, 0.715, 0.04, 0.975, 0.77, "receipt.txt")
+	var rw := UI.window(self, 0.715, 0.04, 0.975, 0.72, "receipt.txt")
 	_receipt_paper = UI.inset(rw[1], 0, 0, 1, 1, Color("e4dec6"))
 	_receipt_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := MarginContainer.new()
@@ -300,17 +320,17 @@ func _build_receipt(data: Dictionary) -> void:
 	_receipt_box.add_theme_constant_override("separation", 5)
 	_receipt_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(_receipt_box)
-	_paid = UI.label(self, "PAID", 40, Color("2f6a2a"), 0.745, 0.33, 0.945, 0.45, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	_paid = UI.label(self, "PAID", 40, Color("2f6a2a"), 0.745, 0.3, 0.945, 0.42, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	_paid.add_theme_stylebox_override("normal", UI.bevel(Color("c9dcb8"), true, 6.0))
 	_paid.pivot_offset = Vector2(100, 40)
 	_paid.visible = false
 	confirm = UI.primary_button(UI.t("계산하기"))
 	confirm.focus_mode = Control.FOCUS_NONE
-	UI.place(confirm, self, 0.715, 0.8, 0.975, 0.89)
+	UI.place(confirm, self, 0.715, 0.745, 0.975, 0.83)
 	confirm.mouse_entered.connect(func():
 		if not confirm.disabled:
 			Sfx.play("hover", -14.0))
-	UI.label(self, UI.t("구매 기록은 시민 등급 산정에 반영됩니다."), 13, Color("dcd7c2"), 0.715, 0.9, 0.975, 0.97, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BODY, VERTICAL_ALIGNMENT_TOP)
+	UI.label(self, UI.t("구매 기록은 시민 등급 산정에 반영됩니다."), 13, Color("dcd7c2"), 0.715, 0.84, 0.975, 0.92, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BODY, VERTICAL_ALIGNMENT_TOP)
 
 
 func _rrow(l: String, r: String, size := 12, col := INK, font: Font = null) -> HBoxContainer:
@@ -393,6 +413,24 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 	bc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_receipt_box.add_child(bc)
 	confirm.disabled = neg
+	var clerk_line := UI.t("창구 직원: 확인됐습니다. 계산대로 가시죠.")
+	var any_off := false
+	for i in items.size():
+		if not sel[i]:
+			any_off = true
+			match items[i].key:
+				"filter": clerk_line = UI.t("창구 직원: 필터는 안 담으십니까? 기록에 남습니다.")
+				"rent": clerk_line = UI.t("창구 직원: 집세 미납은 연체로 기록됩니다.")
+				"food": clerk_line = UI.t("창구 직원: 식료품 없이요. 그렇게 적어 두겠습니다.")
+				"heat": clerk_line = UI.t("창구 직원: 난방은 선택 품목입니다. 추워도 규정 위반은 아닙니다.")
+				_: pass
+			if items[i].key in ["filter", "rent"]:
+				break
+	if not any_off and sel.count(true) == 0:
+		clerk_line = UI.t("창구 직원: 다음 분. 사원증을 올려 주세요.")
+	if neg:
+		clerk_line = UI.t("창구 직원: 잔액이 부족합니다. 하나 내려놓으십시오.")
+	_clerk.text = clerk_line
 	# 리나의 방
 	var st := [filter_on, heat_on, food_on]
 	var cols := [Color("7fb35f"), Color("d99a45"), Color("c9a96b")]
@@ -444,6 +482,12 @@ func pay() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
+	_qt += delta
+	if _qt > 2.6 and _call_no < _my_no - 1:
+		_qt = 0.0
+		_call_no += 1
+		_queue.text = UI.t("호출 %04d  ·  내 번호 %04d") % [_call_no, _my_no]
+		Sfx.play("blip", -16.0)
 	var scene: Bg = get_node_or_null("Bg")
 	if scene:
 		scene.led = 0.5 + 0.5 * sin(t * 4.0)

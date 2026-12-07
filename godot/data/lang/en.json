@@ -878,7 +878,16 @@
   "✓ 적정": "✓ Correct",
   "⚠ 오판": "⚠ Misjudged",
   "△ 예외 승인": "△ Exception approved",
-  "시스템 메시지": "System message"
+  "시스템 메시지": "System message",
+  "기록 열람.txt — UNITAS OS · 읽기 전용": "Record viewer.txt — UNITAS OS · Read-only",
+  "호출 %04d  ·  내 번호 %04d": "Calling %04d  ·  Your number %04d",
+  "창구 직원: 다음 분. 사원증을 올려 주세요.": "Clerk: Next. Place your ID on the counter.",
+  "창구 직원: 확인됐습니다. 계산대로 가시죠.": "Clerk: Confirmed. Proceed to checkout.",
+  "창구 직원: 필터는 안 담으십니까? 기록에 남습니다.": "Clerk: No filter? It goes on your record.",
+  "창구 직원: 집세 미납은 연체로 기록됩니다.": "Clerk: Unpaid rent is logged as overdue.",
+  "창구 직원: 식료품 없이요. 그렇게 적어 두겠습니다.": "Clerk: No food, then. I'll note that.",
+  "창구 직원: 난방은 선택 품목입니다. 추워도 규정 위반은 아닙니다.": "Clerk: Heating is optional. Cold is not a violation.",
+  "창구 직원: 잔액이 부족합니다. 하나 내려놓으십시오.": "Clerk: Insufficient balance. Put something back."
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",
