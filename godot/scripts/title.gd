@@ -26,6 +26,28 @@ const BOOT_LINES := [
 	["접속을 승인합니다. 오늘의 질서가 내일의 번영입니다.", 0.4],
 ]
 
+const OS_LINES := [
+	["UNITAS OS 7.2  (kernel 7.2.0-omni)", 0.08, 120.0],
+	["[  0.004] 장치 트리 불러오는 중", 0.05, 200.0],
+	["[  0.112] 보안 모듈 로드 · 내부망 04-B", 0.05, 200.0],
+	["[  0.287] 감시 서비스 guardiand 시작", 0.05, 200.0],
+	["[  0.301] 입력 기록기 inputlogd 시작", 0.05, 200.0],
+	["@bar:파일 시스템 마운트", 0.15],
+	["@bar:검열 엔진 적재", 0.2],
+	["", 0.05],
+]
+const LOGIN_LINES := [
+	["omnicorp-04b login: op-04B", 0.2, 22.0],
+	["Password: ●●●●●●●●●●", 0.15, 26.0],
+	["생체 인증 · 시선 등록 ........ 확인", 0.3, 200.0],
+	["Last login: 어제 18:02 · 단말기 04-B", 0.15, 200.0],
+	["", 0.05],
+]
+const SHELL_LINES := [
+	["op-04B@omnicorp:~$ ./the_moderator --shift", 0.35, 26.0],
+	["근무 프로그램을 시작합니다. 오늘의 질서가 내일의 번영입니다.", 0.4, 200.0],
+]
+
 var root: Control
 var log_label: Label
 var log_text := ""
@@ -243,21 +265,34 @@ func _update_info() -> void:
 
 
 # ================================================================ 연출
-func _boot_sequence() -> void:
-	Crt.power = 0.0
-	Crt.power_on(0.9)
-	await get_tree().create_timer(0.6).timeout
-	var text := ""
-	for line in BOOT_LINES:
+## 줄 목록을 타자 치듯 출력. 항목: [문구, 뒤 대기 초] · 문구가 "@bar:이름" 이면 진행 막대 한 줄
+func _type_lines(lines: Array, text: String) -> String:
+	for line in lines:
 		if boot_skip:
 			break
 		var s: String = UI.t(line[0])
+		if s.begins_with("@bar:"):
+			var title := s.substr(5)
+			var k := 0.0
+			while k < 1.0 and not boot_skip:
+				if not is_inside_tree():
+					return text
+				k += get_process_delta_time() * 0.9
+				var n := int(clampf(k, 0.0, 1.0) * 24.0)
+				boot_label.text = text + "%s  [%s%s] %3d%%█" % [title, "■".repeat(n), "·".repeat(24 - n), int(clampf(k, 0.0, 1.0) * 100)]
+				if randf() < 0.15:
+					Sfx.play("key", -20.0, randf_range(0.7, 1.0))
+				await get_tree().process_frame
+			text += "%s  [%s] 100%%\n" % [title, "■".repeat(24)]
+			boot_label.text = text + "█"
+			await get_tree().create_timer(line[1]).timeout
+			continue
 		var shown := 0.0
 		var last_snd := 0
 		while shown < s.length() and not boot_skip:
 			if not is_inside_tree():
-				return
-			shown += get_process_delta_time() * 240.0
+				return text
+			shown += get_process_delta_time() * float(line[2] if line.size() > 2 else 240.0)
 			var n := mini(int(shown), s.length())
 			boot_label.text = text + s.substr(0, n) + "█"
 			if n - last_snd >= 3:
@@ -265,11 +300,34 @@ func _boot_sequence() -> void:
 				Sfx.play("key", -16.0, randf_range(0.9, 1.2))
 			await get_tree().process_frame
 		if not is_inside_tree():
-			return
+			return text
 		text += s + "\n"
 		boot_label.text = text + "█"
 		Sfx.play("beep", -14.0)
 		await get_tree().create_timer(line[1]).timeout
+	return text
+
+
+func _boot_sequence() -> void:
+	Crt.power = 0.0
+	Crt.power_on(0.9)
+	await get_tree().create_timer(0.6).timeout
+	# 1단계: 펌웨어 점검
+	await _type_lines(BOOT_LINES, "")
+	if not is_inside_tree():
+		return
+	# 2단계: 운영체제 부팅 → 로그인 → 터미널에서 프로그램 실행
+	if not boot_skip:
+		await get_tree().create_timer(0.35).timeout
+		Crt.glitch_burst(0.5, 0.2)
+		boot_label.text = ""
+		var t := await _type_lines(OS_LINES, "")
+		if not is_inside_tree():
+			return
+		t = await _type_lines(LOGIN_LINES, t)
+		if not is_inside_tree():
+			return
+		await _type_lines(SHELL_LINES, t)
 	if not boot_skip:
 		await get_tree().create_timer(0.3).timeout
 	Crt.glitch_burst(0.8, 0.35)

@@ -25,7 +25,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "scripts", "*.gd"))):
         add(m.group(1))
 
 # 2) 화면용 상수 (이야기 게시물 본문 · 픽셀 그림 키워드 · 판정용 비교 문자열은 제외)
-CONST_FILES = {"game.gd": None, "title.gd": None, "settings.gd": ["KEY_ACTIONS"], "saves.gd": ["DIFF_LABEL"], "mail_data.gd": None, "extra_rules.gd": None, "household.gd": None, "world.gd": None, "watch.gd": None, "endings.gd": None}
+CONST_FILES = {"game.gd": None, "title.gd": None, "settings.gd": ["KEY_ACTIONS"], "saves.gd": ["DIFF_LABEL"], "mail_data.gd": None, "extra_rules.gd": None, "household.gd": None, "world.gd": None, "watch.gd": None, "title.gd": None, "endings.gd": None}
 EXCLUDE = {"STORY_POSTS", "STORY_NET"}
 for fname, only in CONST_FILES.items():
     lines = open(os.path.join(ROOT, "scripts", fname), encoding="utf-8").read().split("\n")

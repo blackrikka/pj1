@@ -198,6 +198,14 @@ var modal_box: Control = null
 var modal_buttons: Array = []
 var budget_rows: Array = []
 var watcher: Watch = null
+var rules_panel: Control = null
+var ledger_panel: Control = null
+var rules_open := true
+var rules_chev: Button = null
+const RULES_BOTTOM_OPEN := 0.58
+const RULES_BOTTOM_SHUT := 0.185
+const LEDGER_TOP_OPEN := 0.595
+const LEDGER_TOP_SHUT := 0.2
 var intro: ColorRect
 var intro_day: Label
 var intro_sub: Label
@@ -274,6 +282,7 @@ func _ready() -> void:
 	shown_cash = state.cash
 	render()
 	show_idle_case()
+	_set_rules_open(in_tutorial(), false)   # 규정집 · 메일함은 접어 두고, 필요할 때 펼침 (수습 기간에는 펼침)
 	Crt.set_context("play")
 	if not state.started and not state.completed and not state.failed:
 		Crt.set_context("cinematic")
@@ -538,6 +547,7 @@ func _build_ui() -> void:
 	# 규정집
 	var rules := UI.panel(stage, 0.69, 0.105, 0.97, 0.58, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.rules = rules
+	rules_panel = rules
 	UI.brackets(rules)
 	_build_mail_ui(rules)
 	rules_text = UI.rich(12, Color("c4cbbd"), false)
@@ -549,18 +559,23 @@ func _build_ui() -> void:
 	var ledger := UI.panel(stage, 0.69, 0.595, 0.97, 0.935, UI.box(Color(UI.C_PANEL, 0.92), UI.C_LINE, 1, 2))
 	zones.ledger = ledger
 	UI.brackets(ledger)
-	UI.label(ledger, UI.t("근무 기록부"), 17, UI.C_INK, 0.06, 0.1, 0.6, 0.23, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
-	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.6, 0.1, 0.94, 0.23, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	ledger_panel = ledger
+	_pin(UI.label(ledger, UI.t("근무 기록부"), 17, UI.C_INK, 0.06, 0, 0.6, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD), 20, 54, 0.0)
+	ledger_count = UI.label(ledger, "00 / 15", 12, Color("93a189"), 0.6, 0, 0.94, 0, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	_pin(ledger_count, 20, 54, 0.0)
 	ledger_text = UI.rich(12, Color("b8c1b3"), false)
 	ledger_text.mouse_filter = Control.MOUSE_FILTER_STOP
 	ledger_text.meta_underlined = false
 	ledger_text.meta_clicked.connect(func(meta): _show_judgment_report(int(str(meta))))
 	ledger_text.meta_hover_started.connect(func(_m): ledger_text.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND)
 	ledger_text.meta_hover_ended.connect(func(_m): ledger_text.mouse_default_cursor_shape = Control.CURSOR_ARROW)
-	UI.place(ledger_text, ledger, 0.06, 0.26, 0.95, 0.85)
-	UI.hline(ledger, 0, 0.86, 1)
-	UI.label(ledger, UI.t("오늘 예상 수당"), 11, Color("899386"), 0.06, 0.86, 0.6, 1)
-	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 0.86, 0.94, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+	UI.place(ledger_text, ledger, 0.06, 0, 0.95, 1)
+	ledger_text.offset_top = 62
+	ledger_text.offset_bottom = -38
+	_pin(UI.hline(ledger, 0, 1, 1), -34, -33, 1.0)
+	_pin(UI.label(ledger, UI.t("오늘 예상 수당"), 11, Color("899386"), 0.06, 1, 0.6, 1), -34, 0, 1.0)
+	earnings_label = UI.label(ledger, "$00", 12, UI.C_GREEN_B, 0.6, 1, 0.94, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
+	_pin(earnings_label, -34, 0, 1.0)
 
 	# 상태 바
 	watcher = Watch.new()
@@ -830,6 +845,8 @@ func _coach_target(key: String) -> Control:
 
 
 func coach_show(target_key: String, text: String, wait_mode: String, step_info: String) -> void:
+	if target_key in ["rules", "mail", "ledger"] and not rules_open:
+		_set_rules_open(true, false)
 	var target := _coach_target(target_key)
 	coach.visible = true
 	coach_wait = wait_mode
@@ -2683,12 +2700,30 @@ func _build_mail_ui(rules: Control) -> void:
 	tab_mail = _tab_button(UI.t("메일함"), g)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
-	UI.place(h, rules, 0.05, 0.068, 0.79, 0.15)
+	UI.place(h, rules, 0, 0, 1, 0)
+	h.offset_left = 14
+	h.offset_top = 10
+	h.offset_right = -52
+	h.offset_bottom = 44
 	h.add_child(tab_rules)
 	h.add_child(tab_mail)
 	tab_rules.button_pressed = true
-	tab_rules.pressed.connect(func(): _set_tab("rules"))
-	tab_mail.pressed.connect(func(): _set_tab("mail"))
+	tab_rules.pressed.connect(func(): _tab_click("rules"))
+	tab_mail.pressed.connect(func(): _tab_click("mail"))
+	rules_chev = Button.new()
+	rules_chev.focus_mode = Control.FOCUS_NONE
+	rules_chev.flat = true
+	rules_chev.add_theme_font_override("font", UI.F_PIXEL_B)
+	rules_chev.add_theme_font_size_override("font_size", 14)
+	rules_chev.add_theme_color_override("font_color", UI.C_GREEN)
+	rules_chev.add_theme_color_override("font_hover_color", UI.C_GREEN_B)
+	rules_chev.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	UI.place(rules_chev, rules, 1, 0, 1, 0)
+	rules_chev.offset_left = -46
+	rules_chev.offset_right = -10
+	rules_chev.offset_top = 10
+	rules_chev.offset_bottom = 44
+	rules_chev.pressed.connect(func(): _set_rules_open(not rules_open))
 	zones.mail = tab_mail
 	mail_box = Control.new()
 	mail_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2767,7 +2802,52 @@ func _refresh_mail_tab() -> void:
 		_show_mail_list()
 
 
-func _set_tab(t: String) -> void:
+## 위쪽 · 아래쪽을 픽셀 오프셋으로 고정 (패널 높이가 바뀌어도 모양이 유지됨)
+func _pin(c: Control, top: float, bottom: float, anchor_y: float) -> void:
+	c.anchor_top = anchor_y
+	c.anchor_bottom = anchor_y
+	c.offset_top = top
+	c.offset_bottom = bottom
+
+
+## 규정집 · 메일함 서랍: 닫으면 탭 줄만 남고 근무 기록부가 위로 넓어짐
+func _set_rules_open(open: bool, animate := true) -> void:
+	if rules_panel == null:
+		return
+	rules_open = open
+	rules_chev.text = "▴" if open else "▾"
+	rules_chev.tooltip_text = UI.t("접기") if open else UI.t("펼치기")
+	var rb := RULES_BOTTOM_OPEN if open else RULES_BOTTOM_SHUT
+	var lt := LEDGER_TOP_OPEN if open else LEDGER_TOP_SHUT
+	if not open:
+		rules_text.visible = false
+		mail_box.visible = false
+	if animate:
+		Sfx.play("blip", -12.0)
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(rules_panel, "anchor_bottom", rb, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(ledger_panel, "anchor_top", lt, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		if open:
+			tw.chain().tween_callback(func(): _set_tab(mail_tab, false))
+	else:
+		rules_panel.anchor_bottom = rb
+		ledger_panel.anchor_top = lt
+		if open:
+			_set_tab(mail_tab, false)
+
+
+func _tab_click(t: String) -> void:
+	if rules_open and mail_tab == t:
+		_set_rules_open(false)
+	else:
+		if not rules_open:
+			_set_rules_open(true)
+		_set_tab(t)
+
+
+func _set_tab(t: String, sound := true) -> void:
+	if not rules_open:
+		_set_rules_open(true)
 	mail_tab = t
 	rules_text.visible = t == "rules"
 	mail_box.visible = t == "mail"
@@ -2775,7 +2855,8 @@ func _set_tab(t: String) -> void:
 	tab_mail.set_pressed_no_signal(t == "mail")
 	if t == "mail":
 		_show_mail_list()
-	Sfx.play("blip", -10.0)
+	if sound:
+		Sfx.play("blip", -10.0)
 
 
 func _push_mail(item: Dictionary) -> int:
@@ -3150,7 +3231,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var is_next := ke.keycode in [KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")
 	var key: int = ke.keycode
 	if Settings.is_key(ke, "mail") and not prologue.visible and not modal.visible and coach_wait == "":
-		_set_tab("mail" if mail_tab != "mail" else "rules")
+		_set_tab("mail" if (mail_tab != "mail" or not rules_open) else "rules")
 		get_viewport().set_input_as_handled()
 		return
 	if prologue.visible:
