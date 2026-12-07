@@ -93,19 +93,25 @@ func _ready() -> void:
 
 
 # ================================================================ 구성
+const T_BG := Color("11161e")
+const T_ACC := Color("d9a84e")
+const T_ACC_B := Color("f1d393")
+const T_COOL := Color("7fa3c2")
+
+
 func _build() -> void:
 	var wall := UI.Wall.new()
 	wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(wall, self, 0, 0, 1, 1)
 	var win := UI.window(self, 0.03, 0.04, 0.97, 0.96, "the_moderator.exe — UNITAS OS · 04-B")
-	var pane := UI.inset(win[1], 0, 0, 1, 1, UI.C_BG)
+	var pane := UI.inset(win[1], 0, 0, 1, 1, T_BG)
 	pane.clip_contents = true
 
 	# 흐르는 판정 로그 (배경)
 	log_label = Label.new()
 	log_label.add_theme_font_override("font", UI.F_MONO)
 	log_label.add_theme_font_size_override("font_size", 12)
-	log_label.add_theme_color_override("font_color", Color(0.65, 0.81, 0.51, 0.09))
+	log_label.add_theme_color_override("font_color", Color(0.5, 0.65, 0.8, 0.09))
 	log_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	log_label.clip_text = true
 	UI.place(log_label, pane, 0.56, 0.0, 0.99, 1.0)
@@ -118,14 +124,14 @@ func _build() -> void:
 
 	# 상단 바
 	UI.label(root, UI.t("UNITAS · OMNICORP 제4지부"), 12, UI.C_MUTED, 0.06, 0.03, 0.6, 0.08, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(root, "TERMINAL 04-B  ONLINE", 12, UI.C_GREEN, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(root, "TERMINAL 04-B  ONLINE", 12, T_COOL, 0.6, 0.03, 0.94, 0.08, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	UI.hline(root, 0.06, 0.09, 0.94)
 
 	# 로고
 	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY" + ("  ·  BETA" if Build.is_beta() else ""), 12, UI.C_AMBER, 0.06, 0.16, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	eyebrow.name = "Eyebrow"
-	logo = UI.label(root, "THE MODERATOR", 60, UI.C_GREEN_B, 0.055, 0.2, 0.75, 0.33, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
-	logo.add_theme_color_override("font_shadow_color", Color(0.65, 0.9, 0.45, 0.35))
+	logo = UI.label(root, "THE MODERATOR", 60, T_ACC_B, 0.055, 0.2, 0.75, 0.33, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	logo.add_theme_color_override("font_shadow_color", Color(0.95, 0.7, 0.3, 0.35))
 	logo.add_theme_constant_override("shadow_offset_x", 0)
 	logo.add_theme_constant_override("shadow_offset_y", 0)
 	logo.add_theme_constant_override("shadow_outline_size", 14)
@@ -153,7 +159,7 @@ func _build() -> void:
 	for i in 3:
 		var sq := Panel.new()
 		var sz := 220.0 - i * 60.0
-		sq.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0), Color(UI.C_GREEN, 0.5 - i * 0.12), 2 if i == 0 else 1))
+		sq.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0), Color(T_COOL, 0.55 - i * 0.12), 2 if i == 0 else 1))
 		sq.size = Vector2(sz, sz)
 		sq.position = Vector2(-sz / 2, -sz / 2)
 		sq.pivot_offset = Vector2(sz / 2, sz / 2)
@@ -164,19 +170,19 @@ func _build() -> void:
 		tw.tween_property(sq, "rotation_degrees", 45.0 + (90.0 if i % 2 == 0 else -90.0), 14.0 + i * 4.0).as_relative()
 	# 수호자의 눈: 눈동자가 마우스를 따라감
 	var lid := Panel.new()
-	lid.add_theme_stylebox_override("panel", UI.box(Color(0.05, 0.08, 0.06, 0.85), UI.C_GREEN_B, 2, 35))
+	lid.add_theme_stylebox_override("panel", UI.box(Color(0.05, 0.07, 0.1, 0.85), T_ACC_B, 2, 35))
 	lid.size = Vector2(150, 70)
 	lid.position = Vector2(-75, -35)
 	lid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	emblem.add_child(lid)
 	eye_pupil = Panel.new()
-	eye_pupil.add_theme_stylebox_override("panel", UI.box(Color("0b120d"), UI.C_GREEN_B, 3, 24))
+	eye_pupil.add_theme_stylebox_override("panel", UI.box(Color("0a0e14"), T_ACC_B, 3, 24))
 	eye_pupil.size = Vector2(48, 48)
 	eye_pupil.position = Vector2(-24, -24)
 	eye_pupil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	emblem.add_child(eye_pupil)
 	var dot := Panel.new()
-	dot.add_theme_stylebox_override("panel", UI.box(UI.C_GREEN_B, Color(0, 0, 0, 0), 0, 10))
+	dot.add_theme_stylebox_override("panel", UI.box(T_ACC_B, Color(0, 0, 0, 0), 0, 10))
 	dot.size = Vector2(20, 20)
 	dot.position = Vector2(14, 14)
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -216,14 +222,14 @@ func _menu_button(text: String) -> Button:
 	b.add_theme_stylebox_override("hover", clear)
 	b.add_theme_stylebox_override("pressed", clear)
 	b.add_theme_stylebox_override("disabled", clear)
-	var sel := UI.box(UI.C_GREEN, Color(0, 0, 0, 0), 0, 0)
+	var sel := UI.box(T_ACC, Color(0, 0, 0, 0), 0, 0)
 	sel.content_margin_left = 10
 	b.add_theme_stylebox_override("focus", sel)
 	b.add_theme_color_override("font_color", UI.C_SOFT)
-	b.add_theme_color_override("font_hover_color", UI.C_GREEN_B)
-	b.add_theme_color_override("font_pressed_color", UI.C_BG)
-	b.add_theme_color_override("font_focus_color", UI.C_BG)
-	b.add_theme_color_override("font_hover_pressed_color", UI.C_BG)
+	b.add_theme_color_override("font_hover_color", T_ACC_B)
+	b.add_theme_color_override("font_pressed_color", T_BG)
+	b.add_theme_color_override("font_focus_color", T_BG)
+	b.add_theme_color_override("font_hover_pressed_color", T_BG)
 	b.add_theme_color_override("font_disabled_color", Color(UI.C_MUTED, 0.35))
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.mouse_entered.connect(func():

@@ -277,18 +277,11 @@ static func choice_button(title: String, desc: String, group: ButtonGroup) -> Bu
 	b.text = title + ("\n" + desc if desc != "" else "")
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_theme_stylebox_override("normal", padded(box(Color("18211b"), Color("3b473a"), 1, 2), 14, 10))
-	b.add_theme_stylebox_override("hover", padded(box(Color("1f2b22"), Color("6b8560"), 1, 2), 14, 10))
-	b.add_theme_stylebox_override("pressed", padded(box(Color("26381f"), C_GREEN, 2, 2), 14, 10))
-	b.add_theme_stylebox_override("hover_pressed", padded(box(Color("2b4024"), C_GREEN_B, 2, 2), 14, 10))
-	b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), C_GREEN_B, 1, 2))
-	b.add_theme_color_override("font_color", C_SOFT)
-	b.add_theme_color_override("font_hover_color", C_INK)
-	b.add_theme_color_override("font_pressed_color", C_GREEN_B)
-	b.add_theme_color_override("font_hover_pressed_color", C_GREEN_B)
-	b.add_theme_color_override("font_focus_color", C_INK)
-	b.add_theme_font_override("font", F_MED)
-	b.add_theme_font_size_override("font_size", 13)
+	os_button(b, OS_FACE, OS_INK, 13, F_MED)
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var sbx: BevelBox = b.get_theme_stylebox(st)
+		sbx.content_margin_top = 9
+		sbx.content_margin_bottom = 9
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_wire_sfx(b)
 	return b
@@ -691,14 +684,7 @@ static func build_settings() -> VBoxContainer:
 		b.button_group = group
 		b.button_pressed = t[1] == general
 		b.custom_minimum_size = Vector2(110, 34)
-		b.add_theme_stylebox_override("normal", padded(box(Color(0, 0, 0, 0), Color("3b473a"), 1, 2)))
-		b.add_theme_stylebox_override("hover", padded(box(Color("1f2b22"), Color("6b8560"), 1, 2)))
-		b.add_theme_stylebox_override("pressed", padded(box(Color("26381f"), C_GREEN, 1, 2)))
-		b.add_theme_stylebox_override("hover_pressed", padded(box(Color("2b4024"), C_GREEN_B, 1, 2)))
-		b.add_theme_color_override("font_pressed_color", C_GREEN_B)
-		b.add_theme_color_override("font_hover_pressed_color", C_GREEN_B)
-		b.add_theme_font_override("font", F_PIXEL)
-		b.add_theme_font_size_override("font_size", 12)
+		os_button(b, OS_FACE, OS_INK, 12, F_PIXEL_B)
 		_wire_sfx(b)
 		var page: Control = t[1]
 		b.toggled.connect(func(on):
@@ -779,7 +765,7 @@ static func _build_general() -> VBoxContainer:
 	var preview := rich(13, C_PAPER_SOFT)
 	preview.text = UI.t("제 딸은 열 살입니다. 오늘의 질서가 내일의 번영입니다.")
 	var pv_box := PanelContainer.new()
-	var pvs := box(C_PAPER, Color(0.71, 0.76, 0.66, 0.5), 1, 2)
+	var pvs := bevel(Color("d6d1bb"), false, 6.0)
 	pvs.content_margin_left = 14
 	pvs.content_margin_right = 14
 	pvs.content_margin_top = 5
@@ -1028,17 +1014,11 @@ static func build_slot_list(mode: String, on_pick: Callable) -> VBoxContainer:
 			b.disabled = mode == "load"
 		else:
 			b.text = head + "   ·   " + str(meta.get("saved_at", "")) + "\n" + Saves.describe(meta)
-		b.add_theme_stylebox_override("normal", padded(box(Color("18211b"), Color("3b473a"), 1, 2), 16, 10))
-		b.add_theme_stylebox_override("hover", padded(box(Color("223026"), Color("7f9d6e"), 1, 2), 16, 10))
-		b.add_theme_stylebox_override("pressed", padded(box(Color("1a241d"), C_GREEN, 1, 2), 16, 10))
-		b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), C_GREEN_B, 2, 2))
-		b.add_theme_stylebox_override("disabled", padded(box(Color("141a16"), Color("262f28"), 1, 2), 16, 10))
-		b.add_theme_color_override("font_color", C_SOFT)
-		b.add_theme_color_override("font_hover_color", C_GREEN_B)
-		b.add_theme_color_override("font_focus_color", C_INK)
-		b.add_theme_color_override("font_disabled_color", Color(C_MUTED, 0.5))
-		b.add_theme_font_override("font", F_MED)
-		b.add_theme_font_size_override("font_size", 13)
+		os_button(b, OS_FACE, OS_INK, 13, F_MED)
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			var sbx: BevelBox = b.get_theme_stylebox(st)
+			sbx.content_margin_top = 9
+			sbx.content_margin_bottom = 9
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		_wire_sfx(b)
 		var s: String = slot
