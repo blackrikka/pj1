@@ -25,7 +25,7 @@ class Driver extends Node:
 
 	func find_button(n: Node, text: String) -> Button:
 		for c in n.get_children():
-			if c is Button and c.text.find(text) != -1 and c.is_visible_in_tree():
+			if c is Button and (c.text.find(text) != -1 or ("caption" in c and c.caption.find(text) != -1)) and c.is_visible_in_tree():
 				return c
 			var r := find_button(c, text)
 			if r:

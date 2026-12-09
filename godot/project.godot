@@ -7,6 +7,7 @@ config/name="THE MODERATOR"
 config/version="1.1"
 config/description="옴니코프 검열국 심사 터미널"
 run/main_scene="res://title.tscn"
+run/max_fps=60
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 boot_splash/bg_color=Color(0.063, 0.086, 0.075, 1)

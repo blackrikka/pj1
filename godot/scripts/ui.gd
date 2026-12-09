@@ -410,9 +410,15 @@ class DeskIcon extends Button:
 		draw_string(f, Vector2(tx + 1, 59), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0, 0, 0, 0.55))
 		draw_string(f, Vector2(tx, 58), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("f0ead6"))
 
+	var _shown := -1
+
 	func _process(_d: float) -> void:
-		self_modulate.a = 0.4 if disabled else 1.0
-		queue_redraw()
+		# 상태(마우스 · 포커스 · 비활성)가 바뀔 때만 다시 그림
+		var st := (1 if is_hovered() else 0) + (2 if has_focus() else 0) + (4 if disabled else 0)
+		if st != _shown:
+			_shown = st
+			self_modulate.a = 0.4 if disabled else 1.0
+			queue_redraw()
 
 
 static func desk_icon(parent: Control, caption: String, rows: Array, l: float, t: float) -> Button:

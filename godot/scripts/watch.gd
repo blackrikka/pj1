@@ -115,7 +115,9 @@ func _process(delta: float) -> void:
 		foot.text = s
 		foot.add_theme_color_override("font_color", Color("4a463a"))
 	_blink = fmod(t, 1.2) < 0.7
-	rec_label.text = "      REC  " + _timecode()
+	var tc := "      REC  " + _timecode()
+	if tc != rec_label.text:
+		rec_label.text = tc
 	var mp := get_local_mouse_position()
 	track = track.lerp(mp, clampf(delta * 9.0, 0.0, 1.0))
 	queue_redraw()

@@ -5,7 +5,6 @@ extends Control
 ## 데이터는 game.gd 가 만들어 넘기고(setup), 선택은 cards 버튼의 pressed 신호로 돌려줌.
 
 const SODIUM := Color("e6b96a")
-const WALL := Color("14110d")
 const PAPER := Color("e9e1c8")
 const INK := Color("2b261d")
 const RED := Color("c4402f")
@@ -117,7 +116,6 @@ var confirm: Button
 var items: Array = []            # setup 으로 받은 항목 데이터
 var picked: Array = []
 var cash := 0
-var t := 0.0
 var _goods: Array = []
 var _tags: Array = []
 var _marks: Array = []
@@ -166,37 +164,6 @@ class Goods extends Control:
 				draw_rect(Rect2(ox + x * cell, oy + y * cell, cell, cell), Color(c.r * dim, c.g * dim, c.b * dim, 1.0))
 
 
-class Bg extends Control:
-	var led := 0.0
-
-	func _draw() -> void:
-		var s := size
-		# 나트륨 등 불빛이 위에서 내려오는 느낌
-		for i in 36:
-			var a := 0.085 * (1.0 - float(i) / 36.0)
-			draw_rect(Rect2(0, s.y * 0.012 * i, s.x, s.y * 0.012 + 1), Color(0.9, 0.62, 0.25, a))
-		# 뒷벽 타일 줄
-		var step := 54.0
-		var x := 0.0
-		while x < s.x:
-			draw_line(Vector2(x, 0), Vector2(x, s.y), Color(1, 0.9, 0.6, 0.025), 1.0)
-			x += step
-		# 계산대 상판
-		var y0 := s.y * 0.795
-		draw_rect(Rect2(0, y0, s.x, 5), Color("5a3d22"))
-		draw_rect(Rect2(0, y0 + 5, s.x, 3), Color("2a1c10"))
-		# 감시 카메라 (천장 모서리): 배급소에서도 기록됨
-		var cp := Vector2(s.x * 0.6975, 20)
-		draw_line(cp + Vector2(10, -18), cp + Vector2(-2, 2), Color("4a504c"), 4.0)
-		draw_circle(cp, 11.0, Color("2b302d"))
-		draw_arc(cp, 11.0, 0, TAU, 20, Color("6a726d"), 2.0)
-		draw_circle(cp + Vector2(-3, 2), 5.0, Color("0d0f0e"))
-		draw_circle(cp + Vector2(-3, 2), 2.0, Color(RED, 0.4 + 0.6 * led))
-		# 어두운 가장자리
-		draw_rect(Rect2(0, 0, 10, s.y), Color(0, 0, 0, 0.35))
-		draw_rect(Rect2(s.x - 10, 0, 10, s.y), Color(0, 0, 0, 0.35))
-
-
 class Barcode extends Control:
 	var seed_v := 1
 
@@ -208,26 +175,6 @@ class Barcode extends Control:
 			var w := float(rng.randi_range(1, 3))
 			draw_rect(Rect2(x, 0, w, size.y), Color("2b261d"))
 			x += w + float(rng.randi_range(1, 3))
-
-
-class Paper extends Control:
-	## 영수증 종이: 아래쪽 톱니 모양 절단선
-	func _draw() -> void:
-		var pts := PackedVector2Array([Vector2(0, 0), Vector2(size.x, 0)])
-		var n := 16
-		var tooth := 7.0
-		var y := size.y - tooth
-		pts.append(Vector2(size.x, y))
-		for i in range(n, -1, -1):
-			var x := size.x * float(i) / n
-			pts.append(Vector2(x, y + (tooth if i % 2 == 0 else 0.0)))
-		draw_colored_polygon(pts, PAPER)
-		draw_polyline(PackedVector2Array([Vector2(0, 0), Vector2(0, y)]), Color(0, 0, 0, 0.12), 2.0)
-		# 은은한 가로 질감
-		var yy := 6.0
-		while yy < y:
-			draw_line(Vector2(0, yy), Vector2(size.x, yy), Color(0.4, 0.3, 0.15, 0.04), 1.0)
-			yy += 7.0
 
 
 ## data: {day, date, cash, health, items:[{key, cost, name, skip, loss(+잃음/−얻음), wish, old}], rent_note}
@@ -541,14 +488,9 @@ func pay() -> void:
 
 
 func _process(delta: float) -> void:
-	t += delta
 	_qt += delta
 	if _qt > 2.6 and _call_no < _my_no - 1:
 		_qt = 0.0
 		_call_no += 1
 		_queue.text = UI.t("호출 %04d  ·  내 번호 %04d") % [_call_no, _my_no]
 		Sfx.play("blip", -16.0)
-	var scene: Bg = get_node_or_null("Bg")
-	if scene:
-		scene.led = 0.5 + 0.5 * sin(t * 4.0)
-		scene.queue_redraw()
