@@ -5,7 +5,7 @@ const SLOTS := ["auto", "1", "2", "3"]
 const MANUAL_SLOTS := ["1", "2", "3"]
 const VERSION := 3
 const INT_KEYS := ["version", "day", "index", "cash", "warnings", "daughter_health", "earned_today",
-	"reports_filed", "events_seen", "last_event_index", "judged", "accurate", "campaign_days"]
+	"reports_filed", "events_seen", "last_event_index", "judged", "accurate", "campaign_days", "cscore", "friend", "lina_count"]
 const DIFF_LABEL := {"easy": "쉬움", "medium": "중간", "hard": "어려움"}
 
 ## 장면 전환 시 게임 장면이 읽어 갈 값

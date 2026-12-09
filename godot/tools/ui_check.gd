@@ -82,6 +82,27 @@ class Shooter extends Node:
 		g.show_ending(false)
 		await wait(3.2)
 		await shot("g_ending")
+		g.ending.visible = false
+		g.state.completed = false
+		g.state.failed = false
+		g.locked = false
+		g._lina_event(LinaEvents.LIST[0], 5, func(): print("lina-next"))
+		await wait(0.8)
+		await shot("h_lina")
+		g.modal_buttons[0].emit_signal("pressed")
+		await wait(0.8)
+		await shot("i_lina_result")
+		g.modal_buttons[0].emit_signal("pressed")
+		g.state.day = 4
+		g.state.index = 3
+		g.state.tutorial = false
+		g._check_messages()
+		await wait(0.6)
+		g._open_mail(g.state.inbox.size() - 1)
+		await wait(0.6)
+		await shot("j_chat")
+		print("cscore ", g.state.cscore, " cash ", g.state.cash, " health ", g.state.daughter_health)
+		print("ach ", Achievements.queue)
 		get_tree().quit()
 	
 

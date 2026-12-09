@@ -99,8 +99,12 @@ static func rent_amount(overdue: int) -> int:
 
 
 ## 오늘 퇴근 후 낼 항목 목록 [{key, cost}]
-static func bills(day: int, overdue: int) -> Array:
+static func bills(day: int, overdue: int, grade := 2, extra := 0) -> Array:
 	var out := [{"key": "filter", "cost": FILTER}, {"key": "heat", "cost": HEAT}, {"key": "food", "cost": food_price(day)}]
+	# 시민 등급 · 도전 모드에 따른 가격 보정 (원래 가격은 base 에 남김)
+	for b in out:
+		b.base = b.cost
+		b.cost = maxi(1, int(b.cost) + Citizen.price_delta(grade, b.key) + extra)
 	if rent_due(day):
 		out.append({"key": "rent", "cost": rent_amount(overdue)})
 	var w := wish_for(day)
@@ -110,9 +114,9 @@ static func bills(day: int, overdue: int) -> Array:
 
 
 ## 필수 생활비 합계 (부탁 제외)
-static func essentials(day: int, overdue: int) -> int:
+static func essentials(day: int, overdue: int, grade := 2, extra := 0) -> int:
 	var s := 0
-	for b in bills(day, overdue):
+	for b in bills(day, overdue, grade, extra):
 		if b.key != "wish":
 			s += int(b.cost)
 	return s

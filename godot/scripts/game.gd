@@ -180,6 +180,7 @@ var ledger_count: Label
 var earnings_label: Label
 var save_label: Label
 var tut_badge: Label
+var grade_chip: Label
 var toast: PanelContainer
 var toast_label: Label
 var toast_tween: Tween
@@ -280,6 +281,7 @@ func _ready() -> void:
 		var cfg: Dictionary = Saves.pending_new if Saves.pending_new != null else {"difficulty": "medium", "campaign_days": 10, "tutorial": true}
 		state = _fresh_state(cfg.difficulty, int(cfg.campaign_days), bool(cfg.tutorial))
 		state.choose_after_tutorial = bool(cfg.get("choose_after_tutorial", false))
+		state.challenge = str(cfg.get("challenge", ""))
 		save_game()
 	Saves.pending_state = null
 	Saves.pending_new = null
@@ -330,10 +332,82 @@ func _fresh_state(diff_key: String, days: int, tutorial: bool) -> Dictionary:
 		"completed": false, "failed": false, "started": false, "tutorial": tutorial,
 		"choose_after_tutorial": false,
 		"inbox": [], "special_today": 0, "msgs_sent": [],
+		"cscore": Citizen.START, "challenge": "", "friend": 0, "lina_seen": [], "perfect_pending": false,
 		"resist_contacted": false, "resist_trust": 0, "resist_reported": false,
 		"resist_promised": false, "resist_helped": false, "resist_wiped": false,
 		"difficulty": d, "campaign_days": days,
 	}
+
+
+## ---------------------------------------------------------------- 시민 등급
+func _cscore() -> int:
+	return int(state.get("cscore", Citizen.START))
+
+
+func _grade() -> int:
+	return Citizen.grade(_cscore())
+
+
+func _extra() -> int:
+	return 1 if state.get("challenge", "") == "austerity" else 0
+
+
+func _watch_level() -> int:
+	return Citizen.watch_level(_cscore(), _extra())
+
+
+## 점수를 더하고, 등급이 바뀌면 알림 문구를 돌려줌 (수습 기간에는 쌓이지 않음)
+func _score(delta: int) -> String:
+	if in_tutorial() or delta == 0:
+		return ""
+	var before := _grade()
+	state.cscore = clampi(_cscore() + delta, 0, 100)
+	var after := _grade()
+	_refresh_grade()
+	if after == before:
+		return ""
+	Achievements.on_grade(after, state)
+	return UI.t("시민 등급 %s → %s") % [Citizen.LETTERS[before], Citizen.LETTERS[after]]
+
+
+func _wage_delta() -> int:
+	if in_tutorial():
+		return 0
+	return Citizen.wage_delta(_grade()) - _extra()
+
+
+func _refresh_grade() -> void:
+	if grade_chip == null:
+		return
+	var g := _grade()
+	grade_chip.text = (UI.t("시민 등급 %s") % Citizen.LETTERS[g]) if not in_tutorial() else UI.t("시민 등급 — ")
+	grade_chip.add_theme_color_override("font_color", Citizen.COLORS[g] if not in_tutorial() else UI.OS_SHADE)
+	if watcher:
+		watcher.level = 0 if in_tutorial() else _watch_level()
+
+
+## 새 업적 알림: 메일 알림 상자를 빌려 잠깐 띄움
+func _flush_achievements() -> void:
+	if Achievements.queue.is_empty() or notify_box == null:
+		return
+	var id: String = Achievements.queue.pop_front()
+	var a := Achievements.info(id)
+	if a.is_empty():
+		return
+	notify_index = -1
+	notify_label.text = "[color=#dbb66d][b]%s[/b][/color]\n%s" % [UI.t("업적 달성"), UI.t(a.title)]
+	notify_box.visible = true
+	notify_box.modulate.a = 0.0
+	if notify_tween:
+		notify_tween.kill()
+	notify_tween = create_tween()
+	notify_tween.tween_property(notify_box, "modulate:a", 1.0, 0.2)
+	notify_tween.tween_interval(3.5)
+	notify_tween.tween_property(notify_box, "modulate:a", 0.0, 0.5)
+	notify_tween.tween_callback(func():
+		notify_box.visible = false
+		_flush_achievements())
+	Sfx.play("chime", -8.0)
 
 
 func save_game() -> void:
@@ -603,6 +677,8 @@ func _build_ui() -> void:
 	for t_btn in [tab_rules, tab_mail]:
 		t_btn.offset_top = 6
 		t_btn.offset_bottom = -6
+	grade_chip = UI.label(tb, "", 13, UI.OS_INK, 0.318, 0.14, 0.408, 0.86, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	grade_chip.add_theme_stylebox_override("normal", UI.bevel(UI.OS_FACE.darkened(0.06), false, 2.0))
 	rules_chev = Button.new()
 	rules_chev.text = "×"
 	rules_chev.focus_mode = Control.FOCUS_NONE
@@ -1199,6 +1275,27 @@ func show_day_intro() -> void:
 	Crt.set_context("play")
 
 
+const RUMOR_BETRAYED := "옆 단말의 민서가 면담실로 불려 갔다고 합니다. 누가 말했는지는 아무도 묻지 않습니다."
+const RUMOR_REPORTER := "고발이 많은 심사원의 이름은 구역 4 담벼락에 적힌다고 합니다."
+const RUMOR_MODEL := "모범 시민은 필터 배급 줄에서 한 칸 앞에 선다는 이야기가 있습니다."
+const RUMOR_LOW := "등급이 낮은 심사원은 이번 주 감사에 먼저 불려 간다고 합니다."
+
+
+## 오늘 돌고 있는 소문 한 줄 (지금까지의 선택이 소문이 됨)
+func _rumor() -> String:
+	if in_tutorial() or state.day < 5:
+		return ""
+	if state.get("friend_betrayed", false):
+		return RUMOR_BETRAYED
+	if int(state.reports_filed) >= 5:
+		return RUMOR_REPORTER
+	if _grade() == 3:
+		return RUMOR_MODEL
+	if _grade() <= 1:
+		return RUMOR_LOW
+	return ""
+
+
 func show_daily_briefing() -> void:
 	var d := Loc.day_view(state.day, day_data())
 	var body: String = d.briefing
@@ -1217,6 +1314,9 @@ func show_daily_briefing() -> void:
 		if xr[3]:
 			body += UI.t("\n\n[color=#dbb66d]새 규정 %02d · %s[/color]\n%s") % [xr[0], xr[1], _keyify(xr[2])]
 	_deliver_day_mail()
+	var rumor := _rumor()
+	if rumor != "":
+		body += "\n\n[color=#8fb0a0]" + UI.t("소문 · ") + UI.t(rumor) + "[/color]"
 	var unread := _unread_count()
 	if unread > 0:
 		body += UI.t("\n\n[color=#a6c79a]메일함에 읽지 않은 메일 %d통이 있습니다. 오늘의 특별 수칙을 확인하십시오.[/color]") % unread
@@ -1299,8 +1399,10 @@ func render() -> void:
 	var tw := create_tween()
 	tw.tween_method(func(v): _set_cash_text(v), shown_cash, float(state.cash), 0.45).set_trans(Tween.TRANS_CUBIC)
 	shown_cash = state.cash
-	var living := Household.essentials(state.day, int(state.get("rent_overdue", 0)))
-	var projected: int = state.cash + BASE_WAGE - living
+	_refresh_grade()
+	_flush_achievements()
+	var living := Household.essentials(state.day, int(state.get("rent_overdue", 0)), _grade(), _extra())
+	var projected: int = state.cash + BASE_WAGE + _wage_delta() - living
 	var rent_d := Household.days_to_rent(state.day)
 	cash_hint.text = UI.t("예상 %s · 생활비 −$%d · %s") % [money(projected), living,
 		UI.t("오늘 집세") if rent_d == 0 else UI.t("집세 D-%d") % rent_d]
@@ -1766,7 +1868,7 @@ func _process(delta: float) -> void:
 	# 텔레스크린: 판정을 기다리는 게시물 앞에서 오래 손을 놓으면 단말기가 경고
 	if not locked and not typing and not modal.visible and not prologue.visible and not get_tree().paused and coach_wait == "" and not in_tutorial():
 		idle_time += delta
-		if idle_time > World.IDLE_SECONDS and not idle_warned:
+		if idle_time > Citizen.idle_seconds(_watch_level()) and not idle_warned:
 			idle_warned = true
 			Crt.glitch_burst(0.25, 0.15, false)
 			show_toast(UI.t(World.IDLE_WARNING), 3.2)
@@ -2235,14 +2337,37 @@ func choose_action(action: String) -> void:
 		_shake(9.0)
 		Crt.glitch_burst(0.8 if not tut else 0.5, 0.45)
 		show_misjudge(expd.action, tut)
+	if not tut:
+		var note := ""
+		if is_rescue:
+			note = _score(-3)
+		elif correct:
+			note = _score(2 if action == "REPORT" else 1)
+		else:
+			note = _score(-5 if action == "REPORT" else -3)
+		if note != "":
+			feedback += " · " + note
 	if correct and not tut:
 		var bonus := _special_bonus(p, action, expd)
 		if bonus > 0:
 			state.cash += bonus
 			state.special_today = int(state.get("special_today", 0)) + bonus
 			feedback += UI.t(" · 특별 수칙 +$%d") % bonus
+	if correct or is_rescue:
+		state.streak = int(state.get("streak", 0)) + 1
+	else:
+		state.streak = 0
+	if not tut:
+		if correct and action == "REPORT":
+			Achievements.unlock("first_report")
+		if int(state.reports_filed) >= 10:
+			Achievements.unlock("reporter10")
+		if int(state.streak) >= 10:
+			Achievements.unlock("streak10")
 	if p.id == STORY_NET.id:
 		state.resist_helped = action == "APPROVE"
+		if state.resist_helped:
+			Achievements.unlock("ink_ally")
 	if p.id == "S06-INK":
 		state.ezra_choice = action
 		state.ezra_reported = action == "REPORT"
@@ -2386,14 +2511,20 @@ func settle_day() -> void:
 			perfect_bonus = 6
 			state.cash += perfect_bonus
 	var special_total: int = int(state.get("special_today", 0)) + perfect_bonus
-	state.cash += BASE_WAGE
+	var wage_extra := _wage_delta()
+	state.cash += BASE_WAGE + wage_extra
 	var correct_today := 0
 	for e in state.entries_today:
 		if e.correct or e.rescue:
 			correct_today += 1
 	var overdue: int = int(state.get("rent_overdue", 0))
-	var living := Household.essentials(finished_day, overdue)
+	var living := Household.essentials(finished_day, overdue, _grade(), _extra())
+	state.perfect_pending = correct_today >= quota() and not was_tutorial
+	if state.perfect_pending:
+		Achievements.unlock("perfect_day")
 	var lines := UI.t("정확한 판정 [b]%d / %d건[/b] · 판정 수당 [b]$%d[/b] · 기본 일당 [b]$%d[/b]\n") % [correct_today, quota(), state.earned_today, BASE_WAGE]
+	if wage_extra != 0:
+		lines += (UI.t("[color=#a6c79a]시민 등급 %s 일당 보정 [b]%s$%d[/b][/color]\n") % [Citizen.LETTERS[_grade()], "+" if wage_extra > 0 else "−", absi(wage_extra)])
 	if special_total > 0:
 		lines += UI.t("[color=#dbb66d]오늘의 특별 수칙 보너스 [b]+$%d[/b][/color]\n") % special_total
 	lines += UI.t("일당 지급 전 %s → 지갑 [b]%s[/b] · 가족 건강 [b]%d%%[/b]\n") % [money(before), money(state.cash), state.daughter_health]
@@ -2437,13 +2568,19 @@ func _after_budget(finished_day: int) -> void:
 		save_game()
 		show_ending(false)
 		return
-	var next := func():
+	var after_lina := func():
 		prologue.visible = true
 		pro_text.text = ""
 		pro_eyebrow.text = ""
 		await show_evening(finished_day)
 		await show_day_intro()
 		show_daily_briefing()
+	var next := func():
+		var ev := LinaEvents.for_day(finished_day)
+		if ev.is_empty() or in_tutorial() or finished_day >= state.campaign_days or finished_day in state.get("lina_seen", []):
+			after_lina.call()
+		else:
+			_lina_event(ev, finished_day, after_lina)
 	if state.get("budget_tutorial", false) and finished_day == 3:
 		Sfx.play("chime")
 		show_modal(UI.t("인사 기록 · 정식 발령"), UI.t("수습 기간을 마쳤습니다"),
@@ -2463,7 +2600,7 @@ func show_budget(day: int) -> void:
 	locked = true
 	_clear_modal()
 	var overdue: int = int(state.get("rent_overdue", 0))
-	var bills: Array = Household.bills(day, overdue)
+	var bills: Array = Household.bills(day, overdue, _grade(), _extra())
 	var picked := {}
 	var left: int = state.cash
 	for b in bills:
@@ -2500,9 +2637,12 @@ func show_budget(day: int) -> void:
 			"rent":
 				if overdue > 0:
 					d.skip = UI.t("이미 한 번 밀림 · 이번에도 못 내면 퇴거")
+		if b.has("base") and int(b.base) != int(b.cost):
+			d.old = int(b.base)
 		items.append(d)
 	var shop := Shop.new()
-	shop.setup({"date": date_for(day), "cash": state.cash, "health": state.daughter_health, "items": items})
+	shop.setup({"date": date_for(day), "cash": state.cash, "health": state.daughter_health, "items": items,
+		"grade": "" if in_tutorial() else Citizen.letter(_cscore())})
 	add_child(shop)
 	move_child(shop, pause_layer.get_index())
 	modal_box = shop
@@ -2580,6 +2720,32 @@ func _apply_budget(day: int, bills: Array, picked: Dictionary) -> void:
 					state.wishes_granted = int(state.get("wishes_granted", 0)) + 1
 					state.daughter_health = mini(100, state.daughter_health + Household.WISH_GAIN)
 					changes.append(UI.t("리나의 부탁 · 건강 +%d%%") % Household.WISH_GAIN)
+	var notes := []
+	if not in_tutorial():
+		var delta := 0
+		for k in lb.skipped:
+			match k:
+				"filter": delta -= 2
+				"food": delta -= 1
+				"rent": delta -= 3
+		if lb.skipped.filter(func(k): return k != "wish").is_empty():
+			delta += 1
+		if lb.wish_granted:
+			delta += 1
+		if state.get("perfect_pending", false):
+			delta += 2
+		state.perfect_pending = false
+		if not ("food" in lb.skipped):
+			state.meal_streak = int(state.get("meal_streak", 0)) + 1
+		else:
+			state.meal_streak = 0
+		if int(state.meal_streak) >= 7:
+			Achievements.unlock("meals7")
+		if int(state.get("wishes_total", 0)) >= 3 and int(state.get("wishes_granted", 0)) == int(state.get("wishes_total", 0)):
+			Achievements.unlock("all_wishes")
+		var n := _score(delta)
+		if n != "":
+			notes.append(n)
 	lb.left = state.cash
 	lb.overdue = int(state.get("rent_overdue", 0))
 	state.last_budget = lb
@@ -2588,6 +2754,7 @@ func _apply_budget(day: int, bills: Array, picked: Dictionary) -> void:
 	save_game()
 	render()
 	Sfx.play("coin" if changes.is_empty() else "key", -4.0)
+	changes.append_array(notes)
 	show_toast(UI.t("남은 돈 %s") % money(state.cash) + ("" if changes.is_empty() else " · " + " · ".join(changes)), 2.6)
 	_after_budget(day)
 
@@ -2616,6 +2783,59 @@ func _budget_nights(day: int) -> Array:
 
 
 ## 수습을 마친 뒤 난이도와 근무 기간을 고름
+## 퇴근 후 리나와의 저녁 장면: 선택 하나가 크레딧 · 건강 · 시민 등급에 반영됨
+func _lina_event(ev: Dictionary, day: int, then: Callable) -> void:
+	var seen: Array = state.get("lina_seen", [])
+	seen.append(day)
+	state.lina_seen = seen
+	state.lina_count = int(state.get("lina_count", 0)) + 1
+	if int(state.lina_count) >= 5:
+		Achievements.unlock("lina5")
+	var buttons := []
+	for k in ["a", "b"]:
+		var ch: Dictionary = ev[k]
+		var label: String = UI.t(ch.label)
+		var cost := int(ch.get("cost", 0))
+		if cost > 0:
+			label += "  ·  $%d" % cost
+		var c: Dictionary = ch
+		buttons.append({"label": label, "style": 1, "on": func(): _lina_result(c, then)})
+	Sfx.play("paper", -8.0)
+	show_modal(UI.t("퇴근 후 · DAY %s · 리나") % pad2(day), UI.t(ev.title), UI.t(ev.body), buttons, 680)
+
+
+func _lina_result(c: Dictionary, then: Callable) -> void:
+	var cost := int(c.get("cost", 0))
+	var lines := []
+	var text: String = UI.t(c.result)
+	if cost > state.cash:
+		text = UI.t("크레딧이 모자라 마음만 건넸습니다. 리나는 괜찮다며 웃어 보입니다.")
+		cost = 0
+	else:
+		if cost > 0:
+			state.cash -= cost
+			lines.append(UI.t("크레딧 −$%d") % cost)
+		var h := int(c.get("health", 0))
+		if h != 0:
+			state.daughter_health = clampi(state.daughter_health + h, 0, 100)
+			lines.append(UI.t("가족 건강 %s%d%%") % ["+" if h > 0 else "−", absi(h)])
+	var sc := int(c.get("score", 0))
+	if sc != 0:
+		var n := _score(sc)
+		lines.append(UI.t("시민 등급 점수 %s%d") % ["+" if sc > 0 else "−", absi(sc)])
+		if n != "":
+			lines.append(n)
+	for i in int(c.get("warn", 0)):
+		state.warnings += 1
+		lines.append(UI.t("경고 +1"))
+	render()
+	save_game()
+	var body := text
+	if not lines.is_empty():
+		body += "\n\n[color=#dbb66d]" + " · ".join(lines) + "[/color]"
+	show_modal(UI.t("퇴근 후 · 리나"), UI.t("오늘 밤"), body, [{"label": UI.t("이어서"), "on": func(): then.call()}], 640)
+
+
 func _choose_conditions(next: Callable) -> void:
 	var diff_buttons := []
 	for k in ["easy", "medium", "hard"]:
@@ -2643,7 +2863,8 @@ func _choose_conditions(next: Callable) -> void:
 # ================================================================ 엔딩
 ## 근무 계약이 중간에 끝나는가 (크레딧 마이너스 · 건강 0 · 경고 누적 재교육)
 func _should_fail() -> bool:
-	if not in_tutorial() and int(state.warnings) >= Endings.REEDUCATION_WARNINGS:
+	var limit: int = 5 if state.get("challenge", "") == "strict" else Endings.REEDUCATION_WARNINGS
+	if not in_tutorial() and int(state.warnings) >= limit:
 		state.reeducated = true
 	return state.cash < 0 or state.daughter_health <= 0 or state.get("reeducated", false)
 
@@ -2687,6 +2908,10 @@ func show_ending(game_over: bool) -> void:
 		"reeducation":
 			text = text % state.warnings
 	var is_new := Saves.unlock_ending(end_id)
+	if not game_over:
+		Achievements.unlock("complete")
+		if state.get("challenge", "") != "":
+			Achievements.unlock("challenge")
 	if not game_over and not end_id in ["ink", "nextissue", "eye", "flawless", "silent", "warmroom"]:
 		text += UI.t(World.ENDING_TAIL)
 		if state.get("resist_wiped", false):
@@ -2753,7 +2978,7 @@ func show_ending(game_over: bool) -> void:
 	to_title.pressed.connect(func(): Crt.change_scene("res://title.tscn"))
 	var again := UI.secondary_button(UI.t("같은 조건으로 새 근무"))
 	again.pressed.connect(func():
-		Saves.pending_new = {"difficulty": state.difficulty, "campaign_days": state.campaign_days, "tutorial": false}
+		Saves.pending_new = {"difficulty": state.difficulty, "campaign_days": state.campaign_days, "tutorial": false, "challenge": state.get("challenge", "")}
 		Saves.pending_state = null
 		Crt.change_scene("res://game.tscn"))
 	v.add_child(UI.button_row([to_title, again]))
@@ -3031,6 +3256,17 @@ func _deliver_day_mail() -> void:
 ## 게시물을 열 때: 조건에 맞는 ‘알 수 없는 번호’ 메시지 도착
 func _check_messages() -> void:
 	var sent: Array = state.get("msgs_sent", [])
+	for r in MailData.CHAT:
+		if r.id in sent or r.day != state.day or state.index < r.at or in_tutorial():
+			continue
+		sent.append(r.id)
+		state.msgs_sent = sent
+		if r.need == "friend" and int(state.get("friend", 0)) < 1:
+			continue
+		var ci := _push_mail({"id": r.id, "kind": "chat", "from": MailData.COWORKER, "subject": "", "body": r.body, "rid": r.id})
+		save_game()
+		_notify(ci)
+		return
 	for r in MailData.RESIST:
 		if r.id in sent or r.day != state.day or state.index < r.at:
 			continue
@@ -3055,6 +3291,9 @@ func _check_messages() -> void:
 
 
 func _resist(rid: String) -> Dictionary:
+	for r in MailData.CHAT:
+		if r.id == rid:
+			return r
 	for r in MailData.RESIST:
 		if r.id == rid:
 			return r
@@ -3062,7 +3301,7 @@ func _resist(rid: String) -> Dictionary:
 
 
 func _mail_subject(it: Dictionary) -> String:
-	if it.kind == "sms":
+	if it.kind == "sms" or it.kind == "chat":
 		var first: String = UI.t(it.body).split("\n")[0]
 		return first if first.length() <= 26 else first.substr(0, 25) + "…"
 	var t := UI.t(it.subject)
@@ -3088,6 +3327,8 @@ func _show_mail_list() -> void:
 			tag = "[color=#dbb66d][%s][/color]" % UI.t("수칙")
 		elif it.kind == "sms":
 			tag = "[color=#e07868][%s][/color]" % UI.t("문자")
+		elif it.kind == "chat":
+			tag = "[color=#7fb7c9][%s][/color]" % UI.t("메신저")
 		else:
 			tag = "[color=#8fae78][%s][/color]" % UI.t("공지")
 		var subj := _mail_subject(it)
@@ -3110,7 +3351,7 @@ func _open_mail(i: int) -> void:
 	mail_open_i = i
 	mail_list.visible = false
 	mail_reader.visible = true
-	var subj := _mail_subject(it) if it.kind != "sms" else UI.t("새 메시지")
+	var subj := _mail_subject(it) if (it.kind != "sms" and it.kind != "chat") else UI.t("새 메시지")
 	mail_head.text = "[b][color=#e3e6d8]%s[/color][/b]\n%s · %s" % [subj, UI.t(it.from), date_for(it.day)]
 	var body := UI.t(it.body)
 	if it.has("bfmt"):
@@ -3130,7 +3371,7 @@ func _open_mail(i: int) -> void:
 	mail_body.text = body
 	for c in mail_choices.get_children():
 		c.queue_free()
-	if it.kind == "sms" and int(it.chosen) < 0:
+	if (it.kind == "sms" or it.kind == "chat") and int(it.chosen) < 0:
 		var r := _resist(it.rid)
 		for ci in r.get("choices", []).size():
 			var b := UI.secondary_button(UI.t(r.choices[ci].label))
@@ -3152,7 +3393,13 @@ func _choose_reply(i: int, ci: int) -> void:
 	it.chosen = ci
 	if str(c.get("reply", "")) != "":
 		it.thread.append(["me", c.reply])
-	if c.get("report", false):
+	if c.get("tell", false):
+		state.cash += int(c.cash)
+		state.friend_betrayed = true
+		state.friend = -9
+		it.thread.append(["sys", MailData.REPORTED_REPLY, int(c.cash)])
+		Sfx.play("confirm", -2.0)
+	elif c.get("report", false):
 		state.resist_reported = true
 		state.cash += int(c.cash)
 		it.thread.append(["sys", MailData.REPORTED_REPLY, int(c.cash)])
@@ -3160,6 +3407,14 @@ func _choose_reply(i: int, ci: int) -> void:
 	elif str(c.get("answer", "")) != "":
 		it.thread.append(["them", c.answer])
 	state.resist_trust = int(state.get("resist_trust", 0)) + int(c.get("trust", 0))
+	if int(state.get("friend", 0)) >= 0:
+		state.friend = int(state.get("friend", 0)) + int(c.get("friend", 0))
+		if int(state.friend) >= 2:
+			Achievements.unlock("friend")
+	if c.has("score"):
+		var gn := _score(int(c.score))
+		if gn != "":
+			show_toast(gn, 2.4)
 	if c.get("promise", false):
 		state.resist_promised = true
 	if c.get("wipe", false):

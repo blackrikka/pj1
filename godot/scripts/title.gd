@@ -69,6 +69,7 @@ var footer_hint: Label
 # 새 게임 선택값
 var ng_diff := "medium"
 var ng_len := 10
+var ng_challenge := ""
 
 
 func _ready() -> void:
@@ -145,7 +146,7 @@ func _build() -> void:
 	menu_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(menu_box, self, 0, 0, 1, 1)
 	var ic := 0
-	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["endings", "엔딩 기록"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
+	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["endings", "엔딩 기록"], ["achievements", "업적"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
 		var key: String = item[0]
 		var b := _menu_icon(key, UI.t(item[1]), ic)
 		b.pressed.connect(func(): _on_menu(key))
@@ -213,11 +214,14 @@ func _build() -> void:
 	boot_label = UI.label(boot_layer, "", 14, UI.C_GREEN, 0.08, 0.1, 0.92, 0.9, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO, VERTICAL_ALIGNMENT_TOP)
 
 
+const CHALLENGES := [["", "없음", "기본 규칙"], ["strict", "무결점", "경고 5회째에 재교육 · 즉시 종료"], ["austerity", "긴축", "생활비 +$1 · 일당 −$1 · 감시 한 단계 강화"]]
+
 const ICONS := {
 	"continue": ["kkkkkkkkkkkk", "kwwwwwwwwwwk", "kwwgwwwwwwwk", "kwwggwwwwwwk", "kwwgggwwwwwk", "kwwggggwwwwk", "kwwgggwwwwwk", "kwwggwwwwwwk", "kwwgwwwwwwwk", "kkkkkkkkkkkk", "....kkkk....", "...kkkkkk..."],
 	"new": ["..kkkkkkkk..", "..kwwwwwwk..", "..kwwyywwk..", "..kyyyyyyk..", "..kyyyyyyk..", "..kwwyywwk..", "..kwwwwwwk..", "..kwsssswk..", "..kwwwwwwk..", "..kwsssswk..", "..kwwwwwwk..", "..kkkkkkkk.."],
 	"load": ["............", ".kkkkk......", ".kyyyyk.....", "kkkkkkkkkkk.", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kkkkkkkkkkkk"],
 	"endings": ["............", ".kkkkkkkkkk.", ".krrrrrrrrk.", ".krwwwwwwrk.", ".krwkkkkwrk.", ".krwwwwwwrk.", ".krwkkkkwrk.", ".krwwwwwwrk.", ".krrrrrrrrk.", ".kkkkkkkkkk.", "............", "............"],
+	"achievements": ["............", ".kkkkkkkkkk.", ".kyyyyyyyyk.", "kkkyyyyyykkk", "kykyyyyyykyk", "kkkyyyyyykkk", ".kkyyyyyykk.", "...kyyyyk...", ".....kyk....", "....kyyyk...", "...kkkkkkk..", "............"],
 	"settings": ["kkkkkkkkkkkk", "kcccccccccck", "kckkkkkkkkck", "kcccyyccccck", "kckkkkkkkkck", "kcccccccccck", "kckkkkkkkkck", "kccccccyycck", "kckkkkkkkkck", "kcccccccccck", "kkkkkkkkkkkk", "............"],
 	"about": ["....kkkk....", "..kkwwwwkk..", ".kwwwkkwwwk.", ".kwwwwwwwwk.", ".kwwwkkwwwk.", ".kwwwkkwwwk.", ".kwwwkkwwwk.", ".kwwwkkwwwk.", ".kwwwwwwwwk.", "..kkwwwwkk..", "....kkkk....", "............"],
 	"quit": ["....kkkk....", "..kkrrrrkk..", ".krrrwwrrrk.", ".krrrwwrrrk.", ".krwrwwrwrk.", ".krwrwwrwrk.", ".krwwwwwwrk.", ".krrwwwwrrk.", ".krrrrrrrrk.", "..kkrrrrkk..", "....kkkk....", "............"],
@@ -225,7 +229,7 @@ const ICONS := {
 
 
 func _menu_icon(key: String, text: String, idx: int) -> Button:
-	var b := UI.desk_icon(menu_box, text, ICONS[key], 0.014, 0.04 + idx * 0.128)
+	var b := UI.desk_icon(menu_box, text, ICONS[key], 0.014, 0.035 + idx * 0.112)
 	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_entered.connect(func():
 		if not b.disabled:
@@ -407,6 +411,8 @@ func _on_menu(key: String) -> void:
 			_open_settings()
 		"endings":
 			_open_endings()
+		"achievements":
+			_open_achievements()
 		"about":
 			_open_about()
 		"quit":
@@ -557,11 +563,24 @@ func _open_conditions() -> void:
 		lrow.add_child(b)
 	v.add_child(lrow)
 
+	v.add_child(UI.make_label(UI.t("도전 모드"), 13, UI.C_SOFT, UI.F_PIXEL))
+	var cg := ButtonGroup.new()
+	var crow := HBoxContainer.new()
+	crow.add_theme_constant_override("separation", 10)
+	for it in CHALLENGES:
+		var b := UI.choice_button(UI.t(it[1]), UI.t(it[2]), cg)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.button_pressed = it[0] == ng_challenge
+		var ck: String = it[0]
+		b.pressed.connect(func(): ng_challenge = ck)
+		crow.add_child(b)
+	v.add_child(crow)
+
 	if not Saves.meta("auto").is_empty():
 		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 14, UI.C_AMBER))
 	var start := UI.primary_button(UI.t("근무 시작"))
 	start.pressed.connect(func():
-		Saves.pending_new = {"difficulty": ng_diff, "campaign_days": ng_len, "tutorial": false}
+		Saves.pending_new = {"difficulty": ng_diff, "campaign_days": ng_len, "tutorial": false, "challenge": ng_challenge}
 		Saves.pending_state = null
 		Crt.change_scene("res://game.tscn"))
 	var back := UI.secondary_button(UI.t("뒤로"))
@@ -584,6 +603,36 @@ func _open_settings() -> void:
 	var d := UI.dialog(620, UI.t("단말기 설정"), UI.t("설정"))
 	var v: VBoxContainer = d[1]
 	v.add_child(UI.build_settings())
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
+	back.pressed.connect(func(): _close_panel())
+	v.add_child(back)
+	_show_panel(d[0])
+
+
+func _open_achievements() -> void:
+	var done := Achievements.seen()
+	var d := UI.dialog(700, UI.t("업적 기록"), UI.t("업적 %d / %d") % [done.size(), Achievements.LIST.size()])
+	var v: VBoxContainer = d[1]
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	for a in Achievements.LIST:
+		var got: bool = done.has(a.id)
+		var pc := PanelContainer.new()
+		pc.add_theme_stylebox_override("panel", UI.bevel(Color("0f1511"), false, 8.0))
+		pc.custom_minimum_size = Vector2(318, 0)
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 2)
+		col.add_child(UI.make_label(("★ " if got else "☆ ") + UI.t(a.title), 14, UI.C_AMBER if got else UI.C_MUTED, UI.F_PIXEL_B))
+		var dl := UI.make_label(UI.t(a.desc), 13, UI.C_SOFT if got else Color("5f6c5e"), UI.F_MED)
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(dl)
+		if got:
+			col.add_child(UI.make_label(str(done[a.id]), 12, UI.C_MUTED, UI.F_PIXEL))
+		pc.add_child(col)
+		grid.add_child(pc)
+	v.add_child(grid)
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)

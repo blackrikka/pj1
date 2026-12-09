@@ -20,6 +20,12 @@ class Shooter extends Node:
 		ti._open_new_game()
 		await t.create_timer(0.8, true, false, true).timeout
 		get_viewport().get_texture().get_image().save_png(out.path_join("t_new.png"))
+		ti._open_conditions()
+		await t.create_timer(0.8, true, false, true).timeout
+		get_viewport().get_texture().get_image().save_png(out.path_join("t_cond.png"))
+		ti._open_achievements()
+		await t.create_timer(0.8, true, false, true).timeout
+		get_viewport().get_texture().get_image().save_png(out.path_join("t_ach.png"))
 		t.quit()
 func _ready() -> void:
 	get_tree().root.add_child.call_deferred(Shooter.new())

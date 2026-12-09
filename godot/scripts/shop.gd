@@ -122,6 +122,7 @@ var _marks: Array = []
 var _receipt_box: VBoxContainer
 var _receipt_paper: Control
 var _body: Control
+var _grade_text := ""
 var _queue: Label
 var _call_no := 0
 var _my_no := 0
@@ -180,6 +181,7 @@ class Barcode extends Control:
 ## data: {day, date, cash, health, items:[{key, cost, name, skip, loss(+잃음/−얻음), wish, old}], rent_note}
 func setup(data: Dictionary) -> void:
 	items = data.items
+	_grade_text = str(data.get("grade", ""))
 	cash = int(data.cash)
 	_health_now = int(data.health)
 	_day_text = str(data.date)
@@ -337,7 +339,7 @@ func _build_receipt(data: Dictionary) -> void:
 	confirm.mouse_entered.connect(func():
 		if not confirm.disabled:
 			Sfx.play("hover", -14.0))
-	UI.label(self, UI.t("구매 기록은 시민 등급 산정에 반영됩니다."), 13, Color("dcd7c2"), 0.715, 0.84, 0.975, 0.92, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BODY, VERTICAL_ALIGNMENT_TOP)
+	UI.label(self, (UI.t("시민 등급 %s · 구매 기록은 등급에 반영됩니다") % _grade_text) if _grade_text != "" else UI.t("구매 기록은 시민 등급 산정에 반영됩니다."), 13, Color("dcd7c2"), 0.715, 0.84, 0.975, 0.92, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BODY, VERTICAL_ALIGNMENT_TOP)
 
 
 func _rrow(l: String, r: String, size := 12, col := INK, font: Font = null) -> HBoxContainer:
