@@ -52,14 +52,18 @@ void fragment() {
 
 	float ab = (aberration * crt + glitch * 6.0) * px.x;
 	vec3 col;
-	col.r = textureLod(screen_tex, uv + vec2(ab, 0.0), 0.0).r;
-	col.g = textureLod(screen_tex, uv, 0.0).g;
-	col.b = textureLod(screen_tex, uv - vec2(ab, 0.0), 0.0).b;
+	if (ab < 0.0005) {
+		// 번짐이 없으면 한 번만 읽음
+		col = textureLod(screen_tex, uv, 0.0).rgb;
+	} else {
+		col.r = textureLod(screen_tex, uv + vec2(ab, 0.0), 0.0).r;
+		col.g = textureLod(screen_tex, uv, 0.0).g;
+		col.b = textureLod(screen_tex, uv - vec2(ab, 0.0), 0.0).b;
+	}
 
 	if (crt > 0.5) {
 		// 형광체 번짐 (가벼운 블룸)
-		vec3 glow = textureLod(screen_tex, uv + vec2(px.x * 2.0, 0.0), 0.0).rgb + textureLod(screen_tex, uv - vec2(px.x * 2.0, 0.0), 0.0).rgb
-			+ textureLod(screen_tex, uv + vec2(0.0, px.y * 2.0), 0.0).rgb + textureLod(screen_tex, uv - vec2(0.0, px.y * 2.0), 0.0).rgb;
+		vec3 glow = (textureLod(screen_tex, uv + vec2(px.x * 2.0, 0.0), 0.0).rgb + textureLod(screen_tex, uv - vec2(px.x * 2.0, 0.0), 0.0).rgb) * 2.0;
 		col += glow * 0.25 * 0.18 * glow_amount;
 		// 주사선 (3px 주기)
 		float scan = 0.5 + 0.5 * sin(uv.y / px.y * 2.094);

@@ -17,6 +17,9 @@ var glitch := 0.0
 var power := 1.0
 var auto_freq := 1   # 0 끔, 1 가끔, 2 자주
 var _timer := 12.0
+var _bbc: BackBufferCopy
+var _rect: ColorRect
+var _wob := 0.0
 
 
 func _ready() -> void:
@@ -25,7 +28,9 @@ func _ready() -> void:
 	var bbc := BackBufferCopy.new()
 	bbc.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 	add_child(bbc)
-	var rect := ColorRect.new()
+	_bbc = bbc
+	_rect = ColorRect.new()
+	var rect := _rect
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mat = ShaderMaterial.new()
@@ -54,7 +59,8 @@ func set_context(c: String) -> void:
 func _apply_level() -> void:
 	set_level(user_level if context == "cinematic" else mini(user_level, 1))
 	var w: int = user_wobble if context == "cinematic" else mini(user_wobble, 1)
-	mat.set_shader_parameter("wobble_amount", WOBBLE[w])
+	_wob = WOBBLE[w]
+	mat.set_shader_parameter("wobble_amount", _wob)
 
 
 func set_level(l: int) -> void:
@@ -75,6 +81,11 @@ func _process(delta: float) -> void:
 			glitch_burst(randf_range(0.3, 0.7) * (0.45 if play else 1.0), randf_range(0.12, 0.3))
 	mat.set_shader_parameter("glitch", glitch)
 	mat.set_shader_parameter("power_on", power)
+	# 질감 · 울렁거림 · 지직임이 모두 꺼져 있으면 화면 복사와 셰이더를 통째로 건너뜀
+	var need := level > 0 or _wob > 0.0 or glitch > 0.001 or power < 1.0
+	if _rect.visible != need:
+		_rect.visible = need
+		_bbc.visible = need
 
 
 ## strength 0~1 만큼 seconds 동안 지직거림
