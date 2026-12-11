@@ -529,30 +529,30 @@ def glove(v):
             cv.px(cx + tilt * (1 - (sy - top) / max(bot - top, 1)) // 1, sy, shade(leather, 1.3))
 
     # 네 손가락 (길이 다르게, 살짝 벌어지게)
-    finger(32, 14, 44, 9, -2)
-    finger(42, 8, 44, 9, -1)
-    finger(52, 10, 44, 9, 1)
-    finger(62, 18, 44, 8, 2)
+    finger(32, 12, 34, 9, -2)
+    finger(42, 5, 34, 9, -1)
+    finger(52, 7, 34, 9, 1)
+    finger(62, 15, 34, 8, 2)
     # 손등
-    cv.poly([(26, 42), (67, 42), (68, 56), (24, 58)], leather)
-    cv.rect(26, 42, 66, 43, light)
+    cv.poly([(26, 32), (67, 32), (68, 56), (24, 58)], leather)
+    cv.rect(26, 32, 66, 33, light)
     cv.rect(24, 56, 68, 58, dark)
-    cv.rect(24, 44, 25, 58, dark)
-    cv.rect(67, 44, 68, 58, dark)
+    cv.rect(24, 34, 25, 58, dark)
+    cv.rect(67, 34, 68, 58, dark)
     # 엄지
-    cv.poly([(25, 54), (14, 46), (10, 40), (15, 38), (20, 42), (30, 48)], leather)
-    cv.line((10, 40), (15, 38), light)
-    cv.line((14, 46), (25, 54), dark)
-    cv.line((12, 43), (22, 50), dark)
+    cv.poly([(25, 52), (14, 42), (9, 34), (14, 31), (20, 35), (30, 42)], leather)
+    cv.line((9, 34), (14, 31), light)
+    cv.line((14, 42), (25, 52), dark)
+    cv.line((12, 38), (22, 46), dark)
     # 손등 보강 패치와 박음질
-    cv.rect(34, 46, 58, 54, shade(leather, 0.88))
+    cv.rect(34, 38, 58, 52, shade(leather, 0.88))
     for x in range(34, 59, 3):
-        cv.px(x, 46, light)
-        cv.px(x, 54, dark)
-    for y in range(47, 54, 2):
+        cv.px(x, 38, light)
+        cv.px(x, 52, dark)
+    for y in range(39, 52, 2):
         cv.px(34, y, light)
         cv.px(58, y, dark)
-    cv.rect(44, 48, 48, 52, shade(leather, 1.05))
+    cv.rect(43, 42, 49, 48, shade(leather, 1.05))
     # 손목 밴드 (고무줄 골)
     cv.rect(26, 58, 66, 69, shade(leather, 0.6))
     cv.rect(26, 58, 66, 60, shade(leather, 0.78))
@@ -561,7 +561,7 @@ def glove(v):
     cv.rect(26, 68, 66, 69, shade(leather, 0.4))
     # 때와 얼룩, 닳은 자국
     for _ in range(14):
-        x = rng.randint(28, 64); y = rng.randint(18, 56)
+        x = rng.randint(28, 64); y = rng.randint(12, 56)
         cv.rect(x, y, x + rng.randint(1, 3), y + 1, mix(leather, C("4a3a24"), 0.55))
     for _ in range(5):
         x = rng.randint(30, 62); y = rng.randint(12, 24)
