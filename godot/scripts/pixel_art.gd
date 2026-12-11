@@ -127,18 +127,18 @@ static func _grad(img: Image, top: Color, bottom: Color, y0 := 0, y1 := H) -> vo
 			img.set_pixel(xx, yy, c)
 
 
-## 필름 사진 느낌: 세피아 · 잡음 · 비네트
-static func _film(img: Image, rng: RandomNumberGenerator) -> void:
+const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
+
+## 도트 느낌: 살짝 따뜻한 색조 + 채널당 10단계로 줄인 색 (잡음·비네트 없이 또렷하게)
+static func _film(img: Image, _rng: RandomNumberGenerator) -> void:
+	var lv := 9.0
 	for yy in H:
 		for xx in W:
 			var c := img.get_pixel(xx, yy)
 			var lum := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
-			c = c.lerp(Color(lum * 1.08, lum * 0.98, lum * 0.82), 0.3)
-			var n := rng.randf_range(-0.035, 0.035)
-			var dx := (xx - W / 2.0) / (W / 2.0)
-			var dy := (yy - H / 2.0) / (H / 2.0)
-			var v := 1.0 - 0.35 * pow(dx * dx + dy * dy, 1.2)
-			img.set_pixel(xx, yy, Color(clampf((c.r + n) * v, 0, 1), clampf((c.g + n) * v, 0, 1), clampf((c.b + n) * v, 0, 1)))
+			c = c.lerp(Color(lum * 1.08, lum * 0.98, lum * 0.82), 0.15)
+			img.set_pixel(xx, yy, Color(roundf(c.r * lv) / lv, roundf(c.g * lv) / lv, roundf(c.b * lv) / lv))
 
 
 # ---------------------------------------------------------------- 장면
@@ -341,7 +341,7 @@ static func _city(img: Image, rng: RandomNumberGenerator) -> void:
 		_rect(img, x, H - 14 - h, w, h + 14, Color("3d3c3a").lerp(Color("5a5752"), rng.randf()))
 		for wy in range(H - 12 - h, H - 4, 4):
 			for wx in range(x + 1, x + w - 1, 3):
-				if rng.randf() < 0.3:
+				if rng.randf() < 0.3 and wx < W:
 					img.set_pixel(wx, wy, Color("d8b45a"))
 		x += w + 1
 

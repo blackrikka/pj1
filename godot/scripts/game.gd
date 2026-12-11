@@ -1756,7 +1756,7 @@ func _apply_template(p: Dictionary) -> void:
 		tr.texture = PixelArt.make(photo, h)
 		# 코드로 그린 픽셀 그림은 또렷하게, 생성된 사진은 부드럽게
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tr.texture is ImageTexture else CanvasItem.TEXTURE_FILTER_LINEAR
-		tr.custom_minimum_size = Vector2(160, 120)
+		tr.custom_minimum_size = Vector2(192, 144)   # 64×48 도트를 정확히 3배로
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		frame.add_child(tr)
@@ -1764,21 +1764,21 @@ func _apply_template(p: Dictionary) -> void:
 		stamp_date.autowrap_mode = TextServer.AUTOWRAP_OFF
 		stamp_date.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		tr.add_child(stamp_date)
-		stamp_date.position = Vector2(104, 100)
+		stamp_date.position = Vector2(136, 124)
 		doc_deco.add_child(frame)
 		var cw := card.size.x
 		var chh := card.size.y
-		frame.position = Vector2(cw * (0.035 if on_left else 0.745), chh * 0.425)
-		frame.pivot_offset = Vector2(85, 70)
+		frame.position = Vector2(cw * 0.035 if on_left else cw - 218.0, chh * 0.4)
+		frame.pivot_offset = Vector2(101, 82)
 		frame.rotation_degrees = (-2.5 if on_left else 2.0) + float(h % 3) - 1.0
 		var tape := ColorRect.new()
 		tape.color = Color(0.95, 0.92, 0.75, 0.6)
 		tape.size = Vector2(46, 12)
-		tape.position = Vector2(62, -6)
+		tape.position = Vector2(78, -6)
 		tape.rotation_degrees = -4
 		frame.add_child(tape)
 		if not on_left:
-			right = minf(right, 0.73)
+			right = minf(right, 1.0 - 228.0 / cw)
 	if right < 0.965:
 		doc_content.anchor_right = right
 		doc_title.anchor_right = maxf(right, 0.8) if doc_template == "memo" else right
