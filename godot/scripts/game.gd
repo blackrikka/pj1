@@ -386,30 +386,6 @@ func _refresh_grade() -> void:
 		watcher.level = 0 if in_tutorial() else _watch_level()
 
 
-## 새 업적 알림: 메일 알림 상자를 빌려 잠깐 띄움
-func _flush_achievements() -> void:
-	if Achievements.queue.is_empty() or notify_box == null:
-		return
-	var id: String = Achievements.queue.pop_front()
-	var a := Achievements.info(id)
-	if a.is_empty():
-		return
-	notify_index = -1
-	notify_label.text = "[color=#dbb66d][b]%s[/b][/color]\n%s" % [UI.t("업적 달성"), UI.t(a.title)]
-	notify_box.visible = true
-	notify_box.modulate.a = 0.0
-	if notify_tween:
-		notify_tween.kill()
-	notify_tween = create_tween()
-	notify_tween.tween_property(notify_box, "modulate:a", 1.0, 0.2)
-	notify_tween.tween_interval(3.5)
-	notify_tween.tween_property(notify_box, "modulate:a", 0.0, 0.5)
-	notify_tween.tween_callback(func():
-		notify_box.visible = false
-		_flush_achievements())
-	Sfx.play("chime", -8.0)
-
-
 func save_game() -> void:
 	if Saves.write("auto", state):
 		save_label.text = UI.t("자동 저장됨")
@@ -1450,7 +1426,6 @@ func render() -> void:
 	tw.tween_method(func(v): _set_cash_text(v), shown_cash, float(state.cash), 0.45).set_trans(Tween.TRANS_CUBIC)
 	shown_cash = state.cash
 	_refresh_grade()
-	_flush_achievements()
 	var living := Household.essentials(state.day, int(state.get("rent_overdue", 0)), _grade(), _extra())
 	var projected: int = state.cash + BASE_WAGE + _wage_delta() - living
 	var rent_d := Household.days_to_rent(state.day)

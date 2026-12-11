@@ -146,7 +146,7 @@ func _build() -> void:
 	menu_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(menu_box, self, 0, 0, 1, 1)
 	var ic := 0
-	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["endings", "엔딩 기록"], ["achievements", "업적"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
+	for item in [["continue", "이어하기"], ["new", "새 게임"], ["load", "불러오기"], ["endings", "엔딩 기록"], ["settings", "설정"], ["about", "정보"], ["quit", "종료"]]:
 		var key: String = item[0]
 		var b := _menu_icon(key, UI.t(item[1]), ic)
 		b.pressed.connect(func(): _on_menu(key))
@@ -221,7 +221,6 @@ const ICONS := {
 	"new": ["..kkkkkkkk..", "..kwwwwwwk..", "..kwwyywwk..", "..kyyyyyyk..", "..kyyyyyyk..", "..kwwyywwk..", "..kwwwwwwk..", "..kwsssswk..", "..kwwwwwwk..", "..kwsssswk..", "..kwwwwwwk..", "..kkkkkkkk.."],
 	"load": ["............", ".kkkkk......", ".kyyyyk.....", "kkkkkkkkkkk.", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kyyyyyyyyyyk", "kkkkkkkkkkkk"],
 	"endings": ["............", ".kkkkkkkkkk.", ".krrrrrrrrk.", ".krwwwwwwrk.", ".krwkkkkwrk.", ".krwwwwwwrk.", ".krwkkkkwrk.", ".krwwwwwwrk.", ".krrrrrrrrk.", ".kkkkkkkkkk.", "............", "............"],
-	"achievements": ["............", ".kkkkkkkkkk.", ".kyyyyyyyyk.", "kkkyyyyyykkk", "kykyyyyyykyk", "kkkyyyyyykkk", ".kkyyyyyykk.", "...kyyyyk...", ".....kyk....", "....kyyyk...", "...kkkkkkk..", "............"],
 	"settings": ["kkkkkkkkkkkk", "kcccccccccck", "kckkkkkkkkck", "kcccyyccccck", "kckkkkkkkkck", "kcccccccccck", "kckkkkkkkkck", "kccccccyycck", "kckkkkkkkkck", "kcccccccccck", "kkkkkkkkkkkk", "............"],
 	"about": ["....kkkk....", "..kkwwwwkk..", ".kwwwkkwwwk.", ".kwwwwwwwwk.", ".kwwwkkwwwk.", ".kwwwkkwwwk.", ".kwwwkkwwwk.", ".kwwwkkwwwk.", ".kwwwwwwwwk.", "..kkwwwwkk..", "....kkkk....", "............"],
 	"quit": ["....kkkk....", "..kkrrrrkk..", ".krrrwwrrrk.", ".krrrwwrrrk.", ".krwrwwrwrk.", ".krwrwwrwrk.", ".krwwwwwwrk.", ".krrwwwwrrk.", ".krrrrrrrrk.", "..kkrrrrkk..", "....kkkk....", "............"],
@@ -411,8 +410,6 @@ func _on_menu(key: String) -> void:
 			_open_settings()
 		"endings":
 			_open_endings()
-		"achievements":
-			_open_achievements()
 		"about":
 			_open_about()
 		"quit":
@@ -603,36 +600,6 @@ func _open_settings() -> void:
 	var d := UI.dialog(620, UI.t("단말기 설정"), UI.t("설정"))
 	var v: VBoxContainer = d[1]
 	v.add_child(UI.build_settings())
-	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
-	back.pressed.connect(func(): _close_panel())
-	v.add_child(back)
-	_show_panel(d[0])
-
-
-func _open_achievements() -> void:
-	var done := Achievements.seen()
-	var d := UI.dialog(700, UI.t("업적 기록"), UI.t("업적 %d / %d") % [done.size(), Achievements.LIST.size()])
-	var v: VBoxContainer = d[1]
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 8)
-	for a in Achievements.LIST:
-		var got: bool = done.has(a.id)
-		var pc := PanelContainer.new()
-		pc.add_theme_stylebox_override("panel", UI.bevel(Color("0f1511"), false, 8.0))
-		pc.custom_minimum_size = Vector2(318, 0)
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 2)
-		col.add_child(UI.make_label(("★ " if got else "☆ ") + UI.t(a.title), 14, UI.C_AMBER if got else UI.C_MUTED, UI.F_PIXEL_B))
-		var dl := UI.make_label(UI.t(a.desc), 13, UI.C_SOFT if got else Color("5f6c5e"), UI.F_MED)
-		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(dl)
-		if got:
-			col.add_child(UI.make_label(str(done[a.id]), 12, UI.C_MUTED, UI.F_PIXEL))
-		pc.add_child(col)
-		grid.add_child(pc)
-	v.add_child(grid)
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
 	v.add_child(back)

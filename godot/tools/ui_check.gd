@@ -102,7 +102,6 @@ class Shooter extends Node:
 		await wait(0.6)
 		await shot("j_chat")
 		print("cscore ", g.state.cscore, " cash ", g.state.cash, " health ", g.state.daughter_health)
-		print("ach ", Achievements.queue)
 		get_tree().quit()
 	
 

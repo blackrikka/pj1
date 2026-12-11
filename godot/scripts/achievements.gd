@@ -20,7 +20,6 @@ const LIST := [
 ]
 
 ## 새로 달성한 업적 id (게임 화면이 비우면서 알림을 띄움)
-static var queue: Array = []
 
 
 static func seen() -> Dictionary:
@@ -48,7 +47,7 @@ static func unlock(id: String) -> bool:
 	var now := Time.get_datetime_dict_from_system()
 	cf.set_value("done", id, "%04d.%02d.%02d" % [now.year, now.month, now.day])
 	cf.save(PATH)
-	queue.append(id)
+	# 스팀 연동 시 여기서 Steam.setAchievement(id) 호출 (게임 안에는 업적 화면이 없음)
 	return true
 
 
