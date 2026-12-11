@@ -241,10 +241,33 @@ class Driver extends Node:
 		press("예, 수습")
 		await wait(0.9)
 		await shot("04a_after_start")   # 게임 화면이 비치면 안 됨
+		while not ("modal" in scene()):
+			await wait(0.2)
 		var g = scene()
 		var page := 0
-		while not g.modal.visible:
+		while not (g.modal.visible and not g.modal_box.find_children("*", "Control", true, false).any(func(n): return n.has_method("export_signature"))):
 			await wait(0.3)
+			for n in g.modal.find_children("*", "Control", true, false):
+				if n.has_method("export_signature") and not n.has_ink():
+					var a := Vector2(40, 60)
+					var ev := InputEventMouseButton.new()
+					ev.button_index = MOUSE_BUTTON_LEFT
+					ev.pressed = true
+					ev.position = a
+					n._gui_input(ev)
+					for i in 20:
+						var m := InputEventMouseMotion.new()
+						m.position = a + Vector2(i * 15, sin(i) * 30)
+						n._gui_input(m)
+					ev = InputEventMouseButton.new()
+					ev.button_index = MOUSE_BUTTON_LEFT
+					ev.position = a
+					n._gui_input(ev)
+					await wait(0.2)
+					await shot("04a2_signature")
+					for b in g.modal.find_children("*", "Button", true, false):
+						if not b.disabled and (b.text.find("서명으로") != -1 or b.text.find("this signature") != -1):
+							b.emit_signal("pressed")
 			if g.prologue.visible:
 				if g.pro_text.visible_ratio >= 1.0:
 					page += 1

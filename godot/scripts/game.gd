@@ -1087,6 +1087,8 @@ func open_shift_if_needed() -> void:
 ## 근무 시작 전 서명 등록: 마우스로 직접 서명하면 이후 승인 서명에 그대로 쓰임
 func show_signature_dialog() -> void:
 	_clear_modal()
+	prologue.visible = false
+	intro.visible = false
 	Crt.set_context("cinematic")
 	var d := UI.dialog(640, UI.t("근무 서약"), UI.t("서명해 주십시오"))
 	var v: VBoxContainer = d[1]
