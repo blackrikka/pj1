@@ -1070,6 +1070,8 @@ func open_shift_if_needed() -> void:
 		show_budget(int(state.budget_pending))
 		return
 	if not state.started:
+		if not state.get("sig_seen", false) and state.index == 0:
+			await show_signature_dialog()
 		if _needs_prologue():
 			await show_prologue()
 		await show_day_intro()
@@ -1080,6 +1082,52 @@ func open_shift_if_needed() -> void:
 		show_interlude()
 	else:
 		load_post()
+
+
+## 근무 시작 전 서명 등록: 마우스로 직접 서명하면 이후 승인 서명에 그대로 쓰임
+func show_signature_dialog() -> void:
+	_clear_modal()
+	Crt.set_context("cinematic")
+	var d := UI.dialog(640, UI.t("근무 서약"), UI.t("서명해 주십시오"))
+	var v: VBoxContainer = d[1]
+	var r := UI.rich(15, UI.C_SOFT)
+	r.custom_minimum_size = Vector2(580, 0)
+	r.text = UI.t("근무 서약서에 서명하십시오. 마우스를 누른 채 그려 주세요.\n이 서명은 앞으로 당신이 승인하는 모든 심사에 찍힙니다.")
+	v.add_child(r)
+	var pad := UI.SignaturePad.new()
+	pad.custom_minimum_size = Vector2(580, 190)
+	v.add_child(pad)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var clear_b: Button = UI.secondary_button(UI.t("지우기"))
+	clear_b.custom_minimum_size = Vector2(160, 44)
+	var ok_b: Button = UI.primary_button(UI.t("이 서명으로 시작"))
+	ok_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ok_b.disabled = true
+	row.add_child(clear_b)
+	row.add_child(ok_b)
+	v.add_child(row)
+	clear_b.pressed.connect(func(): pad.clear())
+	pad.changed.connect(func(): ok_b.disabled = not pad.has_ink())
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.add_child(d[0])
+	modal.add_child(center)
+	modal_box = center
+	modal.visible = true
+	modal.modulate.a = 1.0
+	await get_tree().process_frame
+	pad.load_signature(Saves.signature())
+	ok_b.pressed.connect(func():
+		Saves.save_signature(pad.export_signature())
+		sig_done.emit())
+	await sig_done
+	state.sig_seen = true
+	_clear_modal()
+	Crt.set_context("play")
+
+
+signal sig_done
 
 
 func _needs_prologue() -> bool:

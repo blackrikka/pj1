@@ -1023,4 +1023,9 @@ UI = {
 1026: "Re-education at the 5th warning · ends immediately",
 1027: "Austerity",
 1028: "Living costs +$1 · wage −$1 · surveillance one level higher",
+    1029: "Work Pledge",
+    1030: "Please sign",
+    1031: "Sign the work pledge. Hold the mouse button and draw.\nThis signature will be stamped on every review you approve.",
+    1032: "Clear",
+    1033: "Start with this signature",
 }

@@ -1027,7 +1027,12 @@
   "무결점": "Flawless",
   "경고 5회째에 재교육 · 즉시 종료": "Re-education at the 5th warning · ends immediately",
   "긴축": "Austerity",
-  "생활비 +$1 · 일당 −$1 · 감시 한 단계 강화": "Living costs +$1 · wage −$1 · surveillance one level higher"
+  "생활비 +$1 · 일당 −$1 · 감시 한 단계 강화": "Living costs +$1 · wage −$1 · surveillance one level higher",
+  "근무 서약": "Work Pledge",
+  "서명해 주십시오": "Please sign",
+  "근무 서약서에 서명하십시오. 마우스를 누른 채 그려 주세요.\n이 서명은 앞으로 당신이 승인하는 모든 심사에 찍힙니다.": "Sign the work pledge. Hold the mouse button and draw.\nThis signature will be stamped on every review you approve.",
+  "지우기": "Clear",
+  "이 서명으로 시작": "Start with this signature"
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",

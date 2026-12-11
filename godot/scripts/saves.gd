@@ -122,3 +122,38 @@ func endings_seen() -> Dictionary:
 		for k in cf.get_section_keys("endings"):
 			out[k] = str(cf.get_value("endings", k))
 	return out
+
+
+# ---------------------------------------------------------------- 사용자 서명 (모든 플레이에서 공통)
+const SIGNATURE_PATH := "user://signature.json"
+
+
+## {aspect, strokes: [PackedVector2Array]} · 없으면 빈 Dictionary
+func signature() -> Dictionary:
+	if not FileAccess.file_exists(SIGNATURE_PATH):
+		return {}
+	var f := FileAccess.open(SIGNATURE_PATH, FileAccess.READ)
+	if f == null:
+		return {}
+	var d = JSON.parse_string(f.get_as_text())
+	if typeof(d) != TYPE_DICTIONARY or not d.has("strokes") or not d.has("aspect"):
+		return {}
+	var strokes := []
+	for st in d.strokes:
+		var arr := PackedVector2Array()
+		for p in st:
+			arr.append(Vector2(float(p[0]), float(p[1])))
+		if arr.size() > 0:
+			strokes.append(arr)
+	if strokes.is_empty():
+		return {}
+	return {"aspect": maxf(float(d.aspect), 0.2), "strokes": strokes}
+
+
+## SignaturePad.export_signature() 결과를 저장
+func save_signature(sig: Dictionary) -> bool:
+	var f := FileAccess.open(SIGNATURE_PATH, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(sig))
+	return true

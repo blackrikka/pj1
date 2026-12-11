@@ -489,8 +489,18 @@ class Signature extends Control:
 			queue_redraw()
 	var col := Color("1d2a52")
 	var pts := PackedVector2Array()
+	var strokes: Array = []   # 등록한 서명: [PackedVector2Array(0~aspect, 0~1 좌표)]
+	var aspect := 3.0
 
+	## 등록한 서명이 있으면 그것을 쓰고, 없으면 무작위 서명을 만듦
 	func reseed(seed_v: int) -> void:
+		var sig := Saves.signature()
+		if not sig.is_empty():
+			strokes = sig.strokes
+			aspect = float(sig.aspect)
+			pts = PackedVector2Array()
+			return
+		strokes = []
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_v
 		pts = PackedVector2Array()
@@ -507,6 +517,9 @@ class Signature extends Control:
 			pts.append(Vector2(0.06 + t * 0.86, clampf(y, 0.08, 0.95)))
 
 	func _draw() -> void:
+		if not strokes.is_empty():
+			_draw_strokes()
+			return
 		if pts.size() < 2:
 			return
 		var upto := int(round(progress * (pts.size() - 1)))
@@ -520,6 +533,114 @@ class Signature extends Control:
 		if progress > 0.8:
 			var w := (progress - 0.8) / 0.2
 			draw_line(Vector2(size.x * 0.08, size.y * 0.9), Vector2(size.x * (0.08 + 0.8 * w), size.y * 0.86), col, 1.5)
+
+	func _draw_strokes() -> void:
+		var total := 0
+		for st in strokes:
+			total += st.size()
+		var left := int(round(progress * total))
+		var k := minf(size.x * 0.9 / aspect, size.y * 0.85)
+		var off := Vector2((size.x - aspect * k) * 0.5, (size.y - k) * 0.5)
+		for st in strokes:
+			if left <= 0:
+				break
+			var n: int = mini(st.size(), left)
+			left -= n
+			var out := PackedVector2Array()
+			for i in n:
+				out.append(off + st[i] * k)
+			if out.size() == 1:
+				draw_circle(out[0], 1.3, col)
+			else:
+				draw_polyline(out, col, 2.0, true)
+
+
+## 마우스로 서명을 받는 칸
+class SignaturePad extends Control:
+	var strokes: Array = []          # 화면 픽셀 좌표의 획 목록
+	var _drawing := false
+	signal changed
+
+	func _init() -> void:
+		mouse_default_cursor_shape = Control.CURSOR_CROSS
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func has_ink() -> bool:
+		for st in strokes:
+			if st.size() >= 3:
+				return true
+		return false
+
+	func clear() -> void:
+		strokes = []
+		_drawing = false
+		queue_redraw()
+		changed.emit()
+
+	## 저장해 둔 서명(정규화 좌표)을 칸 크기에 맞춰 불러옴
+	func load_signature(sig: Dictionary) -> void:
+		strokes = []
+		if sig.is_empty():
+			queue_redraw()
+			return
+		var k := minf(size.x * 0.9 / float(sig.aspect), size.y * 0.85)
+		var off := Vector2((size.x - float(sig.aspect) * k) * 0.5, (size.y - k) * 0.5)
+		for st in sig.strokes:
+			var out := PackedVector2Array()
+			for p in st:
+				out.append(off + p * k)
+			strokes.append(out)
+		queue_redraw()
+		changed.emit()
+
+	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				_drawing = true
+				strokes.append(PackedVector2Array([e.position]))
+			else:
+				_drawing = false
+				changed.emit()
+			queue_redraw()
+			accept_event()
+		elif e is InputEventMouseMotion and _drawing and not strokes.is_empty():
+			var st: PackedVector2Array = strokes[-1]
+			if st.is_empty() or st[-1].distance_to(e.position) >= 1.5:
+				st.append(e.position)
+				strokes[-1] = st
+				queue_redraw()
+			accept_event()
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("e4dec6"))
+		# 서명 줄
+		draw_line(Vector2(size.x * 0.06, size.y * 0.78), Vector2(size.x * 0.94, size.y * 0.78), Color(0.2, 0.17, 0.1, 0.45), 1.5)
+		draw_string(UI.F_PIXEL, Vector2(size.x * 0.06, size.y * 0.78 + 17), "X", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.2, 0.17, 0.1, 0.6))
+		for st in strokes:
+			if st.size() == 1:
+				draw_circle(st[0], 1.3, Color("1d2a52"))
+			elif st.size() > 1:
+				draw_polyline(st, Color("1d2a52"), 2.2, true)
+
+	## 저장용: 가로세로 비율을 지킨 정규화 좌표 (높이 1, 가로 aspect 이하)
+	func export_signature() -> Dictionary:
+		var mn := Vector2(INF, INF)
+		var mx := Vector2(-INF, -INF)
+		for st in strokes:
+			for p in st:
+				mn = Vector2(minf(mn.x, p.x), minf(mn.y, p.y))
+				mx = Vector2(maxf(mx.x, p.x), maxf(mx.y, p.y))
+		var w := maxf(mx.x - mn.x, 1.0)
+		var h := maxf(mx.y - mn.y, 1.0)
+		var unit := maxf(h, w * 0.25)
+		var out := []
+		for st in strokes:
+			var arr := []
+			for p in st:
+				arr.append([snappedf((p.x - mn.x) / unit, 0.001), snappedf((p.y - mn.y) / unit + (unit - h) * 0.5 / unit, 0.001)])
+			if arr.size() > 0:
+				out.append(arr)
+		return {"aspect": snappedf(w / unit, 0.001), "strokes": out}
 
 
 ## 패널 네 모서리의 단말기식 꺾쇠 표시
