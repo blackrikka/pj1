@@ -1754,8 +1754,8 @@ func _apply_template(p: Dictionary) -> void:
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var tr := TextureRect.new()
 		tr.texture = PixelArt.make(photo, h)
-		# 코드로 그린 픽셀 그림은 또렷하게, 생성된 사진은 부드럽게
-		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tr.texture is ImageTexture else CanvasItem.TEXTURE_FILTER_LINEAR
+		# 도트 사진(96×72)은 정수 2배로 또렷하게
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tr.custom_minimum_size = Vector2(192, 144)   # 64×48 도트를 정확히 3배로
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
