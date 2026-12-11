@@ -480,46 +480,93 @@ def uniform(v):
 def glove(v):
     rng = random.Random(900 + v)
     cv = Cv()
-    cv.rect(0, 0, W, 48, C("6d625a"))
-    # 공구 걸이판
+    cv.rect(0, 0, W, 48, C("5d544e"))
+    cv.dither_rect(0, 0, W, 48, C("4a423d"), 0.2)
+    # 공구 걸이판 (구멍 + 걸린 공구)
     for y in range(4, 46, 5):
         for x in range(3, W, 5):
-            cv.px(x, y, C("463d37"))
-    cv.line((12, 6), (12, 30), C("8a8f94"), 2)
-    cv.rect(10, 28, 14, 34, C("8f4a2e"))
-    cv.line((70, 8), (84, 20), C("9ca0a6"), 2)
-    cv.rect(66, 4, 74, 10, C("b0b4b8"))
-    cv.ell(80, 24, 90, 34, C("3a3a3e"))
-    cv.ell(83, 27, 87, 31, C("6d625a"))
+            cv.px(x, y, C("3a332f"))
+    cv.line((10, 6), (10, 30), C("9aa0a6"), 2)
+    cv.rect(8, 28, 12, 36, C("9a4a2c"))
+    cv.rect(8, 28, 12, 29, C("c4683c"))
+    cv.line((78, 8), (88, 22), C("a8adb2"), 2)
+    cv.ell(74, 3, 82, 11, C("b8bdc2"))
+    cv.ell(76, 5, 80, 9, C("5d544e"))
+    cv.rect(84, 30, 92, 38, C("3a3a3e"))
+    cv.dither_rect(0, 38, W, 48, C("3a332f"), 0.35)
     # 작업대
-    cv.rect(0, 48, W, H, C("85674a"))
-    cv.rect(0, 48, W, 49, C("b08d65"))
-    for y in range(52, H, 7):
+    cv.rect(0, 48, W, H, C("84654a"))
+    cv.rect(0, 48, W, 49, C("b8946a"))
+    for y in range(53, H, 7):
         cv.rect(0, y, W, y, C("6a4f38"))
+    for x in range(8, W, 23):
+        cv.rect(x, 49, x, H, C("725640"))
     cv.dither_rect(0, 50, W, 54, C("4b3926"), 0.3)
-    # 장갑 (손바닥을 위로)
-    col = C("b9b2a0") if v % 2 == 0 else C("c3a15a")
-    cv.rect(26, 44, 58, 62, col)
-    cv.rect(24, 52, 28, 60, shade(col, 0.9))
-    # 손가락
-    fingers = [(28, 22, 33), (35, 14, 41), (43, 12, 49), (51, 16, 57)]
-    for x0, y0, x1 in fingers:
-        cv.rect(x0, y0, x1, 46, col)
-        cv.rect(x0, y0, x1, y0 + 1, shade(col, 1.2))
-        cv.rect(x1, y0, x1, 46, shade(col, 0.82))
-        cv.rect(x0, y0 + 10, x1 - 1, y0 + 10, shade(col, 0.75))
-    cv.poly([(26, 46), (14, 40), (10, 46), (14, 52), (28, 56)], col)
-    cv.rect(10, 44, 14, 46, shade(col, 0.82))
-    # 손목
-    cv.rect(28, 58, 58, 70, shade(col, 0.72))
-    cv.rect(28, 58, 58, 60, shade(col, 0.55))
-    for y in range(62, 70, 3):
-        cv.rect(28, y, 58, y, shade(col, 0.6))
-    # 얼룩
-    for _ in range(10):
-        x = rng.randint(28, 56); y = rng.randint(28, 56)
-        cv.rect(x, y, x + 2, y + 1, C("6b5a3a"))
-    cv.rect(40, 50, 48, 58, shade(col, 1.08))
+    leather = C("bfa06a") if v % 2 == 0 else C("8a929a")
+    dark = shade(leather, 0.7)
+    light = shade(leather, 1.18)
+    # 그림자
+    cv.dither_rect(22, 60, 78, 68, C("3a2c1e"), 0.55)
+
+    def finger(cx, top, bot, w, tilt=0):
+        for y in range(top, bot + 1):
+            t = (y - top) / max(bot - top, 1)
+            ox = int(round(tilt * (1 - t)))
+            x0, x1 = cx - w // 2 + ox, cx + w // 2 + ox
+            if y < top + w // 2:
+                inset = (top + w // 2 - y) // 2 + (1 if y == top else 0)
+                x0 += inset
+                x1 -= inset
+            cv.rect(x0, y, x1, y, leather)
+            cv.px(x0, y, light)
+            cv.px(x0 + 1, y, light)
+            cv.px(x1, y, dark)
+            cv.px(x1 - 1, y, shade(leather, 0.85))
+        # 손가락 마디 주름과 박음질
+        for jy in (top + (bot - top) // 3, top + (bot - top) * 2 // 3):
+            cv.rect(cx - w // 2 + 2 + tilt // 2, jy, cx + w // 2 - 2 + tilt // 2, jy, dark)
+        for sy in range(top + 3, bot, 3):
+            cv.px(cx + tilt * (1 - (sy - top) / max(bot - top, 1)) // 1, sy, shade(leather, 1.3))
+
+    # 네 손가락 (길이 다르게, 살짝 벌어지게)
+    finger(32, 14, 44, 9, -2)
+    finger(42, 8, 44, 9, -1)
+    finger(52, 10, 44, 9, 1)
+    finger(62, 18, 44, 8, 2)
+    # 손등
+    cv.poly([(26, 42), (67, 42), (68, 56), (24, 58)], leather)
+    cv.rect(26, 42, 66, 43, light)
+    cv.rect(24, 56, 68, 58, dark)
+    cv.rect(24, 44, 25, 58, dark)
+    cv.rect(67, 44, 68, 58, dark)
+    # 엄지
+    cv.poly([(25, 54), (14, 46), (10, 40), (15, 38), (20, 42), (30, 48)], leather)
+    cv.line((10, 40), (15, 38), light)
+    cv.line((14, 46), (25, 54), dark)
+    cv.line((12, 43), (22, 50), dark)
+    # 손등 보강 패치와 박음질
+    cv.rect(34, 46, 58, 54, shade(leather, 0.88))
+    for x in range(34, 59, 3):
+        cv.px(x, 46, light)
+        cv.px(x, 54, dark)
+    for y in range(47, 54, 2):
+        cv.px(34, y, light)
+        cv.px(58, y, dark)
+    cv.rect(44, 48, 48, 52, shade(leather, 1.05))
+    # 손목 밴드 (고무줄 골)
+    cv.rect(26, 58, 66, 69, shade(leather, 0.6))
+    cv.rect(26, 58, 66, 60, shade(leather, 0.78))
+    for x in range(28, 66, 3):
+        cv.rect(x, 61, x, 69, shade(leather, 0.48))
+    cv.rect(26, 68, 66, 69, shade(leather, 0.4))
+    # 때와 얼룩, 닳은 자국
+    for _ in range(14):
+        x = rng.randint(28, 64); y = rng.randint(18, 56)
+        cv.rect(x, y, x + rng.randint(1, 3), y + 1, mix(leather, C("4a3a24"), 0.55))
+    for _ in range(5):
+        x = rng.randint(30, 62); y = rng.randint(12, 24)
+        cv.px(x, y, light)
+    cv.rect(38, 56, 40, 57, C("a8322a"))
     return cv.finish()
 
 
