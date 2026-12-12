@@ -478,23 +478,21 @@ def uniform(v):
 
 
 def glove(v):
+    """면장갑(손바닥 쪽): 손가락 · 손바닥 · 리브 손목이 거의 1 : 1 : 0.6 비율"""
     rng = random.Random(900 + v)
     cv = Cv()
     cv.rect(0, 0, W, 48, C("5d544e"))
     cv.dither_rect(0, 0, W, 48, C("4a423d"), 0.2)
-    # 공구 걸이판 (구멍 + 걸린 공구)
     for y in range(4, 46, 5):
         for x in range(3, W, 5):
             cv.px(x, y, C("3a332f"))
-    cv.line((10, 6), (10, 30), C("9aa0a6"), 2)
-    cv.rect(8, 28, 12, 36, C("9a4a2c"))
-    cv.rect(8, 28, 12, 29, C("c4683c"))
-    cv.line((78, 8), (88, 22), C("a8adb2"), 2)
-    cv.ell(74, 3, 82, 11, C("b8bdc2"))
-    cv.ell(76, 5, 80, 9, C("5d544e"))
-    cv.rect(84, 30, 92, 38, C("3a3a3e"))
+    cv.line((9, 6), (9, 28), C("9aa0a6"), 2)
+    cv.rect(7, 26, 11, 34, C("9a4a2c"))
+    cv.rect(7, 26, 11, 27, C("c4683c"))
+    cv.line((82, 8), (90, 20), C("a8adb2"), 2)
+    cv.ell(78, 3, 86, 11, C("b8bdc2"))
+    cv.ell(80, 5, 84, 9, C("5d544e"))
     cv.dither_rect(0, 38, W, 48, C("3a332f"), 0.35)
-    # 작업대
     cv.rect(0, 48, W, H, C("84654a"))
     cv.rect(0, 48, W, 49, C("b8946a"))
     for y in range(53, H, 7):
@@ -502,71 +500,74 @@ def glove(v):
     for x in range(8, W, 23):
         cv.rect(x, 49, x, H, C("725640"))
     cv.dither_rect(0, 50, W, 54, C("4b3926"), 0.3)
-    leather = C("bfa06a") if v % 2 == 0 else C("8a929a")
-    dark = shade(leather, 0.7)
-    light = shade(leather, 1.18)
+
+    # 실루엣 마스크
+    m = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(m)
+    def finger(x0, x1, top):
+        r = (x1 - x0) / 2
+        d.rectangle([x0, top + r, x1, 36], fill=255)
+        d.ellipse([x0, top, x1, top + 2 * r], fill=255)
+    finger(31, 38, 14)      # 검지
+    finger(39, 46, 7)       # 중지
+    finger(47, 54, 9)       # 약지
+    finger(55, 61, 17)      # 소지
+    d.polygon([(31, 32), (62, 32), (65, 42), (62, 52), (59, 57), (35, 57), (32, 50), (30, 40)], fill=255)
+    d.polygon([(19, 33), (23, 28), (27, 29), (31, 35), (35, 46), (35, 52), (29, 49), (24, 41)], fill=255)   # 엄지
+    d.ellipse([18, 29, 25, 37], fill=255)
+    d.polygon([(34, 54), (60, 54), (61, 67), (33, 67)], fill=255)   # 손목 리브
+
+    cream = C("e8e0c8") if v % 2 == 0 else C("d6d8dc")
     # 그림자
-    cv.dither_rect(22, 64, 78, 71, C("3a2c1e"), 0.55)
-
-    def finger(cx, top, bot, w, tilt=0):
-        for y in range(top, bot + 1):
-            t = (y - top) / max(bot - top, 1)
-            ox = int(round(tilt * (1 - t)))
-            x0, x1 = cx - w // 2 + ox, cx + w // 2 + ox
-            if y < top + w // 2:
-                inset = (top + w // 2 - y) // 2 + (1 if y == top else 0)
-                x0 += inset
-                x1 -= inset
-            cv.rect(x0, y, x1, y, leather)
-            cv.px(x0, y, light)
-            cv.px(x0 + 1, y, light)
-            cv.px(x1, y, dark)
-            cv.px(x1 - 1, y, shade(leather, 0.85))
-        # 손가락 마디 주름과 박음질
-        for jy in (top + (bot - top) // 3, top + (bot - top) * 2 // 3):
-            cv.rect(cx - w // 2 + 2 + tilt // 2, jy, cx + w // 2 - 2 + tilt // 2, jy, dark)
-        for sy in range(top + 3, bot, 3):
-            cv.px(cx + tilt * (1 - (sy - top) / max(bot - top, 1)) // 1, sy, shade(leather, 1.3))
-
-    # 네 손가락 (길이 다르게, 살짝 벌어지게)
-    finger(32, 9, 30, 9, -2)
-    finger(42, 2, 30, 9, -1)
-    finger(52, 4, 30, 9, 1)
-    finger(62, 12, 30, 8, 2)
-    # 손등
-    cv.poly([(26, 28), (67, 28), (68, 60), (24, 62)], leather)
-    cv.rect(26, 28, 66, 29, light)
-    cv.rect(24, 60, 68, 62, dark)
-    cv.rect(24, 30, 25, 62, dark)
-    cv.rect(67, 30, 68, 62, dark)
-    # 엄지
-    cv.poly([(25, 54), (14, 42), (9, 33), (14, 30), (20, 34), (30, 42)], leather)
-    cv.line((9, 33), (14, 30), light)
-    cv.line((14, 42), (25, 52), dark)
-    cv.line((12, 38), (22, 46), dark)
-    # 손등 보강 패치와 박음질
-    cv.rect(34, 34, 58, 54, shade(leather, 0.88))
-    for x in range(34, 59, 3):
-        cv.px(x, 34, light)
-        cv.px(x, 54, dark)
-    for y in range(35, 54, 2):
-        cv.px(34, y, light)
-        cv.px(58, y, dark)
-    cv.rect(43, 40, 49, 48, shade(leather, 1.05))
-    # 손목 밴드 (고무줄 골)
-    cv.rect(26, 62, 66, 70, shade(leather, 0.6))
-    cv.rect(26, 62, 66, 63, shade(leather, 0.78))
-    for x in range(28, 66, 3):
-        cv.rect(x, 64, x, 70, shade(leather, 0.48))
-    cv.rect(26, 69, 66, 70, shade(leather, 0.4))
-    # 때와 얼룩, 닳은 자국
-    for _ in range(14):
-        x = rng.randint(28, 64); y = rng.randint(10, 58)
-        cv.rect(x, y, x + rng.randint(1, 3), y + 1, mix(leather, C("4a3a24"), 0.55))
-    for _ in range(5):
-        x = rng.randint(30, 62); y = rng.randint(12, 24)
-        cv.px(x, y, light)
-    cv.rect(38, 58, 40, 59, C("a8322a"))
+    for y in range(H):
+        for x in range(W):
+            if m.getpixel((x, y)) and x + 4 < W and y + 3 < H and not m.getpixel((x + 4, y + 3)) and BAYER[(y + 3) % 4][(x + 4) % 4] / 16.0 < 0.6:
+                if cv.im.getpixel((x + 4, y + 3))[0] > 40:
+                    cv.px(x + 4, y + 3, shade(cv.im.getpixel((x + 4, y + 3)), 0.55))
+    # 면 뜨개 질감 + 입체감
+    for y in range(H):
+        for x in range(W):
+            if not m.getpixel((x, y)):
+                continue
+            col = cream
+            # 뜨개 코: 마름모 무늬로 살짝 어둡게
+            if (x + (y // 2) * 1) % 3 == 0 and y % 2 == 0:
+                col = shade(cream, 0.93)
+            if y > 54:       # 리브 (세로 골)
+                col = shade(cream, 0.82) if x % 3 == 0 else (cream if x % 3 == 1 else shade(cream, 0.93))
+            # 왼쪽 밝게, 오른쪽 어둡게
+            left = x == 0 or not m.getpixel((x - 1, y))
+            right = x == W - 1 or not m.getpixel((x + 1, y))
+            top = y == 0 or not m.getpixel((x, y - 1))
+            bot = y == H - 1 or not m.getpixel((x, y + 1))
+            if left or top:
+                col = shade(cream, 1.08) if not (left and top) else shade(cream, 0.7)
+            if right or bot:
+                col = shade(cream, 0.68)
+            cv.px(x, y, col)
+    # 손가락 사이 갈라진 선
+    for x in (38.5, 46.5, 54.5):
+        xi = int(x)
+        for y in range(10, 36):
+            if m.getpixel((xi, y)) and m.getpixel((xi + 1, y)):
+                cv.px(xi, y, shade(cream, 0.72))
+                cv.px(xi + 1, y, shade(cream, 0.8))
+    # 엄지 아래 접히는 선, 손바닥 주름
+    for i in range(10):
+        cv.px(32 + i // 2, 36 + i, shade(cream, 0.8))
+    cv.rect(42, 48, 52, 48, shade(cream, 0.88))
+    # 손목 가장자리의 남색 마감 (올이 풀린 듯 들쭉날쭉)
+    for x in range(33, 62):
+        y = 66 + (1 if rng.random() < 0.35 else 0)
+        if x <= 60 and m.getpixel((min(x, W - 1), 66)):
+            cv.px(x, y, C("2a3a6a"))
+            cv.px(x, y - 1, C("34468a") if x % 2 else C("2a3a6a"))
+    # 때 묻은 자국
+    for _ in range(9):
+        x = rng.randint(32, 60); y = rng.randint(14, 54)
+        if m.getpixel((x, y)):
+            cv.px(x, y, mix(cream, C("7a6a4a"), 0.5))
+            cv.px(x + 1, y, mix(cream, C("7a6a4a"), 0.35))
     return cv.finish()
 
 
