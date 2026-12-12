@@ -506,15 +506,15 @@ def glove(v):
     d = ImageDraw.Draw(m)
     def finger(x0, x1, top):
         r = (x1 - x0) / 2
-        d.rectangle([x0, top + r, x1, 36], fill=255)
+        d.rectangle([x0, top + r, x1, 38], fill=255)
         d.ellipse([x0, top, x1, top + 2 * r], fill=255)
-    finger(31, 38, 14)      # 검지
-    finger(39, 46, 7)       # 중지
-    finger(47, 54, 9)       # 약지
-    finger(55, 61, 17)      # 소지
-    d.polygon([(31, 32), (62, 32), (65, 42), (62, 52), (59, 57), (35, 57), (32, 50), (30, 40)], fill=255)
-    d.polygon([(19, 33), (23, 28), (27, 29), (31, 35), (35, 46), (35, 52), (29, 49), (24, 41)], fill=255)   # 엄지
-    d.ellipse([18, 29, 25, 37], fill=255)
+    finger(32, 38, 12)      # 검지
+    finger(40, 46, 5)       # 중지 (가장 길다)
+    finger(48, 54, 9)       # 약지
+    finger(56, 62, 18)      # 소지 (짧고 바깥으로)
+    d.polygon([(32, 34), (62, 34), (65, 44), (62, 53), (59, 57), (35, 57), (32, 50), (30, 42)], fill=255)
+    d.polygon([(17, 38), (20, 32), (26, 31), (30, 36), (35, 46), (35, 53), (28, 51), (21, 45)], fill=255)   # 엄지 (넓고 낮게 시작)
+    d.ellipse([17, 31, 26, 41], fill=255)
     d.polygon([(34, 54), (60, 54), (61, 67), (33, 67)], fill=255)   # 손목 리브
 
     cream = C("e8e0c8") if v % 2 == 0 else C("d6d8dc")
@@ -548,7 +548,7 @@ def glove(v):
     # 손가락 사이 갈라진 선
     for x in (38.5, 46.5, 54.5):
         xi = int(x)
-        for y in range(10, 36):
+        for y in range(10, 38):
             if m.getpixel((xi, y)) and m.getpixel((xi + 1, y)):
                 cv.px(xi, y, shade(cream, 0.72))
                 cv.px(xi + 1, y, shade(cream, 0.8))
