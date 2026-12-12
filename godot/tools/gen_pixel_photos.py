@@ -514,9 +514,9 @@ def glove(v):
     finger(56, 62, 18)      # 소지 (짧고 바깥으로)
     d.polygon([(32, 34), (62, 34), (62, 42), (60, 50), (58, 56), (36, 56), (33, 50), (31, 42)], fill=255)
     # 엄지: 바깥으로 벌어진 가늘고 긴 캡슐 (끝마디 + 아랫마디)
-    d.line([(33, 50), (27, 43)], fill=255, width=10)
-    d.line([(27, 43), (23, 35)], fill=255, width=8)
-    d.ellipse([19, 30, 27, 38], fill=255)
+    d.line([(34, 52), (26, 43)], fill=255, width=11)
+    d.line([(26, 43), (19, 33)], fill=255, width=9)
+    d.ellipse([14, 27, 24, 37], fill=255)
     d.polygon([(30, 42), (34, 44), (35, 52), (30, 52)], fill=255)
     d.polygon([(35, 54), (59, 54), (60, 67), (34, 67)], fill=255)   # 손목 리브
 
@@ -558,7 +558,7 @@ def glove(v):
     # 엄지 아래 접히는 선, 손바닥 주름
     for i in range(7):
         cv.px(32 + i // 2, 42 + i, shade(cream, 0.8))
-    cv.px(22, 40, shade(cream, 0.8)); cv.px(23, 40, shade(cream, 0.8)); cv.px(24, 40, shade(cream, 0.8))
+    cv.px(19, 39, shade(cream, 0.8)); cv.px(20, 38, shade(cream, 0.8)); cv.px(21, 38, shade(cream, 0.8)); cv.px(22, 37, shade(cream, 0.8))
     cv.rect(42, 48, 52, 48, shade(cream, 0.88))
     # 손목 가장자리의 남색 마감 (올이 풀린 듯 들쭉날쭉)
     for x in range(33, 62):
