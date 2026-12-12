@@ -506,7 +506,7 @@ def glove(v):
     dark = shade(leather, 0.7)
     light = shade(leather, 1.18)
     # 그림자
-    cv.dither_rect(22, 60, 78, 68, C("3a2c1e"), 0.55)
+    cv.dither_rect(22, 64, 78, 71, C("3a2c1e"), 0.55)
 
     def finger(cx, top, bot, w, tilt=0):
         for y in range(top, bot + 1):
@@ -529,44 +529,44 @@ def glove(v):
             cv.px(cx + tilt * (1 - (sy - top) / max(bot - top, 1)) // 1, sy, shade(leather, 1.3))
 
     # 네 손가락 (길이 다르게, 살짝 벌어지게)
-    finger(32, 12, 34, 9, -2)
-    finger(42, 5, 34, 9, -1)
-    finger(52, 7, 34, 9, 1)
-    finger(62, 15, 34, 8, 2)
+    finger(32, 9, 30, 9, -2)
+    finger(42, 2, 30, 9, -1)
+    finger(52, 4, 30, 9, 1)
+    finger(62, 12, 30, 8, 2)
     # 손등
-    cv.poly([(26, 32), (67, 32), (68, 56), (24, 58)], leather)
-    cv.rect(26, 32, 66, 33, light)
-    cv.rect(24, 56, 68, 58, dark)
-    cv.rect(24, 34, 25, 58, dark)
-    cv.rect(67, 34, 68, 58, dark)
+    cv.poly([(26, 28), (67, 28), (68, 60), (24, 62)], leather)
+    cv.rect(26, 28, 66, 29, light)
+    cv.rect(24, 60, 68, 62, dark)
+    cv.rect(24, 30, 25, 62, dark)
+    cv.rect(67, 30, 68, 62, dark)
     # 엄지
-    cv.poly([(25, 52), (14, 42), (9, 34), (14, 31), (20, 35), (30, 42)], leather)
-    cv.line((9, 34), (14, 31), light)
+    cv.poly([(25, 54), (14, 42), (9, 33), (14, 30), (20, 34), (30, 42)], leather)
+    cv.line((9, 33), (14, 30), light)
     cv.line((14, 42), (25, 52), dark)
     cv.line((12, 38), (22, 46), dark)
     # 손등 보강 패치와 박음질
-    cv.rect(34, 38, 58, 52, shade(leather, 0.88))
+    cv.rect(34, 34, 58, 54, shade(leather, 0.88))
     for x in range(34, 59, 3):
-        cv.px(x, 38, light)
-        cv.px(x, 52, dark)
-    for y in range(39, 52, 2):
+        cv.px(x, 34, light)
+        cv.px(x, 54, dark)
+    for y in range(35, 54, 2):
         cv.px(34, y, light)
         cv.px(58, y, dark)
-    cv.rect(43, 42, 49, 48, shade(leather, 1.05))
+    cv.rect(43, 40, 49, 48, shade(leather, 1.05))
     # 손목 밴드 (고무줄 골)
-    cv.rect(26, 58, 66, 69, shade(leather, 0.6))
-    cv.rect(26, 58, 66, 60, shade(leather, 0.78))
+    cv.rect(26, 62, 66, 70, shade(leather, 0.6))
+    cv.rect(26, 62, 66, 63, shade(leather, 0.78))
     for x in range(28, 66, 3):
-        cv.rect(x, 61, x, 69, shade(leather, 0.48))
-    cv.rect(26, 68, 66, 69, shade(leather, 0.4))
+        cv.rect(x, 64, x, 70, shade(leather, 0.48))
+    cv.rect(26, 69, 66, 70, shade(leather, 0.4))
     # 때와 얼룩, 닳은 자국
     for _ in range(14):
-        x = rng.randint(28, 64); y = rng.randint(12, 56)
+        x = rng.randint(28, 64); y = rng.randint(10, 58)
         cv.rect(x, y, x + rng.randint(1, 3), y + 1, mix(leather, C("4a3a24"), 0.55))
     for _ in range(5):
         x = rng.randint(30, 62); y = rng.randint(12, 24)
         cv.px(x, y, light)
-    cv.rect(38, 56, 40, 57, C("a8322a"))
+    cv.rect(38, 58, 40, 59, C("a8322a"))
     return cv.finish()
 
 
