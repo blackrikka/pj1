@@ -683,10 +683,25 @@ func _open_about() -> void:
 	r.custom_minimum_size = Vector2(560, 0)
 	r.text = UI.t("[b]THE MODERATOR[/b] — 유니타스 검열국 옴니코프 심사 터미널\n\n") + \
 		UI.t("2089년, 수호자가 다스리는 유니타스 연방. 당신은 연방 검열국 옴니코프의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다. 당신은 화면을 보고, 화면은 당신을 봅니다.\n\n") + \
-		UI.t("매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다. 규정과 양심 사이에서 무엇을 남길지는 당신의 몫입니다.") + \
-		UI.t("\n\n[color=#8d9a8a]글꼴: Galmuri(SIL OFL) · 나눔손글씨 펜 · Pretendard · Noto Sans JP · Yomogi\n효과음 일부: Kenney (CC0)[/color]")
+		UI.t("매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다. 규정과 양심 사이에서 무엇을 남길지는 당신의 몫입니다.")
 	v.add_child(r)
+	var cred := UI.secondary_button(UI.t("크레딧"))
+	cred.pressed.connect(func(): _open_credits())
+	v.add_child(cred)
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _close_panel())
+	v.add_child(back)
+	_show_panel(d[0])
+
+
+func _open_credits() -> void:
+	var d := UI.dialog(620, UI.t("기록 보관소"), UI.t("크레딧"))
+	var v: VBoxContainer = d[1]
+	var r := UI.rich(14, UI.C_SOFT)
+	r.custom_minimum_size = Vector2(560, 0)
+	r.text = UI.t("\n\n[color=#8d9a8a]글꼴: Galmuri(SIL OFL) · 나눔손글씨 펜 · Pretendard · Noto Sans JP · Yomogi\n효과음 일부: Kenney (CC0)[/color]").strip_edges()
+	v.add_child(r)
+	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
+	back.pressed.connect(func(): _open_about())
 	v.add_child(back)
 	_show_panel(d[0])

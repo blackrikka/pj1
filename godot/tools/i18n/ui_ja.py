@@ -1029,4 +1029,5 @@ UI = {
     1032: "消去",
     1033: "この署名で開始",
     1034: "\n\n[color=#8d9a8a]フォント: Galmuri(SIL OFL)· ナヌムペン · Pretendard · Noto Sans JP · Yomogi\n効果音の一部: Kenney(CC0)[/color]",
+    1035: "クレジット",
 }
