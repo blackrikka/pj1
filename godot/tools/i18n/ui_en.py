@@ -1028,4 +1028,5 @@ UI = {
     1031: "Sign the work pledge. Hold the mouse button and draw.\nThis signature will be stamped on every review you approve.",
     1032: "Clear",
     1033: "Start with this signature",
+    1034: "\n\n[color=#8d9a8a]Fonts: Galmuri (SIL OFL) · Nanum Pen Script · Pretendard · Noto Sans JP · Yomogi\nSome sound effects: Kenney (CC0)[/color]",
 }

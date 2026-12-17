@@ -1032,7 +1032,8 @@
   "서명해 주십시오": "Please sign",
   "근무 서약서에 서명하십시오. 마우스를 누른 채 그려 주세요.\n이 서명은 앞으로 당신이 승인하는 모든 심사에 찍힙니다.": "Sign the work pledge. Hold the mouse button and draw.\nThis signature will be stamped on every review you approve.",
   "지우기": "Clear",
-  "이 서명으로 시작": "Start with this signature"
+  "이 서명으로 시작": "Start with this signature",
+  "\n\n[color=#8d9a8a]글꼴: Galmuri(SIL OFL) · 나눔손글씨 펜 · Pretendard · Noto Sans JP · Yomogi\n효과음 일부: Kenney (CC0)[/color]": "\n\n[color=#8d9a8a]Fonts: Galmuri (SIL OFL) · Nanum Pen Script · Pretendard · Noto Sans JP · Yomogi\nSome sound effects: Kenney (CC0)[/color]"
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",
