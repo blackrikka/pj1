@@ -152,6 +152,8 @@ var cash_hint: Label
 var health_label: Label
 var health_fill: ColorRect
 var card: Panel
+var pin_btn: Button
+var notebook_ui: Control
 var doc_num: Label
 var case_status: Label
 var avatar: Label
@@ -333,7 +335,7 @@ func _fresh_state(diff_key: String, days: int, tutorial: bool) -> Dictionary:
 		"entries_today": [], "events_seen": 0, "last_event_index": 0, "judged": 0, "accurate": 0,
 		"completed": false, "failed": false, "started": false, "tutorial": tutorial,
 		"choose_after_tutorial": false,
-		"inbox": [], "special_today": 0, "msgs_sent": [],
+		"inbox": [], "notes": [], "special_today": 0, "msgs_sent": [],
 		"cscore": Citizen.START, "challenge": "", "friend": 0, "lina_seen": [], "perfect_pending": false,
 		"resist_contacted": false, "resist_trust": 0, "resist_reported": false,
 		"resist_promised": false, "resist_helped": false, "resist_wiped": false,
@@ -473,7 +475,7 @@ func _build_ui() -> void:
 		"..kwkkkkwwk.", "..kwwwwwwwk.", "..kwkkkkkwk.", "..kwwwwwwwk.", "..kkkkkkkkk.", "............"], 0.012, 0.36)
 	ic_trash.pressed.connect(func(): _open_desk_note("trash"))
 	ic_photo.pressed.connect(func(): _open_desk_note("photo"))
-	ic_memo.pressed.connect(func(): _open_desk_note("memo"))
+	ic_memo.pressed.connect(func(): _open_notebook())
 
 	# 창 A: 문서 열람 (플레이어가 실제로 판정하는 창)
 	var wa := UI.window(stage, 0.088, 0.035, 0.652, 0.93, UI.t("문서 열람.exe  —  검토 단말 04-B"))
@@ -520,6 +522,13 @@ func _build_ui() -> void:
 	card = UI.panel(win_a_body, 0, 0.055, 1, 0.775, cs)
 	UI.panel(card, 0, 0, 1, 0.11, UI.box(UI.C_PAPER_TOP))
 	doc_num = UI.label(card, UI.t("검토 문서   DOC —"), 14, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	pin_btn = UI.secondary_button(UI.t("＋ 수첩에 적기"))
+	pin_btn.custom_minimum_size = Vector2(0, 0)
+	pin_btn.add_theme_font_size_override("font_size", 12)
+	pin_btn.focus_mode = Control.FOCUS_NONE
+	pin_btn.tooltip_text = UI.t("의심스럽거나 마음에 남는 글을 메모.txt 수첩에 적어 둡니다.")
+	UI.place(pin_btn, card, 0.36, 0.012, 0.6, 0.098)
+	pin_btn.pressed.connect(_toggle_pin)
 	case_status = UI.label(card, UI.t("심사 대기"), 14, Color("798470"), 0.6, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var av_bg := UI.panel(card, 0.025, 0.145, 0.075, 0.285, UI.box(Color("c7cebc"), Color("b4bca7"), 1, 2))
 	avatar = UI.label(av_bg, "?", 18, Color("526249"), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
@@ -1877,6 +1886,7 @@ func load_post() -> void:
 	_check_messages()
 	render()
 	var p := current_post()
+	_note_post(p)
 	doc_num.text = UI.t("검토 문서   ") + p.id
 	var v := Loc.post_view(p)
 	author_name.text = p.name
@@ -2432,11 +2442,13 @@ func choose_action(action: String) -> void:
 			Achievements.unlock("streak10")
 	if p.id == STORY_NET.id:
 		state.resist_helped = action == "APPROVE"
+		_note_event("resist-helped" if state.resist_helped else "resist-blocked")
 		if state.resist_helped:
 			Achievements.unlock("ink_ally")
 	if p.id == "S06-INK":
 		state.ezra_choice = action
 		state.ezra_reported = action == "REPORT"
+		_note_event("ezra-reported" if state.ezra_reported else "ezra-spared")
 	elif p.id == "S08-LAST":
 		state.ezra_last_seen = true
 	state.judged += 1
@@ -2588,6 +2600,142 @@ func _open_desk_note(kind: String) -> void:
 	UI.place(close_b, body, 0.3, 0.88, 0.7, 1.0)
 	close_b.pressed.connect(func(): _close_desk_note())
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			_close_desk_note())
+	add_child(layer)
+	move_child(layer, pause_layer.get_index())
+	Sfx.play("paper", -8.0)
+
+
+func _note_post(p: Dictionary) -> void:
+	var t := Notebook.on_post(state, p)
+	if t != "":
+		_note_toast(t)
+	_refresh_pin(p)
+
+
+func _note_event(key: String) -> void:
+	if Notebook.add_event(state, key):
+		_note_toast(Notebook.EVENT_NOTES[key].title)
+
+
+func _note_toast(title: String) -> void:
+	Sfx.play("blip", -12.0)
+	show_toast(UI.t("수첩에 기록됨 · ") + UI.t(title), 2.4)
+
+
+func _refresh_pin(p: Dictionary) -> void:
+	if pin_btn == null:
+		return
+	pin_btn.text = UI.t("✔ 수첩에 적음") if Notebook.is_pinned(state, p) else UI.t("＋ 수첩에 적기")
+
+
+func _toggle_pin() -> void:
+	if locked and not typing:
+		return
+	var p := current_post()
+	var on := Notebook.toggle_pin(state, p)
+	_refresh_pin(p)
+	Sfx.play("paper", -10.0)
+	show_toast(UI.t("수첩에 적었습니다. 바탕화면의 메모.txt에서 볼 수 있습니다.") if on else UI.t("수첩에서 지웠습니다."), 1.6)
+	save_game()
+
+
+func _open_notebook(filter := "all") -> void:
+	_close_desk_note()
+	var layer := Control.new()
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	desk_note = layer
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.35)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(dim, layer, 0, 0, 1, 1)
+	var win := UI.window(layer, 0.22, 0.07, 0.78, 0.93, UI.t("메모.txt  —  수첩") + "  —  UNITAS OS")
+	var body: Control = win[1]
+	var notes: Array = state.get("notes", [])
+	var counts := {"all": notes.size(), "clue": 0, "impression": 0, "mine": 0}
+	for n in notes:
+		counts[n.cat] = int(counts.get(n.cat, 0)) + 1
+	# 탭
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	UI.place(tabs, body, 0.02, 0.0, 0.98, 0.075)
+	for f in ["all", "clue", "impression", "mine"]:
+		var label: String = UI.t("전체") if f == "all" else UI.t(Notebook.CATS[f])
+		var tb: Button = UI.primary_button("%s %d" % [label, int(counts[f])]) if f == filter else UI.secondary_button("%s %d" % [label, int(counts[f])])
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.custom_minimum_size = Vector2(0, 34)
+		tb.pressed.connect(func(): _open_notebook(f))
+		tabs.add_child(tb)
+	# 목록
+	var paper := ColorRect.new()
+	paper.color = Color("efe8d0")
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(paper, body, 0.02, 0.095, 0.98, 0.9)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	UI.place(sc, paper, 0.0, 0.0, 1.0, 1.0)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(col)
+	var ink := Color("2b3a6a")
+	var red := Color("8a2a2a")
+	var add_text := func(text: String, size: int, color: Color, font: Font) -> void:
+		var r := Label.new()
+		r.text = text
+		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		r.custom_minimum_size = Vector2(560, 0)
+		r.add_theme_font_override("font", font)
+		r.add_theme_font_size_override("font_size", size)
+		r.add_theme_color_override("font_color", color)
+		col.add_child(r)
+	if filter == "all" or filter == "mine":
+		add_text.call(UI.t("☐ 필터   ☐ 난방   ☐ 빵"), 28, ink, UI.F_HAND)
+		add_text.call(UI.t("순서를 외우지 말 것. 매일 다르다."), 26, red, UI.F_HAND)
+	var trail := Notebook.ip_trail(state)
+	if trail.size() >= 2 and (filter == "all" or filter == "clue"):
+		add_text.call(UI.t("▶ 추리 메모 · Ezra의 접속 IP: ") + " → ".join(trail) + UI.t("\n   같은 사람이 접속 위치를 계속 옮기고 있다. 추적을 피하는 중이거나, 추적당하는 중이다."), 24, red, UI.F_HAND)
+	var shown := 0
+	for i in range(notes.size() - 1, -1, -1):
+		var n: Dictionary = notes[i]
+		if filter != "all" and n.cat != filter:
+			continue
+		shown += 1
+		var tag: String = UI.t(Notebook.CATS.get(n.cat, "단서"))
+		var head := "[%s]  DAY %s" % [tag, pad2(int(n.day))]
+		if n.has("ip") and str(n.ip) != "":
+			head += "  ·  IP " + str(n.ip)
+		add_text.call(head, 14, Color("4f4a34"), UI.F_PIXEL_B)
+		var pids: Array = n.get("pids", [])
+		if n.cat == "mine":
+			var pp := _find_post(str(pids[0])) if not pids.is_empty() else {}
+			if not pp.is_empty():
+				var v := Loc.post_view(pp)
+				add_text.call(str(v.title) + "  — " + str(pp.name), 27, ink, UI.F_HAND)
+				add_text.call("“" + str(v.content).replace(UI.t("오늘의 질서가 내일의 번영입니다."), "").strip_edges() + "”", 16, Color("4a4a3a"), UI.F_MED)
+		else:
+			add_text.call(UI.t(n.title), 28, ink, UI.F_HAND)
+			add_text.call(UI.t(n.body), 16, Color("3a3a2e"), UI.F_MED)
+			if pids.size() > 1 or str(n.key).begins_with("t:"):
+				var names := []
+				for pid in pids:
+					var pp := _find_post(str(pid))
+					if not pp.is_empty():
+						names.append("· " + str(Loc.post_view(pp).title))
+				if not names.is_empty():
+					add_text.call("\n".join(names), 14, Color("6a6650"), UI.F_MED)
+		var sep := ColorRect.new()
+		sep.color = Color(0.2, 0.17, 0.1, 0.18)
+		sep.custom_minimum_size = Vector2(0, 1)
+		col.add_child(sep)
+	if shown == 0:
+		add_text.call(UI.t("아직 적힌 것이 없습니다. 의심스럽거나 마음에 남는 글은 ‘＋ 수첩에 적기’로 직접 적을 수 있습니다."), 16, Color("6a6650"), UI.F_MED)
+	var close_b: Button = UI.secondary_button(UI.t("닫기 (Esc)"))
+	UI.place(close_b, body, 0.35, 0.92, 0.65, 1.0)
+	close_b.pressed.connect(func(): _close_desk_note())
 	layer.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed:
 			_close_desk_note())
@@ -2939,6 +3087,9 @@ func _lina_result(c: Dictionary, then: Callable) -> void:
 		if h != 0:
 			state.daughter_health = clampi(state.daughter_health + h, 0, 100)
 			lines.append(UI.t("가족 건강 %s%d%%") % ["+" if h > 0 else "−", absi(h)])
+	var lev: Dictionary = LinaEvents.for_day(int(state.day))
+	if not lev.is_empty() and Notebook.add(state, "lina:%d" % int(state.day), "impression", lev.title, str(c.result)):
+		lines.append(UI.t("수첩에 기록됨"))
 	var sc := int(c.get("score", 0))
 	if sc != 0:
 		var n := _score(sc)
@@ -3347,6 +3498,8 @@ func _deliver_day_mail() -> void:
 	var nt: Array = MailData.NOTICES[(day - 1) % MailData.NOTICES.size()]
 	_push_mail({"id": "d%d-notice" % day, "from": nt[0], "subject": nt[1], "body": nt[2]})
 	if VOSS_MEMO.has(day) or (day == state.campaign_days and day >= 7):
+		if VOSS_MEMO.has(day):
+			Notebook.add(state, "voss:%d" % day, "clue", "감사관 보스의 메모", VOSS_MEMO[day])
 		_push_mail({"id": "d%d-voss" % day, "from": "감사관 보스", "subject": "감사관 메모",
 			"body": VOSS_MEMO.get(day, "마지막 근무일입니다. 당신의 기록 전체가 내일 아침 내 책상에 올라옵니다.")})
 	for r in ExtraRules.RULES:
@@ -3405,6 +3558,7 @@ func _check_messages() -> void:
 			body = r.body_helped
 		if r.id == "r1":
 			state.resist_contacted = true
+			_note_event("resist-r1")
 		var i := _push_mail({"id": r.id, "kind": "sms", "from": MailData.UNKNOWN, "subject": "", "body": body, "rid": r.id})
 		save_game()
 		_notify(i)
