@@ -128,6 +128,7 @@ var _call_no := 0
 var _my_no := 0
 var _qt := 0.0
 var _clerk: Label
+var guided := false   # 첫 배급 안내: 필터 · 난방 · 식료품을 직접 담아야 결제할 수 있음
 var _clock: Label
 var _paid: Label
 var _lina_bars: Array = []
@@ -185,6 +186,7 @@ func setup(data: Dictionary) -> void:
 	cash = int(data.cash)
 	_health_now = int(data.health)
 	_day_text = str(data.date)
+	guided = bool(data.get("guided", false))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var wall := UI.Wall.new()
@@ -439,6 +441,22 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 		clerk_line = UI.t("창구 직원: 다음 분. 사원증을 올려 주세요.")
 	if neg:
 		clerk_line = UI.t("창구 직원: 잔액이 부족합니다. 하나 내려놓으십시오.")
+	if guided:
+		var missing := []
+		for i in items.size():
+			if items[i].key in ["filter", "heat", "food"] and not sel[i]:
+				missing.append(i)
+		confirm.disabled = neg or not missing.is_empty()
+		if missing.size() == 3:
+			clerk_line = UI.t("창구 직원: 카드를 눌러 필요한 물품을 담으세요. 가격은 날마다 달라질 수 있습니다.")
+		elif not missing.is_empty():
+			var it: Dictionary = items[missing[0]]
+			match it.key:
+				"filter": clerk_line = UI.t("창구 직원: 필터는 리나의 숨입니다. 거르면 건강 −%d%%. 담아 주세요.") % int(it.loss)
+				"heat": clerk_line = UI.t("창구 직원: 난방은 방의 온기입니다. 거르면 건강 −%d%%. 담아 주세요.") % int(it.loss)
+				_: clerk_line = UI.t("창구 직원: 식료품은 오늘의 끼니입니다. 거르면 건강 −%d%%. 담아 주세요.") % int(it.loss)
+		elif not neg:
+			clerk_line = UI.t("창구 직원: 잘 담으셨습니다. 내일부터는 직접 정하셔야 합니다. 계산대로.")
 	_clerk.text = clerk_line
 	# 리나의 방
 	var st := [filter_on, heat_on, food_on]

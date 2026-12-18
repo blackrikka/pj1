@@ -265,6 +265,7 @@ class Driver extends Node:
 					n._gui_input(ev)
 					await wait(0.2)
 					await shot("04a2_signature")
+				if n.has_method("export_signature") and n.has_ink():
 					for b in g.modal.find_children("*", "Button", true, false):
 						if not b.disabled and (b.text.find("서명으로") != -1 or b.text.find("this signature") != -1):
 							b.emit_signal("pressed")
@@ -374,6 +375,10 @@ class Driver extends Node:
 					await shot("40_" + tag)
 					Engine.time_scale = 5.0
 				if is_instance_valid(g.modal_buttons[0]):
+					if g.modal_buttons[0].disabled and g.budget_rows.size() >= 3:
+						for r in 3:
+							g.budget_rows[r].emit_signal("pressed")
+						await wait(0.2)
 					g.modal_buttons[0].emit_signal("pressed")
 				continue
 			if g.typing:
@@ -431,6 +436,10 @@ class Driver extends Node:
 					await shot("m_%s" % tag)
 					Engine.time_scale = 4.0
 				if is_instance_valid(g.modal_buttons[0]):
+					if g.modal_buttons[0].disabled and g.budget_rows.size() >= 3:
+						for r in 3:
+							g.budget_rows[r].emit_signal("pressed")
+						await wait(0.2)
 					g.modal_buttons[0].emit_signal("pressed")
 				continue
 			if g.state.day == 4 and g.state.index == 0 and not done.has("list") and g.state.started:

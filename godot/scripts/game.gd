@@ -26,7 +26,7 @@ const TUT_INTRO := {
 	1: [
 		["", "[b]옴니코프에 오신 것을 환영합니다.[/b]\n오늘부터 당신은 시민 게시물을 심사합니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘어나며, 오답을 내도 경고와 벌금이 쌓이지 않습니다."],
 		["metrics", "[b]근무 상태[/b]\n하루 할당량은 [b]15건[/b]입니다. 정확한 판정마다 [b]$2[/b]를 받고, 오답은 [b]경고[/b]가 됩니다. 경고가 일정 횟수를 넘으면 벌금이 붙습니다."],
-		["family", "[b]가족 의료 필터[/b]\n근무가 끝나면 일당 $15를 받고 난방비 $10 · 필터 $20이 빠져나갑니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
+		["family", "[b]가족 의료 필터[/b]\n의료 필터 · 난방 연료 · 식료품은 매일 소모되고, 하루가 끝난 뒤 배급소에서 구매할 수 있습니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
 		["rules", "[b]오늘의 규정집[/b]\n모든 판정 기준은 여기에 있습니다. 규정은 날마다 추가되며 새 규정에는 [color=#dbb66d]NEW[/color] 표시가 붙습니다."],
 		["mail", "[b]업무 메일[/b]\n매일 아침 업무 메일과 [color=#dbb66d]오늘의 특별 수칙[/color]이 도착합니다. 특별 수칙을 지키면 추가 수당이 붙습니다.\n탭을 누르거나 [b]M[/b] 키로 열 수 있습니다."],
 		["identity", "[b]규정 01 · 거주 구역 대조[/b]\n[b]접속 주소(IP)의 앞 세 자리를 100으로 나눈 몫[/b]이 거주 구역입니다.\n예) 401.12.88 → 401 → 구역 4\n오른쪽 [b]거주 구역[/b]과 다르면 기각합니다."],
@@ -182,6 +182,8 @@ var save_label: Label
 var tut_badge: Label
 var grade_chip: Label
 var toast: PanelContainer
+var desk_note: Control
+var modal_tab: Button
 var toast_label: Label
 var toast_tween: Tween
 var stamp: Panel
@@ -469,9 +471,9 @@ func _build_ui() -> void:
 	var ic_memo := UI.desk_icon(stage, UI.t("메모.txt"), [
 		"..kkkkkkkk..", "..kwwwwwwkk.", "..kwkkkkwwk.", "..kwwwwwwwk.", "..kwkkkkkwk.", "..kwwwwwwwk.",
 		"..kwkkkkwwk.", "..kwwwwwwwk.", "..kwkkkkkwk.", "..kwwwwwwwk.", "..kkkkkkkkk.", "............"], 0.012, 0.36)
-	ic_trash.pressed.connect(func(): show_toast(UI.t("휴지통 · 삭제된 게시물 %d건. 비울 수 없습니다. 기록은 보관됩니다.") % (int(state.get("judged", 0)) + 417), 3.0))
-	ic_photo.pressed.connect(func(): show_toast(UI.t("가족.bmp · 리나가 필터 상자 옆에서 웃고 있습니다. 사진은 한 장뿐입니다."), 3.4))
-	ic_memo.pressed.connect(func(): show_toast(UI.t("메모.txt · ‘필터 · 난방 · 빵. 순서를 외우지 말 것. 매일 다르다.’"), 3.4))
+	ic_trash.pressed.connect(func(): _open_desk_note("trash"))
+	ic_photo.pressed.connect(func(): _open_desk_note("photo"))
+	ic_memo.pressed.connect(func(): _open_desk_note("memo"))
 
 	# 창 A: 문서 열람 (플레이어가 실제로 판정하는 창)
 	var wa := UI.window(stage, 0.088, 0.035, 0.652, 0.93, UI.t("문서 열람.exe  —  검토 단말 04-B"))
@@ -839,6 +841,13 @@ func show_modal(eyebrow: String, title: String, body: String, buttons: Array, wi
 	r.custom_minimum_size = Vector2(width - 60, 0)
 	r.text = body
 	v.add_child(r)
+	if buttons.size() >= 2:
+		# 선택지를 잠시 내려 두고 화면(현황)을 확인할 수 있음
+		var fold := UI.secondary_button(UI.t("▼ 잠시 내려두기 (현황 확인)"))
+		fold.custom_minimum_size = Vector2(0, 34)
+		fold.add_theme_font_size_override("font_size", 13)
+		fold.pressed.connect(func(): _fold_modal())
+		v.add_child(fold)
 	var grid := GridContainer.new()
 	grid.columns = 1 if buttons.size() == 1 else (3 if buttons.size() == 3 else 2)
 	grid.add_theme_constant_override("h_separation", 10)
@@ -884,7 +893,39 @@ func show_modal(eyebrow: String, title: String, body: String, buttons: Array, wi
 		modal_buttons[focus_i].grab_focus()
 
 
+## 선택지 창을 내려 두고, 아래 띠를 누르면 다시 올림
+func _fold_modal() -> void:
+	if not modal.visible:
+		return
+	modal.visible = false
+	if modal_tab == null or not is_instance_valid(modal_tab):
+		modal_tab = UI.primary_button(UI.t("▲ 선택지 다시 열기"))
+		modal_tab.custom_minimum_size = Vector2(300, 44)
+		modal_tab.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		modal_tab.anchor_left = 0.5
+		modal_tab.anchor_right = 0.5
+		modal_tab.anchor_top = 1.0
+		modal_tab.anchor_bottom = 1.0
+		modal_tab.offset_left = -150
+		modal_tab.offset_right = 150
+		modal_tab.offset_top = -120
+		modal_tab.offset_bottom = -76
+		modal_tab.pressed.connect(func(): _unfold_modal())
+		add_child(modal_tab)
+		move_child(modal_tab, pause_layer.get_index())
+	modal_tab.visible = true
+
+
+func _unfold_modal() -> void:
+	if modal_tab and is_instance_valid(modal_tab):
+		modal_tab.visible = false
+	if modal_box and is_instance_valid(modal_box):
+		modal.visible = true
+
+
 func _clear_modal() -> void:
+	if modal_tab and is_instance_valid(modal_tab):
+		modal_tab.visible = false
 	budget_rows = []
 	if modal_box and is_instance_valid(modal_box):
 		modal_box.queue_free()
@@ -2508,6 +2549,59 @@ func _shake(power: float) -> void:
 	tw.tween_property(stage, "position", Vector2.ZERO, 0.04)
 
 
+## 바탕화면 아이콘을 눌렀을 때 뜨는 작은 창 (가족 사진 · 메모 · 휴지통)
+func _open_desk_note(kind: String) -> void:
+	_close_desk_note()
+	var layer := Control.new()
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	desk_note = layer
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.35)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(dim, layer, 0, 0, 1, 1)
+	var title: String = {"photo": UI.t("가족.bmp"), "memo": UI.t("메모.txt"), "trash": UI.t("휴지통")}[kind]
+	var win := UI.window(layer, 0.31, 0.18, 0.69, 0.80, title + "  —  UNITAS OS")
+	var body: Control = win[1]
+	match kind:
+		"photo":
+			var tr := TextureRect.new()
+			tr.texture = load("res://images/family.png")
+			tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			UI.place(tr, body, 0.04, 0.02, 0.96, 0.74)
+			UI.label(body, UI.t("리나가 필터 상자 옆에서 웃고 있습니다. 사진은 한 장뿐입니다."), 16, UI.OS_INK, 0.04, 0.76, 0.96, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
+		"memo":
+			var paper := ColorRect.new()
+			paper.color = Color("efe8d0")
+			paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			UI.place(paper, body, 0.04, 0.02, 0.96, 0.84)
+			var lines := [UI.t("필터"), UI.t("난방"), UI.t("빵")]
+			for i in lines.size():
+				UI.label(paper, "☐  " + lines[i], 26, Color("2b3a6a"), 0.08, 0.08 + i * 0.16, 0.9, 0.26 + i * 0.16, HORIZONTAL_ALIGNMENT_LEFT, UI.F_HAND)
+			UI.label(paper, UI.t("순서를 외우지 말 것.\n매일 다르다."), 24, Color("8a2a2a"), 0.08, 0.6, 0.92, 0.96, HORIZONTAL_ALIGNMENT_LEFT, UI.F_HAND)
+		_:
+			UI.label(body, UI.t("삭제된 게시물 %d건.\n비울 수 없습니다. 기록은 보관됩니다.") % (int(state.get("judged", 0)) + 417), 18, UI.OS_INK, 0.06, 0.1, 0.94, 0.8, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+	var close_b: Button = UI.secondary_button(UI.t("닫기 (Esc)"))
+	UI.place(close_b, body, 0.3, 0.88, 0.7, 1.0)
+	close_b.pressed.connect(func(): _close_desk_note())
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			_close_desk_note())
+	add_child(layer)
+	move_child(layer, pause_layer.get_index())
+	Sfx.play("paper", -8.0)
+
+
+func _close_desk_note() -> void:
+	if desk_note and is_instance_valid(desk_note):
+		desk_note.queue_free()
+	desk_note = null
+
+
 func show_toast(msg: String, seconds := 1.6) -> void:
 	toast_label.text = "> " + msg.replace("\n", "  ")
 	if toast_tween:
@@ -2628,8 +2722,9 @@ func show_budget(day: int) -> void:
 	var bills: Array = Household.bills(day, overdue, _grade(), _extra())
 	var picked := {}
 	var left: int = state.cash
+	var guided: bool = in_tutorial() and day == 1   # 첫 배급: 직접 담게 하는 안내
 	for b in bills:
-		if b.key == "wish":
+		if b.key == "wish" or guided:
 			picked[b.key] = false
 		elif left >= int(b.cost):
 			picked[b.key] = true
@@ -2667,7 +2762,7 @@ func show_budget(day: int) -> void:
 		items.append(d)
 	var shop := Shop.new()
 	shop.setup({"date": date_for(day), "cash": state.cash, "health": state.daughter_health, "items": items,
-		"grade": "" if in_tutorial() else Citizen.letter(_cscore())})
+		"grade": "" if in_tutorial() else Citizen.letter(_cscore()), "guided": guided})
 	add_child(shop)
 	move_child(shop, pause_layer.get_index())
 	modal_box = shop
@@ -3607,6 +3702,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif report_layer.visible and (ke.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")):
 		close_report()
+		get_viewport().set_input_as_handled()
+	elif ke.keycode == KEY_ESCAPE and desk_note and is_instance_valid(desk_note):
+		_close_desk_note()
 		get_viewport().set_input_as_handled()
 	elif ke.keycode == KEY_ESCAPE and prologue.visible and not pause_layer.visible:
 		pro_skip = true

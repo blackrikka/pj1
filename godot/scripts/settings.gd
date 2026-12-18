@@ -10,6 +10,7 @@ var wobble_level := 1      # 울렁거림: 0 끔 · 1 약함 · 2 강함
 var text_speed := 1        # 0 느림 · 1 보통 · 2 빠름 · 3 즉시
 var fullscreen := false
 var language := "ko"
+var font_mode := "pixel"   # "pixel" 도트 글꼴 · "clean" 또렷한 글꼴
 var reopen_settings := false   # 언어를 바꾼 뒤 화면을 다시 그리고 설정 창을 다시 엶
 var booted := false        # 이번 실행에서 부팅 연출을 보았는지
 var capturing := false     # 설정 화면에서 새 키를 기다리는 중
@@ -30,6 +31,7 @@ var keys := DEFAULT_KEYS.duplicate()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_install_cursors()
 	var cf := ConfigFile.new()
 	if cf.load(PATH) == OK:
 		volume = int(cf.get_value("audio", "volume", volume))
@@ -42,6 +44,7 @@ func _ready() -> void:
 		fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
 		text_speed = int(cf.get_value("game", "text_speed", text_speed))
 		language = str(cf.get_value("game", "language", _system_language()))
+		font_mode = str(cf.get_value("game", "font", font_mode))
 		for a in DEFAULT_KEYS:
 			keys[a] = int(cf.get_value("keys", a, DEFAULT_KEYS[a]))
 	else:
@@ -81,6 +84,7 @@ func save_settings() -> void:
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("game", "text_speed", text_speed)
 	cf.set_value("game", "language", language)
+	cf.set_value("game", "font", font_mode)
 	for a in keys:
 		cf.set_value("keys", a, keys[a])
 	cf.save(PATH)
@@ -142,3 +146,14 @@ static func _system_language() -> String:
 	if l == "ko":
 		return "ko"
 	return "en"
+
+
+## 어두운 화면에서도 잘 보이는 도트 마우스 커서 (흰색 + 검은 윤곽)
+func _install_cursors() -> void:
+	var set := [["arrow", Input.CURSOR_ARROW, Vector2(1, 1)], ["hand", Input.CURSOR_POINTING_HAND, Vector2(9, 1)],
+		["ibeam", Input.CURSOR_IBEAM, Vector2(7, 13)], ["cross", Input.CURSOR_CROSS, Vector2(15, 15)],
+		["arrow", Input.CURSOR_BUSY, Vector2(1, 1)], ["arrow", Input.CURSOR_FORBIDDEN, Vector2(1, 1)]]
+	for c in set:
+		var path := "res://images/cursors/%s.png" % c[0]
+		if ResourceLoader.exists(path):
+			Input.set_custom_mouse_cursor(load(path), c[1], c[2])

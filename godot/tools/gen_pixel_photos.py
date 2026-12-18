@@ -867,6 +867,48 @@ def rally(v):
     return cv.finish()
 
 
+def family(v=0):
+    """바탕화면 '가족.bmp': 필터 상자 옆에서 웃는 리나 (게시물 사진 목록과 별개)"""
+    cv = Cv()
+    cv.grad(0, 44, C("c9b48a"), C("e6d3a8"))
+    cv.rect(0, 44, W, H, C("7a5e44"))
+    cv.rect(0, 44, W, 45, C("9a7a58"))
+    for x in range(0, W, 16):
+        cv.rect(x, 46, x, H, C("684e38"))
+    cv.rect(8, 6, 34, 30, C("8a6a4a"))          # 벽 액자(비어 있음)
+    cv.rect(10, 8, 32, 28, C("e6dcc0"))
+    cv.rect(12, 26, 30, 27, C("b4a88a"))
+    # 필터 상자
+    cv.rect(58, 28, 88, 58, C("8f9a96"))
+    cv.rect(58, 28, 88, 30, C("c4cbc8"))
+    cv.rect(86, 28, 88, 58, C("6a7470"))
+    cv.rect(62, 34, 84, 52, C("5e6a66"))
+    for y in range(36, 51, 3):
+        cv.rect(64, y, 82, y, C("4a5450"))
+    cv.ell(70, 54, 76, 58, C("7fcf6a"))           # 초록불
+    cv.glow(73, 56, 7, C("9fe58a"), 0.6)
+    # 리나
+    cv.rect(30, 52, 54, 66, C("6f8a9c"))            # 몸
+    cv.rect(30, 52, 54, 53, C("8fa8b8"))
+    cv.rect(24, 54, 30, 64, C("6f8a9c"))
+    cv.rect(54, 54, 60, 62, C("6f8a9c"))
+    cv.ell(24, 62, 30, 67, C("e8c4a0"))
+    cv.ell(56, 59, 62, 64, C("e8c4a0"))
+    cv.ell(32, 24, 54, 50, C("e8c4a0"))             # 얼굴
+    cv.rect(31, 22, 55, 33, C("3a2a22"))            # 머리카락
+    cv.ell(31, 20, 55, 34, C("3a2a22"))
+    cv.rect(30, 30, 34, 44, C("3a2a22"))
+    cv.rect(52, 30, 56, 44, C("3a2a22"))
+    cv.rect(37, 38, 39, 41, C("2a1e18"))            # 눈
+    cv.rect(47, 38, 49, 41, C("2a1e18"))
+    cv.px(37, 38, C("ffffff")); cv.px(47, 38, C("ffffff"))
+    cv.rect(36, 44, 50, 44, C("b8564a"))            # 웃는 입
+    cv.px(35, 43, C("b8564a")); cv.px(51, 43, C("b8564a"))
+    cv.rect(36, 45, 50, 45, C("d97868"))
+    cv.rect(33, 42, 36, 43, C("e8a090")); cv.rect(50, 42, 53, 43, C("e8a090"))   # 볼
+    return cv.finish()
+
+
 SCENES = {"city": city, "factory": factory, "bus": bus, "flower": flower, "drawing": drawing, "meal": meal,
           "bag": bag, "uniform": uniform, "glove": glove, "bread": bread, "umbrella": umbrella, "flyer": flyer,
           "books": books, "garden": garden, "concert": concert, "rally": rally}
@@ -879,6 +921,7 @@ if __name__ == "__main__":
             im = fn(v)
             im.save(os.path.join(OUT, "%s_%d.png" % (key, v)))
             made.append(im)
+    family().save(os.path.join(OUT, "..", "family.png"))
     if "--sheet" in sys.argv:
         path = sys.argv[sys.argv.index("--sheet") + 1]
         cols = 8

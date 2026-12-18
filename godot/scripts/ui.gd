@@ -4,26 +4,51 @@ extends RefCounted
 
 # 화면의 글자는 도트 글꼴(갈무리)로 통일. 단, 손글씨 게시글만 손글씨 글꼴(나눔손글씨 펜 · 일본어 Yomogi)
 # Pretendard · Noto 는 갈무리에 없는 글자(✓ · 일부 한자)만 대신 그림
-const F_PIXEL := preload("res://fonts/Galmuri11.ttf")
-const F_PIXEL_B := preload("res://fonts/Galmuri11-Bold.ttf")
-const F_MONO := preload("res://fonts/GalmuriMono11.ttf")
+const PX_REG := preload("res://fonts/Galmuri11.ttf")
+const PX_BOLD := preload("res://fonts/Galmuri11-Bold.ttf")
+const PX_MONO := preload("res://fonts/GalmuriMono11.ttf")
 const KO_BODY := preload("res://fonts/Pretendard-Regular.otf")
 const JP_SANS := preload("res://fonts/NotoSansJP.ttf")
 const KO_HAND := preload("res://fonts/NanumPenScript.ttf")
 const JP_HAND := preload("res://fonts/Yomogi.ttf")
-static var F_BODY: Font = F_PIXEL
-static var F_MED: Font = F_PIXEL
-static var F_BOLD: Font = F_PIXEL_B
+static var F_PIXEL: Font = PX_REG
+static var F_PIXEL_B: Font = PX_BOLD
+static var F_MONO: Font = PX_MONO
+static var F_BODY: Font = PX_REG
+static var F_MED: Font = PX_REG
+static var F_BOLD: Font = PX_BOLD
 static var F_HAND: Font = KO_HAND
-static var F_SERIF: Font = F_MONO
-static var F_SERIF_B: Font = F_PIXEL_B
+static var F_SERIF: Font = PX_MONO
+static var F_SERIF_B: Font = PX_BOLD
+static var _clean_bold: FontVariation
 
 
 ## 언어에 맞는 글꼴 (갈무리 굵은체에는 일본어 가나가 없어 일본어는 굵은 글씨도 보통체)
 static func use_language_fonts(code: String) -> void:
 	var ja := code == "ja"
-	F_BOLD = F_PIXEL if ja else F_PIXEL_B
-	F_SERIF_B = F_PIXEL if ja else F_PIXEL_B
+	if Settings.font_mode == "clean":
+		# 또렷한 글꼴: Pretendard (굵은 글씨는 같은 글꼴을 두껍게)
+		if _clean_bold == null:
+			_clean_bold = FontVariation.new()
+			_clean_bold.base_font = KO_BODY
+			_clean_bold.variation_embolden = 0.55
+		F_PIXEL = KO_BODY
+		F_MONO = KO_BODY
+		F_PIXEL_B = _clean_bold
+		F_BODY = KO_BODY
+		F_MED = KO_BODY
+		F_BOLD = _clean_bold
+		F_SERIF = KO_BODY
+		F_SERIF_B = _clean_bold
+	else:
+		F_PIXEL = PX_REG
+		F_MONO = PX_MONO
+		F_PIXEL_B = PX_BOLD
+		F_BODY = PX_REG
+		F_MED = PX_REG
+		F_BOLD = PX_REG if ja else PX_BOLD
+		F_SERIF = PX_MONO
+		F_SERIF_B = PX_REG if ja else PX_BOLD
 	F_HAND = JP_HAND if ja else KO_HAND
 	_theme = null
 
@@ -60,14 +85,14 @@ static func theme() -> Theme:
 	var body: Font = KO_BODY
 	if body.fallbacks.is_empty():
 		body.fallbacks = [JP_SANS]
-	var px: FontFile = F_PIXEL
+	var px: FontFile = PX_REG
 	if px.fallbacks.is_empty():
 		px.fallbacks = [KO_BODY]
-	for f in [F_PIXEL_B, F_MONO, KO_HAND, JP_HAND]:
+	for f in [PX_BOLD, PX_MONO, KO_HAND, JP_HAND]:
 		if f.fallbacks.is_empty():
-			f.fallbacks = [F_PIXEL]
+			f.fallbacks = [PX_REG]
 	# 도트가 번지지 않게 안티에일리어싱 · 서브픽셀 위치를 끔
-	for f in [F_PIXEL, F_PIXEL_B, F_MONO]:
+	for f in [PX_REG, PX_BOLD, PX_MONO]:
 		var ff: FontFile = f
 		ff.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 		ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
@@ -846,6 +871,11 @@ static func _build_general() -> VBoxContainer:
 		lang_title += " · Language"   # 다른 언어 사용자도 찾을 수 있게
 	v.add_child(_setting_row(lang_title, _option(lang_names, cur, func(i):
 		Settings.language = Loc.LANGS[i][0]
+		Settings.save_settings()
+		Settings.reopen_settings = true
+		Loc.set_language(Settings.language))))
+	v.add_child(_setting_row(UI.t("글꼴"), _option([UI.t("도트 글꼴"), UI.t("또렷한 글꼴")], 1 if Settings.font_mode == "clean" else 0, func(i):
+		Settings.font_mode = "clean" if i == 1 else "pixel"
 		Settings.save_settings()
 		Settings.reopen_settings = true
 		Loc.set_language(Settings.language))))
