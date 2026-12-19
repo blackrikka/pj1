@@ -496,6 +496,42 @@ static func window(parent: Control, l: float, t: float, r: float, b: float, titl
 	return [w, body, tl, bar]
 
 
+## 창 제목줄 우측의 ─ □ ✕ 버튼. on_max 가 비어 있으면 □ 는 생략
+static func window_controls(win: Array, on_close: Callable, on_max := Callable()) -> void:
+	var bar: Control = win[3]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(row, bar, 1, 0, 1, 1)
+	row.offset_left = -76
+	row.offset_right = -2
+	row.offset_top = 2
+	row.offset_bottom = -2
+	for spec in [["─", on_close, false], ["□", on_max, false], ["✕", on_close, true]]:
+		if spec[0] == "□" and not on_max.is_valid():
+			continue
+		var b := Button.new()
+		b.text = spec[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(22, 0)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 12)
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var base := Color("c9534a") if spec[2] else OS_FACE
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var sb := bevel(base.lightened(0.12) if st == "hover" else base, st != "pressed", 0.0)
+			sb.content_margin_left = 0
+			sb.content_margin_right = 0
+			sb.content_margin_top = 0
+			sb.content_margin_bottom = 0
+			b.add_theme_stylebox_override(st, sb)
+		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(c, Color.WHITE if spec[2] else OS_INK)
+		b.pressed.connect(spec[1])
+		_wire_sfx(b)
+		row.add_child(b)
+
+
 ## 어두운 계기판 · 목록용으로 들어간 면
 static func inset(parent: Control, l: float, t: float, r: float, b: float, face := Color("19211c")) -> Panel:
 	var p := Panel.new()

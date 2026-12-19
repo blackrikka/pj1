@@ -2605,9 +2605,7 @@ func _open_desk_note(kind: String) -> void:
 			UI.label(paper, UI.t("순서를 외우지 말 것.\n매일 다르다."), 24, Color("8a2a2a"), 0.08, 0.6, 0.92, 0.96, HORIZONTAL_ALIGNMENT_LEFT, UI.F_HAND)
 		_:
 			UI.label(body, UI.t("삭제된 게시물 %d건.\n비울 수 없습니다. 기록은 보관됩니다.") % (int(state.get("judged", 0)) + 417), 18, UI.OS_INK, 0.06, 0.1, 0.94, 0.8, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
-	var close_b: Button = UI.secondary_button(UI.t("닫기 (Esc)"))
-	UI.place(close_b, body, 0.3, 0.88, 0.7, 1.0)
-	close_b.pressed.connect(func(): _close_desk_note())
+	UI.window_controls(win, func(): _close_desk_note())
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed:
@@ -2724,7 +2722,7 @@ func _open_notebook(filter := "all") -> void:
 	var paper := ColorRect.new()
 	paper.color = paper_col
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(paper, body, 0.01, 0.12, 0.99, 0.875)
+	UI.place(paper, body, 0.01, 0.12, 0.99, 0.95)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	UI.place(sc, paper, 0.0, 0.0, 1.0, 1.0)
@@ -2738,7 +2736,7 @@ func _open_notebook(filter := "all") -> void:
 	var status := ColorRect.new()
 	status.color = Color("e6e3d4")
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(status, body, 0.01, 0.875, 0.99, 0.925)
+	UI.place(status, body, 0.01, 0.95, 0.99, 1.0)
 	UI.label(status, UI.t("항목 %d개  ·  UTF-8  ·  UNITAS 메모장") % notes.size(), 12, Color("5a6a62"), 0.02, 0, 0.98, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	var add_text := func(text: String, size: int, color: Color, font: Font) -> void:
 		var r := Label.new()
@@ -2790,9 +2788,14 @@ func _open_notebook(filter := "all") -> void:
 		col.add_child(sep)
 	if shown == 0:
 		add_text.call(UI.t("아직 적힌 것이 없습니다. 의심스럽거나 마음에 남는 글은 ‘＋ 수첩에 적기’로 직접 적을 수 있습니다."), 15, Color("55513c"), UI.F_PIXEL)
-	var close_b: Button = UI.secondary_button(UI.t("닫기 (Esc)"))
-	UI.place(close_b, body, 0.35, 0.94, 0.65, 1.0)
-	close_b.pressed.connect(func(): _close_desk_note())
+	var maxed := false
+	UI.window_controls(win, func(): _close_desk_note(), func():
+		maxed = not maxed
+		var w: Control = win[0]
+		w.anchor_left = 0.06 if maxed else 0.22
+		w.anchor_right = 0.94 if maxed else 0.78
+		w.anchor_top = 0.04 if maxed else 0.07
+		w.anchor_bottom = 0.96 if maxed else 0.93)
 	layer.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed:
 			_close_desk_note())
