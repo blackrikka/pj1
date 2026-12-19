@@ -153,6 +153,7 @@ var health_label: Label
 var health_fill: ColorRect
 var card: Panel
 var pin_btn: Button
+var memo_badge: Label
 var notebook_ui: Control
 var doc_num: Label
 var case_status: Label
@@ -476,6 +477,14 @@ func _build_ui() -> void:
 	ic_trash.pressed.connect(func(): _open_desk_note("trash"))
 	ic_photo.pressed.connect(func(): _open_desk_note("photo"))
 	ic_memo.pressed.connect(func(): _open_notebook())
+	memo_badge = Label.new()
+	memo_badge.text = "●"
+	memo_badge.add_theme_color_override("font_color", Color("e0453a"))
+	memo_badge.add_theme_font_size_override("font_size", 16)
+	memo_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	memo_badge.position = Vector2(52, -2)
+	memo_badge.visible = false
+	ic_memo.add_child(memo_badge)
 
 	# 창 A: 문서 열람 (플레이어가 실제로 판정하는 창)
 	var wa := UI.window(stage, 0.088, 0.035, 0.652, 0.93, UI.t("문서 열람.exe  —  검토 단말 04-B"))
@@ -2608,16 +2617,23 @@ func _open_desk_note(kind: String) -> void:
 	Sfx.play("paper", -8.0)
 
 
+func _refresh_badge() -> void:
+	if memo_badge:
+		memo_badge.visible = state.get("notes", []).size() > int(state.get("notes_seen", 0))
+
+
 func _note_post(p: Dictionary) -> void:
 	var t := Notebook.on_post(state, p)
 	if t != "":
 		_note_toast(t)
 	_refresh_pin(p)
+	_refresh_badge()
 
 
 func _note_event(key: String) -> void:
 	if Notebook.add_event(state, key):
 		_note_toast(Notebook.EVENT_NOTES[key].title)
+		_refresh_badge()
 
 
 func _note_toast(title: String) -> void:
@@ -2635,7 +2651,11 @@ func _toggle_pin() -> void:
 	if locked and not typing:
 		return
 	var p := current_post()
+	var had_unread: bool = state.get("notes", []).size() > int(state.get("notes_seen", 0))
 	var on := Notebook.toggle_pin(state, p)
+	if not had_unread:
+		state.notes_seen = state.get("notes", []).size()
+	_refresh_badge()
 	_refresh_pin(p)
 	Sfx.play("paper", -10.0)
 	show_toast(UI.t("수첩에 적었습니다. 바탕화면의 메모.txt에서 볼 수 있습니다.") if on else UI.t("수첩에서 지웠습니다."), 1.6)
@@ -2655,6 +2675,8 @@ func _open_notebook(filter := "all") -> void:
 	var win := UI.window(layer, 0.22, 0.07, 0.78, 0.93, UI.t("메모.txt  —  수첩") + "  —  UNITAS OS")
 	var body: Control = win[1]
 	var notes: Array = state.get("notes", [])
+	state.notes_seen = notes.size()
+	_refresh_badge()
 	var counts := {"all": notes.size(), "clue": 0, "impression": 0, "mine": 0}
 	for n in notes:
 		counts[n.cat] = int(counts.get(n.cat, 0)) + 1
