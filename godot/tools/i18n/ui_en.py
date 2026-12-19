@@ -1120,4 +1120,11 @@ UI = {
     1123: "The post I blocked",
     1124: "I rejected the 'Network notice'. They will find out soon enough that someone in this room closed the door.",
     1125: "Auditor Voss's memo",
+    1126: "Notepad",
+    1127: "File   Edit   Format   View   Help",
+    1128: "%d entries  ·  UTF-8  ·  UNITAS Notepad",
+    1129: "all.txt",
+    1130: "clues.txt",
+    1131: "impressions.txt",
+    1132: "mine.txt",
 }

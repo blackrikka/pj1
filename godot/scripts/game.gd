@@ -2672,7 +2672,7 @@ func _open_notebook(filter := "all") -> void:
 	dim.color = Color(0, 0, 0, 0.35)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(dim, layer, 0, 0, 1, 1)
-	var win := UI.window(layer, 0.22, 0.07, 0.78, 0.93, UI.t("메모.txt  —  수첩") + "  —  UNITAS OS")
+	var win := UI.window(layer, 0.22, 0.07, 0.78, 0.93, UI.t("메모장") + "  —  UNITAS OS")
 	var body: Control = win[1]
 	var notes: Array = state.get("notes", [])
 	state.notes_seen = notes.size()
@@ -2680,31 +2680,66 @@ func _open_notebook(filter := "all") -> void:
 	var counts := {"all": notes.size(), "clue": 0, "impression": 0, "mine": 0}
 	for n in notes:
 		counts[n.cat] = int(counts.get(n.cat, 0)) + 1
-	# 탭
+	var paper_col := Color("f4f1e4")
+	# 탭 줄 (브라우저 탭처럼: 선택된 탭만 종이와 이어짐)
 	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 6)
-	UI.place(tabs, body, 0.02, 0.0, 0.98, 0.075)
+	tabs.add_theme_constant_override("separation", 3)
+	UI.place(tabs, body, 0.01, 0.0, 0.99, 0.07)
+	var files := {"all": "전체.txt", "clue": "단서.txt", "impression": "인상.txt", "mine": "직접_적음.txt"}
 	for f in ["all", "clue", "impression", "mine"]:
-		var label: String = UI.t("전체") if f == "all" else UI.t(Notebook.CATS[f])
-		var tb: Button = UI.primary_button("%s %d" % [label, int(counts[f])]) if f == filter else UI.secondary_button("%s %d" % [label, int(counts[f])])
+		var tb := Button.new()
+		tb.text = "%s (%d)" % [UI.t(files[f]), int(counts[f])]
+		tb.focus_mode = Control.FOCUS_NONE
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.custom_minimum_size = Vector2(0, 34)
+		tb.add_theme_font_override("font", UI.F_PIXEL_B if f == filter else UI.F_PIXEL)
+		tb.add_theme_font_size_override("font_size", 14)
+		var active: bool = f == filter
+		var bg := paper_col if active else Color("b9bdb0")
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = bg if st != "hover" or active else Color("cdd1c3")
+			sb.border_color = Color("3d4a44")
+			sb.border_width_left = 1
+			sb.border_width_right = 1
+			sb.border_width_top = 2 if active else 1
+			sb.border_width_bottom = 0
+			sb.corner_radius_top_left = 6
+			sb.corner_radius_top_right = 6
+			sb.content_margin_top = 6 if active else 8
+			sb.content_margin_bottom = 4
+			tb.add_theme_stylebox_override(st, sb)
+		tb.add_theme_color_override("font_color", Color("1d2420"))
+		tb.add_theme_color_override("font_hover_color", Color("1d2420"))
+		tb.add_theme_color_override("font_pressed_color", Color("1d2420"))
+		tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tb.pressed.connect(func(): _open_notebook(f))
 		tabs.add_child(tb)
-	# 목록
+	# 메뉴줄
+	var menu := ColorRect.new()
+	menu.color = Color("e6e3d4")
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(menu, body, 0.01, 0.07, 0.99, 0.12)
+	UI.label(menu, UI.t("파일   편집   서식   보기   도움말"), 13, Color("3d4a44"), 0.02, 0, 0.98, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	# 종이(본문)
 	var paper := ColorRect.new()
-	paper.color = Color("efe8d0")
+	paper.color = paper_col
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(paper, body, 0.02, 0.095, 0.98, 0.9)
+	UI.place(paper, body, 0.01, 0.12, 0.99, 0.875)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	UI.place(sc, paper, 0.0, 0.0, 1.0, 1.0)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 10)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(col)
-	var ink := Color("2b3a6a")
+	var ink := Color("1d2a52")
 	var red := Color("8a2a2a")
+	# 상태줄
+	var status := ColorRect.new()
+	status.color = Color("e6e3d4")
+	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(status, body, 0.01, 0.875, 0.99, 0.925)
+	UI.label(status, UI.t("항목 %d개  ·  UTF-8  ·  UNITAS 메모장") % notes.size(), 12, Color("5a6a62"), 0.02, 0, 0.98, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	var add_text := func(text: String, size: int, color: Color, font: Font) -> void:
 		var r := Label.new()
 		r.text = text
@@ -2715,11 +2750,11 @@ func _open_notebook(filter := "all") -> void:
 		r.add_theme_color_override("font_color", color)
 		col.add_child(r)
 	if filter == "all" or filter == "mine":
-		add_text.call(UI.t("☐ 필터   ☐ 난방   ☐ 빵"), 28, ink, UI.F_HAND)
-		add_text.call(UI.t("순서를 외우지 말 것. 매일 다르다."), 26, red, UI.F_HAND)
+		add_text.call(UI.t("☐ 필터   ☐ 난방   ☐ 빵"), 18, ink, UI.F_PIXEL_B)
+		add_text.call(UI.t("순서를 외우지 말 것. 매일 다르다."), 15, red, UI.F_PIXEL)
 	var trail := Notebook.ip_trail(state)
 	if trail.size() >= 2 and (filter == "all" or filter == "clue"):
-		add_text.call(UI.t("▶ 추리 메모 · Ezra의 접속 IP: ") + " → ".join(trail) + UI.t("\n   같은 사람이 접속 위치를 계속 옮기고 있다. 추적을 피하는 중이거나, 추적당하는 중이다."), 24, red, UI.F_HAND)
+		add_text.call(UI.t("▶ 추리 메모 · Ezra의 접속 IP: ") + " → ".join(trail) + UI.t("\n   같은 사람이 접속 위치를 계속 옮기고 있다. 추적을 피하는 중이거나, 추적당하는 중이다."), 15, red, UI.F_PIXEL)
 	var shown := 0
 	for i in range(notes.size() - 1, -1, -1):
 		var n: Dictionary = notes[i]
@@ -2736,11 +2771,11 @@ func _open_notebook(filter := "all") -> void:
 			var pp := _find_post(str(pids[0])) if not pids.is_empty() else {}
 			if not pp.is_empty():
 				var v := Loc.post_view(pp)
-				add_text.call(str(v.title) + "  — " + str(pp.name), 27, ink, UI.F_HAND)
-				add_text.call("“" + str(v.content).replace(UI.t("오늘의 질서가 내일의 번영입니다."), "").strip_edges() + "”", 16, Color("4a4a3a"), UI.F_MED)
+				add_text.call(str(v.title) + "  — " + str(pp.name), 18, ink, UI.F_PIXEL_B)
+				add_text.call("“" + str(v.content).replace(UI.t("오늘의 질서가 내일의 번영입니다."), "").strip_edges() + "”", 15, Color("3a3a2e"), UI.F_PIXEL)
 		else:
-			add_text.call(UI.t(n.title), 28, ink, UI.F_HAND)
-			add_text.call(UI.t(n.body), 16, Color("3a3a2e"), UI.F_MED)
+			add_text.call(UI.t(n.title), 18, ink, UI.F_PIXEL_B)
+			add_text.call(UI.t(n.body), 15, Color("2e2e24"), UI.F_PIXEL)
 			if pids.size() > 1 or str(n.key).begins_with("t:"):
 				var names := []
 				for pid in pids:
@@ -2748,15 +2783,15 @@ func _open_notebook(filter := "all") -> void:
 					if not pp.is_empty():
 						names.append("· " + str(Loc.post_view(pp).title))
 				if not names.is_empty():
-					add_text.call("\n".join(names), 14, Color("6a6650"), UI.F_MED)
+					add_text.call("\n".join(names), 13, Color("55513c"), UI.F_PIXEL)
 		var sep := ColorRect.new()
 		sep.color = Color(0.2, 0.17, 0.1, 0.18)
 		sep.custom_minimum_size = Vector2(0, 1)
 		col.add_child(sep)
 	if shown == 0:
-		add_text.call(UI.t("아직 적힌 것이 없습니다. 의심스럽거나 마음에 남는 글은 ‘＋ 수첩에 적기’로 직접 적을 수 있습니다."), 16, Color("6a6650"), UI.F_MED)
+		add_text.call(UI.t("아직 적힌 것이 없습니다. 의심스럽거나 마음에 남는 글은 ‘＋ 수첩에 적기’로 직접 적을 수 있습니다."), 15, Color("55513c"), UI.F_PIXEL)
 	var close_b: Button = UI.secondary_button(UI.t("닫기 (Esc)"))
-	UI.place(close_b, body, 0.35, 0.92, 0.65, 1.0)
+	UI.place(close_b, body, 0.35, 0.94, 0.65, 1.0)
 	close_b.pressed.connect(func(): _close_desk_note())
 	layer.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed:

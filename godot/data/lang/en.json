@@ -1124,7 +1124,14 @@
   "‘연락망 안내’를 승인했다. 규정상 기각 대상이다. 내가 한 일은 단 한 번의 ‘승인’이지만, 이 단말기의 모든 기록에 남을 것이다.": "I approved the 'Network notice'. It's a rejection target by the rules. It was a single 'approve', but it will stay in every record of this terminal.",
   "막아 버린 한 글": "The post I blocked",
   "‘연락망 안내’를 기각했다. 그쪽에서도 곧 알게 될 것이다. 이 방의 누군가가 문을 닫았다는 것을.": "I rejected the 'Network notice'. They will find out soon enough that someone in this room closed the door.",
-  "감사관 보스의 메모": "Auditor Voss's memo"
+  "감사관 보스의 메모": "Auditor Voss's memo",
+  "메모장": "Notepad",
+  "파일   편집   서식   보기   도움말": "File   Edit   Format   View   Help",
+  "항목 %d개  ·  UTF-8  ·  UNITAS 메모장": "%d entries  ·  UTF-8  ·  UNITAS Notepad",
+  "전체.txt": "all.txt",
+  "단서.txt": "clues.txt",
+  "인상.txt": "impressions.txt",
+  "직접_적음.txt": "mine.txt"
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",
