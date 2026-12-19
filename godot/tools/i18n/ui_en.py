@@ -1127,4 +1127,7 @@ UI = {
     1130: "clues.txt",
     1131: "impressions.txt",
     1132: "mine.txt",
+    1133: "Write a new note",
+    1134: "Write your note here. Something suspicious, something to remember, something that stayed with you…",
+    1135: "Save note",
 }

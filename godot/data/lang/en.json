@@ -1131,7 +1131,10 @@
   "전체.txt": "all.txt",
   "단서.txt": "clues.txt",
   "인상.txt": "impressions.txt",
-  "직접_적음.txt": "mine.txt"
+  "직접_적음.txt": "mine.txt",
+  "새 메모 쓰기": "Write a new note",
+  "여기에 메모를 쓰세요. 의심스러운 것, 기억해 둘 것, 마음에 남은 것…": "Write your note here. Something suspicious, something to remember, something that stayed with you…",
+  "메모 저장": "Save note"
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",

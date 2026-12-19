@@ -144,3 +144,12 @@ static func ip_trail(state: Dictionary) -> Array:
 			if n.key == k:
 				out.append(str(n.ip))
 	return out
+
+
+static func remove(state: Dictionary, key: String) -> void:
+	var notes: Array = state.get("notes", [])
+	for i in notes.size():
+		if notes[i].key == key:
+			notes.remove_at(i)
+			break
+	state.notes = notes

@@ -2712,6 +2712,28 @@ func _open_notebook(filter := "all") -> void:
 		tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tb.pressed.connect(func(): _open_notebook(f))
 		tabs.add_child(tb)
+	var plus := Button.new()
+	plus.text = "＋"
+	plus.focus_mode = Control.FOCUS_NONE
+	plus.custom_minimum_size = Vector2(40, 0)
+	plus.tooltip_text = UI.t("새 메모 쓰기")
+	plus.add_theme_font_size_override("font_size", 18)
+	plus.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var sb2 := StyleBoxFlat.new()
+		sb2.bg_color = paper_col if filter == "new" else (Color("cdd1c3") if st == "hover" else Color("b9bdb0"))
+		sb2.border_color = Color("3d4a44")
+		sb2.border_width_left = 1
+		sb2.border_width_right = 1
+		sb2.border_width_top = 2 if filter == "new" else 1
+		sb2.corner_radius_top_left = 6
+		sb2.corner_radius_top_right = 6
+		sb2.content_margin_top = 4
+		plus.add_theme_stylebox_override(st, sb2)
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+		plus.add_theme_color_override(c, Color("1d2420"))
+	plus.pressed.connect(func(): _open_notebook("new"))
+	tabs.add_child(plus)
 	# 메뉴줄
 	var menu := ColorRect.new()
 	menu.color = Color("e6e3d4")
@@ -2767,7 +2789,9 @@ func _open_notebook(filter := "all") -> void:
 		var pids: Array = n.get("pids", [])
 		if n.cat == "mine":
 			var pp := _find_post(str(pids[0])) if not pids.is_empty() else {}
-			if not pp.is_empty():
+			if pp.is_empty():
+				add_text.call(str(n.body), 15, Color("2e2e24"), UI.F_PIXEL)
+			else:
 				var v := Loc.post_view(pp)
 				add_text.call(str(v.title) + "  — " + str(pp.name), 18, ink, UI.F_PIXEL_B)
 				add_text.call("“" + str(v.content).replace(UI.t("오늘의 질서가 내일의 번영입니다."), "").strip_edges() + "”", 15, Color("3a3a2e"), UI.F_PIXEL)
@@ -2782,12 +2806,53 @@ func _open_notebook(filter := "all") -> void:
 						names.append("· " + str(Loc.post_view(pp).title))
 				if not names.is_empty():
 					add_text.call("\n".join(names), 13, Color("55513c"), UI.F_PIXEL)
+		if n.cat == "mine":
+			var del := Button.new()
+			del.text = UI.t("지우기")
+			del.focus_mode = Control.FOCUS_NONE
+			del.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			del.add_theme_font_size_override("font_size", 12)
+			var nk: String = str(n.key)
+			del.pressed.connect(func():
+				Notebook.remove(state, nk)
+				state.notes_seen = state.get("notes", []).size()
+				_refresh_pin(current_post())
+				_open_notebook(filter))
+			col.add_child(del)
 		var sep := ColorRect.new()
 		sep.color = Color(0.2, 0.17, 0.1, 0.18)
 		sep.custom_minimum_size = Vector2(0, 1)
 		col.add_child(sep)
 	if shown == 0:
 		add_text.call(UI.t("아직 적힌 것이 없습니다. 의심스럽거나 마음에 남는 글은 ‘＋ 수첩에 적기’로 직접 적을 수 있습니다."), 15, Color("55513c"), UI.F_PIXEL)
+	if filter == "new":
+		sc.visible = false
+		var te := TextEdit.new()
+		te.placeholder_text = UI.t("여기에 메모를 쓰세요. 의심스러운 것, 기억해 둘 것, 마음에 남은 것…")
+		te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+		te.add_theme_font_override("font", UI.F_PIXEL)
+		te.add_theme_font_size_override("font_size", 16)
+		te.add_theme_color_override("font_color", Color("1d2a52"))
+		te.add_theme_color_override("font_placeholder_color", Color("8a8a78"))
+		var tsb := StyleBoxFlat.new()
+		tsb.bg_color = paper_col
+		tsb.content_margin_left = 10
+		tsb.content_margin_top = 8
+		te.add_theme_stylebox_override("normal", tsb)
+		te.add_theme_stylebox_override("focus", tsb)
+		UI.place(te, paper, 0.0, 0.0, 1.0, 0.86)
+		var save_b: Button = UI.primary_button(UI.t("메모 저장"))
+		UI.place(save_b, paper, 0.64, 0.89, 0.98, 0.99)
+		save_b.pressed.connect(func():
+			var txt := te.text.strip_edges()
+			if txt == "":
+				return
+			Notebook.add(state, "u:%d" % Time.get_ticks_msec(), "mine", "", txt, {"user": true})
+			state.notes_seen = state.get("notes", []).size()
+			save_game()
+			Sfx.play("paper", -8.0)
+			_open_notebook("mine"))
+		te.grab_focus.call_deferred()
 	var maxed := false
 	UI.window_controls(win, func(): _close_desk_note(), func():
 		maxed = not maxed
