@@ -451,9 +451,9 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 		elif not missing.is_empty():
 			var it: Dictionary = items[missing[0]]
 			match it.key:
-				"filter": clerk_line = UI.t("창구 직원: 필터는 리나의 숨입니다. 거르면 건강 −%d%%. 담아 주세요.") % int(it.loss)
-				"heat": clerk_line = UI.t("창구 직원: 난방은 방의 온기입니다. 거르면 건강 −%d%%. 담아 주세요.") % int(it.loss)
-				_: clerk_line = UI.t("창구 직원: 식료품은 오늘의 끼니입니다. 거르면 건강 −%d%%. 담아 주세요.") % int(it.loss)
+				"filter": clerk_line = UI.t("창구 직원: 필터는 리나의 숨입니다. 거르면 숨이 가빠집니다. 담아 주세요.")
+				"heat": clerk_line = UI.t("창구 직원: 난방은 방의 온기입니다. 거르면 아이가 추위에 떱니다. 담아 주세요.")
+				_: clerk_line = UI.t("창구 직원: 식료품은 오늘의 끼니입니다. 거르면 아이가 굶습니다. 담아 주세요.")
 		elif not neg:
 			clerk_line = UI.t("창구 직원: 잘 담으셨습니다. 내일부터는 직접 정하셔야 합니다. 계산대로.")
 	_clerk.text = clerk_line

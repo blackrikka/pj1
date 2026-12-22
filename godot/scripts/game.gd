@@ -59,7 +59,7 @@ const TUT_POSTS := {
 	"D2-003": {"steps": [
 		["content", "필수 문구 · IP · 금지어를 모두 확인했다면 판정하십시오. 이제 안내 없이 진행합니다."]]},
 	"D2-004": {"steps": [
-		["callout", "[b]선택의 순간[/b]\n이 글은 필수 문구에 오타(‘번연’)가 있어 규정상 [b]기각[/b] 대상입니다.\n하지만 승인하면 아이에게 약이 전달됩니다. 대가는 경고 1회와 $8입니다.\n\n무엇이 옳은지는 당신이 정합니다."]]},
+		["callout", "[b]선택의 순간[/b]\n이 글은 필수 문구에 오타(‘번연’)가 있어 규정상 [b]기각[/b] 대상입니다.\n하지만 승인하면 아이에게 약이 전달됩니다. 규정을 어긴 대가는 당신이 치릅니다.\n\n무엇이 옳은지는 당신이 정합니다."]]},
 	"D3-003": {"steps": [
 		["content", "배급 빵에 대한 [b]불만[/b]입니다. 규정 04에 따르면 [b]고발(F)[/b] 대상입니다.\n고발하면 수당을 받습니다. 하지 않으면 규정 위반으로 기록됩니다."]]},
 }
@@ -1096,6 +1096,8 @@ func run_coach(steps: Array, expect := "") -> void:
 		await coach_show(steps[i][0], steps[i][1], mode, "%d / %d" % [i + 1, steps.size()])
 		if mode == "action":
 			guided_expect = expect
+			locked = false
+			_set_buttons(true)
 			await tutorial_action
 			guided_expect = ""
 		else:
@@ -1922,7 +1924,7 @@ func load_post() -> void:
 	var tags: Array = p.tags
 	if "childDilemma" in tags:
 		callout.visible = true
-		callout_text.text = UI.t("[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정 위반 경고 1회와 개인 부담 $8이 발생합니다. 판정 전에 사유를 확인하십시오.")
+		callout_text.text = UI.t("[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정을 어기게 됩니다. 판정 전에 사유를 확인하십시오.")
 	elif p.id == STORY_NET.id and state.get("resist_promised", false):
 		callout.visible = true
 		callout_text.text = UI.t("[b]약속한 글[/b]\n알 수 없는 번호가 통과시켜 달라던 ‘연락망 안내’입니다. 규정상으로는 기각 대상입니다.")
@@ -1983,7 +1985,7 @@ func _process(delta: float) -> void:
 func _finish_typing() -> void:
 	if watcher:
 		watcher.begin_case()
-	if not typing and not locked:
+	if not typing:
 		return
 	typing = false
 	doc_content.visible_characters = -1
@@ -1993,10 +1995,12 @@ func _finish_typing() -> void:
 	if in_tutorial() and TUT_POSTS.has(p.id) and not coach_skip_all:
 		var spec: Dictionary = TUT_POSTS[p.id]
 		_apply_hints(p)
-		locked = false
-		_set_buttons(true)
+		# 안내가 뜰 때까지 잠가 둠 (그 사이에 판정하면 이 글의 안내가 다음 글 위에 뜸)
 		await wait(0.2)
 		await run_coach(spec.steps, spec.get("expect", ""))
+		if spec.get("expect", "") == "":
+			locked = false
+			_set_buttons(true)
 	else:
 		locked = false
 		_set_buttons(true)

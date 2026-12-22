@@ -185,6 +185,55 @@ class T extends Node:
 				if re.search(b.text):
 					bad_l.append(b.text)
 			ok("선택지에 효과가 보이지 않음 " + code, bad_l.is_empty() and g.mail_choices.get_child_count() > 0, str(bad_l))
+		# 15) 튜토리얼 안내(2일차 약 요청 · 첫날 배급소 직원)에 대가 숫자가 보이지 않음
+		for code in ["en", "ja", "ko"]:
+			Loc.set_language(code, false)
+			var num := RegEx.create_from_string("\\$[0-9]|[0-9]%")
+			await fresh(2, {"tutorial": true})
+			for i in g.day_data().posts.size():
+				if "childDilemma" in g.day_data().posts[i].tags:
+					g.state.index = i
+			g.load_post()
+			await wait(0.3)
+			var call_t: String = g.callout_text.text
+			var seen_t: String = call_t + UI.t(g.TUT_POSTS["D2-004"].steps[0][1])
+			await fresh(1, {"tutorial": true})
+			g.state.cash = 60
+			g.show_budget(1)
+			await wait(0.2)
+			for i in 3:
+				g.budget_rows[i].pressed.emit()
+				seen_t += "\n" + g.modal_box._clerk.text
+			ok("튜토리얼 안내에 대가 숫자가 없음 " + code, call_t != "" and num.search(seen_t) == null, call_t.replace("\n", " / "))
+		# 16) 글이 다 나온 직후(안내가 뜨기 전) 판정 키를 연타해도 안내가 다음 글로 밀리지 않음
+		await fresh(3, {"tutorial": true})   # 3일차 첫 글에는 안내가 없음
+		g.state.index = 2                    # D3-003: 안내가 붙은 글
+		g.load_post()
+		await wait(0.1)
+		var free16: bool = g.coach_wait == "" and not g.modal.visible and g.typing
+		g._finish_typing()
+		for i in 6:
+			key(KEY_A)
+			await wait(0.02)
+		ok("(점검 조건) 안내 · 창이 없고 글이 입력되는 중", free16)
+		ok("안내가 뜨기 전에는 판정되지 않음", g.state.entries_today.is_empty(), "판정 %d건" % g.state.entries_today.size())
+		await wait(0.4)
+		ok("안내가 제 글 위에 뜸", g.coach_wait == "next" and g.state.index == 2)
+		await fresh(1, {"tutorial": true})
+		if g.typing:
+			g._finish_typing()
+		await wait(0.5)
+		var n16 := 0
+		while g.coach_wait == "next" and n16 < 5:
+			n16 += 1
+			g.coach_advance.emit()
+			await wait(0.2)
+		key(KEY_R)
+		await wait(0.1)
+		ok("안내와 다른 판정은 거부", g.state.entries_today.is_empty() and g.guided_expect == "APPROVE", str(g.guided_expect))
+		key(KEY_A)
+		await wait(0.2)
+		ok("안내대로 누르면 판정되고 안내가 끝남", g.state.entries_today.size() == 1 and g.guided_expect == "", "판정 %d건" % g.state.entries_today.size())
 		print("fails=", fails)
 		get_tree().paused = false
 		get_tree().quit()
