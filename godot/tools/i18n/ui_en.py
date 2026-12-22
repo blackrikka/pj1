@@ -1140,4 +1140,6 @@ UI = {
     1143: "The word 'always' is strange. I remember a time when the Southern League was the enemy. The enemy changes as needed, and people memorize the past anew.",
     1144: "Sender unknown. Someone who knows which terminal I sit at. Someone inside the terminal, or outside it.",
     1145: "✓ In notebook",
+    1146: "Health",
+    1147: "[b]Health[/b]\nThe medical filter, heating fuel and food are used up every day, and you can buy them at the ration station after work. If you cannot buy the filter, your daughter Lina's health drops.\nIf your credits go negative or her health reaches 0%, your service ends.",
 }

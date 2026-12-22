@@ -1144,7 +1144,9 @@
   "남부 전선, 규탄 대회, 전쟁 채권. 어느 글이든 적의 이름을 외운 듯이 쓴다. 이 이름을 적어 둔다. 나중에 다시 볼 일이 있을 것 같다.": "Southern front, denunciation rallies, war bonds. Every post writes the enemy's name as if by rote. I'll note that name down. I have a feeling I'll come back to it.",
   "‘언제나’라는 단어가 이상하다. 내 기억으로는 남부 연맹이 적이던 때가 있었다. 적은 필요에 따라 바뀌고, 사람들은 과거까지 새로 외운다.": "The word 'always' is strange. I remember a time when the Southern League was the enemy. The enemy changes as needed, and people memorize the past anew.",
   "발신자 불명. 내가 어느 단말기 앞에 앉아 있는지 아는 사람이다. 단말기 안쪽의 누군가거나, 바깥의 누군가다.": "Sender unknown. Someone who knows which terminal I sit at. Someone inside the terminal, or outside it.",
-  "✓ 수첩에 적음": "✓ In notebook"
+  "✓ 수첩에 적음": "✓ In notebook",
+  "건강": "Health",
+  "[b]건강[/b]\n의료 필터 · 난방 연료 · 식료품은 매일 소모되고, 하루가 끝난 뒤 배급소에서 구매할 수 있습니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다.": "[b]Health[/b]\nThe medical filter, heating fuel and food are used up every day, and you can buy them at the ration station after work. If you cannot buy the filter, your daughter Lina's health drops.\nIf your credits go negative or her health reaches 0%, your service ends."
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",

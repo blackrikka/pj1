@@ -26,7 +26,7 @@ const TUT_INTRO := {
 	1: [
 		["", "[b]옴니코프에 오신 것을 환영합니다.[/b]\n오늘부터 당신은 시민 게시물을 심사합니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘어나며, 오답을 내도 경고와 벌금이 쌓이지 않습니다."],
 		["metrics", "[b]근무 상태[/b]\n하루 할당량은 [b]15건[/b]입니다. 정확한 판정마다 [b]$2[/b]를 받고, 오답은 [b]경고[/b]가 됩니다. 경고가 일정 횟수를 넘으면 벌금이 붙습니다."],
-		["family", "[b]가족 의료 필터[/b]\n의료 필터 · 난방 연료 · 식료품은 매일 소모되고, 하루가 끝난 뒤 배급소에서 구매할 수 있습니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
+		["family", "[b]건강[/b]\n의료 필터 · 난방 연료 · 식료품은 매일 소모되고, 하루가 끝난 뒤 배급소에서 구매할 수 있습니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
 		["rules", "[b]오늘의 규정집[/b]\n모든 판정 기준은 여기에 있습니다. 규정은 날마다 추가되며 새 규정에는 [color=#dbb66d]NEW[/color] 표시가 붙습니다."],
 		["mail", "[b]업무 메일[/b]\n매일 아침 업무 메일과 [color=#dbb66d]오늘의 특별 수칙[/color]이 도착합니다. 특별 수칙을 지키면 추가 수당이 붙습니다.\n탭을 누르거나 [b]M[/b] 키로 열 수 있습니다."],
 		["identity", "[b]규정 01 · 거주 구역 대조[/b]\n[b]접속 주소(IP)의 앞 세 자리를 100으로 나눈 몫[/b]이 거주 구역입니다.\n예) 401.12.88 → 401 → 구역 4\n오른쪽 [b]거주 구역[/b]과 다르면 기각합니다."],
@@ -514,7 +514,7 @@ func _build_ui() -> void:
 	warn_label = UI.label(met, UI.t("00 회"), 20, UI.C_INK, 0.53, 0.13, 0.98, 0.34, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.label(met, UI.t("보유 크레딧"), 11, dim, 0.03, 0.36, 0.5, 0.48)
 	cash_label = UI.label(met, "$042", 20, UI.C_GREEN_B, 0.03, 0.47, 0.5, 0.68, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(met, UI.t("가족 의료 필터"), 11, dim, 0.53, 0.36, 0.98, 0.48)
+	UI.label(met, UI.t("건강"), 11, dim, 0.53, 0.36, 0.98, 0.48)
 	health_label = UI.label(met, "100%", 20, UI.C_AMBER, 0.53, 0.47, 0.98, 0.68, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	# 두 줄로 나눔: 한 줄에 나란히 두면 집세 날짜가 잘림
 	warn_hint = UI.label(met, "", 12, Color("788374"), 0.03, 0.705, 0.98, 0.85)
@@ -1424,6 +1424,11 @@ func _begin_day() -> void:
 	load_post()
 
 
+## 선택지 버튼 문구. 데이터의 "행동 · 효과"(· $+3 · 건강 −3 · 변화 없음)에서 효과는 고르기 전에 보여 주지 않음
+func _choice_text(label: String) -> String:
+	return label.get_slice(" · ", 0)
+
+
 func show_interlude() -> void:
 	var beat := int(state.index / 5)
 	var ev_i: int = (state.day * 7 + beat * 13 + state.reports_filed) % events.size()
@@ -1435,8 +1440,8 @@ func show_interlude() -> void:
 	var body: String = evv.body.replace("{name}", recent).replace("{day}", str(state.day))
 	show_modal(UI.t("근무 사이 사건 · DAY %s · %s건 처리") % [pad2(state.day), pad2(state.index)], evv.title,
 		"[color=#d9e0cf]" + body + UI.t("[/color]\n\n[color=#a99b6f]잠깐의 선택도 근무 기록에 남습니다. 숫자 키 1 · 2 로도 고를 수 있습니다.[/color]"),
-		[{"label": evv.a.label, "on": func(): resolve_interlude(ev.a, evv.a.result)},
-		 {"label": evv.b.label, "style": 1, "on": func(): resolve_interlude(ev.b, evv.b.result)}])
+		[{"label": _choice_text(evv.a.label), "on": func(): resolve_interlude(ev.a, evv.a.result)},
+		 {"label": _choice_text(evv.b.label), "style": 1, "on": func(): resolve_interlude(ev.b, evv.b.result)}])
 
 
 func resolve_interlude(choice: Dictionary, result_text := "") -> void:
@@ -3199,10 +3204,7 @@ func _lina_event(ev: Dictionary, day: int, then: Callable) -> void:
 	var buttons := []
 	for k in ["a", "b"]:
 		var ch: Dictionary = ev[k]
-		var label: String = UI.t(ch.label)
-		var cost := int(ch.get("cost", 0))
-		if cost > 0:
-			label += "  ·  $%d" % cost
+		var label: String = _choice_text(UI.t(ch.label))
 		var c: Dictionary = ch
 		buttons.append({"label": label, "style": 1, "on": func(): _lina_result(c, then, ev, day)})
 	Sfx.play("paper", -8.0)
@@ -3794,7 +3796,7 @@ func _open_mail(i: int) -> void:
 	if (it.kind == "sms" or it.kind == "chat") and int(it.chosen) < 0:
 		var r := _resist(it.rid)
 		for ci in r.get("choices", []).size():
-			var b := UI.secondary_button(UI.t(r.choices[ci].label))
+			var b := UI.secondary_button(_choice_text(UI.t(r.choices[ci].label)))
 			b.custom_minimum_size = Vector2(0, 32)
 			b.add_theme_font_size_override("font_size", 14)
 			b.focus_mode = Control.FOCUS_NONE

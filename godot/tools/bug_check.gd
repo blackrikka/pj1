@@ -157,6 +157,34 @@ class T extends Node:
 			for l in [g.warn_hint, g.cash_hint]:
 				var w2: float = l.get_theme_font("font").get_string_size(l.text, 0, -1, l.get_theme_font_size("font_size")).x
 				ok("현황판 문구가 칸에 들어감 " + code, w2 <= l.size.x, "%s %d/%d" % [l.text, w2, l.size.x])
+		# 14) 선택지에 효과(크레딧 · 건강 · 경고 · 비용)가 보이지 않음
+		var re := RegEx.create_from_string("[0-9$·]")
+		for code in ["en", "ja", "ko"]:
+			Loc.set_language(code, false)
+			var bad_l := []
+			await fresh(10)
+			for i in g.events.size():
+				var v: Dictionary = Loc.event_view(i, g.events[i])
+				for l in [v.a.label, v.b.label]:
+					var s2: String = g._choice_text(l)
+					if s2 == "" or re.search(s2.replace("04-", "")) and code != "ja":
+						bad_l.append(s2)
+			g.state.index = 5
+			g.show_interlude()
+			for b in g.modal_buttons:
+				if re.search(b.text.substr(3)):
+					bad_l.append(b.text)
+			g._lina_event(LinaEvents.for_day(8), 8, func(): pass)
+			for b in g.modal_buttons:
+				if re.search(b.text.substr(3)):
+					bad_l.append(b.text)
+			g._clear_modal()
+			var mi: int = g._push_mail({"id": "r1", "kind": "sms", "from": MailData.UNKNOWN, "body": "x", "rid": "r1"})
+			g._open_mail(mi)
+			for b in g.mail_choices.get_children():
+				if re.search(b.text):
+					bad_l.append(b.text)
+			ok("선택지에 효과가 보이지 않음 " + code, bad_l.is_empty() and g.mail_choices.get_child_count() > 0, str(bad_l))
 		print("fails=", fails)
 		get_tree().paused = false
 		get_tree().quit()
