@@ -205,6 +205,9 @@ var modal_box: Control = null
 var modal_buttons: Array = []
 var budget_rows: Array = []
 var watcher: Watch = null
+var incident: Incident = null       # 지금 벌어지는 돌발 이벤트
+var incident_targets := {}
+var incident_wait := -1.0            # 흐르는 이벤트가 시작되기까지 남은 시간
 var rules_panel: Control = null
 var win_a_body: Control = null
 var ledger_panel: Control = null
@@ -478,6 +481,8 @@ func _build_ui() -> void:
 		"..kkkkkkkk..", "..kwwwwwwkk.", "..kwkkkkwwk.", "..kwwwwwwwk.", "..kwkkkkkwk.", "..kwwwwwwwk.",
 		"..kwkkkkwwk.", "..kwwwwwwwk.", "..kwkkkkkwk.", "..kwwwwwwwk.", "..kkkkkkkkk.", "............"], 0.012, 0.36)
 	ic_trash.pressed.connect(func(): _open_desk_note("trash"))
+	incident_targets.photo = ic_photo
+	incident_targets.memo = ic_memo
 	ic_photo.pressed.connect(func(): _open_desk_note("photo"))
 	ic_memo.pressed.connect(func(): _open_notebook())
 	memo_badge = Label.new()
@@ -1432,6 +1437,7 @@ func _choice_text(label: String) -> String:
 
 
 func show_interlude() -> void:
+	_stop_incident()
 	var beat := int(state.index / 5)
 	var ev_i: int = (state.day * 7 + beat * 13 + state.reports_filed) % events.size()
 	var ev: Dictionary = events[ev_i]
@@ -1950,6 +1956,10 @@ func load_post() -> void:
 	type_progress = 0.0
 	type_sound_acc = 0
 	typing = true
+	var inc_slot := _incident_slot(false)
+	incident_wait = -1.0
+	if not inc_slot.is_empty():
+		incident_wait = 0.4 if inc_slot.id == "rush" else randf_range(1.0, 2.6)
 	if Settings.chars_per_second() <= 0.0:
 		doc_content.visible_characters = -1
 		_finish_typing()
@@ -1961,6 +1971,7 @@ var idle_warned := false
 
 func _process(delta: float) -> void:
 	_update_drawer(delta)
+	_tick_incident(delta)
 	# 텔레스크린: 판정을 기다리는 게시물 앞에서 오래 손을 놓으면 단말기가 경고
 	if not locked and not typing and not modal.visible and not _desk_note_open() and not prologue.visible and not get_tree().paused and coach_wait == "" and not in_tutorial():
 		idle_time += delta
@@ -2489,6 +2500,13 @@ func choose_action(action: String) -> void:
 		watcher.judged(UI.t(ACTION_LABEL[action]), ok, int(state.day))
 	if noted:
 		feedback += " · " + UI.t("수첩에 기록됨")
+	incident_wait = -1.0
+	if _incident_on() and incident.on_judged(ok):
+		state.cash += 2
+		state.earned_today += 2
+		feedback += " · " + UI.t(Incident.RUSH_OK) + " +$2"
+		render()
+		save_game()
 	show_toast(feedback, 1.6 if ok else 3.0)
 	await wait(1.65 if ok else 3.0)
 	hide_stamp()
@@ -2499,7 +2517,96 @@ func choose_action(action: String) -> void:
 	elif state.index % 5 == 0 and state.last_event_index != state.index:
 		show_interlude()
 	else:
+		await _blocking_incident()
 		load_post()
+
+
+# ================================================================ 돌발 이벤트 (선택지 없음 · incidents.gd)
+func _incident_on() -> bool:
+	return incident != null and is_instance_valid(incident) and not incident.ended
+
+
+func _incident_blocking() -> bool:
+	return _incident_on() and Incident.is_blocking(incident.kind)
+
+
+func _stop_incident() -> void:
+	incident_wait = -1.0
+	if _incident_on():
+		incident.stop()
+
+
+## 지금 나올 이벤트 ({} 이면 없음). 흐르는 이벤트는 빨리 판정해 못 나왔으면 다음 글로 미뤄짐. 계획은 하루에 한 번 세워 저장 → 불러와도 다시 뽑지 않음
+func _incident_slot(blocking: bool) -> Dictionary:
+	var pl: Dictionary = state.get("incidents", {})
+	if int(pl.get("day", -1)) != int(state.day):
+		var bad := []
+		for i in quota():
+			var sp := _story_post(state.day, i)
+			var pid := str(sp.id if not sp.is_empty() else day_data().posts[i].id)
+			# 이야기 글 · 안내가 붙는 글 · 특별 사례에는 끼어들지 않음 (시민 게시물은 괜찮음)
+			if TUT_POSTS.has(pid) or pid == STORY_NET.id or STORY_CALLOUT.has(pid) or STORY_POSTS.has(pid) or pid.begins_with("L"):
+				bad.append(i)
+		pl = {"day": state.day, "list": Incident.plan(state.day, state.get("incident_seen", {}), bad, quota()), "bad": bad}
+		state.incidents = pl
+	for s in pl.list:
+		if s.done or Incident.is_blocking(s.id) != blocking:
+			continue
+		var late: bool = not blocking and int(s.at) < int(state.index) and not pl.get("bad", []).any(func(x): return int(x) == int(state.index))
+		if int(s.at) == int(state.index) or late:
+			return s
+	return {}
+
+
+func _start_incident(s: Dictionary) -> void:
+	s.done = true
+	var seen: Dictionary = state.get("incident_seen", {})
+	var n := int(seen.get(s.id, 0))
+	seen[s.id] = n + 1
+	state.incident_seen = seen
+	save_game()
+	incident = Incident.new()
+	add_child(incident)
+	move_child(incident, modal.get_index())   # 화면 위 · 창(모달) 아래
+	incident_targets.doc = zones.content
+	incident_targets.approve = action_buttons[0]
+	incident.start(s.id, n, int(state.day), incident_targets)
+	if s.id in ["ink", "moth"] or (s.id == "arrest" and int(state.day) == 15):
+		_note_event("inc-" + str(s.id))
+
+
+## 글과 글 사이: 화면을 차지하는 이벤트
+func _blocking_incident() -> void:
+	var s := _incident_slot(true)
+	if s.is_empty():
+		return
+	# 수첩 · 판정 보고서를 보고 있으면 닫을 때까지 기다림 (적던 메모가 사라지지 않게)
+	while _desk_note_open() or report_layer.visible:
+		await get_tree().process_frame
+	_stop_incident()
+	_start_incident(s)
+	var inc := incident
+	await inc.finished
+	var delta := 0
+	if inc.kind != "blackout":
+		delta = 1 if inc.success else -2
+	var msg := _score(delta)
+	save_game()
+	if msg != "":
+		show_toast(msg, 2.0)
+
+
+## 글을 읽는 동안: 글이 다 나온 뒤 잠시 있다가 시작
+func _tick_incident(delta: float) -> void:
+	if incident_wait < 0.0 or get_tree().paused:
+		return
+	if locked or typing or modal.visible or _desk_note_open() or report_layer.visible or coach_wait != "" or _incident_on():
+		return
+	incident_wait -= delta
+	if incident_wait < 0.0:
+		var s := _incident_slot(false)
+		if not s.is_empty():
+			_start_incident(s)
 
 
 # ================================================================ 연출
@@ -2906,6 +3013,7 @@ func settle_day() -> void:
 	if state.completed or state.index < quota():
 		return
 	locked = true
+	_stop_incident()
 	var finished_day: int = state.day
 	var was_tutorial := in_tutorial()
 	var before: int = state.cash
@@ -3574,7 +3682,7 @@ func _tab_click(t: String) -> void:
 
 
 func _drawer_overlay_blocked() -> bool:
-	return modal.visible or _desk_note_open() or report_layer.visible or pause_layer.visible or prologue.visible or intro.visible or ending.visible or get_tree().paused
+	return modal.visible or _desk_note_open() or _incident_blocking() or report_layer.visible or pause_layer.visible or prologue.visible or intro.visible or ending.visible or get_tree().paused
 
 
 ## 마우스가 서랍 위에 있으면 열고, 벗어나면 잠시 뒤 닫음
