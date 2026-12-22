@@ -162,12 +162,16 @@ func _draw() -> void:
 	draw_circle(lens_pos + off, (R * 0.55) * open + 1.0, Color(RED, 0.9 if not alert else 1.0))
 	draw_circle(lens_pos + off, R * 0.2, Color(0.1, 0.0, 0.0))
 	draw_circle(lens_pos + off + Vector2(-2, -2), 1.6, Color(1, 1, 1, 0.65))
-	# 마우스를 따라오는 조준틀 (아주 은은하게)
+	# 마우스를 따라오는 조준틀 (밝은 종이 · 어두운 창 어디서나 보이게 검은 윤곽을 먼저 그림)
 	var tp := track
 	if tp.y < sz.y * 0.94 and tp.x > 0 and tp.x < sz.x:
-		var r := 15.0 + 2.0 * sin(t * 3.0)
-		var tc := Color(RED, 0.35) if alert else Color(GREEN, 0.20)
-		for c in [[1, 1], [-1, 1], [1, -1], [-1, -1]]:
-			var q := tp + Vector2(r * c[0], r * c[1])
-			draw_line(q, q + Vector2(-5 * c[0], 0), tc, 1.0)
-			draw_line(q, q + Vector2(0, -5 * c[1]), tc, 1.0)
+		var r := 17.0 + 2.0 * sin(t * 3.0)
+		var tc := Color(RED, 0.95) if alert else Color(GREEN.lightened(0.25), 0.9)
+		for pass_i in 2:
+			var c_line := Color(0.03, 0.05, 0.04, 0.75) if pass_i == 0 else tc
+			var c_w := 4.0 if pass_i == 0 else 2.0
+			var ext := 1.0 if pass_i == 0 else 0.0
+			for c in [[1, 1], [-1, 1], [1, -1], [-1, -1]]:
+				var q := tp + Vector2(r * c[0], r * c[1])
+				draw_line(q + Vector2(ext * c[0], 0), q + Vector2(-(7 + ext) * c[0], 0), c_line, c_w)
+				draw_line(q + Vector2(0, ext * c[1]), q + Vector2(0, -(7 + ext) * c[1]), c_line, c_w)

@@ -84,7 +84,10 @@ static func theme() -> Theme:
 	#   갈무리 굵은체 · 고정폭 → 갈무리 → Pretendard → Noto Sans JP
 	var body: Font = KO_BODY
 	if body.fallbacks.is_empty():
-		body.fallbacks = [JP_SANS]
+		# 또렷한 글꼴에서도 □ · ☐ · ▸ 같은 기호가 나오도록 갈무리 사본을 맨 뒤에 둠 (사본이라 순환하지 않음)
+		var tail: FontFile = PX_REG.duplicate()
+		tail.fallbacks = []
+		body.fallbacks = [JP_SANS, tail]
 	var px: FontFile = PX_REG
 	if px.fallbacks.is_empty():
 		px.fallbacks = [KO_BODY]
@@ -496,7 +499,7 @@ static func window(parent: Control, l: float, t: float, r: float, b: float, titl
 	return [w, body, tl, bar]
 
 
-## 창 제목줄 우측의 ─ □ ✕ 버튼. on_max 가 비어 있으면 □ 는 생략
+## 창 제목줄 우측의 ─ □ × 버튼. on_max 가 비어 있으면 □ 는 생략
 static func window_controls(win: Array, on_close: Callable, on_max := Callable()) -> void:
 	var bar: Control = win[3]
 	var row := HBoxContainer.new()
@@ -507,7 +510,7 @@ static func window_controls(win: Array, on_close: Callable, on_max := Callable()
 	row.offset_right = -2
 	row.offset_top = 2
 	row.offset_bottom = -2
-	for spec in [["─", on_close, false], ["□", on_max, false], ["✕", on_close, true]]:
+	for spec in [["─", on_close, false], ["□", on_max, false], ["×", on_close, true]]:
 		if spec[0] == "□" and not on_max.is_valid():
 			continue
 		var b := Button.new()

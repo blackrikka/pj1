@@ -407,7 +407,10 @@ func day_data() -> Dictionary:
 
 func current_post() -> Dictionary:
 	var sp := _story_post(state.day, state.index)
-	return sp if not sp.is_empty() else day_data().posts[state.index]
+	if not sp.is_empty():
+		return sp
+	var posts: Array = day_data().posts
+	return posts[state.index] if state.index < posts.size() else {}   # 하루치를 다 처리한 뒤에는 없음
 
 
 func _story_post(day: int, index: int) -> Dictionary:
@@ -495,7 +498,7 @@ func _build_ui() -> void:
 	subtitle_label = UI.label(win_a_body, "", 14, UI.OS_INK, 0.01, 0.0, 0.99, 0.045, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 
 	# 창 B: 근무 현황
-	var wb := UI.window(stage, 0.664, 0.05, 0.985, 0.34, UI.t("근무 현황"))
+	var wb := UI.window(stage, 0.664, 0.045, 0.985, 0.355, UI.t("근무 현황"))
 	var wb_body: Control = wb[1]
 	date_label = UI.label(wb[3], "", 13, Color("c9d3c8"), 0.3, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	day_label = UI.label(wb_body, "DAY 01", 22, UI.OS_INK, 0.0, 0.0, 0.4, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
@@ -503,23 +506,24 @@ func _build_ui() -> void:
 	clock_label = UI.label(wb_body, "09:00", 22, UI.OS_INK, 0.72, 0.0, 1.0, 0.3, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 	var met := UI.inset(wb_body, 0, 0.33, 1, 1)
 	zones.metrics = UI.zone(met, 0, 0, 0.66, 1)
-	zones.family = UI.zone(met, 0.5, 0.38, 1, 0.74)
+	zones.family = UI.zone(met, 0.5, 0.35, 1, 0.69)
 	var dim := Color("99a294")
-	UI.label(met, UI.t("오늘 처리량"), 11, dim, 0.03, 0.03, 0.5, 0.17)
-	quota_label = UI.label(met, "00 / 15", 20, UI.C_INK, 0.03, 0.15, 0.5, 0.37, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(met, UI.t("누적 경고"), 11, dim, 0.53, 0.03, 0.98, 0.17)
-	warn_label = UI.label(met, UI.t("00 회"), 20, UI.C_INK, 0.53, 0.15, 0.98, 0.37, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(met, UI.t("보유 크레딧"), 11, dim, 0.03, 0.39, 0.5, 0.53)
-	cash_label = UI.label(met, "$042", 20, UI.C_GREEN_B, 0.03, 0.51, 0.5, 0.73, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(met, UI.t("가족 의료 필터"), 11, dim, 0.53, 0.39, 0.98, 0.53)
-	health_label = UI.label(met, "100%", 20, UI.C_AMBER, 0.53, 0.51, 0.98, 0.73, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	warn_hint = UI.label(met, "", 12, Color("788374"), 0.03, 0.76, 0.5, 0.98)
-	cash_hint = UI.label(met, "", 12, Color("788374"), 0.5, 0.76, 0.98, 0.98)
+	UI.label(met, UI.t("오늘 처리량"), 11, dim, 0.03, 0.035, 0.5, 0.155)
+	quota_label = UI.label(met, "00 / 15", 20, UI.C_INK, 0.03, 0.13, 0.5, 0.34, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(met, UI.t("누적 경고"), 11, dim, 0.53, 0.035, 0.98, 0.155)
+	warn_label = UI.label(met, UI.t("00 회"), 20, UI.C_INK, 0.53, 0.13, 0.98, 0.34, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(met, UI.t("보유 크레딧"), 11, dim, 0.03, 0.36, 0.5, 0.48)
+	cash_label = UI.label(met, "$042", 20, UI.C_GREEN_B, 0.03, 0.47, 0.5, 0.68, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	UI.label(met, UI.t("가족 의료 필터"), 11, dim, 0.53, 0.36, 0.98, 0.48)
+	health_label = UI.label(met, "100%", 20, UI.C_AMBER, 0.53, 0.47, 0.98, 0.68, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	# 두 줄로 나눔: 한 줄에 나란히 두면 집세 날짜가 잘림
+	warn_hint = UI.label(met, "", 12, Color("788374"), 0.03, 0.705, 0.98, 0.85)
+	cash_hint = UI.label(met, "", 12, Color("788374"), 0.03, 0.835, 0.98, 0.98)
 	for hl in [warn_hint, cash_hint]:
 		hl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	UI.hline(met, 0.03, 0.375, 0.97, Color(0.75, 0.82, 0.68, 0.14))
-	UI.hline(met, 0.03, 0.745, 0.97, Color(0.75, 0.82, 0.68, 0.14))
-	UI.vline(met, 0.5, 0.06, 0.7, Color(0.75, 0.82, 0.68, 0.14))
+	UI.hline(met, 0.03, 0.35, 0.97, Color(0.75, 0.82, 0.68, 0.14))
+	UI.hline(met, 0.03, 0.695, 0.97, Color(0.75, 0.82, 0.68, 0.14))
+	UI.vline(met, 0.5, 0.05, 0.66, Color(0.75, 0.82, 0.68, 0.14))
 	for r in ["quota_fill", "health_fill"]:
 		var cr := ColorRect.new()
 		cr.visible = false
@@ -907,7 +911,7 @@ func show_modal(eyebrow: String, title: String, body: String, buttons: Array, wi
 	for i in buttons.size():
 		if buttons.size() > 1 and buttons[i].get("style", 1) == 0:
 			focus_i = i
-	if focus_i >= 0 and focus_i < modal_buttons.size() and is_instance_valid(modal_buttons[focus_i]):
+	if focus_i >= 0 and focus_i < modal_buttons.size() and is_instance_valid(modal_buttons[focus_i]) and modal_buttons[focus_i].is_inside_tree():
 		modal_buttons[focus_i].grab_focus()
 
 
@@ -1951,7 +1955,7 @@ var idle_warned := false
 func _process(delta: float) -> void:
 	_update_drawer(delta)
 	# 텔레스크린: 판정을 기다리는 게시물 앞에서 오래 손을 놓으면 단말기가 경고
-	if not locked and not typing and not modal.visible and not prologue.visible and not get_tree().paused and coach_wait == "" and not in_tutorial():
+	if not locked and not typing and not modal.visible and not _desk_note_open() and not prologue.visible and not get_tree().paused and coach_wait == "" and not in_tutorial():
 		idle_time += delta
 		if idle_time > Citizen.idle_seconds(_watch_level()) and not idle_warned:
 			idle_warned = true
@@ -2449,15 +2453,16 @@ func choose_action(action: String) -> void:
 			Achievements.unlock("reporter10")
 		if int(state.streak) >= 10:
 			Achievements.unlock("streak10")
+	var noted := false
 	if p.id == STORY_NET.id:
 		state.resist_helped = action == "APPROVE"
-		_note_event("resist-helped" if state.resist_helped else "resist-blocked")
+		noted = _note_event("resist-helped" if state.resist_helped else "resist-blocked")
 		if state.resist_helped:
 			Achievements.unlock("ink_ally")
 	if p.id == "S06-INK":
 		state.ezra_choice = action
 		state.ezra_reported = action == "REPORT"
-		_note_event("ezra-reported" if state.ezra_reported else "ezra-spared")
+		noted = _note_event("ezra-reported" if state.ezra_reported else "ezra-spared")
 	elif p.id == "S08-LAST":
 		state.ezra_last_seen = true
 	state.judged += 1
@@ -2473,6 +2478,8 @@ func choose_action(action: String) -> void:
 	var ok := correct or is_rescue
 	if watcher and not tut:
 		watcher.judged(UI.t(ACTION_LABEL[action]), ok, int(state.day))
+	if noted:
+		feedback += " · " + UI.t("수첩에 기록됨")
 	show_toast(feedback, 1.6 if ok else 3.0)
 	await wait(1.65 if ok else 3.0)
 	hide_stamp()
@@ -2581,7 +2588,7 @@ func _open_desk_note(kind: String) -> void:
 	dim.color = Color(0, 0, 0, 0.35)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(dim, layer, 0, 0, 1, 1)
-	var title: String = {"photo": UI.t("가족.bmp"), "memo": UI.t("메모.txt"), "trash": UI.t("휴지통")}[kind]
+	var title: String = {"photo": UI.t("가족.bmp"), "trash": UI.t("휴지통")}[kind]
 	var win := UI.window(layer, 0.31, 0.18, 0.69, 0.80, title + "  —  UNITAS OS")
 	var body: Control = win[1]
 	match kind:
@@ -2594,15 +2601,6 @@ func _open_desk_note(kind: String) -> void:
 			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			UI.place(tr, body, 0.04, 0.02, 0.96, 0.74)
 			UI.label(body, UI.t("리나가 필터 상자 옆에서 웃고 있습니다. 사진은 한 장뿐입니다."), 16, UI.OS_INK, 0.04, 0.76, 0.96, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
-		"memo":
-			var paper := ColorRect.new()
-			paper.color = Color("efe8d0")
-			paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			UI.place(paper, body, 0.04, 0.02, 0.96, 0.84)
-			var lines := [UI.t("필터"), UI.t("난방"), UI.t("빵")]
-			for i in lines.size():
-				UI.label(paper, "☐  " + lines[i], 26, Color("2b3a6a"), 0.08, 0.08 + i * 0.16, 0.9, 0.26 + i * 0.16, HORIZONTAL_ALIGNMENT_LEFT, UI.F_HAND)
-			UI.label(paper, UI.t("순서를 외우지 말 것.\n매일 다르다."), 24, Color("8a2a2a"), 0.08, 0.6, 0.92, 0.96, HORIZONTAL_ALIGNMENT_LEFT, UI.F_HAND)
 		_:
 			UI.label(body, UI.t("삭제된 게시물 %d건.\n비울 수 없습니다. 기록은 보관됩니다.") % (int(state.get("judged", 0)) + 417), 18, UI.OS_INK, 0.06, 0.1, 0.94, 0.8, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	UI.window_controls(win, func(): _close_desk_note())
@@ -2628,10 +2626,12 @@ func _note_post(p: Dictionary) -> void:
 	_refresh_badge()
 
 
-func _note_event(key: String) -> void:
-	if Notebook.add_event(state, key):
+func _note_event(key: String) -> bool:
+	var added := Notebook.add_event(state, key)
+	if added:
 		_note_toast(Notebook.EVENT_NOTES[key].title)
 		_refresh_badge()
+	return added
 
 
 func _note_toast(title: String) -> void:
@@ -2640,15 +2640,17 @@ func _note_toast(title: String) -> void:
 
 
 func _refresh_pin(p: Dictionary) -> void:
-	if pin_btn == null:
+	if pin_btn == null or p.is_empty():
 		return
-	pin_btn.text = UI.t("✔ 수첩에 적음") if Notebook.is_pinned(state, p) else UI.t("＋ 수첩에 적기")
+	pin_btn.text = UI.t("✓ 수첩에 적음") if Notebook.is_pinned(state, p) else UI.t("＋ 수첩에 적기")
 
 
 func _toggle_pin() -> void:
 	if locked and not typing:
 		return
 	var p := current_post()
+	if p.is_empty():
+		return
 	var had_unread: bool = state.get("notes", []).size() > int(state.get("notes_seen", 0))
 	var on := Notebook.toggle_pin(state, p)
 	if not had_unread:
@@ -2817,6 +2819,7 @@ func _open_notebook(filter := "all") -> void:
 				Notebook.remove(state, nk)
 				state.notes_seen = state.get("notes", []).size()
 				_refresh_pin(current_post())
+				save_game()
 				_open_notebook(filter))
 			col.add_child(del)
 		var sep := ColorRect.new()
@@ -2853,10 +2856,10 @@ func _open_notebook(filter := "all") -> void:
 			Sfx.play("paper", -8.0)
 			_open_notebook("mine"))
 		te.grab_focus.call_deferred()
-	var maxed := false
 	UI.window_controls(win, func(): _close_desk_note(), func():
-		maxed = not maxed
+		# 람다는 지역 변수를 복사해 가므로, 지금 창 크기를 보고 판단
 		var w: Control = win[0]
+		var maxed: bool = w.anchor_left > 0.1
 		w.anchor_left = 0.06 if maxed else 0.22
 		w.anchor_right = 0.94 if maxed else 0.78
 		w.anchor_top = 0.04 if maxed else 0.07
@@ -2867,6 +2870,10 @@ func _open_notebook(filter := "all") -> void:
 	add_child(layer)
 	move_child(layer, pause_layer.get_index())
 	Sfx.play("paper", -8.0)
+
+
+func _desk_note_open() -> bool:
+	return desk_note != null and is_instance_valid(desk_note)
 
 
 func _close_desk_note() -> void:
@@ -2995,7 +3002,12 @@ func show_budget(day: int) -> void:
 	var bills: Array = Household.bills(day, overdue, _grade(), _extra())
 	var picked := {}
 	var left: int = state.cash
-	var guided: bool = in_tutorial() and day == 1   # 첫 배급: 직접 담게 하는 안내
+	# 첫 배급: 직접 담게 하는 안내. 셋을 다 살 돈이 없으면 결제가 막히므로 보통 배급소로 진행
+	var need := 0
+	for b in bills:
+		if b.key in ["filter", "heat", "food"]:
+			need += int(b.cost)
+	var guided: bool = in_tutorial() and day == 1 and left >= need
 	for b in bills:
 		if b.key == "wish" or guided:
 			picked[b.key] = false
@@ -3192,17 +3204,19 @@ func _lina_event(ev: Dictionary, day: int, then: Callable) -> void:
 		if cost > 0:
 			label += "  ·  $%d" % cost
 		var c: Dictionary = ch
-		buttons.append({"label": label, "style": 1, "on": func(): _lina_result(c, then)})
+		buttons.append({"label": label, "style": 1, "on": func(): _lina_result(c, then, ev, day)})
 	Sfx.play("paper", -8.0)
 	show_modal(UI.t("퇴근 후 · DAY %s · 리나") % pad2(day), UI.t(ev.title), UI.t(ev.body), buttons, 680)
 
 
-func _lina_result(c: Dictionary, then: Callable) -> void:
+func _lina_result(c: Dictionary, then: Callable, ev: Dictionary, day: int) -> void:
 	var cost := int(c.get("cost", 0))
 	var lines := []
 	var text: String = UI.t(c.result)
+	var seen_text: String = c.result   # 수첩에는 실제로 본 결과를 적음
 	if cost > state.cash:
 		text = UI.t("크레딧이 모자라 마음만 건넸습니다. 리나는 괜찮다며 웃어 보입니다.")
+		seen_text = "크레딧이 모자라 마음만 건넸습니다. 리나는 괜찮다며 웃어 보입니다."
 		cost = 0
 	else:
 		if cost > 0:
@@ -3212,8 +3226,8 @@ func _lina_result(c: Dictionary, then: Callable) -> void:
 		if h != 0:
 			state.daughter_health = clampi(state.daughter_health + h, 0, 100)
 			lines.append(UI.t("가족 건강 %s%d%%") % ["+" if h > 0 else "−", absi(h)])
-	var lev: Dictionary = LinaEvents.for_day(int(state.day))
-	if not lev.is_empty() and Notebook.add(state, "lina:%d" % int(state.day), "impression", lev.title, str(c.result)):
+	# 이 시점의 state.day 는 이미 다음 날이므로, 장면이 일어난 날(day)로 적음
+	if Notebook.add(state, "lina:%d" % day, "impression", ev.title, seen_text, {"day": day}):
 		lines.append(UI.t("수첩에 기록됨"))
 	var sc := int(c.get("score", 0))
 	if sc != 0:
@@ -3221,6 +3235,7 @@ func _lina_result(c: Dictionary, then: Callable) -> void:
 		lines.append(UI.t("시민 등급 점수 %s%d") % ["+" if sc > 0 else "−", absi(sc)])
 		if n != "":
 			lines.append(n)
+	_refresh_badge()
 	for i in int(c.get("warn", 0)):
 		state.warnings += 1
 		lines.append(UI.t("경고 +1"))
@@ -3553,7 +3568,7 @@ func _tab_click(t: String) -> void:
 
 
 func _drawer_overlay_blocked() -> bool:
-	return modal.visible or report_layer.visible or pause_layer.visible or prologue.visible or intro.visible or ending.visible or get_tree().paused
+	return modal.visible or _desk_note_open() or report_layer.visible or pause_layer.visible or prologue.visible or intro.visible or ending.visible or get_tree().paused
 
 
 ## 마우스가 서랍 위에 있으면 열고, 벗어나면 잠시 뒤 닫음
@@ -3602,7 +3617,13 @@ func _push_mail(item: Dictionary) -> int:
 		state.inbox = []
 	state.inbox.append(base)
 	while state.inbox.size() > 40:
+		# 앞에서 한 통 빠지면 번호가 하나씩 당겨짐: 열어 둔 메일 · 알림이 가리키는 번호도 맞춤
 		state.inbox.pop_front()
+		notify_index -= 1
+		if mail_open_i > 0 and rules_open and mail_tab == "mail":
+			_open_mail(mail_open_i - 1)
+		elif mail_open_i >= 0:
+			_show_mail_list()
 	return state.inbox.size() - 1
 
 
@@ -3884,7 +3905,11 @@ func close_pause() -> void:
 		pause_box = null
 
 
-func _pause_set(p: Control) -> void:
+var pause_sub := false   # 일시 정지의 하위 화면(저장 · 불러오기 · 설정 · 확인)인지
+
+
+func _pause_set(p: Control, sub := true) -> void:
+	pause_sub = sub
 	if pause_box:
 		pause_box.queue_free()
 	var center := CenterContainer.new()
@@ -3911,7 +3936,7 @@ func _pause_main() -> void:
 		b.pressed.connect(it[1])
 		v.add_child(b)
 	v.add_child(UI.make_label(UI.t("자동 저장은 판정할 때마다 이루어집니다."), 14, UI.C_MUTED))
-	_pause_set(d[0])
+	_pause_set(d[0], false)
 
 
 func _pause_slots(mode: String) -> void:
@@ -3982,7 +4007,7 @@ func _input(event: InputEvent) -> void:
 	elif report_layer.visible and (ke.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")):
 		close_report()
 		get_viewport().set_input_as_handled()
-	elif ke.keycode == KEY_ESCAPE and desk_note and is_instance_valid(desk_note):
+	elif ke.keycode == KEY_ESCAPE and _desk_note_open() and not pause_layer.visible:
 		_close_desk_note()
 		get_viewport().set_input_as_handled()
 	elif ke.keycode == KEY_ESCAPE and prologue.visible and not pause_layer.visible:
@@ -3992,7 +4017,10 @@ func _input(event: InputEvent) -> void:
 	elif ke.keycode == KEY_ESCAPE and not ending.visible and not intro.visible:
 		if pause_layer.visible:
 			Sfx.play("blip", -6.0)
-			close_pause()
+			if pause_sub:
+				_pause_main()
+			else:
+				close_pause()
 		else:
 			open_pause()
 		get_viewport().set_input_as_handled()
@@ -4000,7 +4028,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var ke := event as InputEventKey
-	if ke == null or not ke.pressed or ke.echo or pause_layer.visible or Settings.capturing or report_layer.visible:
+	if ke == null or not ke.pressed or ke.echo or pause_layer.visible or Settings.capturing or report_layer.visible or _desk_note_open():
 		return
 	var is_next := ke.keycode in [KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")
 	var key: int = ke.keycode

@@ -65,6 +65,9 @@ func read(slot: String):
 			s[k] = int(s[k])
 	for e in s.get("entries_today", []):
 		e.index = int(e.index)
+	# JSON 은 숫자를 실수로 돌려주므로 정수로 맞춤 (안 하면 `5 in [5.0]` 이 거짓이 됨)
+	if s.has("lina_seen"):
+		s.lina_seen = s.lina_seen.map(func(x): return int(x))
 	return s
 
 

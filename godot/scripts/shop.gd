@@ -193,7 +193,6 @@ func setup(data: Dictionary) -> void:
 	wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(wall, self, 0, 0, 1, 1)
 	_build_sign(data)
-	_build_sign(data)
 	_build_cards()
 	_build_lina()
 	_build_receipt(data)
