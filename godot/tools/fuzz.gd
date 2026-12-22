@@ -7,7 +7,6 @@ class Bot extends Node:
 	var last_sig := ""
 	var stuck := 0
 	var saves := 0
-	var incs := 0
 	var policy := 0.9
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
@@ -30,7 +29,7 @@ class Bot extends Node:
 		Settings.text_speed = 3
 		for k in n:
 			await play(k)
-		print("DONE saves=%d 막는 이벤트 프레임=%d" % [saves, incs])
+		print("DONE saves=%d" % saves)
 		get_tree().paused = false
 		get_tree().quit()
 	func play(k: int) -> void:
@@ -84,10 +83,6 @@ class Bot extends Node:
 				continue
 			if g.pause_layer.visible:
 				g.close_pause()
-			elif g._incident_blocking():
-				incs += 1
-				if rng.randf() < 0.3:
-					g.incident._press()
 			elif g.prologue.visible:
 				if rng.randf() < 0.3:
 					g._prologue_next()
@@ -115,7 +110,7 @@ class Bot extends Node:
 				elif g.modal_buttons.size() > 0:
 					g.modal_buttons[rng.randi() % g.modal_buttons.size()].pressed.emit()
 			elif not g.locked and not g.typing and g.incident_wait >= 0.0 and rng.randf() < 0.93:
-				pass   # 사람처럼 글을 읽는 시간 (그동안 흐르는 이벤트가 시작됨)
+				pass   # 사람처럼 글을 읽는 시간 (그동안 메시지 · 원격 접속이 시작됨)
 			elif not g.locked and not g.typing:
 				var p: Dictionary = g.current_post()
 				var act: String = g.guided_expect if g.guided_expect != "" else str(g.expected_action(p).action)

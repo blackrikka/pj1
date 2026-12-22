@@ -1,5 +1,5 @@
 extends Node
-## 돌발 이벤트 점검 (내보내기에서 제외).
+## 근무 중 메시지 · 원격 접속 점검 (내보내기에서 제외).
 ## 화면 없이: res://tools/incident_check.tscn · 캡처: … -- shots <폴더> <언어> [종류]
 class T extends Node:
 	var g
@@ -62,74 +62,69 @@ class T extends Node:
 			for day in range(1, 31):
 				var pl := Incident.plan(day, seen, [4, 6], 15)
 				total += pl.size()
-				var bl := 0
 				var ids := []
 				for s in pl:
 					seen[s.id] = int(seen.get(s.id, 0)) + 1
 					tot[s.id] = int(tot.get(s.id, 0)) + 1
-					bl += 1 if Incident.is_blocking(s.id) else 0
 					if s.at % 5 == 0 or s.at in [4, 6] or day < Incident.KINDS[s.id][0] or s.id in ids:
 						bad += 1
 					ids.append(s.id)
-				if bl > 1 or pl.is_empty():
+				if pl.is_empty():
 					bad += 1
-		ok("계획: 하루 1개 이상 · 막는 이벤트 하루 1개 이하 · 겹침 없음", bad == 0, "30일 평균 %.1f개 %s" % [total / 200.0, tot])
-		# 2) 흐르는 이벤트: 판정을 막지 않고 스스로 끝남
-		for id in ["lina", "broadcast", "moth", "arrest", "audit", "ink", "rush"]:
+		ok("계획: 하루 1개 이상 · 하루 안에 겹침 없음 · 비울 순번 피함", bad == 0, "30일 평균 %.1f개 %s" % [total / 200.0, tot])
+		# 2) 판정을 막지 않고, 돈 · 등급 · 건강을 바꾸지 않음
+		for id in Incident.KINDS:
 			await fresh(9)
+			var b := [g.state.cash, g._cscore(), g.state.daughter_health]
 			begin(id)
 			await wait(0.3)
-			ok(id + ": 판정 가능한 상태로 시작", g._incident_on() and not g.locked and not g._incident_blocking())
+			ok(id + ": 판정 가능한 상태로 시작 · 수치 변화 없음", g._incident_on() and not g.locked and b == [g.state.cash, g._cscore(), g.state.daughter_health])
 			judge_right()
-			ok(id + ": 도중에 판정됨", g.state.entries_today.size() == 1)
-			if id in ["ink", "rush"]:
-				ok(id + ": 판정하면 사라짐", not g._incident_on())
-		# 3) 긴급 문서: 제때 맞히면 +$2, 틀리면 없음
-		for right in [true, false]:
+			ok(id + ": 도중에 판정됨", g.state.entries_today.size() == 1 and (id != "ink" or not g._incident_on()))
+		# 3) 손대지 않아도 스스로 사라짐 (시간을 빨리 돌림)
+		for id in Incident.KINDS:
 			await fresh(9)
-			var c0: int = g.state.cash
-			begin("rush")
-			await wait(0.1)
-			var act: String = g.expected_action(g.current_post()).action
-			g.choose_action(act if right else ("REJECT" if act != "REJECT" else "APPROVE"))
-			ok("긴급 문서 " + ("정답" if right else "오답"), g.state.cash - c0 == (4 if right else 0), "%+d" % (g.state.cash - c0))
-		# 4) 막는 이벤트: 실제 흐름(판정 → 이벤트 → 다음 글). 시간을 빨리 돌림
-		for spec in [["gaze", ""], ["gaze", "key"], ["applause", "mash"], ["applause", ""], ["blackout", ""], ["blackout", "mash"]]:
-			await fresh(9, [{"at": 1, "id": spec[0], "done": false}])
-			var sc: int = g._cscore()
-			Engine.time_scale = 6.0
-			judge_right()
-			var n := 0
-			while not g._incident_blocking() and n < 400:
-				n += 1
-				await get_tree().process_frame
-			var inc = g.incident
-			ok("%s(%s): 판정 뒤에 시작" % spec, g._incident_blocking() and g.locked)
-			var sc1: int = g._cscore()
+			Engine.time_scale = 10.0
+			begin(id)
 			var t0 := Time.get_ticks_msec()
-			while is_instance_valid(inc) and not inc.ended and Time.get_ticks_msec() - t0 < 9000:
-				if spec[1] == "key" and inc._phase == 1:
-					key(KEY_B)
-				elif spec[1] == "mash":
-					key(KEY_SPACE)
-				if spec != ["gaze", ""]:
-					key(KEY_A)   # 뒤에 있는 글이 판정되면 안 됨 (gaze 는 어떤 키든 움직임으로 봄)
-				await wait(0.03)
+			while g._incident_on() and Time.get_ticks_msec() - t0 < 4000:
+				await get_tree().process_frame
 			Engine.time_scale = 1.0
-			await wait(0.3)
-			var want: int = {"gaze": 1, "gazekey": -2, "applausemash": 1, "applause": -2, "blackout": 0, "blackoutmash": 0}[spec[0] + spec[1]]
-			ok("%s(%s): 등급 점수" % spec, g._cscore() - sc1 == want, "%+d, 기대 %+d" % [g._cscore() - sc1, want])
-			ok("%s(%s): 끝나고 다음 글" % spec, not g._incident_on() and g.state.index == 1 and g.state.entries_today.size() == 1 and g.doc_num.text.contains(str(g.current_post().id)),
-				"%.1f초" % ((Time.get_ticks_msec() - t0) / 1000.0 * 6.0))
-		# 4b) 시선 점검에서 가만히 있으면 통과
-		await fresh(9)
-		Engine.time_scale = 6.0
-		begin("gaze")
-		var gz = g.incident
-		await wait(1.05)
-		ok("가만히 있으면 통과", is_instance_valid(gz) and gz._phase == 2 and gz.success)
-		Engine.time_scale = 1.0
-		# 5) 흐르는 이벤트가 글을 읽는 동안 시작 · 수첩이 열려 있으면 기다림
+			ok(id + ": 스스로 사라짐", not g._incident_on(), "%.0f초" % ((Time.get_ticks_msec() - t0) / 100.0))
+		# 4) 모든 문구가 창 안에 들어감 (세 언어)
+		for code in ["ko", "en", "ja"]:
+			Settings.language = code
+			Loc.set_language(code, false)
+			await fresh(26)
+			var over := []
+			for id in ["lina", "chat", "wrong", "system", "arrest", "audit", "ink"]:
+				var cnt: int = {"lina": Incident.LINA, "chat": Incident.CHAT, "wrong": Incident.WRONG, "system": Incident.SYSTEM,
+					"arrest": Incident.ARREST, "audit": Incident.AUDIT, "ink": Incident.INK_LINES}[id].size()
+				for v in cnt:
+					g._stop_incident()
+					begin(id, v)
+					var l: Label = g.incident._text
+					if id == "audit":
+						l.text = "\n".join(Incident.AUDIT[v].map(func(x): return "> " + UI.t(x[1])))
+					elif id == "arrest":
+						l.text = "\n".join(Incident.ARREST[v][-1].map(func(x): return UI.t(x)))
+					g.incident.set_process(false)
+					await get_tree().process_frame
+					await get_tree().process_frame
+					if l.get_line_count() * l.get_line_height() > l.size.y + 1.0:
+						over.append("%s%d(%d줄)" % [id, v, l.get_line_count()])
+					for ch in l.text:
+						if ch != "\n" and not l.get_theme_font("font").has_char(ch.unicode_at(0)):
+							over.append("글자 없음 " + ch)
+			ok(code + ": 문구가 창 안에 들어감", over.is_empty(), str(over))
+		Settings.language = "ko"
+		Loc.set_language("ko", false)
+		# 4b) 민서를 신고했으면 민서의 메시지가 오지 않음
+		await fresh(9, [{"at": 0, "id": "chat", "done": false}])
+		var c1: bool = g._incident_slot().get("id", "") == "chat"
+		g.state.friend_betrayed = true
+		ok("민서를 신고하면 메시지가 끊김", c1 and g._incident_slot().is_empty())
+		# 5) 메시지가 글을 읽는 동안 시작 · 수첩이 열려 있으면 기다림
 		await fresh(9)
 		g.state.incidents.list = [{"at": 0, "id": "lina", "done": false}]
 		g.incident_wait = 0.2
@@ -145,7 +140,7 @@ class T extends Node:
 		var late := []
 		for i in [1, 2, 3, 4, 5]:
 			g.state.index = i
-			late.append(not g._incident_slot(false).is_empty())
+			late.append(not g._incident_slot().is_empty())
 		ok("미뤄짐", late == [false, true, true, false, true], str(late))
 		# 5c) 이벤트가 화면 전체를 씀 (크기 0 이면 창이 구석에 뭉개짐)
 		await fresh(9)
@@ -164,7 +159,7 @@ class T extends Node:
 		get_tree().change_scene_to_file("res://game.tscn")
 		await wait(0.5)
 		g = get_tree().current_scene
-		ok("불러온 뒤 다시 나오지 않음", g._incident_slot(false).is_empty() and int(g.state.incidents.day) == 9)
+		ok("불러온 뒤 다시 나오지 않음", g._incident_slot().is_empty() and int(g.state.incidents.day) == 9)
 		# 7) 이벤트 기능이 없던 때의 저장 파일
 		disk.erase("incidents")
 		disk.erase("incident_seen")
@@ -175,7 +170,7 @@ class T extends Node:
 		ok("예전 저장 파일도 열림", g.state.has("incidents") and g.state.incidents.list.size() >= 1, str(g.state.get("incidents")))
 		# 8) 일시 정지하면 멈춤
 		await fresh(9)
-		begin("applause")
+		begin("system")
 		await wait(0.2)
 		g.open_pause()
 		var tt: float = g.incident.t
@@ -186,8 +181,8 @@ class T extends Node:
 		await fresh(15)
 		begin("arrest")
 		g._stop_incident()
-		begin("moth")
-		ok("수첩에 남음", g.state.notes.any(func(x): return x.key == "ev:inc-arrest") and g.state.notes.any(func(x): return x.key == "ev:inc-moth"))
+		begin("wrong")
+		ok("수첩에 남음", g.state.notes.any(func(x): return x.key == "ev:inc-arrest") and g.state.notes.any(func(x): return x.key == "ev:inc-wrong"))
 		print("fails=", fails)
 		get_tree().quit()
 
@@ -196,16 +191,12 @@ class T extends Node:
 		Settings.booted = true
 		Settings.language = code
 		Loc.set_language(code, false)
-		for spec in [["gaze", 0, 3.0, 9], ["applause", 0, 1.0, 9], ["blackout", 0, 3.6, 9], ["broadcast", 0, 4.5, 7], ["ink", 3, 2.6, 9],
-				["lina", 4, 3.2, 9], ["arrest", 0, 7.2, 15], ["audit", 0, 2.6, 9], ["moth", 0, 3.4, 9], ["rush", 0, 1.5, 9]]:
+		for spec in [["broadcast", 0, 4.5, 7], ["ink", 3, 2.6, 9], ["lina", 4, 3.2, 9], ["arrest", 0, 7.2, 15],
+				["audit", 0, 9.0, 9], ["chat", 2, 1.5, 9], ["wrong", 4, 1.5, 19], ["system", 5, 1.5, 12]]:
 			if OS.get_cmdline_user_args().size() > 3 and spec[0] != OS.get_cmdline_user_args()[3]:
 				continue
 			await fresh(spec[3])
 			begin(spec[0], spec[1])
-			if spec[0] == "applause":
-				for i in 5:
-					g.incident._press()
-					await wait(0.12)
 			await wait(spec[2])
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(dir.path_join("%s_%s.png" % [code, spec[0]]))

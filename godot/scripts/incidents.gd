@@ -1,43 +1,19 @@
 class_name Incident
 extends Control
-## 근무 중 돌발 이벤트 (선택지 없음). 문구는 한국어 원문 → UI.t 로 번역.
-## - 막는 이벤트(BLOCKING): 글과 글 사이에 화면을 차지하고, 끝나면 finished 를 보냄
-##     gaze 시선 점검(움직이면 실패) · applause 기립 박수(연타) · blackout 정전(발전기 돌리기)
-## - 흐르는 이벤트: 글을 읽는 동안 옆에서 벌어짐. 판정을 막지 않음
-##     broadcast 속보 · ink 끼어든 글 · lina 음성 메모 · arrest 옆자리 · audit 원격 접속 · moth 나방 · rush 긴급 지정
+## 근무 중 저절로 벌어지는 일 (선택지 · 조작 없음): 화면에 뜨는 메시지와 원격 접속.
+## 판정을 막지 않고, 잠시 뒤 스스로 사라짐. 문구는 한국어 원문 → UI.t 로 번역.
+##   lina 집에서 온 음성 메모 · chat 옆 단말 민서 · wrong 이전 사용자에게 온 메시지 · system 단말기 알림
+##   broadcast 긴급 속보 · ink 문서에 끼어든 글 · arrest 복도 · audit 감사국 원격 접속
 
 signal finished
 
-const BLOCKING := ["gaze", "applause", "blackout"]
 ## 종류: [처음 나오는 날, 한 근무 기간에 나오는 최대 횟수]
 const KINDS := {
-	"lina": [1, 9], "broadcast": [2, 10], "moth": [3, 3],
-	"gaze": [4, 6], "blackout": [4, 5], "rush": [4, 9], "ink": [5, 4],
-	"applause": [6, 6], "audit": [6, 6], "arrest": [8, 6],
+	"lina": [1, 9], "system": [2, 8], "broadcast": [3, 9], "audit": [4, 7], "chat": [5, 8],
+	"wrong": [5, 5], "ink": [5, 4], "arrest": [8, 6],
 }
-## 이야기에 맞춰 날짜가 정해진 이벤트: 전황이 바뀐 날의 속보 · 레나가 사라지기 전날
-const FIXED := {1: "lina", 7: "broadcast", 12: "broadcast", 15: "arrest", 20: "broadcast", 22: "lina", 26: "broadcast"}
-
-const PRESS_HINT := "[%s] 또는 클릭"
-
-const GAZE_TITLE := "시선 점검"
-const GAZE_READY := "렌즈가 당신을 봅니다. 곧 손을 멈추십시오."
-const GAZE_HOLD := "움직이지 마십시오."
-const GAZE_LINES := ["정기 점검입니다.", "불규칙한 눈 깜빡임이 감지되었습니다.", "방금 한숨을 쉬셨습니다.", "이유는 알려 드리지 않습니다."]
-const GAZE_OK := "점검 완료. 이상 없음. 이상 없음도 기록됩니다."
-const GAZE_FAIL := "움직임이 감지되었습니다. 이유를 추정해 기록합니다."
-
-const APPLAUSE_TITLE := "기립 박수"
-const APPLAUSE_LINES := ["스피커에서 수호자의 말씀이 끝났습니다. 모두 일어서서 박수를 칩니다.", "승전 보도가 끝났습니다. 심사실 전체가 일어섭니다.",
-	"수호자의 초상이 새로 걸렸습니다. 누군가 박수를 시작했습니다."]
-const APPLAUSE_RULE := "가장 먼저 멈춘 사람이 기록됩니다."
-const APPLAUSE_OK := "다른 자리에서 박수가 먼저 멎었습니다. 모두 그쪽을 보지 않으려 애씁니다."
-const APPLAUSE_FAIL := "가장 먼저 멈춘 사람: 04-B. 옆자리의 박수 소리가 조금 더 커집니다."
-
-const BLACKOUT_LINES := ["모든 화면이 한꺼번에 꺼집니다. 렌즈의 붉은 불만 남습니다.", "환풍기가 멎습니다. 옆자리의 숨소리가 들립니다.",
-	"어둠 속에서 누군가 짧게 웃었습니다. 곧 조용해집니다.", "전기가 나갔습니다. 렌즈는 다른 전기를 씁니다."]
-const BLACKOUT_RULE := "비상 발전기를 돌리십시오."
-const BLACKOUT_OK := "전력 복구. 꺼져 있던 동안의 기록은 남아 있습니다."
+## 이야기에 맞춰 날짜가 정해진 것: 전황이 바뀐 날의 속보 · 레나가 사라지기 전날 · 끊긴 녹음
+const FIXED := {1: "lina", 4: "audit", 7: "broadcast", 12: "broadcast", 15: "arrest", 20: "broadcast", 22: "lina", 26: "broadcast"}
 
 const BROADCAST_HEAD := "긴급 속보"
 const BROADCASTS := [
@@ -64,6 +40,40 @@ const LINA := [
 	[22, "(기침 소리. 그리고 녹음이 끊깁니다.)"],
 ]
 
+const CHAT_TITLE := "민서 (옆 단말)"
+const CHAT := [
+	[5, "“방금 화면 깜빡였어요? 저만 그런 거면 답하지 말아 주세요.”"],
+	[6, "“감독관이 오늘 세 번 지나갔어요. 세 번 다 웃었어요.”"],
+	[8, "“제 말투가 요즘 이상한가요? 쓰던 단어가 자꾸 없어져서요.”"],
+	[10, "“점심 같이 먹을래요? 아, 이 메시지는 지우는 게 낫겠어요.”"],
+	[13, "“어제 제가 기각한 글이 오늘 다른 사람 이름으로 또 왔어요.”"],
+	[17, "“04-C 자리에 원래 누가 있었죠? 아니에요. 답하지 마세요.”"],
+	[21, "“제 단말기 번호가 바뀐대요. 이유는 안 적혀 있어요.”"],
+	[25, "“고마웠어요. 그냥, 지금 말해 두려고요.”"],
+]
+
+const WRONG_TITLE := "받는 사람: 04-B 이전 사용자"
+## 차례대로 이어지는 이야기
+const WRONG := [
+	[5, "“오늘도 늦어? 국 데워 놨어.”"],
+	[7, "“전화가 안 되네. 회사에서는 그런 사람 없다고 하고. 장난치지 마.”"],
+	[10, "“당신 짐이 왔어. 상자 하나. 컵이 깨져 있더라.”"],
+	[14, "“이 번호가 아직 켜져 있네. 그럼 지금은 누가 읽고 있는 거야?”"],
+	[19, "“읽고 계신 분께. 그 의자는 조금 낮춰야 편해요. 손잡이는 왼쪽에 있어요.”"],
+]
+
+const SYSTEM_TITLE := "UNITAS OS  ·  알림"
+const SYSTEM := [
+	[2, "키보드 점검이 끝났습니다. 자주 쓰신 단어 12개를 보고했습니다."],
+	[4, "판정 전 망설임 4.2초가 저장되지 않았습니다. 기록에 추가합니다."],
+	[5, "정어 사전이 업데이트되었습니다. 삭제된 단어는 알려 드릴 수 없습니다."],
+	[7, "날짜 동기화 완료. 어제의 기록 17건이 바뀌었습니다."],
+	[9, "가족.bmp가 백업되었습니다. 요청한 사람: 확인할 수 없음."],
+	[12, "이 단말기의 이전 사용자를 삭제했습니다. 남은 항목: 1개."],
+	[18, "의자 04-C의 체중 기록을 초기화했습니다."],
+	[24, "휴지통에서 글 1건이 복원되었습니다. 복원한 사람: 04-B. 시각: 03:12."],
+]
+
 const ARREST_HEAD := "복도"
 ## [처음 날, 마지막 날, 줄들]
 const ARREST := [
@@ -82,44 +92,37 @@ const INK_LINES := [
 ]
 
 const AUDIT_TAG := "감사국 · 원격 접속"
-const RUSH_HEAD := "긴급 지정 문서"
-const RUSH_BODY := "시간 안에 정확히 판정하면 수당이 붙습니다."
-const RUSH_LATE := "시간이 지났습니다. 다른 단말기가 처리했습니다."
-const RUSH_OK := "긴급 문서 처리 완료"
+## 남의 커서가 옮겨 다니는 순서와, 그때마다 접속 창에 찍히는 줄 [위치, 줄]
+const AUDIT := [
+	[["doc", "열람: 현재 문서"], ["photo", "열람: 가족.bmp"], ["photo", "14초 동안 열람"], ["", "연결 종료. 의견 없음."]],
+	[["memo", "열람: 메모.txt"], ["memo", "마지막 줄까지 읽음"], ["doc", "계속하십시오."], ["", "연결 종료."]],
+	[["photo", "열람: 가족.bmp"], ["photo", "확대: 아이의 얼굴"], ["photo", "사본 저장"], ["", "연결 종료. 의견 없음."]],
+	[["approve", "승인 단추 위에서 대기"], ["doc", "판독 속도 비교 중"], ["approve", "승인 단추 위에서 대기"], ["", "연결 종료."]],
+	[["doc", "04-B, 화면을 보고 있습니까?"], ["doc", "답하지 않아도 됩니다. 보입니다."], ["", "연결 종료."]],
+	[["memo", "열람: 메모.txt"], ["memo", "어제보다 한 줄 늘었음"], ["photo", "열람: 가족.bmp"], ["", "연결 종료. 의견 있음."]],
+	[["doc", "접속자: 04-B"], ["memo", "접속 위치: 이 자리"], ["doc", "중복 접속입니다. 둘 중 하나를 종료합니다."], ["", "연결 종료."]],
+]
 
 const RED := Color("e0503f")
-const AMBER := Color("dbb66d")
 const SOFT := Color("d9e0cf")
 
 var kind := ""
 var variant := 0
 var day := 1
-var targets := {}          # 이벤트가 쓰는 화면 위치 {doc, photo, memo, approve: Control}
-var success := true
+var targets := {}          # 화면 위치 {doc, photo, memo, approve: Control}
 var ended := false
 var t := 0.0
 var _phase := 0
-var _power := 0.0
-var _last_mouse := Vector2.ZERO
-var _moved := 0.0
-var _title: Label
 var _text: Label
-var _hint: Label
-var _bar: ColorRect
-var _dark: ColorRect
-var _sprite: Control
 var _shown := 0
+var _hold := 8.0           # 글 창이 떠 있는 시간
 
 
-static func is_blocking(k: String) -> bool:
-	return k in BLOCKING
-
-
-## 하루치 계획. seen: {종류: 나온 횟수} · bad: 이야기 · 안내가 있어 비워 둘 순번
-## 하루 1~3개. 돌려줌: [{at: 순번, id: 종류, done: false}]
-static func plan(day_n: int, seen: Dictionary, bad: Array, quota: int) -> Array:
+## 하루치 계획 (1~3개). seen: {종류: 나온 횟수} · bad: 이야기 · 안내가 있어 비워 둘 순번 · skip: 빼야 할 종류
+## 돌려줌: [{at: 순번, id: 종류, done: false}]
+static func plan(day_n: int, seen: Dictionary, bad: Array, quota: int, skip := []) -> Array:
 	var ranges := [[2, 4], [6, 9], [11, 13]]
-	var count := 1 if day_n <= 3 else (3 if day_n >= 6 and day_n % 4 == 0 else 2)
+	var count := 1 if day_n <= 3 else (3 if day_n % 2 == 0 else 2)
 	if day_n <= 3:
 		ranges = [[6, 9]]
 	ranges.shuffle()
@@ -139,14 +142,16 @@ static func plan(day_n: int, seen: Dictionary, bad: Array, quota: int) -> Array:
 		if FIXED.has(day_n) and not FIXED[day_n] in used:
 			id = FIXED[day_n]
 		else:
-			# 가장 덜 나온 종류 가운데 하나. 막는 이벤트는 하루 한 번까지
+			# 가장 덜 나온 종류 가운데 하나
 			var best := 999
 			var pool := []
 			for k in KINDS:
 				var n := int(seen.get(k, 0))
-				if day_n < int(KINDS[k][0]) or n >= int(KINDS[k][1]) or k in used:
+				if day_n < int(KINDS[k][0]) or n >= int(KINDS[k][1]) or k in used or k in skip:
 					continue
-				if is_blocking(k) and used.any(func(u): return is_blocking(u)):
+				# 차례대로 풀리는 글은 다음 글의 날짜가 되어야 나옴
+				var list: Array = {"chat": CHAT, "wrong": WRONG, "system": SYSTEM}.get(k, [])
+				if not list.is_empty() and (n >= list.size() or day_n < int(list[n][0])):
 					continue
 				if n < best:
 					best = n
@@ -155,14 +160,16 @@ static func plan(day_n: int, seen: Dictionary, bad: Array, quota: int) -> Array:
 					pool.append(k)
 			if pool.is_empty():
 				# 다 나왔으면 되풀이해도 어색하지 않은 것으로
-				pool = ["broadcast", "rush", "audit"].filter(func(k): return not k in used)
+				pool = ["broadcast", "audit"].filter(func(k): return not k in used and day_n >= int(KINDS[k][0]))
+			if pool.is_empty():
+				continue
 			id = pool.pick_random()
 		used.append(id)
 		out.append({"at": s, "id": id, "done": false})
 	return out
 
 
-# ================================================================ 시작
+# ================================================================ 시작 · 끝
 func start(k: String, variant_n: int, day_n: int, tg: Dictionary) -> void:
 	kind = k
 	variant = variant_n
@@ -170,18 +177,16 @@ func start(k: String, variant_n: int, day_n: int, tg: Dictionary) -> void:
 	targets = tg
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # 이미 트리에 있으므로 크기도 함께 맞춤
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	mouse_filter = Control.MOUSE_FILTER_STOP if is_blocking(kind) else Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	match kind:
-		"gaze": _start_gaze()
-		"applause": _start_applause()
-		"blackout": _start_blackout()
+		"lina": _start_lina()
+		"chat": _start_note(CHAT_TITLE, CHAT, Color("cfe0c4"), "beep", 1.5)
+		"wrong": _start_note(WRONG_TITLE, WRONG, Color("f0e6cf"), "beep", 0.8)
+		"system": _start_note(SYSTEM_TITLE, SYSTEM, SOFT, "blip", 1.0)
 		"broadcast": _start_broadcast()
 		"ink": _start_ink()
-		"lina": _start_lina()
 		"arrest": _start_arrest()
 		"audit": _start_audit()
-		"moth": _start_moth()
-		"rush": _start_rush()
 
 
 func _end() -> void:
@@ -192,22 +197,15 @@ func _end() -> void:
 	queue_free()
 
 
-## 다음 글로 넘어가기 전에 치움 (정산 · 사건 창이 뜰 때)
+## 치움 (정산 · 사건 창이 뜰 때)
 func stop() -> void:
 	_end()
 
 
-## 판정이 내려졌을 때: 문서를 가리는 것 · 문서에 딸린 것을 정리. 긴급 문서를 제때 맞혔으면 true
-func on_judged(correct: bool) -> bool:
-	if ended:
-		return false
-	if kind == "rush":
-		var ok := _phase == 0 and correct
-		_end()
-		return ok
+## 판정이 내려지면 문서를 가리는 것은 치움
+func on_judged() -> void:
 	if kind == "ink":
 		_end()
-	return false
 
 
 func _pick(list: Array) -> Variant:
@@ -220,192 +218,6 @@ func _lbl(parent: Control, text: String, size: int, col: Color, l: float, t0: fl
 	return x
 
 
-func _veil(alpha: float) -> ColorRect:
-	var c := ColorRect.new()
-	c.color = Color(0.012, 0.02, 0.016, alpha)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(c, self, 0, 0, 1, 1)
-	return c
-
-
-func _gauge(l: float, t0: float, r: float, b: float, col: Color, parent: Control = self) -> void:
-	var bg := UI.inset(parent, l, t0, r, b, Color("141a15"))
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bar = ColorRect.new()
-	_bar.color = col
-	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_bar, bg, 0, 0, 0, 1)
-	_bar.offset_left = 3
-	_bar.offset_top = 3
-	_bar.offset_bottom = -3
-
-
-func _press_hint() -> String:
-	return UI.t(PRESS_HINT) % Settings.key_name("skip")
-
-
-# ================================================================ 막는 이벤트
-func _start_gaze() -> void:
-	_dark = _veil(0.86)
-	_sprite = Eye.new()
-	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_sprite, self, 0.5, 0.33, 0.5, 0.33)
-	_title = _lbl(self, UI.t(GAZE_TITLE), 26, Color("f1e9dc"), 0.1, 0.5, 0.9, 0.57, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	_text = _lbl(self, UI.t(_pick(GAZE_LINES)) + "\n" + UI.t(GAZE_READY), 16, SOFT, 0.15, 0.58, 0.85, 0.69)
-	_gauge(0.36, 0.72, 0.64, 0.745, RED)
-	Sfx.play("siren", -8.0, 0.8)
-	Crt.glitch_burst(0.4, 0.25, false)
-
-
-func _tick_gaze(delta: float) -> void:
-	var m := get_viewport().get_mouse_position()
-	if _phase == 0:
-		if t > 2.4:
-			_phase = 1
-			t = 0.0
-			_moved = 0.0
-			_text.text = UI.t(GAZE_HOLD)
-			_text.add_theme_color_override("font_color", RED)
-			_text.add_theme_font_size_override("font_size", 20)
-			Sfx.play("beep", -8.0, 0.6)
-	elif _phase == 1:
-		_moved += m.distance_to(_last_mouse)
-		_bar.anchor_right = clampf(t / 3.6, 0.0, 1.0)
-		(_sprite as Eye).stare = true
-		if _moved > 14.0:
-			_gaze_fail()
-		elif t > 3.6:
-			_phase = 2
-			t = 0.0
-			success = true
-			_text.text = UI.t(GAZE_OK)
-			_text.add_theme_color_override("font_color", Color("a7cf82"))
-			_text.add_theme_font_size_override("font_size", 16)
-			Sfx.play("chime", -10.0)
-	elif t > 2.0:
-		_end()
-	_last_mouse = m
-
-
-func _gaze_fail() -> void:
-	_phase = 2
-	t = 0.0
-	success = false
-	_text.text = UI.t(GAZE_FAIL)
-	_text.add_theme_font_size_override("font_size", 16)
-	Sfx.play("error", -4.0)
-	Crt.glitch_burst(0.6, 0.3)
-
-
-func _start_applause() -> void:
-	_dark = _veil(0.84)
-	_sprite = Hands.new()
-	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_sprite, self, 0.5, 0.33, 0.5, 0.33)
-	_title = _lbl(self, UI.t(APPLAUSE_TITLE), 26, Color("f1e9dc"), 0.1, 0.47, 0.9, 0.54, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	_text = _lbl(self, UI.t(_pick(APPLAUSE_LINES)) + "\n" + UI.t(APPLAUSE_RULE), 16, SOFT, 0.12, 0.55, 0.88, 0.67)
-	_gauge(0.36, 0.7, 0.64, 0.73, AMBER)
-	_hint = _lbl(self, _press_hint(), 15, AMBER, 0.2, 0.745, 0.8, 0.8, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	Sfx.play("chime", -8.0, 0.8)
-
-
-func _tick_applause(delta: float) -> void:
-	if _phase == 0:
-		if _power < 1.0:
-			_power = maxf(0.0, _power - 0.1 * delta)
-		_bar.anchor_right = _power
-		_hint.modulate.a = 0.55 + 0.45 * sin(t * 8.0)
-		# 심사실의 박수 소리
-		if int(t * 9.0) != _shown:
-			_shown = int(t * 9.0)
-			Sfx.play("key", -20.0, randf_range(0.5, 0.8))
-		if _power >= 1.0 or t > 9.0:
-			success = _power >= 1.0
-			_phase = 1
-			t = 0.0
-			_hint.visible = false
-			_text.text = UI.t(APPLAUSE_OK) if success else UI.t(APPLAUSE_FAIL)
-			_text.add_theme_color_override("font_color", SOFT if success else RED)
-			Sfx.play("chime" if success else "error", -8.0)
-	elif t > 2.8:
-		_end()
-
-
-func _start_blackout() -> void:
-	_dark = _veil(0.0)
-	_sprite = LensDot.new()
-	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_sprite, self, 0.91, 0.9725, 0.91, 0.9725)
-	_text = _lbl(self, UI.t(_pick(BLACKOUT_LINES)), 17, Color("b9c2b4"), 0.12, 0.38, 0.88, 0.5)
-	_text.modulate.a = 0.0
-	_title = _lbl(self, UI.t(BLACKOUT_RULE), 16, AMBER, 0.12, 0.53, 0.88, 0.59, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	_title.modulate.a = 0.0
-	_gauge(0.38, 0.61, 0.62, 0.635, AMBER)
-	_bar.get_parent().modulate.a = 0.0
-	_hint = _lbl(self, _press_hint(), 15, AMBER, 0.2, 0.65, 0.8, 0.7, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
-	_hint.modulate.a = 0.0
-	Sfx.play("stamp", -6.0, 0.5)
-	Crt.glitch_burst(0.7, 0.3)
-	var tw := create_tween()
-	tw.tween_property(_dark, "color:a", 0.975, 0.18)
-	tw.tween_interval(0.5)
-	tw.tween_property(_text, "modulate:a", 1.0, 0.6)
-	tw.tween_interval(0.9)
-	tw.tween_property(_title, "modulate:a", 1.0, 0.3)
-	tw.parallel().tween_property(_bar.get_parent(), "modulate:a", 1.0, 0.3)
-	tw.parallel().tween_property(_hint, "modulate:a", 1.0, 0.3)
-	tw.tween_callback(func(): _phase = 1)
-
-
-func _tick_blackout(delta: float) -> void:
-	if _phase == 1:
-		_power = minf(1.0, _power + 0.05 * delta)   # 누르지 않아도 비상 전원이 천천히 들어옴 (막히지 않게)
-		_bar.anchor_right = _power
-		_dark.color.a = 0.975 - 0.3 * _power
-		if _power >= 1.0:
-			_phase = 2
-			t = 0.0
-			_text.text = UI.t(BLACKOUT_OK)
-			for n in [_title, _hint, _bar.get_parent()]:
-				n.visible = false
-			Sfx.play("confirm", -2.0, 0.7)
-			create_tween().tween_property(_dark, "color:a", 0.55, 0.5)
-	elif _phase == 2 and t > 2.0:
-		_end()
-
-
-func _press() -> void:
-	if kind == "applause" and _phase == 0:
-		_power = minf(1.0, _power + 0.085)
-		(_sprite as Hands).clap()
-		Sfx.play("key", -8.0, randf_range(0.6, 0.75))
-	elif kind == "blackout" and _phase == 1:
-		_power = minf(1.0, _power + 0.1)
-		Sfx.play("stamp", -16.0, 0.7 + _power * 0.5)
-	elif kind == "gaze" and _phase == 1:
-		_gaze_fail()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if is_blocking(kind) and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_press()
-		accept_event()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not is_blocking(kind) or ended:
-		return
-	var ke := event as InputEventKey
-	if ke == null or not ke.pressed:
-		return
-	get_viewport().set_input_as_handled()   # 막는 이벤트 동안에는 판정 · 메일 키가 뒤로 새지 않게
-	if ke.echo:
-		return
-	if kind == "gaze" or Settings.is_key(ke, "skip") or ke.keycode in [KEY_ENTER, KEY_KP_ENTER]:
-		_press()
-
-
-# ================================================================ 흐르는 이벤트
 ## 오른쪽 아래(판정기록 창 위)의 작은 창: 읽는 글을 가리지 않음
 func _side_window(title: String) -> Control:
 	var w := UI.window(self, 0.676, 0.70, 0.976, 0.925, title)
@@ -423,6 +235,29 @@ func _fade_out() -> void:
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(_end)
+
+
+# ================================================================ 메시지
+## 짧은 글이 담긴 창 (민서 · 이전 사용자에게 온 글 · 단말기 알림). variant = 지금까지 나온 횟수
+func _start_note(title: String, list: Array, col: Color, snd: String, pitch: float) -> void:
+	var pane := _side_window(UI.t(title))
+	_text = _lbl(pane, UI.t(_pick(list)[1]), 15, col, 0.05, 0.06, 0.95, 0.94, HORIZONTAL_ALIGNMENT_LEFT)
+	_hold = 9.0
+	Sfx.play(snd, -6.0, pitch)
+
+
+func _start_lina() -> void:
+	var open := LINA.filter(func(x): return day >= int(x[0]))
+	# 이른 것부터 차례로. 22일차에는 끊긴 녹음
+	var line: String = LINA[-1][1] if day == 22 else open[variant % open.size()][1]
+	var pane := _side_window(UI.t(LINA_TITLE))
+	var wave := Wave.new()
+	wave.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.place(wave, pane, 0.05, 0.08, 0.95, 0.3)
+	_text = _lbl(pane, UI.t(line), 15, Color("f0e6cf"), 0.05, 0.32, 0.95, 0.95, HORIZONTAL_ALIGNMENT_LEFT)
+	_text.visible_ratio = 0.0
+	create_tween().tween_property(_text, "visible_ratio", 1.0, 2.2).set_delay(0.4)
+	Sfx.play("beep", -8.0, 1.2)
 
 
 func _start_broadcast() -> void:
@@ -490,24 +325,8 @@ func _tick_ink() -> void:
 		_end()
 
 
-func _start_lina() -> void:
-	var line := ""
-	var open := LINA.filter(func(x): return day >= int(x[0]))
-	# 이른 것부터 차례로 (variant = 지금까지 나온 횟수). 22일차에는 끊긴 녹음
-	line = LINA[-1][1] if day == 22 else open[variant % open.size()][1]
-	var pane := _side_window(UI.t(LINA_TITLE))
-	_sprite = Wave.new()
-	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(_sprite, pane, 0.05, 0.08, 0.95, 0.3)
-	_text = _lbl(pane, UI.t(line), 15, Color("f0e6cf"), 0.05, 0.32, 0.95, 0.95, HORIZONTAL_ALIGNMENT_LEFT)
-	_text.visible_ratio = 0.0
-	create_tween().tween_property(_text, "visible_ratio", 1.0, 2.2).set_delay(0.4)
-	Sfx.play("beep", -8.0, 1.2)
-
-
 func _start_arrest() -> void:
-	_sprite = _side_window(UI.t(ARREST_HEAD))
-	_text = _lbl(_sprite, "", 14, SOFT, 0.05, 0.05, 0.95, 0.95, HORIZONTAL_ALIGNMENT_LEFT)
+	_text = _lbl(_side_window(UI.t(ARREST_HEAD)), "", 14, SOFT, 0.05, 0.05, 0.95, 0.95, HORIZONTAL_ALIGNMENT_LEFT)
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 
 
@@ -533,107 +352,33 @@ func _tick_arrest() -> void:
 		_fade_out()
 
 
+# ================================================================ 원격 접속
+## 남의 커서가 내 화면을 돌아다니고, 무엇을 보았는지 접속 창에 한 줄씩 찍힘
 func _start_audit() -> void:
-	_sprite = TextureRect.new()
-	(_sprite as TextureRect).texture = load("res://images/cursors/arrow.png")
-	_sprite.modulate = Color(1.0, 0.55, 0.48)
-	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_sprite)
-	var tag := PanelContainer.new()
-	var sb := UI.box(Color(0.45, 0.1, 0.07, 0.95))
-	sb.set_content_margin_all(4)
-	tag.add_theme_stylebox_override("panel", sb)
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := UI.make_label(UI.t(AUDIT_TAG), 12, Color("ffe3dc"), UI.F_PIXEL)
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	tag.add_child(l)
-	_sprite.add_child(tag)
-	tag.position = Vector2(24, 22)
-	# 남의 커서가 내 책상 위를 돌아다님: 문서 → 사진 · 메모 → 승인 단추 위에서 망설이다 나감
-	var order: Array = [["doc", "photo", "approve"], ["memo", "doc", "memo"], ["photo", "photo", "doc"], ["approve", "doc", "approve"], ["doc", "memo", "photo"]][variant % 5]
-	_sprite.position = Vector2(size.x + 20, size.y * 0.3)
+	var pane := _side_window(UI.t(AUDIT_TAG))
+	_text = _lbl(pane, "", 14, Color("f0b8ac"), 0.05, 0.06, 0.95, 0.95, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	var cur := TextureRect.new()
+	cur.texture = load("res://images/cursors/arrow.png")
+	cur.modulate = Color(1.0, 0.55, 0.48)
+	cur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cur)
+	cur.position = Vector2(size.x + 20, size.y * 0.3)
 	var tw := create_tween()
 	tw.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	for k in order:
-		var c: Control = targets.get(k)
-		var at: Vector2 = c.get_global_rect().get_center() if c else size * 0.5
-		at += Vector2(randf_range(-14, 14), randf_range(-10, 10))
-		tw.tween_property(_sprite, "position", at, randf_range(0.9, 1.4))
-		tw.tween_callback(func(): Sfx.play("hover", -6.0))
-		tw.tween_interval(randf_range(0.8, 1.5))
-	tw.tween_property(_sprite, "position", Vector2(size.x + 20, size.y * 0.6), 1.0)
-	tw.tween_callback(_end)
+	tw.tween_interval(0.6)
+	for step in _pick(AUDIT):
+		var c: Control = targets.get(step[0])
+		var at: Vector2 = c.get_global_rect().get_center() + Vector2(randf_range(-14, 14), randf_range(-10, 10)) if c else Vector2(size.x + 20, size.y * 0.6)
+		var line: String = step[1]
+		tw.tween_property(cur, "position", at, randf_range(0.8, 1.2))
+		tw.tween_callback(func():
+			_text.text += ("\n" if _text.text != "" else "") + "> " + UI.t(line)
+			Sfx.play("hover", -4.0))
+		tw.tween_interval(randf_range(1.2, 1.7))
+	tw.tween_interval(0.8)
+	tw.tween_callback(_fade_out)
 	Sfx.play("static", -10.0)
-
-
-func _start_moth() -> void:
-	var doc: Control = targets.get("doc")
-	var r: Rect2 = doc.get_global_rect() if doc else Rect2(120, 260, 700, 250)
-	_sprite = Moth.new()
-	_sprite.size = Vector2(52, 44)
-	_sprite.mouse_filter = Control.MOUSE_FILTER_STOP
-	_sprite.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	add_child(_sprite)
-	_sprite.position = Vector2(r.end.x + 60, -50)
-	_sprite.gui_input.connect(func(e):
-		if e is InputEventMouseButton and e.pressed and _phase < 2:
-			_moth_leave())
-	var land := Vector2(r.position.x + r.size.x * randf_range(0.55, 0.8), r.position.y + r.size.y * randf_range(0.45, 0.7))
-	var tw := create_tween()
-	tw.tween_property(_sprite, "position", land, 1.8).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func():
-		(_sprite as Moth).flying = false
-		_phase = maxi(_phase, 1)
-		Sfx.play("hover", -4.0))
-	tw.tween_interval(1.2)
-	for i in 4:
-		tw.tween_property(_sprite, "position", Vector2(randf_range(-22, 22), randf_range(-14, 8)), 0.5).as_relative()
-		tw.tween_interval(randf_range(0.8, 1.6))
-	tw.tween_callback(_moth_leave)
-	set_meta("tw", tw)
-
-
-func _moth_leave() -> void:
-	if _phase >= 2:
-		return
-	_phase = 2
-	(get_meta("tw") as Tween).kill()
-	(_sprite as Moth).flying = true
-	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Sfx.play("hover", -2.0, 1.4)
-	var tw := create_tween()
-	# 유일하게 불이 켜진 곳, 렌즈 쪽으로
-	tw.tween_property(_sprite, "position", Vector2(size.x * 0.91 - 26, size.y * 0.9725 - 22), 1.6).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(self, "modulate:a", 0.0, 0.4)
-	tw.tween_callback(_end)
-
-
-const RUSH_SECONDS := 25.0
-
-
-func _start_rush() -> void:
-	var pane := _side_window(UI.t(RUSH_HEAD))
-	_text = _lbl(pane, UI.t(RUSH_BODY), 15, Color("ffe0d6"), 0.05, 0.05, 0.95, 0.62, HORIZONTAL_ALIGNMENT_LEFT)
-	_gauge(0.05, 0.68, 0.95, 0.88, RED, pane)
-	_bar.anchor_right = 1.0
-	Sfx.play("siren", -10.0, 1.2)
-
-
-func _tick_rush() -> void:
-	if _phase != 0:
-		return
-	var left := 1.0 - t / RUSH_SECONDS
-	_bar.anchor_right = clampf(left, 0.0, 1.0)
-	if left < 0.3 and int(t * 2.0) != _shown:
-		_shown = int(t * 2.0)
-		Sfx.play("beep", -16.0, 0.9)
-	if left <= 0.0:
-		_phase = 1
-		_text.text = UI.t(RUSH_LATE)
-		Sfx.play("error", -10.0)
-		var tw := create_tween()
-		tw.tween_interval(2.2)
-		tw.tween_callback(_fade_out)
 
 
 func _process(delta: float) -> void:
@@ -641,72 +386,14 @@ func _process(delta: float) -> void:
 		return
 	t += delta
 	match kind:
-		"gaze": _tick_gaze(delta)
-		"applause": _tick_applause(delta)
-		"blackout": _tick_blackout(delta)
 		"ink": _tick_ink()
 		"arrest": _tick_arrest()
-		"rush": _tick_rush()
-		"lina":
-			if t > 8.0:
+		"lina", "chat", "wrong", "system":
+			if t > _hold:
 				_fade_out()
 
 
 # ================================================================ 그림
-class Eye extends Control:
-	var stare := false
-	var t := 0.0
-	func _process(d: float) -> void:
-		t += d
-		queue_redraw()
-	func _draw() -> void:
-		var open := 1.0 if stare else (0.15 if fmod(t, 2.0) < 0.12 else 1.0)
-		var pts := PackedVector2Array()
-		for i in 33:
-			var a := TAU * i / 32.0
-			pts.append(Vector2(cos(a) * 120.0, sin(a) * absf(sin(a)) * 62.0 * open))
-		draw_colored_polygon(pts, Color("120b0a"))
-		draw_polyline(pts, Color("e0503f"), 4.0)
-		if open > 0.5:
-			var look := Vector2.ZERO if stare else Vector2(sin(t * 1.7) * 34.0, 0)
-			draw_circle(look, 34.0, Color("8f2a20"))
-			draw_circle(look, 17.0, Color("120b0a"))
-			draw_rect(Rect2(look + Vector2(-14, -16), Vector2(8, 8)), Color("ffd9cf"))
-
-
-class Hands extends Control:
-	## 손바닥을 마주한 두 손 (엄지가 안쪽). 왼손은 좌우로 뒤집어 그림
-	const HAND := ["........11.......", ".....11122111....", "....1221221221...", "....122122122111.", "....1221221221221", "....1221221221221", "....1221221221221", ".11.1221221221221", "12211222222222221", "12221222222222221", ".1222222222222221", "..122222222222221", "...12222222222221", "....122222222221.", ".....1222222221..", ".....1222222221..", ".....1111111111.."]
-	var gap := 30.0
-	func clap() -> void:
-		gap = 0.0
-	func _process(d: float) -> void:
-		gap = move_toward(gap, 30.0, d * 190.0)
-		queue_redraw()
-	func _draw() -> void:
-		var px := 8.0
-		for side in [-1, 1]:
-			for y in HAND.size():
-				for x in 17:
-					var c: String = HAND[y][x]
-					if c == ".":
-						continue
-					var cx: float = (gap + x * px) * side - (px if side < 0 else 0.0)
-					draw_rect(Rect2(Vector2(cx, (y - 8.5) * px), Vector2(px, px)), Color("3a362c") if c == "1" else Color("d8d2be"))
-
-
-class LensDot extends Control:
-	var t := 0.0
-	func _process(d: float) -> void:
-		t += d
-		queue_redraw()
-	func _draw() -> void:
-		var k := 0.75 + 0.25 * sin(t * 2.2)
-		draw_circle(Vector2.ZERO, 30.0, Color(0.88, 0.25, 0.18, 0.10 * k))
-		draw_circle(Vector2.ZERO, 16.0, Color(0.88, 0.25, 0.18, 0.22 * k))
-		draw_circle(Vector2.ZERO, 6.0, Color(1.0, 0.36, 0.28, k))
-
-
 class Wave extends Control:
 	var t := 0.0
 	func _process(d: float) -> void:
@@ -718,25 +405,3 @@ class Wave extends Control:
 			var h := absf(sin(i * 0.9 + t * 7.0) * sin(i * 0.23 + t * 2.1)) * size.y * 0.9 * clampf(3.2 - t * 0.5, 0.06, 1.0) + 2.0
 			h = minf(h, size.y)
 			draw_rect(Rect2(i * 6.0, (size.y - h) / 2.0, 3.0, h), Color("c9a96b"))
-
-
-class Moth extends Control:
-	const OPEN := ["..aa.......aa..", ".abba.....abba.", ".abcba.k.abcba.", "..abbbkkkbbba..", "...abbkkkbba...", "....aakkkaa....", "...ab.kkk.ba...", "...aa..k..aa..."]
-	const SHUT := [".......k.......", "......k.k......", ".....aakaa.....", "....abkkkba....", "....abkkkba....", "...abbkkkbba...", "...abc.k.cba...", "...aa.....aa..."]
-	const COL := {"a": Color("5b5140"), "b": Color("a8997a"), "c": Color("d9caa3"), "k": Color("2b261d")}
-	var flying := true
-	var t := 0.0
-	func _process(d: float) -> void:
-		t += d
-		queue_redraw()
-	func _draw() -> void:
-		var up := int(t * 14.0) % 2 == 0 if flying else fmod(t, 1.9) < 0.12
-		var rows: Array = OPEN if (up == flying) else SHUT
-		if not flying:
-			rows = SHUT if up else OPEN
-		var px := 3.4
-		for y in rows.size():
-			for x in 15:
-				var c: String = rows[y][x]
-				if COL.has(c):
-					draw_rect(Rect2(Vector2(x, y) * px + Vector2(0, 8), Vector2(px, px)), COL[c])
