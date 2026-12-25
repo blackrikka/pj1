@@ -2,12 +2,12 @@ extends Control
 ## 타이틀 화면: 부팅 연출 → 로고 · 메뉴 (이어하기 / 새 게임 / 불러오기 / 설정 / 정보 / 종료)
 
 const LOG_LINES := [
-	"[04-B] DOC#%05d 판정: 기각 — IP 구역 불일치",
+	"[04-B] DOC#%05d 판정: 기각 (IP 구역 불일치)",
 	"[04-B] DOC#%05d 판정: 승인",
-	"[02-A] DOC#%05d 판정: 고발 — 감사 부서 이관",
+	"[02-A] DOC#%05d 판정: 고발 (감사 부서 이관)",
 	"[SYS] 구역 %d 접속 로그 동기화 완료",
 	"[SYS] 필수 문구 검사기 v3.%d 로드",
-	"[07-C] DOC#%05d 판정: 기각 — 반체제 표현",
+	"[07-C] DOC#%05d 판정: 기각 (반체제 표현)",
 	"[AUD] 직원 %04d 근무 기록 검토 중",
 	"[SYS] 배급 불만 감지 필터 갱신 (%d건)",
 	"[04-B] DOC#%05d 판정: 승인",
@@ -104,7 +104,7 @@ func _build() -> void:
 	var wall := UI.Wall.new()
 	wall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(wall, self, 0, 0, 1, 1)
-	var win := UI.window(self, 0.14, 0.07, 0.92, 0.85, "the_moderator.exe — UNITAS OS · 04-B")
+	var win := UI.window(self, 0.14, 0.07, 0.92, 0.85, "the_moderator.exe - UNITAS OS · 04-B")
 	var pane := UI.inset(win[1], 0, 0, 1, 1, T_BG)
 	pane.clip_contents = true
 
@@ -241,7 +241,7 @@ func _menu_icon(key: String, text: String, idx: int) -> Button:
 
 
 func _refresh_menu() -> void:
-	footer_hint.text = UI.t("↑↓ 선택 · Enter 확인 · Esc 뒤로 · %s 전체 화면") % Settings.key_name("fullscreen")
+	footer_hint.text = UI.t("↑↓ 선택   Enter 확인   Esc 뒤로   %s 전체 화면") % Settings.key_name("fullscreen")
 	menu_buttons["continue"].disabled = Saves.latest_continuable() == ""
 	var has_any := false
 	for s in Saves.SLOTS:
@@ -480,7 +480,7 @@ func _open_new_game() -> void:
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(560, 0)
-	r.text = UI.keep_words(UI.t("처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘어나고, 화면 안내를 따라 실습 게시물을 판정합니다. 오답을 내도 경고와 벌금이 쌓이지 않습니다.\n\n수습 기간에서만 볼 수 있는 이야기가 있습니다. 난이도와 근무 기간은 수습을 마친 뒤 정합니다."))
+	r.text = UI.keep_words(UI.t("처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘고, 틀려도 경고나 벌금이 없습니다.\n\n난이도와 근무 기간은 수습이 끝난 뒤에 고릅니다. 수습 기간에만 나오는 장면도 있습니다."))
 	v.add_child(r)
 	if not Saves.meta("auto").is_empty():
 		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 14, UI.C_AMBER))
@@ -504,11 +504,7 @@ func _open_beta_new_game() -> void:
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(580, 0)
-	r.text = UI.keep_words(UI.t("이것은 [color=#dbb66d]체험판[/color]입니다. 수습 기간(DAY 1~3)을 포함한 [b]5일[/b]의 근무를 플레이할 수 있습니다.
-
-옛 동료의 이야기, 바뀌는 전황, 더 많은 규정과 엔딩은 정식 출시에서 만날 수 있습니다.
-
-[color=#a7cf82]정식 출시를 기대해 주세요.[/color]"))
+	r.text = UI.keep_words(UI.t("[color=#dbb66d]체험판[/color]입니다. 수습 기간 3일을 포함해 5일차까지 플레이할 수 있습니다.\n\n정식 버전은 30일까지 있고, 규정과 엔딩이 더 많습니다."))
 	v.add_child(r)
 	if not Saves.meta("auto").is_empty():
 		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 14, UI.C_AMBER))
@@ -657,7 +653,7 @@ func _open_endings() -> void:
 		pc.add_child(col)
 		(hgrid if hidden else grid).add_child(pc)
 	if Build.is_beta():
-		v.add_child(UI.make_label(UI.t("체험판에서는 일부 엔딩만 열립니다. 정식 출시를 기대해 주세요."), 14, UI.C_AMBER))
+		v.add_child(UI.make_label(UI.t("체험판에서는 일부 엔딩만 나옵니다."), 14, UI.C_AMBER))
 	v.add_child(grid)
 	v.add_child(UI.make_label(UI.t("히든 엔딩  %d / %d") % [hidden_seen, hidden_total], 13, UI.C_AMBER, UI.F_BOLD))
 	v.add_child(hgrid)
@@ -681,9 +677,9 @@ func _open_about() -> void:
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(14, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(560, 0)
-	r.text = UI.t("[b]THE MODERATOR[/b] — 유니타스 검열국 옴니코프 심사 터미널\n\n") + \
-		UI.t("2089년, 수호자가 다스리는 유니타스 연방. 당신은 연방 검열국 옴니코프의 심사 담당자입니다. 인쇄소를 잃고, 딸 리나의 의료 필터 값을 벌기 위해 이 단말기 앞에 앉았습니다. 당신은 화면을 보고, 화면은 당신을 봅니다.\n\n") + \
-		UI.t("매일 시민 게시물을 규정에 따라 승인·기각·고발하고, 그 수당으로 가족의 생계를 꾸립니다. 규정과 양심 사이에서 무엇을 남길지는 당신의 몫입니다.")
+	r.text = UI.t("[b]THE MODERATOR[/b]\n\n") + \
+		UI.t("2089년 유니타스 연방. 다니던 인쇄소가 문을 닫아서 연방 검열국 옴니코프에 심사원으로 들어갑니다. 일곱 살 딸 리나의 의료 필터가 하루 $20입니다.\n\n") + \
+		UI.t("매일 시민이 올린 글을 규정에 따라 승인, 기각, 고발합니다. 맞히면 수당을 받고, 그 돈으로 필터와 난방과 저녁을 삽니다.")
 	v.add_child(r)
 	var cred := UI.secondary_button(UI.t("크레딧"))
 	cred.pressed.connect(func(): _open_credits())

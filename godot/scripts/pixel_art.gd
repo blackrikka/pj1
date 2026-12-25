@@ -28,7 +28,7 @@ static func pick(title: String, content: String) -> String:
 		["규탄", "speaker"], ["방공", "speaker"], ["정수", "water"], ["음악회", "concert"], ["합창단", "concert"],
 		["도서", "books"], ["빌린 책", "books"], ["버스", "bus"], ["셔틀", "bus"], ["정원", "garden"], ["텃밭", "garden"],
 		# 먹을 것 · 배급
-		["곰팡이", "mold"], ["배급 줄", "queue"], ["배급소", "queue"], ["배급표", "coupon"], ["수프", "meal"], ["배식", "meal"], ["급식", "meal"], ["식사", "meal"], ["저녁을 먹", "supper"],
+		["곰팡이", "mold"], ["배급 줄", "queue"], ["빵 줄", "queue"], ["네 시간 서서", "queue"], ["배급소", "queue"], ["배급표", "coupon"], ["수프", "meal"], ["배식", "meal"], ["급식", "meal"], ["식사", "meal"], ["저녁을 먹", "supper"],
 		["통조림", "cans"], ["식량이 상해", "cans"], ["양이 지난주보다", "rationbox"], ["배급", "ration"], ["빵", "bread"],
 		["공장", "factory"], ["설비", "factory"], ["생산", "factory"],
 	]

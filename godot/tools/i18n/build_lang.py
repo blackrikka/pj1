@@ -11,21 +11,23 @@ canon_events = json.load(open(os.path.join(ROOT, "data", "events.json"), encodin
 world_posts = json.load(open(os.path.join(ROOT, "data", "world_posts.json"), encoding="utf-8"))
 citizen_posts = json.load(open(os.path.join(ROOT, "data", "citizen_posts.json"), encoding="utf-8"))
 CITIZEN = runpy.run_path(os.path.join(HERE, "citizen_src.py"))
+FILLER = runpy.run_path(os.path.join(HERE, "make_filler.py"))
+FILLER_POOL = FILLER["load"]()
 KO_SLOGAN = canon["slogan"]
 KO_WORDS = canon["forbiddenWords"]
 
 # 이야기 게시물 원본 (game.gd 의 STORY_POSTS 와 같은 판정 정보)
 STORY_CANON = {
     "S04-EZRA": {"ip": "412.33.07", "sector": 4, "tags": ["ezra"], "day": 4,
-                 "content": "인쇄소 앞 골목을 지나다 아직도 잉크 냄새가 나서 웃었어. 언젠가 다시 같이 활자를 고르자. 오늘의 질서가 내일의 번영입니다."},
+                 "content": "인쇄소 앞 지나는데 아직 잉크 냄새 나더라. 활자함은 내가 치워 뒀어. ㅎ 하나가 모자라던데 네가 가져갔지? 오늘의 질서가 내일의 번영입니다."},
     "S06-INK": {"ip": "407.81.22", "sector": 4, "tags": ["ezra", "rationComplaint", "ink"], "day": 6,
-                "content": "이번 주 배급 빵이 또 줄었다. 줄어든 빵만큼 우리의 말도 줄어든다. 다음 호는 같은 골목에서. 오늘의 질서가 내일의 번영입니다."},
+                "content": "배급 빵 300g이라더니 재 보니 190g이다. 저울은 빌려준다. 다음 호는 같은 골목에서. 오늘의 질서가 내일의 번영입니다."},
     "S08-MARA": {"ip": "404.12.90", "sector": 4, "tags": ["mara"], "day": 8,
-                 "content": "오빠가 어젯밤 집 앞에서 연행됐습니다. 어디로 갔는지 아시는 분은 알려 주세요. 오늘의 질서가 내일의 번영입니다."},
+                 "content": "오빠가 어젯밤 집 앞에서 끌려갔어요. 신발도 못 신고 갔습니다. 어디로 갔는지 아시는 분 제발요. 오늘의 질서가 내일의 번영입니다."},
     "S06-NET": {"ip": "409.66.13", "sector": 4, "tags": ["resist"], "day": 6,
-                "content": "다음 모임은 늘 그 골목에서. 우리 조직은 아직 살아 있습니다. 오늘의 질서가 내일의 번영입니다."},
+                "content": "모임은 늘 그 골목, 저녁 8시. 우리 조직 아직 안 없어졌습니다. 컵은 각자 가져오세요. 오늘의 질서가 내일의 번영입니다."},
     "S08-LAST": {"ip": "218.40.66", "sector": 4, "tags": ["ezra", "last"], "day": 8,
-                 "content": "네가 거기 앉아 있다는 걸 알아. 원망하지 않아. 우리는 아직 종이에 찍는다. 오늘의 질서가 내일의 번영입니다."},
+                 "content": "너 거기 앉아 있는 거 알아. 원망하지 않아. 의자 높이는 고쳤냐. 너 허리 안 좋잖아. 오늘의 질서가 내일의 번영입니다."},
 }
 
 PH = re.compile(r'%(?:%|0?\d*[sd])')
@@ -72,32 +74,22 @@ def build(code):
             if cp["content"].endswith(KO_SLOGAN):
                 content = content + join + slogan
             out["posts"][cp["id"]] = {"title": title, "content": content, "category": cat}
-    # --- 4일차 이후: index.html 의 extendedDay 와 같은 규칙으로 생성
+    # --- 4일차 이후: filler_src.txt (make_filler.py 가 한국어 원본에 넣은 것과 같은 순서)
+    li = 0 if code == "en" else 1
+    fcat = {"board": ext["cat_board"], "home": ext["cat_residence"], "word": ext["cat_anon"], "news": ext["cat_citizen"], "ration": ext["cat_anon"]}
     for day in range(4, len(canon["days"]) + 1):
         out["days"].append({
-            "name": ext["name_final"] if day == 30 else (ext["name_audit"] % day if day % 10 == 0 else ext["name_normal"]),
+            "name": ext["name_final"] if day == 30 else (ext["name_audit"] if day % 10 == 0 else ext["name_normal"]),
             "subtitle": ext["subtitle"],
             "briefing": ext["briefing_final"] if day == 30 else ext["briefing_normal"] % day,
             "rules": [{"title": t, "body": b} for t, b in ext["rules"]],
         })
-        for i in range(15):
-            k = i % 5
-            if k == 0:
-                title, content, cat = ext["title_facility"], ext["subjects"][(day + i) % 8] + join + slogan, ext["cat_board"]
-            elif k == 1:
-                t, c = ext["addressRequests"][(day + i) % 3]
-                title, content, cat = t, c + join + slogan, ext["cat_residence"]
-            elif k == 2:
-                t, c = ext["dissentPosts"][(day + i) % 6]
-                title, content, cat = t, c + join + slogan, ext["cat_anon"]
-            elif k == 3:
-                title = ext["title_news"] % ((day + i) % 3 + 1)
-                content, cat = ext["news_lead"] + ext["typoSlogans"][(day + i) % 3], ext["cat_citizen"]
-            else:
-                title = ext["title_ration"] % ((day + i) % 3 + 1)
-                content, cat = ext["rationComplaints"][(day + i) % 3] + join + slogan, ext["cat_anon"]
-            pid = "D%02d-%03d" % (day, i + 1)
-            out["posts"][pid] = {"title": title, "content": content, "category": cat}
+        for i, cp in enumerate(canon["days"][day - 1]["posts"]):
+            kind, row, t = FILLER["pick"](FILLER_POOL, day, i)
+            if cp["title"] != row[0]:
+                errors.append("%s: make_filler.py 를 다시 실행하세요" % cp["id"])
+            out["posts"][cp["id"]] = {"title": row[2 + li * 2], "category": fcat[kind],
+                                      "content": row[3 + li * 2] + join + (ext["typoSlogans"][t] if kind == "news" else slogan)}
     # --- 이야기 게시물
     for sid, (title, content, cat) in story.items():
         out["posts"][sid] = {"title": title, "content": content, "category": cat}

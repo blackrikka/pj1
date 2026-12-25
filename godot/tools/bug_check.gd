@@ -130,7 +130,7 @@ class T extends Node:
 		await wait(0.2)
 		var signs := 0
 		for l in g.modal_box.find_children("*", "Label", true, false):
-			if l.text.begins_with("ration.exe —"):
+			if l.text.begins_with("ration.exe -"):
 				signs += 1
 		ok("배급소 창이 한 겹", signs == 1, str(signs))
 		# 11) 일시 정지 하위 메뉴에서 Esc = 뒤로

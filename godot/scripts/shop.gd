@@ -202,7 +202,7 @@ func setup(data: Dictionary) -> void:
 
 
 func _build_sign(data: Dictionary) -> void:
-	var win := UI.window(self, 0.03, 0.04, 0.68, 0.72, "ration.exe — " + UI.t("제4구역 배급소"))
+	var win := UI.window(self, 0.03, 0.04, 0.68, 0.72, "ration.exe - " + UI.t("제4구역 배급소"))
 	_body = win[1]
 	var head := UI.inset(_body, 0, 0, 1, 0.15)
 	UI.label(head, UI.t("제4구역 배급소"), 26, Color("f0d9a8"), 0.025, 0.06, 0.6, 0.66, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
@@ -214,7 +214,7 @@ func _build_sign(data: Dictionary) -> void:
 	_queue.text = UI.t("호출 %04d  ·  내 번호 %04d") % [_call_no, _my_no]
 	_clerk = UI.label(_body, "", 14, UI.OS_INK, 0.0, 0.155, 1.0, 0.205, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	_clerk.offset_left = 6
-	_clerk.text = UI.t("창구 직원: 다음 분. 사원증을 올려 주세요.")
+	_clerk.text = UI.t("창구 직원: 다음 분. 사원증요.")
 	# 작업 표시줄
 	var tbar := Panel.new()
 	tbar.add_theme_stylebox_override("panel", UI.bevel(UI.OS_FACE, true, 0.0))
@@ -295,7 +295,7 @@ func _style_card(b: Button, on: bool) -> void:
 
 
 func _build_lina() -> void:
-	var lw := UI.window(self, 0.03, 0.74, 0.68, 0.93, UI.t("집에서 기다리는 리나") + " — family.log")
+	var lw := UI.window(self, 0.03, 0.74, 0.68, 0.93, UI.t("집에서 기다리는 리나") + " - family.log")
 	var p := UI.inset(lw[1], 0, 0, 1, 1)
 	_lina_title = UI.label(p, UI.t("집에서 기다리는 리나"), 14, Color("c9a96b"), 0.025, 0.05, 0.4, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	var names := [UI.t("필터"), UI.t("난방"), UI.t("식탁")]
@@ -411,7 +411,7 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 	var neg := rest < 0
 	_receipt_box.add_child(_rrow(UI.t("남는 돈"), ("−$%d" % -rest) if neg else "$%d" % rest, 17, RED if neg else INK, UI.F_BOLD))
 	if neg:
-		var w := UI.make_label(UI.t("돈이 모자랍니다. 무언가를 내려놓아야 합니다."), 11, RED, UI.F_MED)
+		var w := UI.make_label(UI.t("돈이 모자랍니다. 품목을 빼십시오."), 11, RED, UI.F_MED)
 		_receipt_box.add_child(w)
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 6)
@@ -423,23 +423,23 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 	bc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_receipt_box.add_child(bc)
 	confirm.disabled = neg
-	var clerk_line := UI.t("창구 직원: 확인됐습니다. 계산대로 가시죠.")
+	var clerk_line := UI.t("창구 직원: 네, 됐어요. 계산대로 가세요.")
 	var any_off := false
 	for i in items.size():
 		if not sel[i]:
 			any_off = true
 			match items[i].key:
-				"filter": clerk_line = UI.t("창구 직원: 필터는 안 담으십니까? 기록에 남습니다.")
-				"rent": clerk_line = UI.t("창구 직원: 집세 미납은 연체로 기록됩니다.")
-				"food": clerk_line = UI.t("창구 직원: 식료품 없이요. 그렇게 적어 두겠습니다.")
-				"heat": clerk_line = UI.t("창구 직원: 난방은 선택 품목입니다. 추워도 규정 위반은 아닙니다.")
+				"filter": clerk_line = UI.t("창구 직원: 필터 안 가져가세요? 안 가져가신 걸로 적습니다.")
+				"rent": clerk_line = UI.t("창구 직원: 집세는 연체로 올라갑니다. 저한테 말씀하셔도 소용없어요.")
+				"food": clerk_line = UI.t("창구 직원: 식료품 없음. 네. 다음 분 준비하세요.")
+				"heat": clerk_line = UI.t("창구 직원: 난방은 안 사셔도 돼요. 춥긴 하실 텐데.")
 				_: pass
 			if items[i].key in ["filter", "rent"]:
 				break
 	if not any_off and sel.count(true) == 0:
-		clerk_line = UI.t("창구 직원: 다음 분. 사원증을 올려 주세요.")
+		clerk_line = UI.t("창구 직원: 다음 분. 사원증요.")
 	if neg:
-		clerk_line = UI.t("창구 직원: 잔액이 부족합니다. 하나 내려놓으십시오.")
+		clerk_line = UI.t("창구 직원: 잔액 모자라요. 하나 빼세요.")
 	if guided:
 		var missing := []
 		for i in items.size():
@@ -447,15 +447,15 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 				missing.append(i)
 		confirm.disabled = neg or not missing.is_empty()
 		if missing.size() == 3:
-			clerk_line = UI.t("창구 직원: 카드를 눌러 필요한 물품을 담으세요. 가격은 날마다 달라질 수 있습니다.")
+			clerk_line = UI.t("창구 직원: 카드 누르면 담겨요. 가격은 매일 바뀌니까 저한테 따지지 마시고요.")
 		elif not missing.is_empty():
 			var it: Dictionary = items[missing[0]]
 			match it.key:
-				"filter": clerk_line = UI.t("창구 직원: 필터는 리나의 숨입니다. 거르면 숨이 가빠집니다. 담아 주세요.")
-				"heat": clerk_line = UI.t("창구 직원: 난방은 방의 온기입니다. 거르면 아이가 추위에 떱니다. 담아 주세요.")
-				_: clerk_line = UI.t("창구 직원: 식료품은 오늘의 끼니입니다. 거르면 아이가 굶습니다. 담아 주세요.")
+				"filter": clerk_line = UI.t("창구 직원: 애 있는 집이죠? 필터부터 담으세요. 거르면 바로 표 나요.")
+				"heat": clerk_line = UI.t("창구 직원: 난방 연료요. 밤에 영하로 떨어진대요.")
+				_: clerk_line = UI.t("창구 직원: 식료품도요. 빵은 오늘 게 그나마 나아요.")
 		elif not neg:
-			clerk_line = UI.t("창구 직원: 잘 담으셨습니다. 내일부터는 직접 정하셔야 합니다. 계산대로.")
+			clerk_line = UI.t("창구 직원: 네, 다 담으셨네요. 내일부터는 알아서 고르세요. 계산대로 가시고요.")
 	_clerk.text = clerk_line
 	# 리나의 방
 	var st := [filter_on, heat_on, food_on]
@@ -473,15 +473,15 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 		if items[i].key == "rent" and not sel[i]:
 			has_rent_skip = true
 	if not heat_on:
-		q = UI.t("“아빠… 손이 시려워. 담요 하나 더 있어?”")
+		q = UI.t("“아빠, 발 시려. 담요 하나 더 없어?”")
 	elif not food_on:
-		q = UI.t("“나는 배 안 고파. 진짜야. 아빠 먹어.”")
+		q = UI.t("“나 배 안 고파. 아빠 먹어. 진짜 안 고파.”")
 	elif not filter_on:
-		q = UI.t("“마스크가 자꾸 젖어. 괜찮아, 참을 수 있어.”")
+		q = UI.t("“마스크 축축해. 벗고 자면 안 돼?”")
 	elif has_rent_skip:
-		q = UI.t("“아저씨가 또 올까? 그럼 나 자는 척할게.”")
+		q = UI.t("“집주인 아저씨 또 와? 그럼 나 자는 척할게.”")
 	else:
-		q = UI.t("“오늘은 방이 따뜻해! 아빠 빨리 와!”")
+		q = UI.t("“오늘 방 따뜻해! 아빠 빨리 와!”")
 	_lina_quote.text = q
 
 

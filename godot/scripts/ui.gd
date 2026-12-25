@@ -802,7 +802,7 @@ static func dialog(width: float, eyebrow: String, title: String) -> Array:
 	bar.add_theme_stylebox_override("panel", bs)
 	var bh := HBoxContainer.new()
 	bar.add_child(bh)
-	var tl := make_label("UNITAS OS  —  " + (eyebrow if eyebrow != "" else UI.t("시스템 메시지")), 14, OS_TITLE_TXT, F_PIXEL_B)
+	var tl := make_label("UNITAS OS - " + (eyebrow if eyebrow != "" else UI.t("시스템 메시지")), 14, OS_TITLE_TXT, F_PIXEL_B)
 	tl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tl.clip_text = true
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL

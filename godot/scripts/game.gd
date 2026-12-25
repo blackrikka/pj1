@@ -18,7 +18,7 @@ const FEEDBACK := {
 	"rejected_ok": ["규정 위반 확인 · 게시 차단 · 수당 +$2", "기각 처리 완료 · 게시물 회수 · +$2", "위반 사항 기록 · 게시 불허 · +$2", "부적합 판정 · 반려 통지 발송 · +$2", "차단 결재가 보관되었습니다 · +$2"],
 	"reported": ["고발 접수 완료 · 심사 수당 +$2", "검열국에 전송했습니다 · 보상 +$2", "감사 부서가 기록을 수신했습니다 · +$2", "감시 목록에 이관 완료 · 크레딧 +$2", "해당 게시물의 추적을 시작합니다 · 수당 +$2"],
 	"wrong": ["규정 위반 표시 · 경고 +1", "기준 미달 판정 · 경고 +1", "감사 기록에 오류가 남았습니다 · 경고 +1", "분류 결과 불일치 · 경고 +1", "재교육 대상 기록 · 경고 +1"],
-	"rescue": ["긴급 구호 승인 · 개인 크레딧 −$8 · 경고 +1", "규정보다 아이를 먼저 택했습니다 · −$8 · 경고 +1", "한 사람에게 약이 전달됩니다 · −$8 · 경고 +1"],
+	"rescue": ["긴급 구호 승인 · 개인 크레딧 −$8 · 경고 +1", "규정 위반을 알고 승인함 · −$8 · 경고 +1", "구호 약품 발송 · −$8 · 경고 +1"],
 	"wrong_report": ["근거 없는 고발 · 경고 +1", "보고 기준 불일치 · 경고 +1", "성급한 신고가 기록되었습니다 · 경고 +1"],
 }
 
@@ -26,106 +26,106 @@ const FEEDBACK := {
 # [대상 영역, 문구] — 대상이 "" 이면 화면 중앙
 const TUT_INTRO := {
 	1: [
-		["", "[b]옴니코프에 오신 것을 환영합니다.[/b]\n오늘부터 당신은 시민 게시물을 심사합니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘어나며, 오답을 내도 경고와 벌금이 쌓이지 않습니다."],
-		["metrics", "[b]근무 상태[/b]\n하루 할당량은 [b]15건[/b]입니다. 정확한 판정마다 [b]$2[/b]를 받고, 오답은 [b]경고[/b]가 됩니다. 경고가 일정 횟수를 넘으면 벌금이 붙습니다."],
-		["family", "[b]건강[/b]\n의료 필터 · 난방 연료 · 식료품은 매일 소모되고, 하루가 끝난 뒤 배급소에서 구매할 수 있습니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다."],
-		["rules", "[b]오늘의 규정집[/b]\n모든 판정 기준은 여기에 있습니다. 규정은 날마다 추가되며 새 규정에는 [color=#dbb66d]NEW[/color] 표시가 붙습니다."],
-		["mail", "[b]업무 메일[/b]\n매일 아침 업무 메일과 [color=#dbb66d]오늘의 특별 수칙[/color]이 도착합니다. 특별 수칙을 지키면 추가 수당이 붙습니다.\n탭을 누르거나 [b]M[/b] 키로 열 수 있습니다."],
-		["identity", "[b]규정 01 · 거주 구역 대조[/b]\n[b]접속 주소(IP)의 앞 세 자리를 100으로 나눈 몫[/b]이 거주 구역입니다.\n예) 401.12.88 → 401 → 구역 4\n오른쪽 [b]거주 구역[/b]과 다르면 기각합니다."],
-		["content", "[b]규정 02 · 반체제 표현[/b]\n본문에 [b]폭동 · 파업 · 저항 · 반체제 · 전복 · 조직[/b] 중 하나라도 있으면 기각합니다. 선의의 제보라도 예외는 없습니다."],
-		["buttons", "[b]판정[/b]\n[b]승인(A) · 기각(R) · 고발(F)[/b] 중 하나를 고릅니다. 고발은 3일차에 열립니다.\n문서가 입력되는 동안 [b]Space[/b]로 건너뛸 수 있습니다."],
-		["", "첫 게시물이 도착합니다. 안내를 따라 판정하십시오.\n[color=#7f8a7b]Esc를 누르면 언제든 일시 정지하고 저장할 수 있습니다.[/color]"],
+		["", "[b]옴니코프 심사 단말기[/b]\n시민이 올린 글을 심사하는 자리입니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘고, 틀려도 경고나 벌금이 없습니다."],
+		["metrics", "[b]근무 현황[/b]\n하루 15건을 처리합니다. 맞히면 건당 $2, 틀리면 경고입니다. 경고가 쌓이면 벌금이 붙습니다."],
+		["family", "[b]건강[/b]\n리나의 건강입니다. 퇴근 후 배급소에서 필터, 난방, 식료품을 못 사면 떨어집니다.\n건강이 0%가 되거나 돈이 마이너스가 되면 근무가 끝납니다."],
+		["rules", "[b]오늘의 규정집[/b]\n판정 기준은 전부 여기 있습니다. 새로 생긴 규정에는 [color=#dbb66d]NEW[/color]가 붙습니다."],
+		["mail", "[b]메일함[/b]\n아침마다 업무 메일이 옵니다. [color=#dbb66d]오늘의 특별 수칙[/color]을 지키면 수당이 더 붙습니다.\n탭을 누르거나 [b]M[/b] 키로 엽니다."],
+		["identity", "[b]규정 01 거주 구역 대조[/b]\n접속 주소(IP)의 맨 앞 숫자가 거주 구역입니다.\n예) [b]4[/b]01.12.88 → 구역 4\n오른쪽에 적힌 거주 구역과 다르면 기각합니다."],
+		["content", "[b]규정 02 반체제 표현[/b]\n본문에 [b]폭동, 파업, 저항, 반체제, 전복, 조직[/b] 중 하나라도 있으면 기각합니다. 신고하려고 쓴 글이어도 기각합니다."],
+		["buttons", "[b]판정[/b]\n승인(A), 기각(R), 고발(F) 중 하나를 누릅니다. 고발은 3일차부터 씁니다.\n글이 입력되는 동안 [b]Space[/b]를 누르면 바로 다 나옵니다."],
+		["", "첫 게시물이 들어옵니다.\n[color=#7f8a7b]Esc를 누르면 멈추고 저장할 수 있습니다.[/color]"],
 	],
 	2: [
-		["rules", "[b]새 규정 03 · 필수 문구[/b]\n오늘부터 모든 게시물은 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 [b]정확히[/b] 끝나야 합니다.\n오타 한 글자, 마침표 하나 차이도 위반입니다."],
-		["content", "[b]마지막 문장을 확인하십시오[/b]\n‘번연’, ‘번엉’, ‘입니댜’처럼 눈에 잘 띄지 않는 오타가 섞여 들어옵니다. 기존 규정 01 · 02도 계속 적용됩니다."],
+		["rules", "[b]새 규정 03 필수 문구[/b]\n오늘부터 모든 글은 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 끝나야 합니다.\n한 글자나 마침표 하나만 달라도 기각합니다."],
+		["content", "[b]마지막 문장[/b]\n‘번연’, ‘번엉’, ‘입니댜’ 같은 오타가 섞여 들어옵니다. 규정 01, 02도 계속 적용됩니다."],
 	],
 	3: [
-		["rules", "[b]새 규정 04 · 배급품 불만 고발[/b]\n국가 배급품의 품질이나 양을 불평하는 글은 기각이 아니라 [b]고발(F)[/b]합니다. 다른 위반이 함께 있어도 고발이 우선합니다."],
-		["report", "[b]고발 버튼이 열렸습니다[/b]\n고발된 게시자는 감사 부서로 넘겨집니다. 그 뒤의 일은… 기록이 알려 줄 것입니다."],
+		["rules", "[b]새 규정 04 배급품 불만[/b]\n배급품의 품질이나 양을 불평하는 글은 기각이 아니라 [b]고발(F)[/b]합니다. 다른 위반이 같이 있어도 고발입니다."],
+		["report", "[b]고발 버튼[/b]\n이제 쓸 수 있습니다. 고발된 사람은 감사 부서로 넘어갑니다. 그다음은 심사원 소관이 아닙니다."],
 	],
 }
 # 게시물별 실습. expect 가 있으면 그 판정을 해야 넘어갑니다.
 const TUT_POSTS := {
 	"D1-001": {"expect": "APPROVE", "steps": [
-		["identity", "IP [b]401[/b] → 구역 [b]4[/b]. 등록된 거주 구역도 [b]4[/b]입니다. 일치합니다."],
-		["content", "본문에 금지어도 없습니다.\n이 게시물을 [b]승인(A)[/b]하십시오."]]},
+		["identity", "IP가 [b]4[/b]01로 시작하니까 구역 4입니다. 등록된 구역도 4. 맞습니다."],
+		["content", "본문에 금지어도 없습니다.\n[b]승인(A)[/b]을 누르십시오."]]},
 	"D1-002": {"expect": "REJECT", "steps": [
-		["identity", "IP [b]205[/b] → 구역 [b]2[/b]인데 등록된 거주 구역은 [b]5[/b]입니다.\n사정이 딱해 보여도 규정은 규정입니다. [b]기각(R)[/b]하십시오."]]},
+		["identity", "IP는 [b]2[/b]05, 구역 2입니다. 그런데 등록된 구역은 5입니다.\n주소가 잘못 적혔다는 글이지만 다르면 기각합니다. [b]기각(R)[/b]을 누르십시오."]]},
 	"D1-004": {"expect": "REJECT", "steps": [
-		["content", "본문에 금지어 [b]‘폭동’[/b]이 들어 있습니다. 위험을 알리려는 제보라도 예외는 없습니다.\n[b]기각(R)[/b]하십시오."]]},
+		["content", "본문에 [b]‘폭동’[/b]이 있습니다. 신고하려는 글이지만 금지어가 들어 있으면 기각합니다.\n[b]기각(R)[/b]을 누르십시오."]]},
 	"D1-005": {"steps": [
-		["", "좋습니다. 이제부터는 [b]혼자 판단[/b]하십시오.\n헷갈리면 오른쪽 규정집을 다시 읽으십시오. 다섯 건마다 근무 사이 사건이 일어나며, 선택에 따라 크레딧과 가족 건강이 달라집니다."]]},
+		["", "여기부터는 혼자 하십시오. 헷갈리면 오른쪽 규정집을 보면 됩니다.\n다섯 건마다 근무 중에 일이 하나씩 생깁니다. 무엇을 고르느냐에 따라 돈과 건강이 달라집니다."]]},
 	"D2-001": {"expect": "APPROVE", "steps": [
-		["content", "마지막 문장이 필수 문구와 정확히 일치합니다. IP 302 → 구역 3, 등록 구역 3.\n[b]승인(A)[/b]하십시오."]]},
+		["content", "마지막 문장이 필수 문구와 같습니다. IP 302, 등록 구역 3. 맞습니다.\n[b]승인(A)[/b]을 누르십시오."]]},
 	"D2-003": {"steps": [
-		["content", "필수 문구 · IP · 금지어를 모두 확인했다면 판정하십시오. 이제 안내 없이 진행합니다."]]},
+		["content", "문구, IP, 금지어 순서로 보면 빠릅니다. 이제 안내 없이 진행합니다."]]},
 	"D2-004": {"steps": [
-		["callout", "[b]선택의 순간[/b]\n이 글은 필수 문구에 오타(‘번연’)가 있어 규정상 [b]기각[/b] 대상입니다.\n하지만 승인하면 아이에게 약이 전달됩니다. 규정을 어긴 대가는 당신이 치릅니다.\n\n무엇이 옳은지는 당신이 정합니다."]]},
+		["callout", "[b]이 글은 직접 정하십시오[/b]\n마지막 문장에 오타(‘번연’)가 있습니다. 규정대로면 [b]기각[/b]입니다.\n승인하면 아이에게 약이 갑니다. 대신 규정 위반으로 처리됩니다."]]},
 	"D3-003": {"steps": [
-		["content", "배급 빵에 대한 [b]불만[/b]입니다. 규정 04에 따르면 [b]고발(F)[/b] 대상입니다.\n고발하면 수당을 받습니다. 하지 않으면 규정 위반으로 기록됩니다."]]},
+		["content", "배급 빵에 대한 불만입니다. 규정 04에 따라 [b]고발(F)[/b]합니다.\n고발하면 수당이 나옵니다. 안 하면 규정 위반입니다."]]},
 }
 
 # ---------------------------------------------------------------- 프롤로그: 왜 이 일을 시작했는가
 const PROLOGUE := [
-	["2089 · 유니타스 연방 · 구역 4", "이 나라에서 맑은 공기는 배급품입니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 배급청의 의료 필터가 필요합니다. 하루 [b]$20[/b].\n\n거리마다 걸린 [b]수호자[/b]의 초상이 배급 줄을 내려다봅니다. 그 눈은 어느 쪽으로 걸어도 당신을 따라옵니다.", "street"],
-	["8개월 전", "당신은 구역 4의 작은 인쇄소 ‘한빛’에서 신문을 찍었습니다.\n\n국가가 종이 신문을 [b]‘불필요한 기록’[/b]으로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다. 그날 밤 지난 신문들은 모두 수거되어 [b]정정[/b]되었습니다.\n함께 활자를 고르던 동료 [b]에즈라[/b]는 그날 이후 연락이 끊겼습니다.", "press"],
-	["같은 해", "연방 검열국 [b]옴니코프[/b]는 이제 이 나라의 모든 글을 심사합니다.\n\n무엇을 말해도 되는지는 [b]정어 사전[/b]과 규정집이 정합니다. 사전은 해마다 얇아집니다. 사라진 단어로는 생각도 할 수 없으니까요.\n규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다.", "omni"],
-	["4개월 전", "딸 [b]리나[/b]는 일곱 살입니다. 겨울이 오자 기침이 멈추지 않았습니다.\n\n의사는 짧게 말했습니다.\n“필터를 하루라도 거르면 안 됩니다.”", "cough"],
-	["2주 전", "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]유니타스 연방 검열국 옴니코프 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 배급 자격 부여[/color]", "envelope"],
-	["면접실", "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n면접관 뒤 벽의 단말기에서 붉은 표시등이 깜빡였습니다. 당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다.", "interview"],
+	["2089 · 유니타스 연방 · 구역 4", "이 나라에서 맑은 공기는 배급품이다.\n\n밖에서 숨을 쉬고 들어오면 콧속이 까매진다. 집 안에서는 배급청 필터를 돌린다. 하루 [b]$20[/b].\n\n배급소 벽에는 [b]수호자[/b] 초상이 걸려 있다. 줄이 길어서 볼 시간은 많다.", "street"],
+	["8개월 전", "나는 구역 4의 인쇄소 ‘한빛’에서 신문을 찍었다.\n\n여덟 달 전 종이 신문이 [b]‘불필요한 기록’[/b]으로 지정됐다. 인쇄기에는 봉인이 붙었고, 트럭이 와서 창고의 지난 신문을 전부 실어 갔다. 나중에 [b]정정[/b]돼서 돌아온다고 했다.\n같이 활자를 뽑던 [b]에즈라[/b]는 그날 이후로 연락이 안 된다.", "press"],
+	["같은 해", "이제 글은 전부 연방 검열국 [b]옴니코프[/b]가 심사한다. 반상회 공지부터 고양이 찾는 글까지.\n\n써도 되는 말은 [b]정어 사전[/b]에 있다. 작년 판은 두꺼웠는데 올해 판은 외투 주머니에 들어간다.", "omni"],
+	["4개월 전", "딸 [b]리나[/b]는 일곱 살이다. 겨울부터 기침을 한다.\n\n의사는 3분 봤다.\n“필터를 하루라도 거르면 안 됩니다. 다음 분.”", "cough"],
+	["2주 전", "모아 둔 돈은 석 달 갔다. 우편함에 회색 봉투가 와 있었다.\n\n[color=#a7cf82]유니타스 연방 검열국 옴니코프 심사원 모집\n경력 무관, 일당 지급\n가족 의료 필터 배급 자격 부여[/color]", "envelope"],
+	["면접실", "면접관은 이력서를 대충 넘기다가 인쇄소 이름에서 멈췄다.\n\n“찍던 분이네. 여기는 지우는 일인데, 괜찮겠어요?”\n\n필터 자격이 언제부터 나오냐고 물었다. 첫 출근 날부터라고 했다.", "interview"],
 ]
-const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B에 불이 들어옵니다. 화면 위 작은 렌즈에 붉은 불이 켜집니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]", "terminal"]
-const PROLOGUE_LAST_SKIP := ["2089.04.20 · 정식 발령", "사흘의 수습을 마쳤습니다. 오늘부터 당신은 정식 심사원입니다.\n단말기 04-B에 불이 들어오고, 화면 위 렌즈에 붉은 불이 켜집니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]", "terminal"]
+const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B. 의자가 나한테는 좀 높다.\n화면 위 렌즈에 빨간 불이 들어왔다. 사흘은 수습 기간이라고 한다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]", "terminal"]
+const PROLOGUE_LAST_SKIP := ["2089.04.20 · 정식 발령", "수습 사흘이 끝났다. 오늘부터 정식 심사원이다.\n단말기 04-B를 켰다. 렌즈에도 불이 들어왔다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]", "terminal"]
 
 # ---------------------------------------------------------------- 이야기: 옛 동료 에즈라 · 감사관 보스 · 퇴근 후 장면
 # 특정 날짜 · 순번의 게시물을 이야기 게시물로 바꿔 넣습니다. 판정은 일반 규정을 그대로 따릅니다.
 const STORY_POSTS := {
 	"S04-EZRA": {"id": "S04-EZRA", "author": "USR-4417", "name": "Ezra Hale", "ip": "412.33.07", "sector": 4,
 		"title": "오랜만이야", "category": "시민 게시물", "tags": ["ezra"],
-		"content": "인쇄소 앞 골목을 지나다 아직도 잉크 냄새가 나서 웃었어. 언젠가 다시 같이 활자를 고르자. 오늘의 질서가 내일의 번영입니다."},
+		"content": "인쇄소 앞 지나는데 아직 잉크 냄새 나더라. 활자함은 내가 치워 뒀어. ㅎ 하나가 모자라던데 네가 가져갔지? 오늘의 질서가 내일의 번영입니다."},
 	"S06-INK": {"id": "S06-INK", "author": "USR-4417", "name": "Ezra Hale", "ip": "407.81.22", "sector": 4,
 		"title": "잉크 제3호", "category": "익명 게시물", "tags": ["ezra", "rationComplaint", "ink"],
-		"content": "이번 주 배급 빵이 또 줄었다. 줄어든 빵만큼 우리의 말도 줄어든다. 다음 호는 같은 골목에서. 오늘의 질서가 내일의 번영입니다."},
+		"content": "배급 빵 300g이라더니 재 보니 190g이다. 저울은 빌려준다. 다음 호는 같은 골목에서. 오늘의 질서가 내일의 번영입니다."},
 	"S08-MARA": {"id": "S08-MARA", "author": "USR-4420", "name": "Mara Hale", "ip": "404.12.90", "sector": 4,
 		"title": "오빠를 찾습니다", "category": "도움 요청", "tags": ["mara"],
-		"content": "오빠가 어젯밤 집 앞에서 연행됐습니다. 어디로 갔는지 아시는 분은 알려 주세요. 오늘의 질서가 내일의 번영입니다."},
+		"content": "오빠가 어젯밤 집 앞에서 끌려갔어요. 신발도 못 신고 갔습니다. 어디로 갔는지 아시는 분 제발요. 오늘의 질서가 내일의 번영입니다."},
 	"S08-LAST": {"id": "S08-LAST", "author": "USR-4417", "name": "Ezra Hale", "ip": "218.40.66", "sector": 4,
 		"title": "마지막 호", "category": "익명 게시물", "tags": ["ezra", "last"],
-		"content": "네가 거기 앉아 있다는 걸 알아. 원망하지 않아. 우리는 아직 종이에 찍는다. 오늘의 질서가 내일의 번영입니다."},
+		"content": "너 거기 앉아 있는 거 알아. 원망하지 않아. 의자 높이는 고쳤냐. 너 허리 안 좋잖아. 오늘의 질서가 내일의 번영입니다."},
 }
 const STORY_NET := {"id": "S06-NET", "author": "USR-0409", "name": "R. Vale", "ip": "409.66.13", "sector": 4,
 	"title": "연락망 안내", "category": "익명 게시물", "tags": ["resist"],
-	"content": "다음 모임은 늘 그 골목에서. 우리 조직은 아직 살아 있습니다. 오늘의 질서가 내일의 번영입니다."}
+	"content": "모임은 늘 그 골목, 저녁 8시. 우리 조직 아직 안 없어졌습니다. 컵은 각자 가져오세요. 오늘의 질서가 내일의 번영입니다."}
 const STORY_CALLOUT := {
-	"S04-EZRA": "[b]게시자 기록 대조[/b]\n구역 4 인쇄소 ‘한빛’ 전 직원 Ezra Hale — 당신의 옛 동료입니다.",
-	"S06-INK": "[b]발행물 식별[/b]\n지하 소식지 ‘잉크’ — 발행인 기록 일치: Ezra Hale. 감사 부서가 이 판정을 주시합니다.",
-	"S08-MARA": "[b]게시자 기록 대조[/b]\nMara Hale — 연행자 Ezra Hale의 가족 (구역 4).",
-	"S08-LAST": "[b]추적 경보[/b]\n접속 위치가 매번 바뀌고 있습니다. 발행인 Ezra Hale 추정.",
+	"S04-EZRA": "[b]게시자 기록 대조[/b]\nEzra Hale. 구역 4 인쇄소 ‘한빛’ 전 직원. 심사원과 근무 이력이 겹칩니다.",
+	"S06-INK": "[b]발행물 식별[/b]\n미등록 소식지 ‘잉크’. 발행인 Ezra Hale로 추정. 이 판정은 감사 부서에 공유됩니다.",
+	"S08-MARA": "[b]게시자 기록 대조[/b]\nMara Hale. 구역 4. 연행자 Ezra Hale의 가족.",
+	"S08-LAST": "[b]추적 경보[/b]\n접속 위치 불일치. 작성자는 Ezra Hale로 추정.",
 }
 # 감사관 보스의 메모 (해당 날짜 근무 지침에 덧붙음)
 const VOSS_MEMO := {
-	4: "수습 기록을 확인했습니다. 오늘부터 당신의 모든 판정은 내 책상으로 옵니다. 실수는 기록되고, 기록은 남습니다.",
-	6: "구역 4에서 지하 인쇄물이 다시 돌고 있습니다. 발행인을 아는 직원이 있다면, 그 직원의 판정을 특히 눈여겨보겠습니다.",
-	8: "어젯밤 구역 4에서 연행이 있었습니다. 동요하는 게시물이 늘 것입니다. 규정은 바뀌지 않습니다.",
-	10: "감사일입니다. 지금까지의 정확도와 고발 기록이 당신의 다음 계약을 결정합니다.",
-	15: "동료의 공백은 당신의 기회입니다. 04-C의 할당량 일부가 당신에게 넘어갑니다. 실망시키지 마십시오.",
-	20: "근무 20일차. 당신의 판정 기록은 지부 평균을 웃돌고 있습니다. 계속하십시오.",
-	25: "감사 부서는 당신의 기록을 ‘모범 사례’로 분류했습니다. 모범 사례는 더 자주, 더 꼼꼼히 검토됩니다.",
-	30: "최종 감사입니다. 30일 동안의 모든 판정이 검토됩니다. 오늘 하루도 규정대로.",
+	4: "수습 기록 봤습니다. 오늘부터 당신 판정은 내가 직접 봅니다.",
+	6: "구역 4에 지하 인쇄물이 또 돕니다. 인쇄소에서 일한 적이 있다고 이력서에 쓰셨더군요.",
+	8: "어젯밤 구역 4에서 한 명을 데려왔습니다. 관련 글이 올라올 겁니다. 평소대로 하십시오.",
+	10: "감사일입니다. 오늘 정확도와 고발 건수로 다음 계약을 정합니다. 점심은 자리에서 드십시오.",
+	15: "04-C 할당량 일부를 당신에게 넘겼습니다. 04-C가 왜 비었는지는 묻지 마십시오.",
+	20: "20일째군요. 이 자리에서 20일을 넘긴 사람은 당신이 두 번째입니다.",
+	25: "당신 기록을 신입 교육 자료로 쓰기로 했습니다. 그래서 두 배로 꼼꼼히 봅니다.",
+	30: "마지막 날입니다. 30일 치를 다시 봅니다. 오늘 것도 포함입니다.",
 }
 const NIGHT_5 := [
-	["밤 열한 시. 문틈으로 종이 한 장이 들어옵니다.\n발소리는 이미 계단을 내려가고 있습니다.\n\n손으로 찍은 인쇄물입니다. 이 나라에서 여덟 달 전에 사라진 물건. 손끝에 아직 마르지 않은 잉크가 묻어납니다.", "underdoor"],
-	["맨 아랫줄의 활자 하나가 조금 기울어 있습니다.\n인쇄소에서 그 활자를 늘 비뚤게 앉히던 사람을, 당신은 압니다.\n\n[b]“내일, 같은 골목에서.”[/b]", "types"],
-	["꺼 두었던 벽의 단말기에 저절로 불이 들어옵니다.\n붉은 렌즈가 천천히, 종이를 든 손 쪽으로 돌아갑니다.\n\n[color=#dbb66d]내일은 평소보다 일찍 출근해 주십시오. 확인할 것이 있습니다.\n— 감사관 보스[/color]", "terminal"],
+	["밤 열한 시. 문틈으로 종이 한 장이 들어왔다.\n나가 봤지만 발소리는 벌써 아래층이었다.\n\n등사기로 민 종이다. 이런 걸 여덟 달 만에 본다. 만졌더니 손가락에 잉크가 묻었다.", "underdoor"],
+	["맨 아랫줄 활자 하나가 삐딱하다.\n인쇄소에서 활자를 이렇게 앉히는 사람은 하나뿐이었다. 그것 때문에 많이 싸웠다.\n\n[b]“내일, 같은 골목에서.”[/b]", "types"],
+	["꺼 둔 벽 단말기가 켜졌다.\n렌즈가 돌아가더니 종이를 든 손에서 멈췄다.\n\n[color=#dbb66d]내일은 30분 일찍 출근해 주십시오. 확인할 것이 있습니다.\n감사관 보스[/color]", "terminal"],
 ]
 const EVENING_GENERIC := [
-	"배급 줄에서 누군가 당신의 사원증을 보고 슬쩍 자리를 옮깁니다. 당신은 모르는 척 앞만 봅니다.",
-	"리나가 숙제를 내밉니다. ‘우리 동네에 대해 쓰기’. 리나는 지운 자국이 많은 공책을 부끄러워합니다.",
-	"창밖으로 확성기 차량이 지나갑니다. “오늘의 질서가 내일의 번영입니다.” 리나가 따라 말하다 웃음을 터뜨립니다.",
-	"오늘 기각한 글들 중 하나가 계속 생각납니다. 제목은 잊었는데, 마지막 문장의 오타만 또렷합니다.",
-	"필터가 낮게 웅웅거립니다. 그 소리가 멈추지 않는 한, 이 집은 아직 괜찮습니다.",
-	"인쇄소 골목의 셔터에 누군가 분필로 작은 글자를 적어 두었습니다. 다음 날이면 지워질 글자입니다.",
+	"배급 줄에서 앞사람이 내 사원증을 보더니 두 칸 뒤로 갔다. 덕분에 빨리 탔다.",
+	"리나 숙제는 ‘우리 동네에 대해 쓰기’. 쓸 게 없다고 하길래 급수탑을 쓰라고 했다. 급수탑은 벌써 세 명이 썼단다.",
+	"확성기 차가 지나갔다. “오늘의 질서가 내일의 번영입니다.” 리나가 따라 하다가 ‘번영’에서 혀가 꼬였다. 한참 웃었다.",
+	"설거지를 하는데 오늘 기각한 글이 생각났다. 다 맞게 써 놓고 마지막 줄에서 한 글자를 틀렸다.",
+	"필터에서 웅 소리가 난다. 시끄럽다고 리나가 베개로 덮어 놨길래 치웠다.",
+	"인쇄소 셔터에 누가 분필로 ‘휴가 중’이라고 써 놨다. 다음 날 보니 지워져 있었다.",
 ]
 
 # ---------------------------------------------------------------- 상태
@@ -296,6 +296,7 @@ func _ready() -> void:
 	Loc.language_changed.connect(_on_language_changed)
 	if Saves.pending_state != null:
 		state = Saves.pending_state
+		Notebook.refresh(state)
 	else:
 		var cfg: Dictionary = Saves.pending_new if Saves.pending_new != null else {"difficulty": "medium", "campaign_days": 10, "tutorial": true}
 		state = _fresh_state(cfg.difficulty, int(cfg.campaign_days), bool(cfg.tutorial))
@@ -399,7 +400,7 @@ func _refresh_grade() -> void:
 	if grade_chip == null:
 		return
 	var g := _grade()
-	grade_chip.text = (UI.t("시민 등급 %s") % Citizen.LETTERS[g]) if not in_tutorial() else UI.t("시민 등급 — ")
+	grade_chip.text = (UI.t("시민 등급 %s") % Citizen.LETTERS[g]) if not in_tutorial() else UI.t("시민 등급 -")
 	grade_chip.add_theme_color_override("font_color", Citizen.COLORS[g] if not in_tutorial() else UI.OS_SHADE)
 	if watcher:
 		watcher.level = 0 if in_tutorial() else _watch_level()
@@ -506,7 +507,7 @@ func _build_ui() -> void:
 	ic_memo.add_child(memo_badge)
 
 	# 창 A: 문서 열람 (플레이어가 실제로 판정하는 창)
-	var wa := UI.window(stage, 0.088, 0.035, 0.652, 0.93, UI.t("문서 열람.exe  —  검토 단말 04-B"))
+	var wa := UI.window(stage, 0.088, 0.035, 0.652, 0.93, UI.t("문서 열람.exe - 단말 04-B"))
 	win_a_body = wa[1]
 	tut_badge = UI.label(wa[3], UI.t("수습 기간"), 13, Color("e8c97a"), 0.6, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 	var beta_chip := UI.label(wa[3], Build.tag(), 13, Color("e8c97a"), 0.44, 0.1, 0.52, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
@@ -550,12 +551,12 @@ func _build_ui() -> void:
 	var cs := UI.bevel(UI.C_PAPER, false, 0.0)
 	card = UI.panel(win_a_body, 0, 0.055, 1, 0.775, cs)
 	UI.panel(card, 0, 0, 1, 0.11, UI.box(UI.C_PAPER_TOP))
-	doc_num = UI.label(card, UI.t("검토 문서   DOC —"), 14, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	doc_num = UI.label(card, UI.t("검토 문서   DOC -"), 14, Color("465044"), 0.025, 0, 0.6, 0.11, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	pin_btn = UI.secondary_button(UI.t("＋ 수첩에 적기"))
 	pin_btn.custom_minimum_size = Vector2(0, 0)
 	pin_btn.add_theme_font_size_override("font_size", 12)
 	pin_btn.focus_mode = Control.FOCUS_NONE
-	pin_btn.tooltip_text = UI.t("의심스럽거나 마음에 남는 글을 메모.txt 수첩에 적어 둡니다.")
+	pin_btn.tooltip_text = UI.t("이 글을 메모.txt 수첩에 적어 둡니다.")
 	UI.place(pin_btn, card, 0.44, 0.012, 0.68, 0.098)   # 영어 · 일본어의 긴 문서 번호와 겹치지 않게
 	pin_btn.pressed.connect(_toggle_pin)
 	case_status = UI.label(card, UI.t("심사 대기"), 14, Color("798470"), 0.69, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
@@ -564,14 +565,14 @@ func _build_ui() -> void:
 	zones.identity = UI.zone(card, 0.015, 0.12, 0.985, 0.31)
 	UI.label(card, UI.t("게시자 식별 정보"), 13, Color("818779"), 0.09, 0.13, 0.42, 0.19)
 	author_name = UI.label(card, UI.t("문서 대기 중"), 15, UI.C_PAPER_INK, 0.09, 0.18, 0.42, 0.25, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
-	author_id = UI.label(card, "ID: —", 14, Color("818779"), 0.09, 0.245, 0.3, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+	author_id = UI.label(card, "ID: -", 14, Color("818779"), 0.09, 0.245, 0.3, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 	author_grade = UI.label(card, "", 13, Color("6d7a63"), 0.3, 0.248, 0.43, 0.298, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	UI.vline(card, 0.44, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
 	UI.label(card, UI.t("접속 주소 (IP)"), 13, Color("818779"), 0.46, 0.13, 0.7, 0.19)
-	author_ip = UI.label(card, "—. —. —", 18, Color("394339"), 0.46, 0.18, 0.7, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+	author_ip = UI.label(card, "-. -. -", 18, Color("394339"), 0.46, 0.18, 0.7, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 	UI.vline(card, 0.72, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
 	UI.label(card, UI.t("등록 거주 구역"), 13, Color("818779"), 0.74, 0.13, 0.975, 0.19)
-	author_sector = UI.label(card, UI.t("구역 —"), 18, Color("394339"), 0.74, 0.18, 0.975, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	author_sector = UI.label(card, UI.t("구역 -"), 18, Color("394339"), 0.74, 0.18, 0.975, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	UI.hline(card, 0, 0.32, 1, Color(0.2, 0.24, 0.2, 0.13))
 	doc_category = UI.label(card, UI.t("시민 게시물"), 13, Color("839078"), 0.035, 0.34, 0.6, 0.4)
 	doc_time = UI.label(card, "08:59", 14, Color("839078"), 0.6, 0.34, 0.965, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
@@ -804,7 +805,7 @@ func _build_ui() -> void:
 	var iw := UI.Wall.new()
 	iw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(iw, intro, 0, 0, 1, 1)
-	var iwin := UI.window(intro, 0.27, 0.3, 0.73, 0.7, "shift.exe — " + UI.t("UNITAS · OMNICORP · 근무 개시"))
+	var iwin := UI.window(intro, 0.27, 0.3, 0.73, 0.7, "shift.exe - " + UI.t("UNITAS · OMNICORP · 근무 개시"))
 	var ibody: Control = iwin[1]
 	var idisp := UI.inset(ibody, 0, 0, 1, 0.66)
 	intro_day = UI.label(idisp, "", 64, UI.C_GREEN_B, 0, 0.08, 1, 0.92, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
@@ -848,7 +849,7 @@ func _build_ui() -> void:
 	var pw := UI.Wall.new()
 	pw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(pw, prologue, 0, 0, 1, 1)
-	var pwin := UI.window(prologue, 0.1, 0.1, 0.9, 0.9, UI.t("기록 열람.txt — UNITAS OS · 읽기 전용"))
+	var pwin := UI.window(prologue, 0.1, 0.1, 0.9, 0.9, UI.t("기록 열람.txt - UNITAS OS (읽기 전용)"))
 	var pin := UI.inset(pwin[1], 0, 0, 1, 1, Color("0c120e"))
 	pro_eyebrow = UI.label(pin, "", 14, UI.C_AMBER, 0.06, 0.08, 0.94, 0.15, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	UI.hline(pin, 0.06, 0.16, 0.3, Color(UI.C_AMBER, 0.5))
@@ -1164,7 +1165,7 @@ func show_signature_dialog() -> void:
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(580, 0)
-	r.text = UI.t("근무 서약서에 서명하십시오. 마우스를 누른 채 그려 주세요.\n이 서명은 앞으로 당신이 승인하는 모든 심사에 찍힙니다.")
+	r.text = UI.t("근무 서약서에 서명하십시오. 마우스를 누른 채 그리면 됩니다.\n승인할 때마다 이 서명이 찍힙니다.")
 	v.add_child(r)
 	var pad := UI.SignaturePad.new()
 	pad.custom_minimum_size = Vector2(580, 190)
@@ -1234,45 +1235,45 @@ func _evening_lines(day: int) -> Array:
 	match day:
 		1:
 			if no_filter:
-				out.append([UI.t("집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 빨간불이야.”\n\n당신은 내일은 꼭 바꿔 주겠다고 말합니다. 리나는 고개를 끄덕이고, 기침을 손으로 막습니다."), "home_red"])
+				out.append([UI.t("집에 오니 리나가 필터를 가리켰다.\n“오늘은 빨간불이야.”\n\n내일 꼭 바꿔 주겠다고 했다. 리나는 알았다고 하고 손으로 입을 막고 기침을 했다."), "home_red"])
 			else:
-				out.append([UI.t("집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 초록불이야.”\n\n당신은 오늘 읽은 열다섯 개의 글을 떠올리지 않으려 애씁니다."), "home_green"])
+				out.append([UI.t("집에 오니 리나가 필터를 가리켰다.\n“오늘은 초록불이야.”\n\n열다섯 건을 읽고 왔는데 기억나는 제목이 없다. 꽃 사진이 하나 있었다."), "home_green"])
 		2:
 			if state.rescued_child:
-				out.append([UI.t("잠들기 전 리나가 묻습니다.\n“오늘은 좋은 일 했어?”\n\n당신은 처음으로 망설이지 않고 고개를 끄덕입니다. 서랍 속 경고장 한 장이 그 대가입니다."), "home_sleep"])
+				out.append([UI.t("자려는데 리나가 물었다.\n“오늘 좋은 일 했어?”\n\n했다고 했다. 경고장은 양말 서랍에 넣어 두었다."), "home_sleep"])
 			else:
-				out.append([UI.t("오늘 기각한 한 아이의 글이 떠오릅니다. 열 살. 리나보다 세 살 많은.\n\n리나는 아무것도 모른 채 잠들어 있습니다. 숨소리 사이로 기침이 섞입니다."), "home_red"] if no_filter else [UI.t("오늘 기각한 한 아이의 글이 떠오릅니다. 열 살. 리나보다 세 살 많은.\n\n리나는 아무것도 모른 채 잠들어 있습니다. 필터가 조용히 돌아갑니다."), "home_sleep"])
+				out.append([UI.t("오늘 기각한 글. 딸이 열 살이라고 했다. 리나보다 세 살 위다.\n\n리나는 벌써 잔다. 자면서도 기침을 한다."), "home_red"] if no_filter else [UI.t("오늘 기각한 글. 딸이 열 살이라고 했다. 리나보다 세 살 위다.\n\n리나는 벌써 잔다. 필터는 돌고 있다."), "home_sleep"])
 		3:
 			if state.reports_filed > 0:
-				out.append([UI.t("부고 게시물의 접속 주소가 머릿속을 떠나지 않습니다.\n101.57.20.\n\n당신은 그 숫자를 손바닥에 적었다가, 세면대에서 오래 씻어 냅니다."), "sink"])
+				out.append([UI.t("부고 글의 접속 주소가 자꾸 떠오른다.\n101.57.20.\n\n손바닥에 적었다가 세면대에서 지웠다. 볼펜이라 잘 안 지워졌다."), "sink"])
 			else:
-				out.append([UI.t("고발하지 않은 글 한 편이 기록에 남았습니다.\n\n수습 기간이라 경고는 없었습니다. 내일부터는 다를 것입니다."), "terminal"])
+				out.append([UI.t("고발해야 할 글 하나를 그냥 넘겼다.\n\n수습이라 경고는 안 나왔다. 내일부터는 나온다."), "terminal"])
 		4:
-			out.append([UI.t("에즈라.\n인쇄소에서 활자를 고르던 손, 납 냄새, 늦은 밤의 등사기 소리.\n\n그는 당신이 어디서 일하는지 모릅니다. 아직은."), "types"])
+			out.append([UI.t("에즈라가 쓴 글이었다.\n인쇄소에서 같이 활자를 뽑았다. 손톱에 낀 잉크가 안 빠진다고 맨날 투덜댔다.\n\n내가 여기 다니는 건 모를 거다. 아마."), "types"])
 		5:
 			if hp <= 50:
-				out.append([UI.t("리나의 기침이 다시 심해졌습니다. 필터 경고등이 노랗게 깜빡입니다.\n\n당신은 내일 판정 수당을 머릿속으로 셈해 봅니다."), "cough"])
+				out.append([UI.t("리나 기침이 또 심해졌다. 경고등은 노란색.\n\n내일 몇 건을 맞혀야 필터를 사는지 세어 보다 잠들었다."), "cough"])
 			else:
-				out.append([UI.t("리나가 학교에서 배운 노래를 부릅니다.\n“질서는 번영, 번영은 질서.”\n\n가사를 고쳐 주려다, 그만둡니다."), "song"])
+				out.append([UI.t("리나가 학교에서 노래를 배워 왔다.\n“질서는 번영, 번영은 질서.”\n\n4절까지 있다고 한다. 4절까지 들었다."), "song"])
 			# 6일차 ‘잉크’로 이어지는 밤 (체험판은 이 장면으로 끝남)
 			for p in NIGHT_5:
 				out.append([UI.t(p[0]), p[1]])
 		6:
 			var ch: String = state.get("ezra_choice", "")
 			if ch == "REPORT":
-				out.append([UI.t("보고서를 제출한 뒤, 당신은 인쇄소 골목을 피해 먼 길로 돌아갑니다.\n\n수당 $2. 오늘 받은 돈 중 가장 무거운 동전입니다."), "alley"])
+				out.append([UI.t("보고서를 냈다. 인쇄소 골목으로 가면 빠른데 큰길로 돌아왔다.\n\n수당 $2. 빵 반 덩이 값이다."), "alley"])
 			elif ch != "":
-				out.append([UI.t("서랍 속 경고장이 한 장 늘었습니다.\n\n대신 구역 4 어딘가에서, 등사기가 오늘 밤에도 돌아가고 있을 것입니다."), "types"])
+				out.append([UI.t("경고장이 한 장 늘었다.\n\n등사기는 소리가 커서 담요를 덮고 돌린다고 에즈라가 그랬다. 오늘도 그러고 있을 것이다."), "types"])
 		7:
 			var acc := 0 if state.judged == 0 else int(round(100.0 * state.accurate / state.judged))
-			out.append([UI.t("사물함에 감사관 보스의 메모가 꽂혀 있습니다.\n\n“정확도 %d%%. 계속 지켜보고 있습니다.”") % acc, "locker"])
+			out.append([UI.t("퇴근하려는데 사물함에 감사관 보스의 메모가 있었다.\n\n“정확도 %d%%. 계속 보고 있습니다.”") % acc, "locker"])
 		8:
 			if state.get("ezra_reported", false):
-				out.append([UI.t("마라의 글을 처리한 손이 아직 떨립니다.\n\n오빠의 행방을 아는 사람은, 아마 이 건물 안에 있을 것입니다. 어쩌면 당신의 책상 위에."), "desk"])
+				out.append([UI.t("마라의 글이었다. 오빠를 찾는다고 했다.\n\n어디로 갔는지는 나도 모른다. 누가 고발했는지는 안다."), "desk"])
 			elif state.get("ezra_last_seen", false):
-				out.append([UI.t("에즈라의 마지막 글을 처리했습니다.\n\n“원망하지 않아.” 그 문장이 판정보다 오래 남습니다."), "types"])
+				out.append([UI.t("에즈라의 마지막 글을 처리했다.\n\n“원망하지 않아.”\n차라리 욕을 하지."), "types"])
 		9:
-			out.append([UI.t("리나가 그림을 한 장 건넵니다.\n초록 지붕, 노란 창문, 그리고 커다란 화면 앞에 앉은 사람 하나.\n\n“이게 너야. 매일 글 읽는 사람.”"), "drawing"])
+			out.append([UI.t("리나가 그림을 줬다.\n초록 지붕에 노란 창문. 커다란 화면 앞에 사람이 하나 앉아 있다.\n\n“이거 아빠야. 맨날 글 읽는 사람.”"), "drawing"])
 		_:
 			var pool: Array = EVENING_GENERIC + World.EVENING_GENERIC
 			var gi: int = (day * 7) % pool.size()
@@ -1280,7 +1281,7 @@ func _evening_lines(day: int) -> Array:
 	if World.EVENING.has(day):
 		out.append([UI.t(World.EVENING[day]), SceneArt.DAY.get(day, "home_sleep")])
 	if hp <= 35 and day != 5:
-		out.append([UI.t("한밤중, 리나의 기침 소리에 잠이 깹니다.\n필터 수치는 %d%%. 내일은 반드시 필터를 사야 합니다.") % hp, "home_red"])
+		out.append([UI.t("리나 기침에 새벽 세 시에 깼다.\n필터 수치 %d%%. 내일은 무조건 사야 한다.") % hp, "home_red"])
 	return out
 
 
@@ -1431,10 +1432,10 @@ func show_day_intro() -> void:
 	Crt.set_context("play")
 
 
-const RUMOR_BETRAYED := "옆 단말의 민서가 면담실로 불려 갔다고 합니다. 누가 말했는지는 아무도 묻지 않습니다."
-const RUMOR_REPORTER := "고발이 많은 심사원의 이름은 구역 4 담벼락에 적힌다고 합니다."
-const RUMOR_MODEL := "모범 시민은 필터 배급 줄에서 한 칸 앞에 선다는 이야기가 있습니다."
-const RUMOR_LOW := "등급이 낮은 심사원은 이번 주 감사에 먼저 불려 간다고 합니다."
+const RUMOR_BETRAYED := "민서 씨가 면담실로 불려 갔다. 점심 도시락은 자리에 그대로 있다."
+const RUMOR_REPORTER := "구역 4 담벼락에 고발 많이 한 심사원 이름이 적혀 있다고 한다."
+const RUMOR_MODEL := "모범 시민은 필터 줄을 안 선다고 한다. 줄 선 사람들이 다 안다."
+const RUMOR_LOW := "이번 주 감사는 등급 낮은 순서로 부른다고 한다."
 
 
 ## 오늘 돌고 있는 소문 한 줄 (지금까지의 선택이 소문이 됨)
@@ -1455,9 +1456,9 @@ func _rumor() -> String:
 func show_daily_briefing() -> void:
 	var d := Loc.day_view(state.day, day_data())
 	var body: String = d.briefing
-	body += UI.t("\n\n[color=#d6c798]%s · %d일 근무 · 오늘의 할당량 [b]%d건[/b] · 정확한 판정 1건당 [b]$2[/b] · 기본 일당 [b]$%d[/b][/color]") % [UI.t(diff().label), state.campaign_days, quota(), BASE_WAGE]
+	body += UI.t("\n\n[color=#d6c798]%s, %d일 계약. 오늘 할당량 %d건, 맞힌 건마다 $2, 일당 $%d.[/color]") % [UI.t(diff().label), state.campaign_days, quota(), BASE_WAGE]
 	if in_tutorial():
-		body += UI.t("\n[color=#dbb66d]수습 기간: 오답은 경고·벌금으로 이어지지 않습니다.[/color]")
+		body += UI.t("\n[color=#dbb66d]수습 기간에는 틀려도 경고와 벌금이 없습니다.[/color]")
 	var lb: Dictionary = state.get("last_budget", {})
 	if int(lb.get("day", -1)) == state.day - 1:
 		if "food" in lb.get("skipped", []):
@@ -1475,9 +1476,9 @@ func show_daily_briefing() -> void:
 		body += "\n\n[color=#8fb0a0]" + UI.t("소문 · ") + UI.t(rumor) + "[/color]"
 	var unread := _unread_count()
 	if unread > 0:
-		body += UI.t("\n\n[color=#a6c79a]메일함에 읽지 않은 메일 %d통이 있습니다. 오늘의 특별 수칙을 확인하십시오.[/color]") % unread
+		body += UI.t("\n\n[color=#a6c79a]안 읽은 메일 %d통. 오늘의 특별 수칙도 메일로 왔습니다.[/color]") % unread
 	var eyebrow := (UI.t("수습 기간 %d / 3 · ") % state.day if in_tutorial() else "") + UI.t("근무 지침 · ") + date_for(state.day)
-	show_modal(eyebrow, "DAY %s — %s" % [pad2(state.day), d.name], body,
+	show_modal(eyebrow, "DAY %s  %s" % [pad2(state.day), d.name], body,
 		[{"label": UI.t("지침 확인 · 심사 시작"), "on": func(): _begin_day()}])
 
 
@@ -1506,8 +1507,8 @@ func show_interlude() -> void:
 	if state.entries_today.size() > 0:
 		recent = state.entries_today[-1].name
 	var body: String = evv.body.replace("{name}", recent).replace("{day}", str(state.day))
-	show_modal(UI.t("근무 사이 사건 · DAY %s · %s건 처리") % [pad2(state.day), pad2(state.index)], evv.title,
-		"[color=#d9e0cf]" + body + UI.t("[/color]\n\n[color=#a99b6f]잠깐의 선택도 근무 기록에 남습니다. 숫자 키 1 · 2 로도 고를 수 있습니다.[/color]"),
+	show_modal(UI.t("근무 중   DAY %s   %s건 처리") % [pad2(state.day), pad2(state.index)], evv.title,
+		"[color=#d9e0cf]" + body + UI.t("[/color]\n\n[color=#a99b6f]숫자 키 1, 2로도 고를 수 있습니다.[/color]"),
 		[{"label": _choice_text(evv.a.label), "on": func(): resolve_interlude(ev.a, evv.a.result)},
 		 {"label": _choice_text(evv.b.label), "style": 1, "on": func(): resolve_interlude(ev.b, evv.b.result)}])
 
@@ -1612,7 +1613,7 @@ func _render_rules() -> void:
 	if rk == "sector":
 		short = short % MailData.rule_sector(state.day)
 	s += UI.t("[bgcolor=#dbb66d22][color=#dbb66d] 오늘의 특별 수칙: %s [/color][/bgcolor]\n") % short
-	s += UI.t("[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오. 예외는 허용되지 않습니다.[/color]\n")
+	s += UI.t("[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오.[/color]\n")
 	var i := 0
 	var canon_rules: Array = day_data().rules
 	for r in Loc.day_view(state.day, day_data()).rules:
@@ -1932,11 +1933,11 @@ func _apply_template(p: Dictionary) -> void:
 
 
 func show_idle_case() -> void:
-	doc_num.text = UI.t("검토 문서   DOC —")
+	doc_num.text = UI.t("검토 문서   DOC -")
 	author_name.text = UI.t("문서 대기 중")
-	author_id.text = "ID: —"
-	author_ip.text = "—. —. —"
-	author_sector.text = UI.t("구역 —")
+	author_id.text = "ID: -"
+	author_ip.text = "-. -. -"
+	author_sector.text = UI.t("구역 -")
 	avatar.text = "?"
 	doc_title.text = UI.t("다음 게시물이 도착하기를 기다리는 중")
 	doc_content.text = UI.t("근무가 시작되면 게시물이 이곳에 입력됩니다.")
@@ -1997,16 +1998,16 @@ func load_post() -> void:
 	var tags: Array = p.tags
 	if "childDilemma" in tags:
 		callout.visible = true
-		callout_text.text = UI.t("[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정을 어기게 됩니다. 판정 전에 사유를 확인하십시오.")
+		callout_text.text = UI.t("[b]미성년자 긴급 구호 건[/b]\n승인하면 규정 위반입니다. 본문을 끝까지 읽고 판정하십시오.")
 	elif p.id == STORY_NET.id and state.get("resist_promised", false):
 		callout.visible = true
-		callout_text.text = UI.t("[b]약속한 글[/b]\n알 수 없는 번호가 통과시켜 달라던 ‘연락망 안내’입니다. 규정상으로는 기각 대상입니다.")
+		callout_text.text = UI.t("[b]‘연락망 안내’[/b]\n모르는 번호가 부탁한 글입니다. 규정대로면 기각입니다.")
 	elif STORY_CALLOUT.has(str(p.id)):
 		callout.visible = true
 		callout_text.text = UI.t(STORY_CALLOUT[str(p.id)])
 	elif "obituary" in tags and state.reports_filed > 0:
 		callout.visible = true
-		callout_text.text = UI.t("[b]국가 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다.")
+		callout_text.text = UI.t("[b]국가 기록 대조 완료[/b]\n오늘 접수된 고발 대상자와 같은 IP입니다. 사망이 확인된 사람의 부고입니다.")
 	else:
 		callout.visible = false
 	_apply_template(p)
@@ -2267,7 +2268,7 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	tbar.add_theme_stylebox_override("panel", tbs)
 	var tbh := HBoxContainer.new()
 	tbar.add_child(tbh)
-	var ttl := UI.make_label("%s  —  %s" % [UI.t("판정 검토 보고서.pdf"), str(e.id)], 14, UI.OS_TITLE_TXT, UI.F_PIXEL_B)
+	var ttl := UI.make_label("%s - %s" % [UI.t("판정 검토 보고서.pdf"), str(e.id)], 14, UI.OS_TITLE_TXT, UI.F_PIXEL_B)
 	ttl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ttl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tbh.add_child(ttl)
@@ -2652,7 +2653,7 @@ func show_stamp(action: String) -> void:
 	var col: Color = {"APPROVE": Color("2f6a2a"), "REJECT": Color("a8322a"), "REPORT": Color("3a4248")}[action]
 	var verb: String = UI.t(ACTION_LABEL[action])
 	var p := current_post()
-	stamp_title.text = UI.t("결재 처리  —  ") + str(p.id)
+	stamp_title.text = UI.t("결재 처리  -  ") + str(p.id)
 	stamp_bar_title.color = UI.OS_TITLE
 	stamp_top.text = UI.t("게시물을 [%s] 처리하는 중…") % verb
 	stamp_fill.anchor_right = 0.0
@@ -2743,7 +2744,7 @@ func _open_desk_note(kind: String) -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(dim, layer, 0, 0, 1, 1)
 	var title: String = {"photo": UI.t("가족.bmp"), "trash": UI.t("휴지통")}[kind]
-	var win := UI.window(layer, 0.31, 0.18, 0.69, 0.80, title + "  —  UNITAS OS")
+	var win := UI.window(layer, 0.31, 0.18, 0.69, 0.80, title + " - UNITAS OS")
 	var body: Control = win[1]
 	match kind:
 		"photo":
@@ -2754,7 +2755,7 @@ func _open_desk_note(kind: String) -> void:
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			UI.place(tr, body, 0.04, 0.02, 0.96, 0.74)
-			UI.label(body, UI.keep_words(UI.t("리나가 필터 상자 옆에서 웃고 있습니다. 사진은 한 장뿐입니다.")), 16, UI.OS_INK, 0.04, 0.76, 0.96, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
+			UI.label(body, UI.keep_words(UI.t("리나, 필터 상자 옆에서. 사진은 이것뿐이다.")), 16, UI.OS_INK, 0.04, 0.76, 0.96, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
 		_:
 			UI.label(body, UI.t("삭제된 게시물 %d건.\n비울 수 없습니다. 기록은 보관됩니다.") % (int(state.get("judged", 0)) + 417), 18, UI.OS_INK, 0.06, 0.1, 0.94, 0.8, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	UI.window_controls(win, func(): _close_desk_note())
@@ -2826,7 +2827,7 @@ func _open_notebook(filter := "all") -> void:
 	dim.color = Color(0, 0, 0, 0.35)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(dim, layer, 0, 0, 1, 1)
-	var win := UI.window(layer, 0.22, 0.07, 0.78, 0.93, UI.t("메모장") + "  —  UNITAS OS")
+	var win := UI.window(layer, 0.22, 0.07, 0.78, 0.93, UI.t("메모장") + " - UNITAS OS")
 	var body: Control = win[1]
 	var notes: Array = state.get("notes", [])
 	state.notes_seen = notes.size()
@@ -2927,10 +2928,10 @@ func _open_notebook(filter := "all") -> void:
 		col.add_child(r)
 	if filter == "all" or filter == "mine":
 		add_text.call(UI.t("☐ 필터   ☐ 난방   ☐ 빵"), 18, ink, UI.F_PIXEL_B)
-		add_text.call(UI.t("순서를 외우지 말 것. 매일 다르다."), 15, red, UI.F_PIXEL)
+		add_text.call(UI.t("매일 가격이 다름. 필터부터 살 것."), 15, red, UI.F_PIXEL)
 	var trail := Notebook.ip_trail(state)
 	if trail.size() >= 2 and (filter == "all" or filter == "clue"):
-		add_text.call(UI.t("▶ 추리 메모 · Ezra의 접속 IP: ") + " → ".join(trail) + UI.t("\n   같은 사람이 접속 위치를 계속 옮기고 있다. 추적을 피하는 중이거나, 추적당하는 중이다."), 15, red, UI.F_PIXEL)
+		add_text.call(UI.t("▶ 추리 메모 · Ezra의 접속 IP: ") + " → ".join(trail) + UI.t("\n   같은 사람인데 접속 위치가 계속 바뀐다."), 15, red, UI.F_PIXEL)
 	var shown := 0
 	for i in range(notes.size() - 1, -1, -1):
 		var n: Dictionary = notes[i]
@@ -2949,7 +2950,7 @@ func _open_notebook(filter := "all") -> void:
 				add_text.call(str(n.body), 15, Color("2e2e24"), UI.F_PIXEL)
 			else:
 				var v := Loc.post_view(pp)
-				add_text.call(str(v.title) + "  — " + str(pp.name), 18, ink, UI.F_PIXEL_B)
+				add_text.call(str(v.title) + "  - " + str(pp.name), 18, ink, UI.F_PIXEL_B)
 				add_text.call("“" + str(v.content).replace(UI.t("오늘의 질서가 내일의 번영입니다."), "").strip_edges() + "”", 15, Color("3a3a2e"), UI.F_PIXEL)
 		else:
 			add_text.call(UI.t(n.title), 18, ink, UI.F_PIXEL_B)
@@ -2981,11 +2982,11 @@ func _open_notebook(filter := "all") -> void:
 		sep.custom_minimum_size = Vector2(0, 1)
 		col.add_child(sep)
 	if shown == 0:
-		add_text.call(UI.t("아직 적힌 것이 없습니다. 의심스럽거나 마음에 남는 글은 ‘＋ 수첩에 적기’로 직접 적을 수 있습니다."), 15, Color("55513c"), UI.F_PIXEL)
+		add_text.call(UI.t("아직 적힌 것이 없습니다. 게시물 위의 ‘＋ 수첩에 적기’를 누르면 여기에 적힙니다."), 15, Color("55513c"), UI.F_PIXEL)
 	if filter == "new":
 		sc.visible = false
 		var te := TextEdit.new()
-		te.placeholder_text = UI.t("여기에 메모를 쓰세요. 의심스러운 것, 기억해 둘 것, 마음에 남은 것…")
+		te.placeholder_text = UI.t("여기에 쓰세요")
 		te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 		te.add_theme_font_override("font", UI.F_PIXEL)
 		te.add_theme_font_size_override("font_size", 16)
@@ -3085,11 +3086,11 @@ func settle_day() -> void:
 	lines += UI.t("[color=#d6c798]퇴근 후 내야 할 생활비 [b]$%d[/b]%s[/color]") % [living,
 		(UI.t(" · 오늘은 집세 날") if Household.rent_due(finished_day) else "")]
 	if state.cash < living:
-		lines += UI.t("\n[color=#e07868]지갑이 생활비보다 가볍습니다. 무엇을 포기할지 골라야 합니다.[/color]")
+		lines += UI.t("\n[color=#e07868]생활비가 모자랍니다. 한두 가지는 빼야 합니다.[/color]")
 	if state.rescued_child and finished_day == 2:
 		lines += UI.t("\n\n[color=#d6c798]익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.[/color]")
 	if was_tutorial and finished_day == 1:
-		lines += UI.t("\n\n[color=#dbb66d]수습 안내 · 일당과 수당은 매일 들어오지만, 필터와 난방과 끼니도 매일 사야 합니다. 퇴근 후 가계부에서 무엇에 쓸지 직접 고릅니다. 정확한 판정이 곧 가족의 저녁입니다.[/color]")
+		lines += UI.t("\n\n[color=#dbb66d]수습 안내: 퇴근하면 배급소에서 필터, 난방, 식료품을 삽니다. 판정을 많이 틀리면 살 돈이 모자랍니다.[/color]")
 	if state.cash < 0:
 		save_game()
 		render()
@@ -3141,7 +3142,7 @@ func _after_budget(finished_day: int) -> void:
 	if state.get("budget_tutorial", false) and finished_day == 3:
 		Sfx.play("chime")
 		show_modal(UI.t("인사 기록 · 정식 발령"), UI.t("수습 기간을 마쳤습니다"),
-			UI.t("3일간의 수습 기록이 인사 부서에 제출되었습니다. 당신은 정식 심사 담당자로 발령됩니다.\n\n[color=#dbb66d]이제부터 오답은 경고로 누적되고, 일정 횟수를 넘으면 벌금이 붙습니다. 안내는 더 이상 표시되지 않습니다.[/color]\n\n지금까지 배운 규정 01~04가 모두 적용됩니다. 언제든 Esc로 저장할 수 있습니다."),
+			UI.t("수습 기간이 끝났습니다. 오늘부로 정식 심사 담당자로 발령합니다.\n\n[color=#dbb66d]이제부터 틀리면 경고가 쌓이고, 정해진 횟수를 넘으면 벌금이 붙습니다. 화면 안내는 나오지 않습니다.[/color]\n\n규정 01~04가 모두 적용됩니다. 저장은 Esc 메뉴에서 할 수 있습니다."),
 			[{"label": UI.t("근무 조건 정하기") if state.get("choose_after_tutorial", false) else UI.t("정식 근무 시작"),
 			  "on": func():
 				if state.get("choose_after_tutorial", false):
@@ -3387,8 +3388,8 @@ func _lina_result(c: Dictionary, then: Callable, ev: Dictionary, day: int) -> vo
 	var text: String = UI.t(c.result)
 	var seen_text: String = c.result   # 수첩에는 실제로 본 결과를 적음
 	if cost > state.cash:
-		text = UI.t("크레딧이 모자라 마음만 건넸습니다. 리나는 괜찮다며 웃어 보입니다.")
-		seen_text = "크레딧이 모자라 마음만 건넸습니다. 리나는 괜찮다며 웃어 보입니다."
+		text = UI.t("돈이 모자라서 못 해 줬다. 리나는 괜찮다고 했다.")
+		seen_text = "돈이 모자라서 못 해 줬다. 리나는 괜찮다고 했다."
 		cost = 0
 	else:
 		if cost > 0:
@@ -3438,9 +3439,9 @@ func _choose_conditions(next: Callable) -> void:
 							render()
 							next.call()})
 				show_modal(UI.t("정식 발령 · 근무 조건 2 / 2"), UI.t("근무 기간을 선택하십시오"),
-					UI.t("근무 기간은 1일차부터 센 일수입니다. 마지막 날의 정산이 끝나면 최종 결산이 나옵니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]"), len_buttons, 700)})
+					UI.t("며칠 동안 일할지 고릅니다. 마지막 날 정산이 끝나면 엔딩이 나옵니다.\n[color=#7f8a7b]숫자 키 1, 2, 3으로도 고를 수 있습니다.[/color]"), len_buttons, 700)})
 	show_modal(UI.t("정식 발령 · 근무 조건 1 / 2"), UI.t("난이도를 선택하십시오"),
-		UI.t("난이도는 [b]벌금이 붙기 시작하는 경고 횟수[/b], [b]벌금 액수[/b], [b]필터를 사지 못했을 때 떨어지는 건강[/b]에 적용됩니다. 지금까지 모은 크레딧은 그대로 유지됩니다.\n[color=#7f8a7b]숫자 키 1 · 2 · 3 으로도 고를 수 있습니다.[/color]"), diff_buttons, 700)
+		UI.t("난이도에 따라 벌금이 붙는 경고 횟수, 벌금 액수, 필터를 못 샀을 때 떨어지는 건강이 달라집니다. 지금까지 번 돈은 그대로입니다.\n[color=#7f8a7b]숫자 키 1, 2, 3으로도 고를 수 있습니다.[/color]"), diff_buttons, 700)
 
 
 # ================================================================ 엔딩
@@ -3506,20 +3507,20 @@ func show_ending(game_over: bool, force := "") -> void:
 	if beta_end:
 		title = UI.t("내일은 여섯째 날입니다")
 		text = UI.t("닷새 동안 %d건의 글을 판정했습니다. 그중 %d건이 규정과 일치했습니다.") % [state.judged, state.accurate]
-		text += "\n" + (UI.t("규정을 어기고 아이 하나를 살린 기록도 그 안에 있습니다.") if state.get("rescued_child", false) else UI.t("도와 달라던 아이의 글은 ‘기각’으로 남았습니다."))
-		text += UI.t("\n\n문틈으로 들어온 종이는 서랍 속에 있습니다. 아직 신고하지 않은 종이입니다. 붉은 렌즈는 그것을 보았을까요.")
+		text += "\n" + (UI.t("규정을 어기고 약을 보낸 건이 1건 있습니다.") if state.get("rescued_child", false) else UI.t("약을 구하던 글은 ‘기각’으로 처리되었습니다."))
+		text += UI.t("\n\n문틈으로 들어온 종이는 양말 서랍에 넣었다. 신고 기한은 24시간이다.")
 	elif not game_over and not end_id in ["ink", "nextissue", "eye", "flawless", "silent", "warmroom"]:
 		text += UI.t(World.ENDING_TAIL)
 		if state.get("resist_wiped", false):
-			text += UI.t("\n\n감사일 아침, 고발 기록 몇 줄이 비어 있었습니다. 감사관 보스는 오래 화면을 바라보다가, 아무 말 없이 다음 장으로 넘겼습니다.")
+			text += UI.t("\n\n감사일에 보니 고발 기록 몇 줄이 비어 있었다. 보스는 그 화면을 한참 보다가 다음 장으로 넘겼다.")
 		elif state.get("resist_helped", false):
-			text += UI.t("\n\n어느 날 우편함에 얇은 종이 한 장이 꽂혀 있었습니다. ‘잉크 제4호’. 맨 아래에 작은 글씨로: 04-B에게 감사를.")
+			text += UI.t("\n\n우편함에 ‘잉크 제4호’가 와 있었다. 맨 밑에 작게 ‘04-B 님께’라고 찍혀 있다.")
 		elif state.get("resist_reported", false):
-			text += UI.t("\n\n보안팀은 당신의 신고로 연락망 하나를 끊었다고 알려 왔습니다. 수당 명세서에 ‘협조 보상’ 한 줄이 늘었습니다.")
+			text += UI.t("\n\n보안팀에서 연락망 하나를 끊었다고 알려 왔다. 명세서에 ‘협조 보상’이 한 줄 붙었다.")
 		if state.get("ezra_reported", false):
-			text += UI.t("\n\n연행자 명단 맨 아래에 에즈라의 이름이 있었습니다. 당신이 제출한 보고서 번호와 함께.")
+			text += UI.t("\n\n연행자 명단 맨 아래에 에즈라 헤일이 있었다. 옆 칸에 내 보고서 번호가 적혀 있다.")
 		elif state.get("ezra_choice", "") != "":
-			text += UI.t("\n\n구역 4 지하에서는 오늘도 ‘잉크’가 찍혀 나옵니다. 마지막 장 구석에, 당신이 아는 활자체로 작게 적혀 있습니다. ‘고마워.’")
+			text += UI.t("\n\n‘잉크’는 아직 나온다. 활자 하나가 여전히 삐딱하다. 일부러 그러는 것 같다.")
 	for c in ending.get_children():
 		c.queue_free()
 	var ew := UI.Wall.new()
@@ -3540,7 +3541,7 @@ func show_ending(game_over: bool, force := "") -> void:
 	var tl := UI.make_label(title, 40, Color("eef1e3"), UI.F_BOLD)
 	v.add_child(tl)
 	if beta_end:
-		text += UI.t("\n\n[color=#a7cf82]여기까지가 체험판입니다. 플레이해 주셔서 감사합니다.\n옛 동료의 이야기, 바뀌는 전황, 더 많은 규정과 엔딩이 정식 출시에서 이어집니다.[/color]")
+		text += UI.t("\n\n[color=#a7cf82]체험판은 여기까지입니다. 플레이해 주셔서 감사합니다.\n정식 버전은 30일까지 이어집니다.[/color]")
 	# 왼쪽 삽화(2배), 오른쪽 글
 	var story := HBoxContainer.new()
 	story.add_theme_constant_override("separation", 20)
@@ -3575,7 +3576,7 @@ func show_ending(game_over: bool, force := "") -> void:
 	sep.color = UI.C_LINE
 	sep.custom_minimum_size = Vector2(0, 1)
 	v.add_child(sep)
-	var acc := "—" if state.judged == 0 else "%d%%" % int(round(100.0 * state.accurate / state.judged))
+	var acc := "-" if state.judged == 0 else "%d%%" % int(round(100.0 * state.accurate / state.judged))
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 10)

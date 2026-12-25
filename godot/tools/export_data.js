@@ -1,3 +1,4 @@
+// 주의: game_data.json · events.json 을 옛 원본으로 덮어씁니다. 지금 문장은 JSON 과 tools/i18n/*_src.* 쪽이 최신이므로 다시 돌리지 마세요.
 // index.html 의 게시물·규정·사건 데이터를 Godot 프로젝트용 JSON 으로 내보냅니다.
 // 사용법 (저장소 루트에서): node godot/tools/export_data.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
