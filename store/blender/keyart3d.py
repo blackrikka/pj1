@@ -174,8 +174,6 @@ M_BACK = mat("뒤쪽 화면", "05070a", 0.2, emit="tex", strength=1.5, tex=T_DIM
 M_OFF = mat("꺼진 화면", "0a0e0e", 0.12)
 M_RED = mat("붉은 렌즈", "3a0a06", 0.15, emit="ff3a20", strength=4)
 M_LED = mat("작은 붉은 불", "3a0a06", 0.3, emit="ff3a20", strength=2.2)
-M_WOOD = mat("도장 손잡이", "6b3f22", 0.3, noise=0.35, scale=10, coat=0.4)
-M_INK = mat("인주", "7a1d15", 0.5, noise=0.2, scale=12)
 M_CUP = mat("컵", "2f4a49", 0.25, coat=0.5)
 M_CABLE = mat("전선", "121412", 0.5)
 
@@ -339,7 +337,7 @@ yy = -0.18
 box("긴 글쇠", (0.56, 0.072, 0.045), (kb[0] - 0.62 + 7 * 0.0825, kb[1] + yy, 0.098 + yy * 0.07), M_KEY, 0.012, (math.radians(4), 0, 0))
 
 
-# 도장 · 인주 · 컵
+# 마우스 · 컵
 def lathe(name, prof, m, loc):
     b = bmesh.new(); n = 48; prev = None
     for r, z in prof:
@@ -354,10 +352,33 @@ def lathe(name, prof, m, loc):
     return obj(name, me, m, loc)
 
 
-sx, sy = 1.02, -0.62
-box("도장 판", (0.30, 0.15, 0.045), (sx, sy, 0.03), M_INK, 0.008, (0, 0, -0.18))
-box("도장 받침", (0.31, 0.16, 0.035), (sx, sy, 0.068), M_WOOD, 0.01, (0, 0, -0.18))
-lathe("도장 손잡이", [(0.034, 0.08), (0.026, 0.12), (0.024, 0.16), (0.034, 0.20), (0.052, 0.245), (0.056, 0.28), (0.046, 0.32), (0.022, 0.342), (0.001, 0.346)], M_WOOD, (sx, sy, 0))
+# 마우스: 단추 두 개 달린 낡은 베이지색
+mx, my, mr = 0.93, -0.76, -0.10
+mb = bmesh.new(); bmesh.ops.create_cube(mb, size=1.0)
+bmesh.ops.subdivide_edges(mb, edges=mb.edges[:], cuts=9, use_grid_fill=True)
+for v in mb.verts:
+    x, y, z = v.co
+    top = z > 0
+    v.co = Vector((x * 0.19 * (1 - 0.10 * (2 * y) ** 2), y * 0.32, 0.012 + (z + 0.5) * (0.092 - 0.05 * max(0, 2 * y) ** 2 - 0.018 * max(0, -2 * y) ** 2 - 0.022 * (2 * x) ** 2)))
+me = bpy.data.meshes.new("마우스"); mb.to_mesh(me); mb.free()
+for p in me.polygons: p.use_smooth = True
+mouse = obj("마우스", me, M_CASE, (mx, my, 0), (0, 0, mr))
+bv = mouse.modifiers.new("둥글게", "BEVEL"); bv.width = 0.014; bv.segments = 4; bv.limit_method = "ANGLE"; bv.angle_limit = math.radians(40)
+
+
+def on_mouse(x, y): return Vector((mx + x * math.cos(mr) - y * math.sin(mr), my + x * math.sin(mr) + y * math.cos(mr), 0))
+
+
+g1 = on_mouse(0, 0.085); g1.z = 0.082
+box("단추 사이 홈", (0.007, 0.145, 0.035), g1, M_BLACK, 0.0, (math.radians(-11), 0, mr))
+g2 = on_mouse(0, 0.012); g2.z = 0.080
+box("단추 아래 홈", (0.168, 0.007, 0.036), g2, M_BLACK, 0.0, (0, 0, mr))
+cu = bpy.data.curves.new("마우스 줄", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 0.011; cu.bevel_resolution = 4
+sp = cu.splines.new("BEZIER"); a0 = on_mouse(0, 0.155)
+pts = [(a0.x, a0.y, 0.035), (1.16, -0.32, 0.011), (0.98, 0.0, 0.011), (0.75, 0.55, 0.011)]
+sp.bezier_points.add(len(pts) - 1)
+for bp, q in zip(sp.bezier_points, pts): bp.co = q; bp.handle_left_type = bp.handle_right_type = "AUTO"
+cu.materials.append(M_CASE_D); col.objects.link(bpy.data.objects.new("마우스 줄", cu))
 lathe("컵", [(0.001, 0.012), (0.085, 0.0), (0.095, 0.01), (0.098, 0.20), (0.103, 0.215), (0.094, 0.215), (0.09, 0.17), (0.001, 0.17)], M_CUP, (-1.0, -0.52, 0))
 
 # ================================================================ 빛 · 안개 · 카메라
