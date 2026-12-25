@@ -129,7 +129,7 @@ func _build() -> void:
 	UI.hline(root, 0.06, 0.09, 0.94)
 
 	# 로고
-	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY" + ("  ·  BETA" if Build.is_beta() else ""), 14, UI.C_AMBER, 0.06, 0.15, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	var eyebrow := UI.label(root, "CLASSIFIED · INTERNAL USE ONLY" + ("  ·  " + Build.tag() if Build.is_beta() else ""), 14, UI.C_AMBER, 0.06, 0.15, 0.6, 0.2, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	eyebrow.name = "Eyebrow"
 	logo = UI.label(root, "THE MODERATOR", 60, T_ACC_B, 0.055, 0.2, 0.75, 0.34, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	logo.add_theme_color_override("font_shadow_color", Color(0.95, 0.7, 0.3, 0.35))
@@ -197,7 +197,7 @@ func _build() -> void:
 	tbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(tbar, self, 0, 0.945, 1, 1)
 	footer_hint = UI.label(tbar, "", 14, UI.OS_INK, 0.012, 0, 0.62, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(tbar, ("v1.2-beta " + UI.t("체험판") if Build.is_beta() else "v1.2") + " · OMNICORP © 2089", 14, UI.OS_INK, 0.62, 0, 0.99, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(tbar, (("v1.2 " + UI.t("체험판") if Build.tag() == "DEMO" else "v1.2-beta " + UI.t("체험판")) if Build.is_beta() else "v1.2") + " · OMNICORP © 2089", 14, UI.OS_INK, 0.62, 0, 0.99, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 패널 레이어
 	panel_layer = ColorRect.new()

@@ -4,6 +4,7 @@ config_version=5
 [application]
 
 config/name="THE MODERATOR"
+config/name.demo="THE MODERATOR DEMO"
 config/version="1.2"
 config/description="옴니코프 검열국 심사 터미널"
 run/main_scene="res://title.tscn"

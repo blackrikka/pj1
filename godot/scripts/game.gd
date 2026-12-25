@@ -509,7 +509,7 @@ func _build_ui() -> void:
 	var wa := UI.window(stage, 0.088, 0.035, 0.652, 0.93, UI.t("문서 열람.exe  —  검토 단말 04-B"))
 	win_a_body = wa[1]
 	tut_badge = UI.label(wa[3], UI.t("수습 기간"), 13, Color("e8c97a"), 0.6, 0, 0.985, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
-	var beta_chip := UI.label(wa[3], "BETA", 13, Color("e8c97a"), 0.44, 0.1, 0.52, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
+	var beta_chip := UI.label(wa[3], Build.tag(), 13, Color("e8c97a"), 0.44, 0.1, 0.52, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	beta_chip.visible = Build.is_beta()
 	subtitle_label = UI.label(win_a_body, "", 14, UI.OS_INK, 0.01, 0.0, 0.99, 0.045, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 
