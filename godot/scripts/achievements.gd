@@ -4,15 +4,15 @@ extends RefCounted
 
 const PATH := "user://achievements.cfg"
 const LIST := [
-	{"id": "first_report", "title": "첫 고발", "desc": "정확한 고발을 처음으로 했다"},
-	{"id": "reporter10", "title": "모범 고발자", "desc": "고발 10건을 누적했다"},
-	{"id": "perfect_day", "title": "무결점 근무", "desc": "하루의 모든 판정을 정확히 맞혔다"},
-	{"id": "streak10", "title": "10건 연속", "desc": "정확한 판정을 연속 10건 이어 갔다"},
-	{"id": "grade_a", "title": "모범 시민", "desc": "시민 등급 A에 도달했다"},
+	{"id": "first_report", "title": "첫 고발", "desc": "고발을 처음으로 맞게 했다"},
+	{"id": "reporter10", "title": "모범 고발자", "desc": "고발 10건을 채웠다"},
+	{"id": "perfect_day", "title": "무결점 근무", "desc": "하루치 판정을 하나도 안 틀렸다"},
+	{"id": "streak10", "title": "10건 연속", "desc": "10건을 연속으로 맞혔다"},
+	{"id": "grade_a", "title": "모범 시민", "desc": "시민 등급 A를 받았다"},
 	{"id": "grade_d", "title": "감시 대상", "desc": "시민 등급 D로 떨어졌다"},
-	{"id": "meals7", "title": "일주일 세 끼", "desc": "일주일 연속 끼니를 거르지 않았다"},
+	{"id": "meals7", "title": "일주일 세 끼", "desc": "일주일 동안 한 끼도 거르지 않았다"},
 	{"id": "all_wishes", "title": "다 사 줌", "desc": "리나의 부탁을 한 번도 거절하지 않았다 (3회 이상)"},
-	{"id": "lina5", "title": "저녁 다섯 번", "desc": "리나와의 저녁 이야기 5편을 함께했다"},
+	{"id": "lina5", "title": "저녁 다섯 번", "desc": "리나와 보낸 저녁 이야기 5편을 봤다"},
 	{"id": "ink_ally", "title": "한 건 통과", "desc": "‘연락망 안내’를 승인해 잉크를 도왔다"},
 	{"id": "friend", "title": "옆 단말의 친구", "desc": "민서와 가까워졌다"},
 	{"id": "complete", "title": "근무 완료", "desc": "정해진 근무 기간을 끝까지 마쳤다"},

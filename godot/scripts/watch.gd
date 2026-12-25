@@ -70,7 +70,7 @@ func judged(action_label: String, correct: bool, day: int) -> void:
 	avg /= times.size()
 	var verdict: String
 	if sec < 2.5:
-		verdict = UI.t("판독 시간 부족 · 숙독 여부 점검 대상")
+		verdict = UI.t("판독 시간 부족 · 제대로 읽었는지 점검 대상")
 	elif sec > 30.0:
 		verdict = UI.t("지연 · 처리 속도 하위 구간")
 	elif not correct:

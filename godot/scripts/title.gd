@@ -476,7 +476,7 @@ func _open_new_game() -> void:
 	if Build.is_beta():
 		_open_beta_new_game()
 		return
-	var d := UI.dialog(620, UI.t("새 근무 등록"), UI.t("수습 기간을 진행하시겠습니까?"))
+	var d := UI.dialog(620, UI.t("새 근무 등록"), UI.t("수습 기간부터 시작하시겠습니까?"))
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(560, 0)

@@ -25,18 +25,18 @@
   "등록 거주 구역": "Registered district",
   "구역 -": "District -",
   "시민 게시물": "Citizen post",
-  "다음 게시물이 도착하기를 기다리는 중": "Waiting for the next post to arrive",
+  "다음 게시물 대기 중": "Waiting for the next post",
   "●  원본 데이터 무결성 확인": "●  Source data integrity verified",
   "입력 대기": "Idle",
-  "판정 기록": "Judgment",
+  "판정 기록": "Verdict",
   "✓  승인  APPROVE": "✓  APPROVE",
   "×  기각  REJECT": "×  REJECT",
   "⚑  고발  REPORT": "⚑  REPORT",
-  "▣  모든 판정은 되돌릴 수 없으며 사내 기록에 남습니다.": "▣  All judgments are final and kept in company records.",
+  "▣  모든 판정은 되돌릴 수 없으며 사내 기록에 남습니다.": "▣  All verdicts are final and kept in company records.",
   "직원용 열람 자료": "Staff reference",
   "오늘의 규정집": "Today's Rulebook",
   "규정": "RULES",
-  "최근 판정 · 항목을 누르면 판정 근거": "Recent judgments · click an entry for the grounds",
+  "최근 판정 · 항목을 누르면 판정 근거": "Recent verdicts · click an entry for the grounds",
   "근무 기록부": "Work Log",
   "오늘 예상 수당": "Expected pay today",
   "기록 저장 대기": "Not yet saved",
@@ -85,7 +85,7 @@
   "%s · %s · %s 판정   |   %s 타이핑 건너뛰기": "%s · %s · %s judge   |   %s skip typing",
   "%s · Enter · 클릭  다음      Esc  건너뛰기": "%s · Enter · Click  next      Esc  skip",
   "[color=#8b9689]규정을 위반한 게시물은 즉시 처리하십시오.[/color]\n": "[color=#8b9689]Process posts that break the rules immediately.[/color]\n",
-  "\n[center][color=#6f7b6f]아직 기록된 판정이 없습니다.[/color][/center]": "\n[center][color=#6f7b6f]No judgments recorded yet.[/color][/center]",
+  "\n[center][color=#6f7b6f]아직 기록된 판정이 없습니다.[/color][/center]": "\n[center][color=#6f7b6f]No verdicts recorded yet.[/color][/center]",
   "  [color=#dbb66d]구호[/color]": "  [color=#dbb66d]Rescue[/color]",
   "  [bgcolor=#b8382c][color=#fff1ec] ▲ 오판 [/color][/bgcolor]": "  [bgcolor=#b8382c][color=#fff1ec] ▲ Misjudged [/color][/bgcolor]",
   "OMNICORP 사내 공문  ·  ": "OMNICORP internal memo  ·  ",
@@ -103,7 +103,7 @@
   "조회 %d   ·   댓글 %d   ·   공감 %d": "Views %d   ·   Comments %d   ·   Likes %d",
   "작성 기기: 공용 단말기 %02d-%s": "Posted from: public terminal %02d-%s",
   "신용 ": "Credit ",
-  "근무가 시작되면 게시물이 이곳에 입력됩니다.": "Posts will appear here once your shift begins.",
+  "근무가 시작되면 여기에 게시물이 뜹니다.": "Posts will appear here once your shift begins.",
   "3일차부터 사용할 수 있습니다": "Available from Day 3",
   "검토 문서   ": "Document under review   ",
   "구역 %d": "District %d",
@@ -112,7 +112,7 @@
   "내용 판독 중": "Reading content",
   "[b]특별 사례 · 미성년자 긴급 구호[/b]\n승인하면 규정 위반 경고 1회와 개인 부담 $8이 발생합니다. 판정 전에 사유를 확인하십시오.": "[b]Special case · Emergency aid for a minor[/b]\nApproving incurs one rule-violation warning and a personal cost of $8. Check the reasons before judging.",
   "[b]사내 기록 대조 완료[/b]\n이 IP는 오늘 접수한 고발 대상자의 주소와 일치합니다. 사망 확인 게시물입니다.": "[b]Internal records matched[/b]\nThis IP matches the address of the person reported today. This is a death notice.",
-  "입력 완료 · 판정 대기": "Received · Awaiting judgment",
+  "입력 완료 · 판정 대기": "Received · Awaiting verdict",
   "IP 구역 불일치": "IP district mismatch",
   "반체제 표현: ": "Dissident wording: ",
   "필수 문구 오타 또는 누락": "Required phrase misspelled or missing",
@@ -137,7 +137,7 @@
   "고발 대상": "Must report",
   "3일차부터 적용": "Applies from Day 3",
   "OMNICORP · 옴니코프 제4지부 · 대외비": "OMNICORP · Omnicorp, Branch 4 · Confidential",
-  "판정 검토 보고서": "Judgment Review Report",
+  "판정 검토 보고서": "Verdict Review Report",
   "%s   ·   %s   ·   작성: 심사 단말기 04-B": "%s   ·   %s   ·   Filed by: Review Terminal 04-B",
   "자동\n대조": "AUTO\nCHECK",
   "보류": "HOLD",
@@ -171,15 +171,15 @@
   "고 발": "REPORTED",
   "▲ 오판  ·  정답: %s%s": "▲ Misjudged  ·  Correct: %s%s",
   "  (수습)": "  (probation)",
-  "정확한 판정 [b]%d / %d건[/b] · 판정 수당 [b]$%d[/b] · 기본 일당 [b]$%d[/b]\n": "Correct judgments [b]%d / %d[/b] · Judgment pay [b]$%d[/b] · Base pay [b]$%d[/b]\n",
+  "정확한 판정 [b]%d / %d건[/b] · 판정 수당 [b]$%d[/b] · 기본 일당 [b]$%d[/b]\n": "Correct verdicts [b]%d / %d[/b] · Verdict pay [b]$%d[/b] · Base pay [b]$%d[/b]\n",
   "난방비 [b]−$%d %s[/b] · 의료 필터 [b]%s[/b]\n": "Heating [b]−$%d %s[/b] · Medical filter [b]%s[/b]\n",
   "납부": "paid",
   "미납": "unpaid",
   "−$%d 납부": "−$%d paid",
   "[color=#e07868]구매 실패 · 가족 건강 −%d%%[/color]": "[color=#e07868]Could not buy · Family health −%d%%[/color]",
   "정산 전 %s → 정산 후 [b]%s[/b] · 가족 건강 [b]%d%%[/b]": "Before %s → After [b]%s[/b] · Family health [b]%d%%[/b]",
-  "\n\n[color=#d6c798]익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.[/color]": "\n\n[color=#d6c798]Anonymous aid request: the child received the medicine. The $8 aid cost will not be refunded.[/color]",
-  "\n\n[color=#dbb66d]수습 안내 · 매일 이렇게 정산됩니다. 수당이 적으면 필터를 살 수 없습니다. 정확한 판정이 곧 가족의 건강입니다.[/color]": "\n\n[color=#dbb66d]Probation guide · This is how every day is settled. Too little pay and you can't buy the filter. Accurate judgments are your family's health.[/color]",
+  "\n\n[color=#d6c798]구호 건 결과: 아이가 약을 받았습니다. 승인 비용 $8은 돌려드리지 않습니다.[/color]": "\n\n[color=#d6c798]Aid case: the child received the medicine. The $8 cost will not be refunded.[/color]",
+  "\n\n[color=#dbb66d]수습 안내 · 매일 이렇게 정산됩니다. 수당이 적으면 필터를 살 수 없습니다. 정확한 판정이 곧 가족의 건강입니다.[/color]": "\n\n[color=#dbb66d]Probation guide · This is how every day is settled. Too little pay and you can't buy the filter. Accurate verdicts are your family's health.[/color]",
   "근무일 정산 · DAY ": "Daily settlement · DAY ",
   "마지막 결산이 완료되었습니다": "Final settlement complete",
   "최종 결과 보기": "See final results",
@@ -234,14 +234,14 @@
   "저장하기": "Save",
   "불러오기": "Load",
   "설정": "Settings",
-  "자동 저장은 판정할 때마다 이루어집니다.": "The game autosaves after every judgment.",
+  "판정할 때마다 자동 저장됩니다.": "The game autosaves after every verdict.",
   "근무 기록": "Work records",
   "%s에 저장했습니다.": "Saved to %s.",
   "뒤로 (Esc)": "Back (Esc)",
   "단말기 설정": "Terminal settings",
   "확인": "OK",
   "타이틀로 돌아갈까요?": "Return to the title screen?",
-  "진행 상황은 판정할 때마다 자동 저장되어 있습니다. 타이틀에서 ‘이어하기’로 돌아올 수 있습니다.": "Your progress is autosaved after every judgment. Use 'Continue' on the title screen to come back.",
+  "판정할 때마다 자동 저장됩니다. 타이틀의 ‘이어하기’로 돌아올 수 있습니다.": "The game autosaves after every verdict. Use 'Continue' on the title screen to come back.",
   "취소": "Cancel",
   "원문": "source",
   "자동 저장": "Autosave",
@@ -260,7 +260,7 @@
   "볼륨 · 화면 효과 · 텍스트 속도 · 화면 모드": "Volume · Screen effects · Text speed · Display mode",
   "검토 대기 문서  %s건\n오늘 처리된 판정  %s건": "Documents awaiting review  %s\nJudgments processed today  %s",
   "새 근무 등록": "New contract",
-  "수습 기간을 진행하시겠습니까?": "Start with probation?",
+  "수습 기간부터 시작하시겠습니까?": "Start with probation?",
   "처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘고, 틀려도 경고나 벌금이 없습니다.\n\n난이도와 근무 기간은 수습이 끝난 뒤에 고릅니다. 수습 기간에만 나오는 장면도 있습니다.": "The first three days are [color=#dbb66d]probation (tutorial)[/color]. One rule is added each day, and mistakes cost nothing.\n\nYou choose difficulty and contract length afterwards. A few scenes only appear during probation.",
   "※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다.": "※ The autosave will be replaced by the new contract. Manual slots 1–3 are kept.",
   "예, 수습 기간부터 (권장)": "Yes, start with probation (recommended)",
@@ -313,7 +313,7 @@
   "이미 %s 키입니다.": "Already set to %s.",
   "[b]%s[/b] 키를 [color=#a6b19f][lb]%s[rb][/color] → [color=#dbb66d][b][lb]%s[rb][/b][/color] (으)로 바꿀까요?": "Change the [b]%s[/b] key from [color=#a6b19f][lb]%s[rb][/color] to [color=#dbb66d][b][lb]%s[rb][/b][/color]?",
   "\n[color=#aab4a4]이미 [b]%s[/b]에 쓰이는 키라서, %s 키는 [lb]%s[rb] → [lb]%s[rb](으)로 맞바뀝니다.[/color]": "\n[color=#aab4a4]That key is already used for [b]%s[/b], so %s will swap from [lb]%s[rb] to [lb]%s[rb].[/color]",
-  "변경 전 최종 확인": "Final check before changing",
+  "단축키 변경 확인": "Confirm key change",
   "단축키 기본값으로": "Restore default keys",
   "[b]단축키를 모두 기본값으로 되돌릴까요?[/b]\n[color=#aab4a4]": "[b]Restore all keys to their defaults?[/b]\n[color=#aab4a4]",
   "  ·  한 번에 표시": "  ·  all at once",
@@ -321,32 +321,32 @@
   "\n비어 있음": "\nEmpty",
   "기각": "Reject",
   "고발": "Report",
-  "규정 대조 완료 · 게시 승인 · 수당 +$2": "Rules matched · post approved · pay +$2",
-  "기록에 이상 없음 · 게시 허가 · +$2": "Nothing irregular · post allowed · +$2",
-  "승인 결재가 보관되었습니다 · +$2": "Approval filed · +$2",
-  "정합성 검사 통과 · 게시 승인 · +$2": "Consistency check passed · post approved · +$2",
-  "적합 판정 · 게시판에 공개됩니다 · +$2": "Judged compliant · will be published · +$2",
-  "규정 위반 확인 · 게시 차단 · 수당 +$2": "Violation confirmed · post blocked · pay +$2",
-  "기각 처리 완료 · 게시물 회수 · +$2": "Rejection complete · post withdrawn · +$2",
-  "위반 사항 기록 · 게시 불허 · +$2": "Violation recorded · post denied · +$2",
-  "부적합 판정 · 반려 통지 발송 · +$2": "Judged non-compliant · rejection notice sent · +$2",
-  "차단 결재가 보관되었습니다 · +$2": "Block order filed · +$2",
-  "고발 접수 완료 · 심사 수당 +$2": "Report filed · review pay +$2",
-  "검열국에 전송했습니다 · 보상 +$2": "Sent to the Censorship Bureau · reward +$2",
-  "감사 부서가 기록을 수신했습니다 · +$2": "The Audit Division received the record · +$2",
-  "감시 목록에 이관 완료 · 크레딧 +$2": "Moved to the watch list · credits +$2",
-  "해당 게시물의 추적을 시작합니다 · 수당 +$2": "Tracking of this post has begun · pay +$2",
+  "규정과 일치 · 게시 승인 · 수당 +$2": "Follows the rules · post approved · pay +$2",
+  "이상 없음 · 게시 허가 · +$2": "Nothing wrong · post allowed · +$2",
+  "승인 기록을 보관했습니다 · +$2": "Approval filed · +$2",
+  "대조 완료, 문제없음 · +$2": "Checked, no problems · +$2",
+  "적합 · 게시판에 올립니다 · +$2": "Approved · going up on the board · +$2",
+  "규정 위반 · 게시 차단 · 수당 +$2": "Violation · post blocked · pay +$2",
+  "기각했습니다 · 게시물 회수 · +$2": "Rejected · post withdrawn · +$2",
+  "위반 기록 · 게시 불허 · +$2": "Violation recorded · post denied · +$2",
+  "부적합 · 게시자에게 통지 발송 · +$2": "Not compliant · notice sent to the poster · +$2",
+  "기각 기록을 보관했습니다 · +$2": "Rejection filed · +$2",
+  "고발 접수 · 심사 수당 +$2": "Report filed · review pay +$2",
+  "검열국으로 보냈습니다 · 보상 +$2": "Sent to the Censorship Bureau · reward +$2",
+  "감사 부서에서 받았습니다 · +$2": "Received by the Audit Division · +$2",
+  "감시 목록에 올렸습니다 · 수당 +$2": "Added to the watch list · pay +$2",
+  "게시자를 추적합니다 · 수당 +$2": "The poster is being traced · pay +$2",
   "규정 위반 표시 · 경고 +1": "Rule violation flagged · Warning +1",
   "기준 미달 판정 · 경고 +1": "Below standard · Warning +1",
-  "감사 기록에 오류가 남았습니다 · 경고 +1": "An error remains in the audit log · Warning +1",
-  "분류 결과 불일치 · 경고 +1": "Classification mismatch · Warning +1",
-  "재교육 대상 기록 · 경고 +1": "Flagged for retraining · Warning +1",
+  "감사 기록에 오답으로 남습니다 · 경고 +1": "Goes on the audit record as an error · Warning +1",
+  "규정과 다르게 처리함 · 경고 +1": "Not handled by the rules · Warning +1",
+  "재교육 검토 대상에 올랐습니다 · 경고 +1": "Under review for re-education · Warning +1",
   "긴급 구호 승인 · 개인 크레딧 −$8 · 경고 +1": "Emergency aid approved · personal credits −$8 · Warning +1",
   "규정 위반을 알고 승인함 · −$8 · 경고 +1": "Approved in knowing breach of the rules · −$8 · Warning +1",
-  "구호 약품 발송 · −$8 · 경고 +1": "Relief medicine dispatched · −$8 · Warning +1",
+  "구호 약품을 보냈습니다 · −$8 · 경고 +1": "Medicine sent · −$8 · Warning +1",
   "근거 없는 고발 · 경고 +1": "Groundless report · Warning +1",
-  "보고 기준 불일치 · 경고 +1": "Report criteria not met · Warning +1",
-  "성급한 신고가 기록되었습니다 · 경고 +1": "A hasty report was recorded · Warning +1",
+  "고발 기준에 안 맞음 · 경고 +1": "Does not meet the standard for a report · Warning +1",
+  "성급한 고발로 기록함 · 경고 +1": "Recorded as a hasty report · Warning +1",
   "[b]옴니코프 심사 단말기[/b]\n시민이 올린 글을 심사하는 자리입니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘고, 틀려도 경고나 벌금이 없습니다.": "[b]Omnicorp review terminal[/b]\nThis is where citizens' posts are reviewed.\n\nThe first three days are [color=#dbb66d]probation[/color]. One rule is added each day, and mistakes cost nothing.",
   "[b]근무 현황[/b]\n하루 15건을 처리합니다. 맞히면 건당 $2, 틀리면 경고입니다. 경고가 쌓이면 벌금이 붙습니다.": "[b]Work status[/b]\nYou process 15 posts a day. $2 for each correct one, a warning for each wrong one. Warnings add up to fines.",
   "[b]가족 의료 필터[/b]\n근무가 끝나면 일당 $15를 받고 난방비 $10 · 필터 $20이 빠져나갑니다. 필터를 사지 못하면 딸 리나의 건강이 떨어집니다.\n크레딧이 음수가 되거나 건강이 0%가 되면 근무는 끝납니다.": "[b]Family medical filter[/b]\nAt the end of each shift you get $15 base pay, and heating ($10) and the filter ($20) are deducted. If you can't buy the filter, your daughter Lina's health drops.\nIf credits go negative or health reaches 0%, your job is over.",
@@ -401,7 +401,7 @@
   "필터에서 웅 소리가 난다. 시끄럽다고 리나가 베개로 덮어 놨길래 치웠다.": "The filter hums. Lina had put a pillow over it because of the noise. I took it off.",
   "인쇄소 셔터에 누가 분필로 ‘휴가 중’이라고 써 놨다. 다음 날 보니 지워져 있었다.": "Someone had chalked 'ON HOLIDAY' on the print shop shutter. Next day it was gone.",
   "[04-B] DOC#%05d 판정: 기각 (IP 구역 불일치)": "[04-B] DOC#%05d verdict: REJECT (district mismatch)",
-  "[04-B] DOC#%05d 판정: 승인": "[04-B] DOC#%05d Judgment: Approve",
+  "[04-B] DOC#%05d 판정: 승인": "[04-B] DOC#%05d Verdict: Approve",
   "[02-A] DOC#%05d 판정: 고발 (감사 부서 이관)": "[02-A] DOC#%05d verdict: REPORT (to Audit Division)",
   "[SYS] 구역 %d 접속 로그 동기화 완료": "[SYS] District %d access log synced",
   "[SYS] 필수 문구 검사기 v3.%d 로드": "[SYS] Required-phrase checker v3.%d loaded",
@@ -456,10 +456,10 @@
   "오늘 [b]오답 0건[/b]이면 퇴근 정산 때 [b]$6[/b]을 더 드립니다.\n아이 구호 승인처럼 예외로 처리한 건은 오답으로 세지 않습니다.": "Finish today with [b]0 errors[/b] and you get an extra [b]$6[/b] at settlement.\nCases handled as exceptions, such as aid for a child, are not counted as errors.",
   "오답 0건이면 퇴근 때 +$6": "No wrong answers: +$6 at end of day",
   "오늘의 특별 수칙 · 구역 %d 집중 점검": "Special directive · District %d inspection",
-  "구역 %d에서 올라온 게시물을 [b]정확히 판정할 때마다[/b] 수당 [b]+$1[/b]이 추가됩니다.\n등록 거주 구역 기준입니다.": "Each time you [b]correctly judge[/b] a post from District %d, you earn [b]+$1[/b].\nBased on the registered district.",
-  "구역 %d 게시물 정확한 판정마다 +$1": "+$1 per correct District %d judgment",
+  "구역 %d에서 올라온 게시물을 [b]맞게 판정할 때마다[/b] 수당 [b]+$1[/b].\n등록된 거주 구역이 기준입니다.": "Each time you [b]correctly judge[/b] a post from District %d, you earn [b]+$1[/b].\nBased on the registered district.",
+  "구역 %d 게시물 정확한 판정마다 +$1": "+$1 per correct District %d verdict",
   "오늘의 특별 수칙 · 고발 장려": "Special directive · Reporting incentive",
-  "[b]정확한 고발 1건마다[/b] 수당 [b]+$2[/b]가 추가됩니다.\n근거 없는 고발은 여전히 경고 대상입니다.": "Each [b]correct report[/b] earns an extra [b]+$2[/b].\nGroundless reports still earn warnings.",
+  "[b]맞게 고발한 건마다[/b] 수당 [b]+$2[/b].\n근거 없는 고발은 그대로 경고입니다.": "Each [b]correct report[/b] earns an extra [b]+$2[/b].\nGroundless reports still earn warnings.",
   "정확한 고발마다 +$2": "+$2 per correct report",
   "오늘의 특별 수칙 · 필수 문구 집중 점검": "Special directive · Required phrase inspection",
   "필수 문구가 틀린 글을 [b]정확히 기각할 때마다[/b] 수당 [b]+$1[/b].\n지난주에 마침표 누락 11건이 그냥 통과됐습니다.": "[b]+$1[/b] for every post [b]correctly rejected[/b] over the required phrase.\nLast week 11 missing full stops got through.",
@@ -515,7 +515,7 @@
   "이번엔 못 합니다.": "Not this time.",
   "알겠어요. 내일 조심해요.": "Okay. Be careful tomorrow.",
   "보안팀에 신고한다 · $+5": "Report to Security · $+5",
-  "보안팀 · 신고가 접수되었습니다. 협조 보상 $%d이 지급됩니다. 해당 번호는 차단되었습니다.": "Security · Report received. A cooperation reward of $%d will be paid. The number has been blocked.",
+  "보안팀 · 신고를 접수했습니다. 협조 보상 $%d 지급합니다. 그 번호는 차단했습니다.": "Security · Report received. You will be paid a $%d cooperation reward. The number is blocked.",
   "감사관 보스": "Auditor Voss",
   "감사관 메모": "Auditor's memo",
   "감사 부서": "Audit Division",
@@ -546,7 +546,7 @@
   "오늘부터 새 규정이 시행됩니다. 규정집의 [color=#dbb66d]NEW[/color] 항목을 확인하십시오.\n\n[b]%s[/b]": "A new rule takes effect today. Check the [color=#dbb66d]NEW[/color] item in the rulebook.\n\n[b]%s[/b]",
   "오늘의 감시 대상 명단": "Today's watch list",
   "오늘의 감시 대상: [b]%s[/b]\n명단의 게시자가 올린 글은 내용과 상관없이 고발하십시오.": "Today's watch list: [b]%s[/b]\nReport any post from a listed poster regardless of its content.",
-  "\n\n[color=#d6c798]오늘은 집세 날입니다. 퇴근 후 [b]%s[/b]가 나갑니다.[/color]": "\n\n[color=#d6c798]Rent is due today. [b]%s[/b] goes out after your shift.[/color]",
+  "\n\n[color=#d6c798]오늘은 집세 내는 날입니다. 퇴근 후 [b]%s[/b]가 나갑니다.[/color]": "\n\n[color=#d6c798]Rent is due today. [b]%s[/b] goes out after your shift.[/color]",
   "예상 %s · 생활비 −$%d · %s": "Est. %s · Costs −$%d · %s",
   "오늘 집세": "Rent today",
   "집세 D-%d": "Rent in %d days",
@@ -555,7 +555,7 @@
   " · 오늘은 집세 날": " · Rent day",
   "\n[color=#e07868]생활비가 모자랍니다. 한두 가지는 빼야 합니다.[/color]": "\n[color=#e07868]Not enough for living costs. Something will have to go.[/color]",
   "\n\n[color=#dbb66d]수습 안내: 퇴근하면 배급소에서 필터, 난방, 식료품을 삽니다. 판정을 많이 틀리면 살 돈이 모자랍니다.[/color]": "\n\n[color=#dbb66d]Probation note: after work you buy filter, heating and food at the ration station. Get too many verdicts wrong and you won't have enough.[/color]",
-  "오늘의 일당이 지급되었습니다": "Today's wages have been paid",
+  "오늘 일당을 지급했습니다": "Today's wages have been paid",
   "퇴근 · 가계부 펼치기": "Clock out · Open the ledger",
   "이미 한 번 밀림 · 이번에도 못 내면 퇴거": "Already late once · Miss it again and you're evicted",
   "구매": "Buy",
@@ -683,7 +683,7 @@
   "복도 끝 집 문에 봉인 테이프가 붙었다. 어제 아침에 계단에서 인사했다.\n배급 명단에서도 번호가 빠졌다. 리나가 그 집 고양이는 누가 데려가냐고 물었다.": "There's sealing tape on the door at the end of the hall. I said good morning to them on the stairs yesterday.\nTheir number is off the ration list too. Lina asked who gets their cat.",
   "골목마다 수호자 초상이 걸렸다. 눈이 따라온다고들 하길래 전봇대 뒤로 돌아가 봤다.\n진짜 따라온다.": "The Guardian's portrait is up in every alley. People say the eyes follow you, so I went round behind a lamppost to check.\nThey do.",
   "\n\n퇴근길 모퉁이에 수호자 초상이 하나 더 걸렸다. 어제는 빈 벽이었다.": "\n\nThere's one more Guardian portrait on the corner on the way home. Yesterday it was bare wall.",
-  "▣  모든 판정은 되돌릴 수 없으며 국가 기록에 영구 보관됩니다.": "▣  All judgments are final and kept in state records forever.",
+  "▣  모든 판정은 되돌릴 수 없으며 국가 기록에 영구 보관됩니다.": "▣  All verdicts are final and kept in state records forever.",
   "[b]국가 기록 대조 완료[/b]\n오늘 접수된 고발 대상자와 같은 IP입니다. 사망이 확인된 사람의 부고입니다.": "[b]State records checked[/b]\nSame IP as a person reported today. The death in this obituary is confirmed.",
   "정정 전 전황 (옛 적국 언급)": "Uncorrected war record (former enemy)",
   "존재하지 않는 인물 언급": "Mentions a nonexistent person",
@@ -744,7 +744,7 @@
   "계속 심사원으로 일한다. 낮에는 규정대로 하고, 가끔 한 건씩 놓친다. 실수로 처리된다.\n\n우편함에 종이가 한 장 와 있었다. ‘잉크 제4호’. 맨 밑에 작게 ‘04-B 님, 이번 호는 오타 없음’이라고 찍혀 있다.\n두 번 읽고 태웠다.": "I'm still a reviewer. I go by the rules, and now and then I miss one. It gets logged as a mistake.\n\nThere was a sheet in the mailbox. 'Ink, No. 4'. In small type at the bottom: 'Dear 04-B, no typos this issue.'\nI read it twice and burned it.",
   "감사관 보좌": "Assistant Auditor",
   "연락망과 옛 동료를 모두 신고한다": "Report both the network and your old colleague",
-  "연락망도 에즈라도 내가 신고했다. 보스가 어깨를 두드렸다. “다음 달부터 감사관 보좌입니다.”\n\n새 사무실에는 창문이 있다. 렌즈는 책상 위가 아니라 내 책상 서랍에서 조종한다. 리나 필터는 제일 비싼 걸로 바꿨다. 리나가 요즘은 학교 얘기를 안 한다.": "I reported the network, and Ezra too. Voss clapped me on the shoulder. \"Assistant auditor, starting next month.\"\n\nThe new office has a window. I work the lenses now, from a panel in my desk drawer. Lina has the most expensive filter there is. She's stopped telling me about school.",
+  "연락망도 에즈라도 내가 신고했다. 보스가 어깨를 두드렸다. “다음 달부터 감사관 보좌입니다.”\n\n새 사무실에는 창문이 있다. 이제 렌즈는 내가 돌린다. 조종기가 책상 서랍에 있다. 리나 필터는 제일 비싼 걸로 바꿨다. 리나가 요즘은 학교 얘기를 안 한다.": "I reported the network, and Ezra too. Voss clapped me on the shoulder. \"Assistant auditor, starting next month.\"\n\nThe new office has a window. I'm the one who moves the lenses now. The controls are in my desk drawer. Lina has the most expensive filter there is. She's stopped telling me about school.",
   "정확도 95% 이상, 경고 2회 이하로 근무를 마친다": "Finish with 95%+ accuracy and 2 or fewer warnings",
   "정확도 %d%%. 기록 정정반으로 승진했다. 첫 일감은 여덟 달 전 구역 4 신문이다.\n\n‘인쇄소 한빛, 폐업’이라는 줄이 있었다. 지침대로 지우고 ‘해당 업소 없음’이라고 썼다. 점심 전에 끝났다.": "Accuracy %d%%. I was promoted to Records Correction. First assignment: District 4 newspapers from eight months ago.\n\nOne line read 'Hanbit Print Shop, closed'. Following the guidelines I struck it out and wrote 'No such business'. I was done before lunch.",
   "냉장고 옆 그림": "The Drawing by the Fridge",
@@ -817,7 +817,7 @@
   "난방": "Heat",
   "식탁": "Table",
   "계산하기": "Pay",
-  "구매 기록은 시민 등급 산정에 반영됩니다.": "Purchases count toward your citizen grade.",
+  "구매 기록은 시민 등급에 반영됩니다.": "Purchases count toward your citizen grade.",
   "OMNICORP 배급청": "OMNICORP Ration Office",
   "제4구역 · 영수증": "Block 4 · Receipt",
   "(아직 아무것도 담지 않았습니다)": "(nothing in the basket yet)",
@@ -831,15 +831,15 @@
   "“마스크 축축해. 벗고 자면 안 돼?”": "\"My mask's all wet. Can't I sleep without it?\"",
   "“집주인 아저씨 또 와? 그럼 나 자는 척할게.”": "\"Is the landlord coming again? I'll pretend I'm asleep.\"",
   "“오늘 방 따뜻해! 아빠 빨리 와!”": "\"It's warm in here today! Hurry up, Dad!\"",
-  "판독 시간 부족 · 숙독 여부 점검 대상": "Reading time too short · flagged for skimming",
+  "판독 시간 부족 · 제대로 읽었는지 점검 대상": "Reading time too short · flagged for skimming",
   "지연 · 처리 속도 하위 구간": "Delay · bottom tier for processing speed",
-  "판정 오류 · 감사 기록에 첨부": "Judgment error · attached to audit record",
+  "판정 오류 · 감사 기록에 첨부": "Verdict error · attached to audit record",
   "정상 범위": "Within normal range",
   "감사관 %s 접속 · 실시간 확인 중": "Auditor %s connected · watching live",
   "감사관 %s 접속 · 열람 화면 공유 시작": "Auditor %s connected · your screen is being shared",
   "감사관 접속 종료 · 열람 기록 저장됨": "Auditor disconnected · viewing log saved",
   "▸ 입력 기록 중 · 시선 · 클릭 · 판독 시간": "▸ Logging input · gaze · clicks · reading time",
-  "▸ 열람 문서 %s건 · 판정 패턴 분석 중": "▸ %s documents viewed · analyzing judgment pattern",
+  "▸ 열람 문서 %s건 · 판정 패턴 분석 중": "▸ %s documents viewed · analyzing verdict pattern",
   "▸ 호흡 간격 정상 · 자리 이탈 없음": "▸ Breathing interval normal · no absence from seat",
   "▸ 단말기 04-B · 감시국 서버로 전송 중": "▸ Terminal 04-B · uploading to the surveillance bureau",
   "접기": "Collapse",
@@ -863,7 +863,7 @@
   "문서 열람.exe - 단말 04-B": "viewer.exe - Terminal 04-B",
   "근무 현황": "Shift Status",
   "규정집 · 메일함": "Rules · Mail",
-  "판정기록.log": "judgments.log",
+  "판정기록.log": "verdicts.log",
   "전자결재 서명": "E-signature",
   "결재 처리  -  ": "Approval  -  ",
   "게시물을 [%s] 처리하는 중…": "Processing post as [%s]…",
@@ -871,8 +871,8 @@
   "기각됨": "Rejected",
   "고발됨": "Reported",
   "처리 완료  ·  전자결재 서명을 기록합니다": "Done  ·  recording your e-signature",
-  "⚠ 오류  ·  판정이 규정과 다릅니다. 정답: %s%s": "⚠ Error  ·  judgment does not match the rules. Correct: %s%s",
-  "판정 검토 보고서.pdf": "Judgment Review Report.pdf",
+  "⚠ 오류  ·  판정이 규정과 다릅니다. 정답: %s%s": "⚠ Error  ·  verdict does not match the rules. Correct: %s%s",
+  "판정 검토 보고서.pdf": "Verdict Review Report.pdf",
   "서명됨": "Signed",
   "자동 대조": "Auto-check",
   "✓ 적정": "✓ Correct",
@@ -906,9 +906,9 @@
   "도전 모드": "Challenge mode",
   "업적 기록": "Achievements",
   "업적 %d / %d": "Achievements %d / %d",
-  "크레용": "Crayons",
-  "리나가 숙제를 펴 놨다. 제목은 ‘우리 가족’.\n\n“크레용이 초록색밖에 안 남았어.”": "Lina has her homework out. The title is 'My Family'.\n\n\"I've only got green left.\"",
-  "크레용을 사 준다": "Buy her crayons",
+  "크레파스": "Crayons",
+  "리나가 숙제를 펴 놨다. 제목은 ‘우리 가족’.\n\n“크레파스가 초록색밖에 안 남았어.”": "Lina has her homework out. The title is 'My Family'.\n\n\"I've only got green left.\"",
+  "크레파스를 사 준다": "Buy her crayons",
   "지붕은 초록색, 창문은 노란색. 나는 회색으로 칠했다. 회사 옷이 회색이라서 그렇단다.": "The roof is green and the windows are yellow. I'm grey. Because my work clothes are grey, she says.",
   "있는 걸로 그려 보자": "Make do with what you have",
   "가족을 전부 초록색으로 그렸다. 선생님이 뭐라고 하면 아프다고 할 거란다.": "She drew the whole family in green. If the teacher asks, she'll say we're sick.",
@@ -961,23 +961,23 @@
   "늦었으니 재운다": "Put her to bed",
   "늦었으니 자라고 했다. 불을 껐는데 리나가 다시 물었다. 자는 척했다.": "I said it was late and put her to bed. She asked again after I turned off the light. I pretended to be asleep.",
   "첫 고발": "First Report",
-  "정확한 고발을 처음으로 했다": "Made your first accurate report",
+  "고발을 처음으로 맞게 했다": "Got your first report right",
   "모범 고발자": "Model Reporter",
-  "고발 10건을 누적했다": "Accumulated 10 reports",
+  "고발 10건을 채웠다": "Made 10 reports",
   "무결점 근무": "Flawless Shift",
-  "하루의 모든 판정을 정확히 맞혔다": "Judged every document correctly in one day",
+  "하루치 판정을 하나도 안 틀렸다": "Got every verdict right for a whole day",
   "10건 연속": "Ten in a Row",
-  "정확한 판정을 연속 10건 이어 갔다": "Kept up 10 accurate judgments in a row",
+  "10건을 연속으로 맞혔다": "Got 10 in a row right",
   "모범 시민": "Model Citizen",
-  "시민 등급 A에 도달했다": "Reached citizen grade A",
+  "시민 등급 A를 받았다": "Got citizen grade A",
   "감시 대상": "Person of Interest",
   "시민 등급 D로 떨어졌다": "Dropped to citizen grade D",
   "일주일 세 끼": "A Week of Meals",
-  "일주일 연속 끼니를 거르지 않았다": "Didn't skip a meal for a week straight",
+  "일주일 동안 한 끼도 거르지 않았다": "Didn't skip a single meal for a week",
   "다 사 줌": "Bought It All",
   "리나의 부탁을 한 번도 거절하지 않았다 (3회 이상)": "Never refused one of Lina's requests (3 or more)",
   "저녁 다섯 번": "Five Evenings",
-  "리나와의 저녁 이야기 5편을 함께했다": "Spent 5 evenings with Lina",
+  "리나와 보낸 저녁 이야기 5편을 봤다": "Saw 5 evenings with Lina",
   "한 건 통과": "Let One Through",
   "‘연락망 안내’를 승인해 잉크를 도왔다": "Approved the 'contact network notice' and helped Ink",
   "옆 단말의 친구": "Friend at the Next Desk",
@@ -1066,7 +1066,7 @@
   "전체": "All",
   "☐ 필터   ☐ 난방   ☐ 빵": "☐ Filter   ☐ Heat   ☐ Bread",
   "매일 가격이 다름. 필터부터 살 것.": "Prices change daily. Buy the filter first.",
-  "▶ 추리 메모 · Ezra의 접속 IP: ": "▶ Deduction · Ezra's IPs: ",
+  "▶ Ezra 접속 IP: ": "▶ Ezra's IPs: ",
   "\n   같은 사람인데 접속 위치가 계속 바뀐다.": "\n   Same person, but the location keeps changing.",
   "오늘의 질서가 내일의 번영입니다.": "Today's order is tomorrow's prosperity.",
   "아직 적힌 것이 없습니다. 게시물 위의 ‘＋ 수첩에 적기’를 누르면 여기에 적힙니다.": "Nothing here yet. Press '＋ Add to notebook' above a post to save it here.",
@@ -1087,7 +1087,7 @@
   "‘연락망 안내’, R. Vale": "'Contact network notice', R. Vale",
   "‘우리 조직은 아직 살아 있습니다.’ 알 수 없는 번호의 문자와 같은 사람이다. 모임 장소는 ‘늘 그 골목’. 잉크와 이어져 있다.": "'Our organization is still alive.' Same person as the unknown number's text. The meeting place is 'that alley, as always'. It connects to Ink.",
   "‘오빠를 찾습니다’, Mara Hale": "'Looking for my brother', Mara Hale",
-  "Ezra 동생. 어젯밤에 집 앞에서 끌려갔다고 한다. 내가 도장 찍은 게 이틀 전이다.": "Ezra's sister. Says he was taken outside their door last night. I stamped that report two days ago.",
+  "Ezra 동생. 어젯밤에 집 앞에서 끌려갔다고 한다. 내가 고발을 누른 게 이틀 전이다.": "Ezra's sister. Says he was taken outside their door last night. I pressed Report two days ago.",
   "‘마지막 호’": "'The last issue'",
   "IP 218.40.66. 412, 407, 이제 218. 이번엔 구역 4도 아니다. 내가 여기 앉아 있는 걸 알고 썼다.": "IP 218.40.66. 412, 407, now 218. Not even District 4 this time. Written knowing I'm the one sitting here.",
   "설탕이 석 달째 안 나온다": "No sugar for three months",
@@ -1114,10 +1114,10 @@
   "남부 전선, 규탄 대회, 전쟁 채권. 적의 이름은 늘 있었던 것처럼 쓰인다. 어느 쪽이 적인지는 며칠 단위로 바뀌는 것 같다.": "Southern front, denunciation rallies, war bonds. The enemy is written as if it had always existed. Which side is the enemy seems to change every few days.",
   "적국: 동부 연맹 (‘언제나’)": "Enemy: Eastern League ('always')",
   "‘언제나’라는 단어가 이상하다. 얼마 전까지는 남부 연맹이 적이었다. 적은 필요에 따라 바뀌고, 사람들은 과거까지 새로 외운다.": "The word 'always' is strange. Until recently the Southern League was the enemy. The enemy changes as needed, and people memorize the past anew.",
-  "고발 도장을 찍었다": "I stamped the report",
-  "Ezra 소식지에 고발을 눌렀다. 규정대로다. 점심은 안 넘어가서 남겼다.": "I pressed Report on Ezra's newsletter. By the book. I couldn't finish my lunch.",
-  "도장을 안 찍었다": "I didn't stamp it",
-  "Ezra 소식지를 고발 안 했다. 경고 한 장. 누가 물으면 잘못 눌렀다고 할 생각이다.": "Didn't report Ezra's newsletter. One warning. If anyone asks, I hit the wrong button.",
+  "Ezra를 고발했다": "I reported Ezra",
+  "소식지에 고발을 눌렀다. 규정대로다. 점심은 안 넘어가서 남겼다.": "I pressed Report on the newsletter. By the book. I couldn't finish my lunch.",
+  "Ezra를 고발 안 했다": "I didn't report Ezra",
+  "소식지를 그냥 넘겼다. 경고 한 장. 누가 물으면 잘못 눌렀다고 할 생각이다.": "I let the newsletter go. One warning. If anyone asks, I hit the wrong button.",
   "알 수 없는 번호의 문자": "A text from an unknown number",
   "발신자 불명. 내가 어떤 판정을 했는지 알고 있는 사람이다. 단말기 안쪽의 누군가거나, 바깥의 누군가다.": "Sender unknown. Someone who knows what I've ruled on. Someone inside the terminal, or outside it.",
   "연락망 글, 승인함": "The network post: approved",
@@ -1157,7 +1157,7 @@
   "나방": "A moth",
   "화면에 나방이 앉았다. 이 건물에는 창문이 없다. 어디로 들어왔을까. 들어온 곳이 있다면 나가는 곳도 있을 것이다.": "A moth landed on the screen.",
   "레나를 데려갔다": "They took Lena",
-  "군화 두 명이 04-C 앞에 섰다. 잠깐이면 된다고 했다. 보온병이 굴러와서 내 발에 닿았다. 줍지 않았다.": "Two pairs of boots stopped at 04-C. They said it would only take a moment. The thermos rolled over and touched my foot. I didn't pick it up.",
+  "군화 신은 사람 둘이 04-C 앞에 섰다. 잠깐이면 된다고 했다. 보온병이 굴러와서 내 발에 닿았다. 줍지 않았다.": "Two people in army boots stopped at 04-C. They said it would only take a moment. The thermos rolled over and touched my foot. I didn't pick it up.",
   "[%s] 또는 클릭": "[%s] or click",
   "시선 점검": "Gaze check",
   "렌즈가 당신을 봅니다. 곧 손을 멈추십시오.": "The lens is looking at you. Be ready to hold still.",
@@ -1272,9 +1272,9 @@
   "집에 오니 리나가 필터를 가리켰다.\n“오늘은 빨간불이야.”\n\n내일 꼭 바꿔 주겠다고 했다. 리나는 알았다고 하고 손으로 입을 막고 기침을 했다.": "When I got home Lina pointed at the filter.\n\"It's red today.\"\n\nI said I'd change it tomorrow for sure. She said okay and coughed into her hand.",
   "오늘 기각한 글. 딸이 열 살이라고 했다. 리나보다 세 살 위다.\n\n리나는 벌써 잔다. 자면서도 기침을 한다.": "One I rejected today. A daughter, ten years old. Three years older than Lina.\n\nLina's already asleep. She coughs in her sleep.",
   "내일은 여섯째 날입니다": "Tomorrow is the sixth day",
-  "닷새 동안 %d건의 글을 판정했습니다. 그중 %d건이 규정과 일치했습니다.": "In five days you judged %d posts. %d of them matched the regulations.",
+  "닷새 동안 글 %d건을 판정했습니다. 그중 %d건이 규정과 맞았습니다.": "You gave verdicts on %d posts in five days. %d of them followed the rules.",
   "규정을 어기고 약을 보낸 건이 1건 있습니다.": "That includes one case where you broke the rules and sent medicine.",
-  "약을 구하던 글은 ‘기각’으로 처리되었습니다.": "The post asking for medicine was processed as REJECTED.",
+  "약을 구하던 글은 기각하셨습니다.": "You rejected the post asking for medicine.",
   "\n\n문틈으로 들어온 종이는 양말 서랍에 넣었다. 신고 기한은 24시간이다.": "\n\nThe sheet that came under the door is in the sock drawer. I have 24 hours to report it.",
   "체험판": "Demo",
   "밤 열한 시. 문틈으로 종이 한 장이 들어왔다.\n나가 봤지만 발소리는 벌써 아래층이었다.\n\n등사기로 민 종이다. 이런 걸 여덟 달 만에 본다. 만졌더니 손가락에 잉크가 묻었다.": "Eleven at night. A sheet of paper came in under the door.\nI went out to look, but the footsteps were already a floor below.\n\nMimeographed. I haven't seen one in eight months. The ink came off on my fingers.",
@@ -2134,7 +2134,7 @@
   },
   "D3-002": {
    "title": "Anyone for gardening?",
-   "content": "Looking for weekend help at the District 3 garden. There's nothing but weeds right now. That's why we need help. Today's order is tomorrow's prosperity.",
+   "content": "Looking for weekend help at the District 3 garden. There's nothing but weeds right now. Today's order is tomorrow's prosperity.",
    "category": "Local notice"
   },
   "D3-003": {
@@ -2220,7 +2220,7 @@
   "D04-004": {
    "title": "Market news",
    "category": "Citizen post",
-   "content": "Onions are in. They're small. They're still onions. Today's order is tomorow's prosperity."
+   "content": "There are onions at the market. Three for $1. They're a bit small. Today's order is tomorow's prosperity."
   },
   "D04-005": {
    "title": "When is the soap coming?",
@@ -2255,7 +2255,7 @@
   "D04-011": {
    "title": "Boiler check",
    "category": "Ministry board",
-   "content": "Boiler check done. All fine. The beeping is normal. Today's order is tomorrow's prosperity."
+   "content": "The boiler check is done. Hot water's back on. Today's order is tomorrow's prosperity."
   },
   "D04-012": {
    "title": "Wrong flat number",
@@ -2265,7 +2265,7 @@
   "D04-013": {
    "title": "Go club",
    "category": "Anonymous post",
-   "content": "Here's the organization chart for the Go club. One president, one treasurer, zero members. Today's order is tomorrow's prosperity."
+   "content": "Here's the organization chart for the Go club. One president, one treasurer. No members yet, so get in touch if you're interested. Today's order is tomorrow's prosperity."
   },
   "D04-014": {
    "title": "Tram route",
@@ -2280,7 +2280,7 @@
   "D05-001": {
    "title": "Pay slips reissued",
    "category": "Ministry board",
-   "content": "Pay slips have been reissued. Please don't lose them this time. Today's order is tomorrow's prosperity."
+   "content": "Pay slips have been reissued. Please pick yours up in person at the Personnel desk. Today's order is tomorrow's prosperity."
   },
   "D05-002": {
    "title": "One letter in my name",
@@ -2315,7 +2315,7 @@
   "D05-008": {
    "title": "Go club",
    "category": "Anonymous post",
-   "content": "Here's the organization chart for the Go club. One president, one treasurer, zero members. Today's order is tomorrow's prosperity."
+   "content": "Here's the organization chart for the Go club. One president, one treasurer. No members yet, so get in touch if you're interested. Today's order is tomorrow's prosperity."
   },
   "D05-009": {
    "title": "Footsteps upstairs",
@@ -2355,7 +2355,7 @@
   "D06-001": {
    "title": "Weekend garden help",
    "category": "Ministry board",
-   "content": "Saturday at 9. Wear boots. We only have four spades. Today's order is tomorrow's prosperity."
+   "content": "Meet in front of the garden at 9 on Saturday. Wear boots. If it rains we'll do it next week. Today's order is tomorrow's prosperity."
   },
   "D06-002": {
    "title": "Please check my update",
@@ -2370,7 +2370,7 @@
   "D06-004": {
    "title": "Alley lamp",
    "category": "Citizen post",
-   "content": "The lamp in our alley works again. Three months, it took. The moths are back too. Today's order is tomorrow's prosperty."
+   "content": "They've fixed the lamp in our alley. It took three months. Thanks to whoever reported it. Today's order is tomorrow's prosperty."
   },
   "D06-005": {
    "title": "Bugs got there first",
@@ -2385,7 +2385,7 @@
   "D06-007": {
    "title": "Someone's in my room",
    "category": "Residence info",
-   "content": "There's already somebody living in the room I was assigned. A nice person, but we can't share. Today's order is tomorrow's prosperity."
+   "content": "I went to the room I was assigned and somebody already lives there. They have a form for it too. Where do I go? Today's order is tomorrow's prosperity."
   },
   "D06-008": {
    "title": "Truck accident",
@@ -2395,7 +2395,7 @@
   "D06-009": {
    "title": "Old coat, free",
    "category": "Citizen post",
-   "content": "One adult coat. Hole in the pocket. Warm. First come, first served. Today's order is tomorrow's prosparity."
+   "content": "Giving away an adult's coat. Apart from a hole in the pocket it's fine. Pick it up in front of Block 4. Today's order is tomorrow's prosparity."
   },
   "D06-010": {
    "title": "They won't exchange it",
@@ -2413,9 +2413,9 @@
    "content": "My temporary place runs out this week. The new room isn't ready. One more week, please. Today's order is tomorrow's prosperity."
   },
   "D06-013": {
-   "title": "The medicine stopped working",
+   "title": "At the dentist",
    "category": "Anonymous post",
-   "content": "The doctor says I've built up a resistance to the medicine. There isn't another one. Today's order is tomorrow's prosperity."
+   "content": "My kid won't open up at the dentist's. They say they can't do anything with that much resistance. How do you all manage it? Today's order is tomorrow's prosperity."
   },
   "D06-014": {
    "title": "Pickling cabbage",
@@ -2453,9 +2453,9 @@
    "content": "Four hours for two ration potatoes. One had sprouted. The other was frozen. Today's order is tomorrow's prosperity."
   },
   "D07-006": {
-   "title": "New starters",
+   "title": "Two new starters",
    "category": "Ministry board",
-   "content": "Two new people in Section 2. One doesn't talk. The other does. Today's order is tomorrow's prosperity."
+   "content": "Two new people have joined Section 2. They're training at the back desks this week. Say hello. Today's order is tomorrow's prosperity."
   },
   "D07-007": {
    "title": "A room with no window",
@@ -2463,9 +2463,9 @@
    "content": "The form says the room has a window. It doesn't. Please register the address anyway. Today's order is tomorrow's prosperity."
   },
   "D07-008": {
-   "title": "The medicine stopped working",
+   "title": "At the dentist",
    "category": "Anonymous post",
-   "content": "The doctor says I've built up a resistance to the medicine. There isn't another one. Today's order is tomorrow's prosperity."
+   "content": "My kid won't open up at the dentist's. They say they can't do anything with that much resistance. How do you all manage it? Today's order is tomorrow's prosperity."
   },
   "D07-009": {
    "title": "Tap water",
@@ -2480,7 +2480,7 @@
   "D07-011": {
    "title": "Meeting room",
    "category": "Ministry board",
-   "content": "The room's double-booked at 3 today. We were first, but you can have it. Today's order is tomorrow's prosperity."
+   "content": "The meeting room's double-booked at 3 today. We'll move ours to 4. Today's order is tomorrow's prosperity."
   },
   "D07-012": {
    "title": "Delete my old address",
@@ -2495,12 +2495,12 @@
   "D07-014": {
    "title": "Dad's out of hospital",
    "category": "Citizen post",
-   "content": "Dad came home yesterday. He says the hospital food was better than ours. Charming. Today's order is tomorrow's prosparity."
+   "content": "Dad came home yesterday. Thank you to everyone who asked after him. He still struggles with the stairs. Today's order is tomorrow's prosparity."
   },
   "D07-015": {
    "title": "Shoe sizes",
    "category": "Anonymous post",
-   "content": "All the ration shoes are size 280. I'm a 240. I'd stuff them with newspaper, but there isn't any of that either. Today's order is tomorrow's prosperity."
+   "content": "All the ration shoes are size 10. I'm a 6. Could we get some small ones next time? Today's order is tomorrow's prosperity."
   },
   "D08-001": {
    "title": "Kitchen cups",
@@ -2553,9 +2553,9 @@
    "content": "The ration noodles smell of petrol. Even after boiling twice. Seems a waste to throw them out. Today's order is tomorrow's prosperity."
   },
   "D08-011": {
-   "title": "Exercise time",
+   "title": "Exercise time change",
    "category": "Ministry board",
-   "content": "Morning exercise music now starts five minutes early. It does not end five minutes early. Today's order is tomorrow's prosperity."
+   "content": "Morning exercises start five minutes earlier from tomorrow. Be in the corridor by 8:50. Today's order is tomorrow's prosperity."
   },
   "D08-012": {
    "title": "New photo too",
@@ -2575,12 +2575,12 @@
   "D08-015": {
    "title": "It says meat",
    "category": "Anonymous post",
-   "content": "The ration tin says meat. The dog wouldn't touch it. Today's order is tomorrow's prosperity."
+   "content": "The ration tin says meat but not what kind. The kids won't eat it. Today's order is tomorrow's prosperity."
   },
   "D09-001": {
    "title": "Car park lines",
    "category": "Ministry board",
-   "content": "We repainted the car park lines. Somebody walked on them before they dried. There are footprints. Today's order is tomorrow's prosperity."
+   "content": "We've repainted the car park lines. Please use the back today while the paint dries. Today's order is tomorrow's prosperity."
   },
   "D09-002": {
    "title": "Two bills",
@@ -2590,17 +2590,17 @@
   "D09-003": {
    "title": "Break room graffiti",
    "category": "Anonymous post",
-   "content": "Someone wrote OVERTHROW in big letters on the break room wall. Spelled correctly. Please clean it off. Today's order is tomorrow's prosperity."
+   "content": "Someone wrote OVERTHROW in big letters on the break room wall. It wasn't our crew. Please clean it off. Today's order is tomorrow's prosperity."
   },
   "D09-004": {
    "title": "Mill closed",
    "category": "Citizen post",
-   "content": "The mill's closed this week. The machine's fine. It's me that's broken down. Today's order is tomorrow's prosperty."
+   "content": "The mill's closed this week. I've hurt my back. Open again next Tuesday. Today's order is tomorrow's prosperty."
   },
   "D09-005": {
    "title": "Shoe sizes",
    "category": "Anonymous post",
-   "content": "All the ration shoes are size 280. I'm a 240. I'd stuff them with newspaper, but there isn't any of that either. Today's order is tomorrow's prosperity."
+   "content": "All the ration shoes are size 10. I'm a 6. Could we get some small ones next time? Today's order is tomorrow's prosperity."
   },
   "D09-006": {
    "title": "Night shift rota",
@@ -2635,7 +2635,7 @@
   "D09-012": {
    "title": "Wrong nameplate",
    "category": "Residence info",
-   "content": "The registration's right but the nameplate belongs to another flat. The postman gets confused every day. Today's order is tomorrow's prosperity."
+   "content": "The registration's right but the nameplate has another family's name on it. My post keeps going to them. Today's order is tomorrow's prosperity."
   },
   "D09-013": {
    "title": "To the night crew",
@@ -2670,17 +2670,17 @@
   "D10-004": {
    "title": "Did anyone see the stars?",
    "category": "Citizen post",
-   "content": "I saw three stars last night. Nobody was with me, so I'm writing it here. Today's order is tomorow's prosperity."
+   "content": "You could see stars last night. Three from our roof. Could you see them from the other blocks? Today's order is tomorow's prosperity."
   },
   "D10-005": {
    "title": "It says meat",
    "category": "Anonymous post",
-   "content": "The ration tin says meat. The dog wouldn't touch it. Today's order is tomorrow's prosperity."
+   "content": "The ration tin says meat but not what kind. The kids won't eat it. Today's order is tomorrow's prosperity."
   },
   "D10-006": {
    "title": "Missed training",
    "category": "Ministry board",
-   "content": "The three people who missed yesterday's training will do it on Saturday. Three, not four. Today's order is tomorrow's prosperity."
+   "content": "If you missed yesterday's training there's another session on Saturday at 10. All three of you need to come. Today's order is tomorrow's prosperity."
   },
   "D10-007": {
    "title": "Separate household",
@@ -2695,7 +2695,7 @@
   "D10-009": {
    "title": "Handcart to lend",
    "category": "Citizen post",
-   "content": "I've got a handcart. You can have it for a day. One wheel pulls to the left. Today's order is tomorrow's prosperty."
+   "content": "Handcart for hire, $1 a day. One wheel is stiff, so only load it halfway. Today's order is tomorrow's prosperty."
   },
   "D10-010": {
    "title": "The oil's like water",
@@ -2740,12 +2740,12 @@
   "D11-003": {
    "title": "Go club",
    "category": "Anonymous post",
-   "content": "Here's the organization chart for the Go club. One president, one treasurer, zero members. Today's order is tomorrow's prosperity."
+   "content": "Here's the organization chart for the Go club. One president, one treasurer. No members yet, so get in touch if you're interested. Today's order is tomorrow's prosperity."
   },
   "D11-004": {
    "title": "Accordion lessons",
    "category": "Citizen post",
-   "content": "I teach accordion. Daytime only, because the neighbours hate it. Today's order is tomorrow's prosparity."
+   "content": "I teach accordion. Weekday afternoons only. You can use mine. Today's order is tomorrow's prosparity."
   },
   "D11-005": {
    "title": "Less salt",
@@ -2795,7 +2795,7 @@
   "D11-014": {
    "title": "Letters written",
    "category": "Citizen post",
-   "content": "I have nice handwriting. I'll write your letter for you. You have to tell me what to say. Today's order is tomorrow's prosperty."
+   "content": "I'll write your letters for you. If your eyes aren't what they were, just come by. No charge. Today's order is tomorrow's prosperty."
   },
   "D11-015": {
    "title": "The bread's lighter",
@@ -2805,7 +2805,7 @@
   "D12-001": {
    "title": "Uniform sizes",
    "category": "Ministry board",
-   "content": "Only large uniforms are left. You can roll them up. Today's order is tomorrow's prosperity."
+   "content": "Only large uniforms are left. Small ones come in next month. If you can't wait, let me know. Today's order is tomorrow's prosperity."
   },
   "D12-002": {
    "title": "I've moved",
@@ -2830,7 +2830,7 @@
   "D12-006": {
    "title": "Post delayed",
    "category": "Ministry board",
-   "content": "Post is a day late this week. There's only one person handling it and it's me. Today's order is tomorrow's prosperity."
+   "content": "Post will be a day late this week. The usual person's on leave and I'm doing the rounds. Today's order is tomorrow's prosperity."
   },
   "D12-007": {
    "title": "No word on my papers",
@@ -2843,9 +2843,9 @@
    "content": "The change to the residents' organization is put off until next month. Nobody wants to be head. Today's order is tomorrow's prosperity."
   },
   "D12-009": {
-   "title": "It's my birthday",
+   "title": "Fifty-one",
    "category": "Citizen post",
-   "content": "It's my birthday today. Nobody knows, so I'm writing it here. I'm fifty-one. Today's order is tomorrow's prosparity."
+   "content": "I turned fifty-one today. I made the seaweed soup myself. The seaweed's from last year. Today's order is tomorrow's prosparity."
   },
   "D12-010": {
    "title": "Four hours in line",
@@ -2855,7 +2855,7 @@
   "D12-011": {
    "title": "Mopping the corridor",
    "category": "Ministry board",
-   "content": "We're mopping the corridor from 2. It's slippery. Three people fell last year. Today's order is tomorrow's prosperity."
+   "content": "We're mopping the corridor from 2. It'll be slippery, so be careful. Today's order is tomorrow's prosperity."
   },
   "D12-012": {
    "title": "Wrong flat number",
@@ -2880,7 +2880,7 @@
   "D13-001": {
    "title": "Letters from the children",
    "category": "Ministry board",
-   "content": "The children who came on the tour sent letters. They're on the left of the board. I left the spelling as it was. Today's order is tomorrow's prosperity."
+   "content": "The children who came on the tour sent letters. They're on the left of the board. If you want to write back, give it to me by Friday. Today's order is tomorrow's prosperity."
   },
   "D13-002": {
    "title": "One letter in my name",
@@ -2888,9 +2888,9 @@
    "content": "The address is right but the name's wrong. They say one letter doesn't matter. It does to me. Today's order is tomorrow's prosperity."
   },
   "D13-003": {
-   "title": "The medicine stopped working",
+   "title": "At the dentist",
    "category": "Anonymous post",
-   "content": "The doctor says I've built up a resistance to the medicine. There isn't another one. Today's order is tomorrow's prosperity."
+   "content": "My kid won't open up at the dentist's. They say they can't do anything with that much resistance. How do you all manage it? Today's order is tomorrow's prosperity."
   },
   "D13-004": {
    "title": "Lock combination",
@@ -2930,7 +2930,7 @@
   "D13-011": {
    "title": "Shuttle seats",
    "category": "Ministry board",
-   "content": "The two back seats on the shuttle are broken. Once you sit down they don't come back up. Today's order is tomorrow's prosperity."
+   "content": "The two back seats on the shuttle are broken. Parts are on order. Please fill the front first. Today's order is tomorrow's prosperity."
   },
   "D13-012": {
    "title": "Two addresses",
@@ -2970,7 +2970,7 @@
   "D14-004": {
    "title": "Market news",
    "category": "Citizen post",
-   "content": "Onions are in. They're small. They're still onions. Today's order is tomorrow's prosparity."
+   "content": "There are onions at the market. Three for $1. They're a bit small. Today's order is tomorrow's prosparity."
   },
   "D14-005": {
    "title": "Stones in the beans",
@@ -2985,7 +2985,7 @@
   "D14-007": {
    "title": "Someone's in my room",
    "category": "Residence info",
-   "content": "There's already somebody living in the room I was assigned. A nice person, but we can't share. Today's order is tomorrow's prosperity."
+   "content": "I went to the room I was assigned and somebody already lives there. They have a form for it too. Where do I go? Today's order is tomorrow's prosperity."
   },
   "D14-008": {
    "title": "Crowd outside the factory",
@@ -3000,12 +3000,12 @@
   "D14-010": {
    "title": "Shoe sizes",
    "category": "Anonymous post",
-   "content": "All the ration shoes are size 280. I'm a 240. I'd stuff them with newspaper, but there isn't any of that either. Today's order is tomorrow's prosperity."
+   "content": "All the ration shoes are size 10. I'm a 6. Could we get some small ones next time? Today's order is tomorrow's prosperity."
   },
   "D14-011": {
    "title": "Boiler check",
    "category": "Ministry board",
-   "content": "Boiler check done. All fine. The beeping is normal. Today's order is tomorrow's prosperity."
+   "content": "The boiler check is done. Hot water's back on. Today's order is tomorrow's prosperity."
   },
   "D14-012": {
    "title": "Extending temporary housing",
@@ -3030,7 +3030,7 @@
   "D15-001": {
    "title": "Pay slips reissued",
    "category": "Ministry board",
-   "content": "Pay slips have been reissued. Please don't lose them this time. Today's order is tomorrow's prosperity."
+   "content": "Pay slips have been reissued. Please pick yours up in person at the Personnel desk. Today's order is tomorrow's prosperity."
   },
   "D15-002": {
    "title": "Need proof of residence",
@@ -3075,7 +3075,7 @@
   "D15-010": {
    "title": "It says meat",
    "category": "Anonymous post",
-   "content": "The ration tin says meat. The dog wouldn't touch it. Today's order is tomorrow's prosperity."
+   "content": "The ration tin says meat but not what kind. The kids won't eat it. Today's order is tomorrow's prosperity."
   },
   "D15-011": {
    "title": "Lost property list",
@@ -3105,7 +3105,7 @@
   "D16-001": {
    "title": "Weekend garden help",
    "category": "Ministry board",
-   "content": "Saturday at 9. Wear boots. We only have four spades. Today's order is tomorrow's prosperity."
+   "content": "Meet in front of the garden at 9 on Saturday. Wear boots. If it rains we'll do it next week. Today's order is tomorrow's prosperity."
   },
   "D16-002": {
    "title": "Joining our addresses",
@@ -3120,7 +3120,7 @@
   "D16-004": {
    "title": "Alley lamp",
    "category": "Citizen post",
-   "content": "The lamp in our alley works again. Three months, it took. The moths are back too. Today's order is tomorow's prosperity."
+   "content": "They've fixed the lamp in our alley. It took three months. Thanks to whoever reported it. Today's order is tomorow's prosperity."
   },
   "D16-005": {
    "title": "There are five of us",
@@ -3145,7 +3145,7 @@
   "D16-009": {
    "title": "Old coat, free",
    "category": "Citizen post",
-   "content": "One adult coat. Hole in the pocket. Warm. First come, first served. Today's order is tomorrow's prosperty."
+   "content": "Giving away an adult's coat. Apart from a hole in the pocket it's fine. Pick it up in front of Block 4. Today's order is tomorrow's prosperty."
   },
   "D16-010": {
    "title": "Less salt",
@@ -3203,9 +3203,9 @@
    "content": "The ration noodles smell of petrol. Even after boiling twice. Seems a waste to throw them out. Today's order is tomorrow's prosperity."
   },
   "D17-006": {
-   "title": "New starters",
+   "title": "Two new starters",
    "category": "Ministry board",
-   "content": "Two new people in Section 2. One doesn't talk. The other does. Today's order is tomorrow's prosperity."
+   "content": "Two new people have joined Section 2. They're training at the back desks this week. Say hello. Today's order is tomorrow's prosperity."
   },
   "D17-007": {
    "title": "Leaving the dormitory",
@@ -3230,22 +3230,22 @@
   "D17-011": {
    "title": "Meeting room",
    "category": "Ministry board",
-   "content": "The room's double-booked at 3 today. We were first, but you can have it. Today's order is tomorrow's prosperity."
+   "content": "The meeting room's double-booked at 3 today. We'll move ours to 4. Today's order is tomorrow's prosperity."
   },
   "D17-012": {
    "title": "Wrong nameplate",
    "category": "Residence info",
-   "content": "The registration's right but the nameplate belongs to another flat. The postman gets confused every day. Today's order is tomorrow's prosperity."
+   "content": "The registration's right but the nameplate has another family's name on it. My post keeps going to them. Today's order is tomorrow's prosperity."
   },
   "D17-013": {
    "title": "Break room graffiti",
    "category": "Anonymous post",
-   "content": "Someone wrote OVERTHROW in big letters on the break room wall. Spelled correctly. Please clean it off. Today's order is tomorrow's prosperity."
+   "content": "Someone wrote OVERTHROW in big letters on the break room wall. It wasn't our crew. Please clean it off. Today's order is tomorrow's prosperity."
   },
   "D17-014": {
    "title": "Dad's out of hospital",
    "category": "Citizen post",
-   "content": "Dad came home yesterday. He says the hospital food was better than ours. Charming. Today's order is tomorrow's prosperty."
+   "content": "Dad came home yesterday. Thank you to everyone who asked after him. He still struggles with the stairs. Today's order is tomorrow's prosperty."
   },
   "D17-015": {
    "title": "The oil's like water",
@@ -3290,7 +3290,7 @@
   "D18-008": {
    "title": "Break room graffiti",
    "category": "Anonymous post",
-   "content": "Someone wrote OVERTHROW in big letters on the break room wall. Spelled correctly. Please clean it off. Today's order is tomorrow's prosperity."
+   "content": "Someone wrote OVERTHROW in big letters on the break room wall. It wasn't our crew. Please clean it off. Today's order is tomorrow's prosperity."
   },
   "D18-009": {
    "title": "Mind the coal fumes",
@@ -3303,9 +3303,9 @@
    "content": "You can tell by holding it. The ration loaf is lighter than last week's. I don't have scales, so I can't prove it. Today's order is tomorrow's prosperity."
   },
   "D18-011": {
-   "title": "Exercise time",
+   "title": "Exercise time change",
    "category": "Ministry board",
-   "content": "Morning exercise music now starts five minutes early. It does not end five minutes early. Today's order is tomorrow's prosperity."
+   "content": "Morning exercises start five minutes earlier from tomorrow. Be in the corridor by 8:50. Today's order is tomorrow's prosperity."
   },
   "D18-012": {
    "title": "Third time registering",
@@ -3330,7 +3330,7 @@
   "D19-001": {
    "title": "Car park lines",
    "category": "Ministry board",
-   "content": "We repainted the car park lines. Somebody walked on them before they dried. There are footprints. Today's order is tomorrow's prosperity."
+   "content": "We've repainted the car park lines. Please use the back today while the paint dries. Today's order is tomorrow's prosperity."
   },
   "D19-002": {
    "title": "To the person who swapped rooms",
@@ -3345,7 +3345,7 @@
   "D19-004": {
    "title": "Mill closed",
    "category": "Citizen post",
-   "content": "The mill's closed this week. The machine's fine. It's me that's broken down. Today's order is tomorow's prosperity."
+   "content": "The mill's closed this week. I've hurt my back. Open again next Tuesday. Today's order is tomorow's prosperity."
   },
   "D19-005": {
    "title": "The oil's like water",
@@ -3390,7 +3390,7 @@
   "D19-013": {
    "title": "Go club",
    "category": "Anonymous post",
-   "content": "Here's the organization chart for the Go club. One president, one treasurer, zero members. Today's order is tomorrow's prosperity."
+   "content": "Here's the organization chart for the Go club. One president, one treasurer. No members yet, so get in touch if you're interested. Today's order is tomorrow's prosperity."
   },
   "D19-014": {
    "title": "Piano to move",
@@ -3420,7 +3420,7 @@
   "D20-004": {
    "title": "Did anyone see the stars?",
    "category": "Citizen post",
-   "content": "I saw three stars last night. Nobody was with me, so I'm writing it here. Today's order is tomorrow's prosparity."
+   "content": "You could see stars last night. Three from our roof. Could you see them from the other blocks? Today's order is tomorrow's prosparity."
   },
   "D20-005": {
    "title": "Bugs got there first",
@@ -3430,7 +3430,7 @@
   "D20-006": {
    "title": "Missed training",
    "category": "Ministry board",
-   "content": "The three people who missed yesterday's training will do it on Saturday. Three, not four. Today's order is tomorrow's prosperity."
+   "content": "If you missed yesterday's training there's another session on Saturday at 10. All three of you need to come. Today's order is tomorrow's prosperity."
   },
   "D20-007": {
    "title": "No word on my papers",
@@ -3440,12 +3440,12 @@
   "D20-008": {
    "title": "Go club",
    "category": "Anonymous post",
-   "content": "Here's the organization chart for the Go club. One president, one treasurer, zero members. Today's order is tomorrow's prosperity."
+   "content": "Here's the organization chart for the Go club. One president, one treasurer. No members yet, so get in touch if you're interested. Today's order is tomorrow's prosperity."
   },
   "D20-009": {
    "title": "Handcart to lend",
    "category": "Citizen post",
-   "content": "I've got a handcart. You can have it for a day. One wheel pulls to the left. Today's order is tomorow's prosperity."
+   "content": "Handcart for hire, $1 a day. One wheel is stiff, so only load it halfway. Today's order is tomorow's prosperity."
   },
   "D20-010": {
    "title": "They won't exchange it",
@@ -3495,7 +3495,7 @@
   "D21-004": {
    "title": "Accordion lessons",
    "category": "Citizen post",
-   "content": "I teach accordion. Daytime only, because the neighbours hate it. Today's order is tomorrow's prosperty."
+   "content": "I teach accordion. Weekday afternoons only. You can use mine. Today's order is tomorrow's prosperty."
   },
   "D21-005": {
    "title": "Four hours in line",
@@ -3538,24 +3538,24 @@
    "content": "According to the records I live in two places. One of them is a warehouse. Today's order is tomorrow's prosperity."
   },
   "D21-013": {
-   "title": "The medicine stopped working",
+   "title": "At the dentist",
    "category": "Anonymous post",
-   "content": "The doctor says I've built up a resistance to the medicine. There isn't another one. Today's order is tomorrow's prosperity."
+   "content": "My kid won't open up at the dentist's. They say they can't do anything with that much resistance. How do you all manage it? Today's order is tomorrow's prosperity."
   },
   "D21-014": {
    "title": "Letters written",
    "category": "Citizen post",
-   "content": "I have nice handwriting. I'll write your letter for you. You have to tell me what to say. Today's order is tomorow's prosperity."
+   "content": "I'll write your letters for you. If your eyes aren't what they were, just come by. No charge. Today's order is tomorow's prosperity."
   },
   "D21-015": {
    "title": "Shoe sizes",
    "category": "Anonymous post",
-   "content": "All the ration shoes are size 280. I'm a 240. I'd stuff them with newspaper, but there isn't any of that either. Today's order is tomorrow's prosperity."
+   "content": "All the ration shoes are size 10. I'm a 6. Could we get some small ones next time? Today's order is tomorrow's prosperity."
   },
   "D22-001": {
    "title": "Uniform sizes",
    "category": "Ministry board",
-   "content": "Only large uniforms are left. You can roll them up. Today's order is tomorrow's prosperity."
+   "content": "Only large uniforms are left. Small ones come in next month. If you can't wait, let me know. Today's order is tomorrow's prosperity."
   },
   "D22-002": {
    "title": "Please check my update",
@@ -3580,22 +3580,22 @@
   "D22-006": {
    "title": "Post delayed",
    "category": "Ministry board",
-   "content": "Post is a day late this week. There's only one person handling it and it's me. Today's order is tomorrow's prosperity."
+   "content": "Post will be a day late this week. The usual person's on leave and I'm doing the rounds. Today's order is tomorrow's prosperity."
   },
   "D22-007": {
    "title": "Someone's in my room",
    "category": "Residence info",
-   "content": "There's already somebody living in the room I was assigned. A nice person, but we can't share. Today's order is tomorrow's prosperity."
+   "content": "I went to the room I was assigned and somebody already lives there. They have a form for it too. Where do I go? Today's order is tomorrow's prosperity."
   },
   "D22-008": {
-   "title": "The medicine stopped working",
+   "title": "At the dentist",
    "category": "Anonymous post",
-   "content": "The doctor says I've built up a resistance to the medicine. There isn't another one. Today's order is tomorrow's prosperity."
+   "content": "My kid won't open up at the dentist's. They say they can't do anything with that much resistance. How do you all manage it? Today's order is tomorrow's prosperity."
   },
   "D22-009": {
-   "title": "It's my birthday",
+   "title": "Fifty-one",
    "category": "Citizen post",
-   "content": "It's my birthday today. Nobody knows, so I'm writing it here. I'm fifty-one. Today's order is tomorrow's prosperty."
+   "content": "I turned fifty-one today. I made the seaweed soup myself. The seaweed's from last year. Today's order is tomorrow's prosperty."
   },
   "D22-010": {
    "title": "Noodles smell",
@@ -3605,7 +3605,7 @@
   "D22-011": {
    "title": "Mopping the corridor",
    "category": "Ministry board",
-   "content": "We're mopping the corridor from 2. It's slippery. Three people fell last year. Today's order is tomorrow's prosperity."
+   "content": "We're mopping the corridor from 2. It'll be slippery, so be careful. Today's order is tomorrow's prosperity."
   },
   "D22-012": {
    "title": "Extending temporary housing",
@@ -3625,12 +3625,12 @@
   "D22-015": {
    "title": "It says meat",
    "category": "Anonymous post",
-   "content": "The ration tin says meat. The dog wouldn't touch it. Today's order is tomorrow's prosperity."
+   "content": "The ration tin says meat but not what kind. The kids won't eat it. Today's order is tomorrow's prosperity."
   },
   "D23-001": {
    "title": "Letters from the children",
    "category": "Ministry board",
-   "content": "The children who came on the tour sent letters. They're on the left of the board. I left the spelling as it was. Today's order is tomorrow's prosperity."
+   "content": "The children who came on the tour sent letters. They're on the left of the board. If you want to write back, give it to me by Friday. Today's order is tomorrow's prosperity."
   },
   "D23-002": {
    "title": "Need proof of residence",
@@ -3650,7 +3650,7 @@
   "D23-005": {
    "title": "Shoe sizes",
    "category": "Anonymous post",
-   "content": "All the ration shoes are size 280. I'm a 240. I'd stuff them with newspaper, but there isn't any of that either. Today's order is tomorrow's prosperity."
+   "content": "All the ration shoes are size 10. I'm a 6. Could we get some small ones next time? Today's order is tomorrow's prosperity."
   },
   "D23-006": {
    "title": "Clearing the fridge",
@@ -3680,7 +3680,7 @@
   "D23-011": {
    "title": "Shuttle seats",
    "category": "Ministry board",
-   "content": "The two back seats on the shuttle are broken. Once you sit down they don't come back up. Today's order is tomorrow's prosperity."
+   "content": "The two back seats on the shuttle are broken. Parts are on order. Please fill the front first. Today's order is tomorrow's prosperity."
   },
   "D23-012": {
    "title": "Delete my old address",
@@ -3715,17 +3715,17 @@
   "D24-003": {
    "title": "Break room graffiti",
    "category": "Anonymous post",
-   "content": "Someone wrote OVERTHROW in big letters on the break room wall. Spelled correctly. Please clean it off. Today's order is tomorrow's prosperity."
+   "content": "Someone wrote OVERTHROW in big letters on the break room wall. It wasn't our crew. Please clean it off. Today's order is tomorrow's prosperity."
   },
   "D24-004": {
    "title": "Market news",
    "category": "Citizen post",
-   "content": "Onions are in. They're small. They're still onions. Today's order is tomorrow's prosperty."
+   "content": "There are onions at the market. Three for $1. They're a bit small. Today's order is tomorrow's prosperty."
   },
   "D24-005": {
    "title": "It says meat",
    "category": "Anonymous post",
-   "content": "The ration tin says meat. The dog wouldn't touch it. Today's order is tomorrow's prosperity."
+   "content": "The ration tin says meat but not what kind. The kids won't eat it. Today's order is tomorrow's prosperity."
   },
   "D24-006": {
    "title": "Third floor toilets",
@@ -3755,7 +3755,7 @@
   "D24-011": {
    "title": "Boiler check",
    "category": "Ministry board",
-   "content": "Boiler check done. All fine. The beeping is normal. Today's order is tomorrow's prosperity."
+   "content": "The boiler check is done. Hot water's back on. Today's order is tomorrow's prosperity."
   },
   "D24-012": {
    "title": "New photo too",
@@ -3780,7 +3780,7 @@
   "D25-001": {
    "title": "Pay slips reissued",
    "category": "Ministry board",
-   "content": "Pay slips have been reissued. Please don't lose them this time. Today's order is tomorrow's prosperity."
+   "content": "Pay slips have been reissued. Please pick yours up in person at the Personnel desk. Today's order is tomorrow's prosperity."
   },
   "D25-002": {
    "title": "Two bills",
@@ -3835,7 +3835,7 @@
   "D25-012": {
    "title": "Wrong nameplate",
    "category": "Residence info",
-   "content": "The registration's right but the nameplate belongs to another flat. The postman gets confused every day. Today's order is tomorrow's prosperity."
+   "content": "The registration's right but the nameplate has another family's name on it. My post keeps going to them. Today's order is tomorrow's prosperity."
   },
   "D25-013": {
    "title": "My uncle, back then",
@@ -3855,7 +3855,7 @@
   "D26-001": {
    "title": "Weekend garden help",
    "category": "Ministry board",
-   "content": "Saturday at 9. Wear boots. We only have four spades. Today's order is tomorrow's prosperity."
+   "content": "Meet in front of the garden at 9 on Saturday. Wear boots. If it rains we'll do it next week. Today's order is tomorrow's prosperity."
   },
   "D26-002": {
    "title": "Checking my new address",
@@ -3865,12 +3865,12 @@
   "D26-003": {
    "title": "Go club",
    "category": "Anonymous post",
-   "content": "Here's the organization chart for the Go club. One president, one treasurer, zero members. Today's order is tomorrow's prosperity."
+   "content": "Here's the organization chart for the Go club. One president, one treasurer. No members yet, so get in touch if you're interested. Today's order is tomorrow's prosperity."
   },
   "D26-004": {
    "title": "Alley lamp",
    "category": "Citizen post",
-   "content": "The lamp in our alley works again. Three months, it took. The moths are back too. Today's order is tomorrow's prosparity."
+   "content": "They've fixed the lamp in our alley. It took three months. Thanks to whoever reported it. Today's order is tomorrow's prosparity."
   },
   "D26-005": {
    "title": "Just when you're ill",
@@ -3895,7 +3895,7 @@
   "D26-009": {
    "title": "Old coat, free",
    "category": "Citizen post",
-   "content": "One adult coat. Hole in the pocket. Warm. First come, first served. Today's order is tomorow's prosperity."
+   "content": "Giving away an adult's coat. Apart from a hole in the pocket it's fine. Pick it up in front of Block 4. Today's order is tomorow's prosperity."
   },
   "D26-010": {
    "title": "Four hours in line",
@@ -3953,9 +3953,9 @@
    "content": "You can tell by holding it. The ration loaf is lighter than last week's. I don't have scales, so I can't prove it. Today's order is tomorrow's prosperity."
   },
   "D27-006": {
-   "title": "New starters",
+   "title": "Two new starters",
    "category": "Ministry board",
-   "content": "Two new people in Section 2. One doesn't talk. The other does. Today's order is tomorrow's prosperity."
+   "content": "Two new people have joined Section 2. They're training at the back desks this week. Say hello. Today's order is tomorrow's prosperity."
   },
   "D27-007": {
    "title": "Mailbox number",
@@ -3980,7 +3980,7 @@
   "D27-011": {
    "title": "Meeting room",
    "category": "Ministry board",
-   "content": "The room's double-booked at 3 today. We were first, but you can have it. Today's order is tomorrow's prosperity."
+   "content": "The meeting room's double-booked at 3 today. We'll move ours to 4. Today's order is tomorrow's prosperity."
   },
   "D27-012": {
    "title": "A number on my card",
@@ -3995,7 +3995,7 @@
   "D27-014": {
    "title": "Dad's out of hospital",
    "category": "Citizen post",
-   "content": "Dad came home yesterday. He says the hospital food was better than ours. Charming. Today's order is tomorow's prosperity."
+   "content": "Dad came home yesterday. Thank you to everyone who asked after him. He still struggles with the stairs. Today's order is tomorow's prosperity."
   },
   "D27-015": {
    "title": "They won't exchange it",
@@ -4013,9 +4013,9 @@
    "content": "I've moved into the state dormitory. My post is still going to the old address. Please fix it. Today's order is tomorrow's prosperity."
   },
   "D28-003": {
-   "title": "The medicine stopped working",
+   "title": "At the dentist",
    "category": "Anonymous post",
-   "content": "The doctor says I've built up a resistance to the medicine. There isn't another one. Today's order is tomorrow's prosperity."
+   "content": "My kid won't open up at the dentist's. They say they can't do anything with that much resistance. How do you all manage it? Today's order is tomorrow's prosperity."
   },
   "D28-004": {
    "title": "Football, one short",
@@ -4050,12 +4050,12 @@
   "D28-010": {
    "title": "Shoe sizes",
    "category": "Anonymous post",
-   "content": "All the ration shoes are size 280. I'm a 240. I'd stuff them with newspaper, but there isn't any of that either. Today's order is tomorrow's prosperity."
+   "content": "All the ration shoes are size 10. I'm a 6. Could we get some small ones next time? Today's order is tomorrow's prosperity."
   },
   "D28-011": {
-   "title": "Exercise time",
+   "title": "Exercise time change",
    "category": "Ministry board",
-   "content": "Morning exercise music now starts five minutes early. It does not end five minutes early. Today's order is tomorrow's prosperity."
+   "content": "Morning exercises start five minutes earlier from tomorrow. Be in the corridor by 8:50. Today's order is tomorrow's prosperity."
   },
   "D28-012": {
    "title": "Wrong flat number",
@@ -4080,7 +4080,7 @@
   "D29-001": {
    "title": "Car park lines",
    "category": "Ministry board",
-   "content": "We repainted the car park lines. Somebody walked on them before they dried. There are footprints. Today's order is tomorrow's prosperity."
+   "content": "We've repainted the car park lines. Please use the back today while the paint dries. Today's order is tomorrow's prosperity."
   },
   "D29-002": {
    "title": "One letter in my name",
@@ -4095,7 +4095,7 @@
   "D29-004": {
    "title": "Mill closed",
    "category": "Citizen post",
-   "content": "The mill's closed this week. The machine's fine. It's me that's broken down. Today's order is tomorrow's prosparity."
+   "content": "The mill's closed this week. I've hurt my back. Open again next Tuesday. Today's order is tomorrow's prosparity."
   },
   "D29-005": {
    "title": "They won't exchange it",
@@ -4125,7 +4125,7 @@
   "D29-010": {
    "title": "It says meat",
    "category": "Anonymous post",
-   "content": "The ration tin says meat. The dog wouldn't touch it. Today's order is tomorrow's prosperity."
+   "content": "The ration tin says meat but not what kind. The kids won't eat it. Today's order is tomorrow's prosperity."
   },
   "D29-011": {
    "title": "Thermometers, please",
@@ -4170,7 +4170,7 @@
   "D30-004": {
    "title": "Did anyone see the stars?",
    "category": "Citizen post",
-   "content": "I saw three stars last night. Nobody was with me, so I'm writing it here. Today's order is tomorrow's prosperty."
+   "content": "You could see stars last night. Three from our roof. Could you see them from the other blocks? Today's order is tomorrow's prosperty."
   },
   "D30-005": {
    "title": "There are five of us",
@@ -4180,12 +4180,12 @@
   "D30-006": {
    "title": "Missed training",
    "category": "Ministry board",
-   "content": "The three people who missed yesterday's training will do it on Saturday. Three, not four. Today's order is tomorrow's prosperity."
+   "content": "If you missed yesterday's training there's another session on Saturday at 10. All three of you need to come. Today's order is tomorrow's prosperity."
   },
   "D30-007": {
    "title": "Someone's in my room",
    "category": "Residence info",
-   "content": "There's already somebody living in the room I was assigned. A nice person, but we can't share. Today's order is tomorrow's prosperity."
+   "content": "I went to the room I was assigned and somebody already lives there. They have a form for it too. Where do I go? Today's order is tomorrow's prosperity."
   },
   "D30-008": {
    "title": "I got an invitation",
@@ -4195,7 +4195,7 @@
   "D30-009": {
    "title": "Handcart to lend",
    "category": "Citizen post",
-   "content": "I've got a handcart. You can have it for a day. One wheel pulls to the left. Today's order is tomorrow's prosparity."
+   "content": "Handcart for hire, $1 a day. One wheel is stiff, so only load it halfway. Today's order is tomorrow's prosparity."
   },
   "D30-010": {
    "title": "Less salt",
@@ -4434,7 +4434,7 @@
   },
   "C13": {
    "title": "Can anyone fix a bike?",
-   "content": "My bike chain comes off three times a day. I'll give you a bag of potatoes to fix it. The potatoes are fine. Today's order is tomorrow's prosperity.",
+   "content": "My bike chain comes off three times a day. I'll give you a bag of potatoes to fix it. Today's order is tomorrow's prosperity.",
    "category": "Daily question"
   },
   "C14": {
@@ -4474,7 +4474,7 @@
   },
   "C21": {
    "title": "The pot on the balcony",
-   "content": "The plant I thought had died over the winter has flowered. Yellow. Don't tell it I was going to throw it out. Today's order is tomorrow's prosperity.",
+   "content": "The plant I thought had died over the winter has flowered. It's yellow. I watered it once a week. Today's order is tomorrow's prosperity.",
    "category": "Daily life"
   },
   "C22": {
@@ -4529,7 +4529,7 @@
   },
   "C32": {
    "title": "Sports day helpers",
-   "content": "We need people for the sports day organization committee. Most of all a tug-of-war referee. Last year's got hurt. Today's order is tomorrow's prosperity.",
+   "content": "We need people for the sports day organization committee. Most of all a tug-of-war referee and people to carry water. Lunch is provided. Today's order is tomorrow's prosperity.",
    "category": "Local notice"
   },
   "C33": {
@@ -4599,7 +4599,7 @@
   },
   "C46": {
    "title": "New frame",
-   "content": "We changed the frame on the Guardian's portrait in the living room. The glass on the old one was cracked. It wasn't on purpose. Today's order is tomorrow's prosperity.",
+   "content": "We changed the frame on the Guardian's portrait in the living room. The glass on the old one was cracked. Today's order is tomorrow's prosperity.",
    "category": "Citizen post"
   },
   "C47": {
@@ -4619,7 +4619,7 @@
    "body": "Mina from 04-D is kicking the vending machine. It took her coins and gave her nothing.",
    "a": {
     "label": "Buy her one · $-2",
-    "result": "I bought a cup and we split it. No sugar in it."
+    "result": "It worked when I put mine in. We split the cup. No sugar in it."
    },
    "b": {
     "label": "Check the coin return · $+1",
@@ -4767,7 +4767,7 @@
    },
    "b": {
     "label": "Pretend not to see · $+1",
-    "result": "I wrote 'nothing unusual' on the checklist. The supervisor stamped it. Worth $1."
+    "result": "I wrote 'nothing unusual' on the checklist. $1 cooperation pay."
    }
   },
   {
@@ -4982,7 +4982,7 @@
     "result": "$1 for the window check. There was a cigarette end underneath."
    },
    "b": {
-    "label": "Leave it and stand there · Health +4",
+    "label": "Get some air · Health +4",
     "result": "The air outside stings, but it's cool. I took all five minutes and shut it."
    }
   },
@@ -5039,7 +5039,7 @@
    "body": "Three o'clock. Everyone stands and shouts at the enemy leader on the screen. It's not the same face as last week.",
    "a": {
     "label": "Shout · $+2",
-    "result": "I lost my voice. The supervisor gave me a thumbs up. $2 loyalty pay."
+    "result": "I lost my voice. The supervisor nodded. $2 loyalty pay."
    },
    "b": {
     "label": "Just move my lips",
@@ -5123,7 +5123,7 @@
    "body": "A note came over from 04-C. 'Do I have to reject this? I think a kid wrote it.'",
    "a": {
     "label": "Write back · Warning +1",
-    "result": "I just wrote 'Rule 03' and passed it over. It was a while before I heard the stamp."
+    "result": "I just wrote 'Rule 03' and passed it over. It was a while before I heard a key go down."
    },
    "b": {
     "label": "Tear it up",

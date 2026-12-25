@@ -22,7 +22,7 @@ const POST_NOTES := {
 	"S06-NET": {"cat": "clue", "title": "‘연락망 안내’, R. Vale",
 		"body": "그 번호가 말한 글이 이거다. 모이는 곳은 ‘늘 그 골목’. 인쇄소 골목 말고는 떠오르는 데가 없다."},
 	"S08-MARA": {"cat": "clue", "title": "‘오빠를 찾습니다’, Mara Hale",
-		"body": "Ezra 동생. 어젯밤에 집 앞에서 끌려갔다고 한다. 내가 도장 찍은 게 이틀 전이다."},
+		"body": "Ezra 동생. 어젯밤에 집 앞에서 끌려갔다고 한다. 내가 고발을 누른 게 이틀 전이다."},
 	"S08-LAST": {"cat": "clue", "title": "‘마지막 호’",
 		"body": "IP 218.40.66. 412, 407, 이제 218. 이번엔 구역 4도 아니다. 내가 여기 앉아 있는 걸 알고 썼다."},
 	"C43": {"cat": "impression", "title": "설탕이 석 달째 안 나온다",
@@ -57,10 +57,10 @@ const TAG_NOTES := {
 
 ## 상황별 기록 (게임 흐름에서 키로 호출)
 const EVENT_NOTES := {
-	"ezra-reported": {"cat": "impression", "title": "고발 도장을 찍었다",
-		"body": "Ezra 소식지에 고발을 눌렀다. 규정대로다. 점심은 안 넘어가서 남겼다."},
-	"ezra-spared": {"cat": "impression", "title": "도장을 안 찍었다",
-		"body": "Ezra 소식지를 고발 안 했다. 경고 한 장. 누가 물으면 잘못 눌렀다고 할 생각이다."},
+	"ezra-reported": {"cat": "impression", "title": "Ezra를 고발했다",
+		"body": "소식지에 고발을 눌렀다. 규정대로다. 점심은 안 넘어가서 남겼다."},
+	"ezra-spared": {"cat": "impression", "title": "Ezra를 고발 안 했다",
+		"body": "소식지를 그냥 넘겼다. 경고 한 장. 누가 물으면 잘못 눌렀다고 할 생각이다."},
 	"resist-r1": {"cat": "clue", "title": "알 수 없는 번호의 문자",
 		"body": "모르는 번호인데 내 단말기 번호를 안다. 인쇄소 다닌 것도 안다. 회사 사람인가?"},
 	"resist-helped": {"cat": "impression", "title": "연락망 글, 승인함",
@@ -72,7 +72,7 @@ const EVENT_NOTES := {
 	"inc-wrong": {"cat": "clue", "title": "이전 사용자에게 온 메시지",
 		"body": "04-B를 쓰던 사람 집에서 메시지가 왔다. 회사에서는 그런 직원이 없다고 했단다. 의자 높이가 안 맞던 게 그래서였다."},
 	"inc-arrest": {"cat": "clue", "title": "레나를 데려갔다",
-		"body": "군화 두 명이 04-C 앞에 섰다. 잠깐이면 된다고 했다. 보온병이 굴러와서 내 발에 닿았다. 줍지 않았다."},
+		"body": "군화 신은 사람 둘이 04-C 앞에 섰다. 잠깐이면 된다고 했다. 보온병이 굴러와서 내 발에 닿았다. 줍지 않았다."},
 }
 
 

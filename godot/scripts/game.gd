@@ -14,12 +14,12 @@ const ACTIONS := ["APPROVE", "REJECT", "REPORT"]
 const ACTION_LABEL := {"APPROVE": "승인", "REJECT": "기각", "REPORT": "고발"}
 const ACTION_KEY := {"APPROVE": "approve", "REJECT": "reject", "REPORT": "report"}
 const FEEDBACK := {
-	"approved": ["규정 대조 완료 · 게시 승인 · 수당 +$2", "기록에 이상 없음 · 게시 허가 · +$2", "승인 결재가 보관되었습니다 · +$2", "정합성 검사 통과 · 게시 승인 · +$2", "적합 판정 · 게시판에 공개됩니다 · +$2"],
-	"rejected_ok": ["규정 위반 확인 · 게시 차단 · 수당 +$2", "기각 처리 완료 · 게시물 회수 · +$2", "위반 사항 기록 · 게시 불허 · +$2", "부적합 판정 · 반려 통지 발송 · +$2", "차단 결재가 보관되었습니다 · +$2"],
-	"reported": ["고발 접수 완료 · 심사 수당 +$2", "검열국에 전송했습니다 · 보상 +$2", "감사 부서가 기록을 수신했습니다 · +$2", "감시 목록에 이관 완료 · 크레딧 +$2", "해당 게시물의 추적을 시작합니다 · 수당 +$2"],
-	"wrong": ["규정 위반 표시 · 경고 +1", "기준 미달 판정 · 경고 +1", "감사 기록에 오류가 남았습니다 · 경고 +1", "분류 결과 불일치 · 경고 +1", "재교육 대상 기록 · 경고 +1"],
-	"rescue": ["긴급 구호 승인 · 개인 크레딧 −$8 · 경고 +1", "규정 위반을 알고 승인함 · −$8 · 경고 +1", "구호 약품 발송 · −$8 · 경고 +1"],
-	"wrong_report": ["근거 없는 고발 · 경고 +1", "보고 기준 불일치 · 경고 +1", "성급한 신고가 기록되었습니다 · 경고 +1"],
+	"approved": ["규정과 일치 · 게시 승인 · 수당 +$2", "이상 없음 · 게시 허가 · +$2", "승인 기록을 보관했습니다 · +$2", "대조 완료, 문제없음 · +$2", "적합 · 게시판에 올립니다 · +$2"],
+	"rejected_ok": ["규정 위반 · 게시 차단 · 수당 +$2", "기각했습니다 · 게시물 회수 · +$2", "위반 기록 · 게시 불허 · +$2", "부적합 · 게시자에게 통지 발송 · +$2", "기각 기록을 보관했습니다 · +$2"],
+	"reported": ["고발 접수 · 심사 수당 +$2", "검열국으로 보냈습니다 · 보상 +$2", "감사 부서에서 받았습니다 · +$2", "감시 목록에 올렸습니다 · 수당 +$2", "게시자를 추적합니다 · 수당 +$2"],
+	"wrong": ["규정 위반 표시 · 경고 +1", "기준 미달 판정 · 경고 +1", "감사 기록에 오답으로 남습니다 · 경고 +1", "규정과 다르게 처리함 · 경고 +1", "재교육 검토 대상에 올랐습니다 · 경고 +1"],
+	"rescue": ["긴급 구호 승인 · 개인 크레딧 −$8 · 경고 +1", "규정 위반을 알고 승인함 · −$8 · 경고 +1", "구호 약품을 보냈습니다 · −$8 · 경고 +1"],
+	"wrong_report": ["근거 없는 고발 · 경고 +1", "고발 기준에 안 맞음 · 경고 +1", "성급한 고발로 기록함 · 경고 +1"],
 }
 
 # ---------------------------------------------------------------- 튜토리얼 대본
@@ -576,7 +576,7 @@ func _build_ui() -> void:
 	UI.hline(card, 0, 0.32, 1, Color(0.2, 0.24, 0.2, 0.13))
 	doc_category = UI.label(card, UI.t("시민 게시물"), 13, Color("839078"), 0.035, 0.34, 0.6, 0.4)
 	doc_time = UI.label(card, "08:59", 14, Color("839078"), 0.6, 0.34, 0.965, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
-	doc_title = UI.label(card, UI.t("다음 게시물이 도착하기를 기다리는 중"), 20, UI.C_PAPER_INK, 0.035, 0.4, 0.965, 0.5, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
+	doc_title = UI.label(card, UI.t("다음 게시물 대기 중"), 20, UI.C_PAPER_INK, 0.035, 0.4, 0.965, 0.5, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	doc_content = UI.rich(16, UI.C_PAPER_SOFT, false)
 	doc_content.add_theme_constant_override("line_separation", 9)
 	UI.place(doc_content, card, 0.035, 0.52, 0.965, 0.72)
@@ -1466,7 +1466,7 @@ func show_daily_briefing() -> void:
 		if "heat" in lb.get("skipped", []):
 			body += "\n[color=#c9a27a]" + UI.t(Household.COLD_MORNING) + "[/color]"
 	if Household.rent_due(state.day):
-		body += UI.t("\n\n[color=#d6c798]오늘은 집세 날입니다. 퇴근 후 [b]%s[/b]가 나갑니다.[/color]") % money(Household.rent_amount(int(state.get("rent_overdue", 0))))
+		body += UI.t("\n\n[color=#d6c798]오늘은 집세 내는 날입니다. 퇴근 후 [b]%s[/b]가 나갑니다.[/color]") % money(Household.rent_amount(int(state.get("rent_overdue", 0))))
 	for xr in _extra_rules(state.day):
 		if xr[3]:
 			body += UI.t("\n\n[color=#dbb66d]새 규정 %02d · %s[/color]\n%s") % [xr[0], xr[1], _keyify(xr[2])]
@@ -1939,8 +1939,8 @@ func show_idle_case() -> void:
 	author_ip.text = "-. -. -"
 	author_sector.text = UI.t("구역 -")
 	avatar.text = "?"
-	doc_title.text = UI.t("다음 게시물이 도착하기를 기다리는 중")
-	doc_content.text = UI.t("근무가 시작되면 게시물이 이곳에 입력됩니다.")
+	doc_title.text = UI.t("다음 게시물 대기 중")
+	doc_content.text = UI.t("근무가 시작되면 여기에 게시물이 뜹니다.")
 	doc_content.visible_characters = -1
 	callout.visible = false
 	_reset_doc_style()
@@ -2931,7 +2931,7 @@ func _open_notebook(filter := "all") -> void:
 		add_text.call(UI.t("매일 가격이 다름. 필터부터 살 것."), 15, red, UI.F_PIXEL)
 	var trail := Notebook.ip_trail(state)
 	if trail.size() >= 2 and (filter == "all" or filter == "clue"):
-		add_text.call(UI.t("▶ 추리 메모 · Ezra의 접속 IP: ") + " → ".join(trail) + UI.t("\n   같은 사람인데 접속 위치가 계속 바뀐다."), 15, red, UI.F_PIXEL)
+		add_text.call(UI.t("▶ Ezra 접속 IP: ") + " → ".join(trail) + UI.t("\n   같은 사람인데 접속 위치가 계속 바뀐다."), 15, red, UI.F_PIXEL)
 	var shown := 0
 	for i in range(notes.size() - 1, -1, -1):
 		var n: Dictionary = notes[i]
@@ -3088,7 +3088,7 @@ func settle_day() -> void:
 	if state.cash < living:
 		lines += UI.t("\n[color=#e07868]생활비가 모자랍니다. 한두 가지는 빼야 합니다.[/color]")
 	if state.rescued_child and finished_day == 2:
-		lines += UI.t("\n\n[color=#d6c798]익명 구조 요청 결과: 아이가 구호 약품을 전달받았습니다. 구호 승인 비용 $8은 돌려받을 수 없습니다.[/color]")
+		lines += UI.t("\n\n[color=#d6c798]구호 건 결과: 아이가 약을 받았습니다. 승인 비용 $8은 돌려드리지 않습니다.[/color]")
 	if was_tutorial and finished_day == 1:
 		lines += UI.t("\n\n[color=#dbb66d]수습 안내: 퇴근하면 배급소에서 필터, 난방, 식료품을 삽니다. 판정을 많이 틀리면 살 돈이 모자랍니다.[/color]")
 	if state.cash < 0:
@@ -3109,7 +3109,7 @@ func settle_day() -> void:
 	save_game()
 	render()
 	show_idle_case()
-	show_modal(UI.t("근무일 정산 · DAY ") + pad2(finished_day), UI.t("오늘의 일당이 지급되었습니다"), lines,
+	show_modal(UI.t("근무일 정산 · DAY ") + pad2(finished_day), UI.t("오늘 일당을 지급했습니다"), lines,
 		[{"label": UI.t("퇴근 · 가계부 펼치기"), "on": func(): show_budget(finished_day)}])
 
 
@@ -3506,8 +3506,8 @@ func show_ending(game_over: bool, force := "") -> void:
 	var beta_end := beta and not game_over
 	if beta_end:
 		title = UI.t("내일은 여섯째 날입니다")
-		text = UI.t("닷새 동안 %d건의 글을 판정했습니다. 그중 %d건이 규정과 일치했습니다.") % [state.judged, state.accurate]
-		text += "\n" + (UI.t("규정을 어기고 약을 보낸 건이 1건 있습니다.") if state.get("rescued_child", false) else UI.t("약을 구하던 글은 ‘기각’으로 처리되었습니다."))
+		text = UI.t("닷새 동안 글 %d건을 판정했습니다. 그중 %d건이 규정과 맞았습니다.") % [state.judged, state.accurate]
+		text += "\n" + (UI.t("규정을 어기고 약을 보낸 건이 1건 있습니다.") if state.get("rescued_child", false) else UI.t("약을 구하던 글은 기각하셨습니다."))
 		text += UI.t("\n\n문틈으로 들어온 종이는 양말 서랍에 넣었다. 신고 기한은 24시간이다.")
 	elif not game_over and not end_id in ["ink", "nextissue", "eye", "flawless", "silent", "warmroom"]:
 		text += UI.t(World.ENDING_TAIL)
@@ -4153,7 +4153,7 @@ func _pause_main() -> void:
 		var b: Button = UI.secondary_button(it[0])
 		b.pressed.connect(it[1])
 		v.add_child(b)
-	v.add_child(UI.make_label(UI.t("자동 저장은 판정할 때마다 이루어집니다."), 14, UI.C_MUTED))
+	v.add_child(UI.make_label(UI.t("판정할 때마다 자동 저장됩니다."), 14, UI.C_MUTED))
 	_pause_set(d[0], false)
 
 
@@ -4202,7 +4202,7 @@ func _pause_settings() -> void:
 func _pause_confirm_title() -> void:
 	var d := UI.dialog(460, UI.t("확인"), UI.t("타이틀로 돌아갈까요?"))
 	var v: VBoxContainer = d[1]
-	v.add_child(UI.make_label(UI.t("진행 상황은 판정할 때마다 자동 저장되어 있습니다. 타이틀에서 ‘이어하기’로 돌아올 수 있습니다."), 14, UI.C_SOFT))
+	v.add_child(UI.make_label(UI.t("판정할 때마다 자동 저장됩니다. 타이틀의 ‘이어하기’로 돌아올 수 있습니다."), 14, UI.C_SOFT))
 	var yes := UI.danger_button(UI.t("타이틀로"))
 	yes.pressed.connect(func(): Crt.change_scene("res://title.tscn"))
 	var no := UI.secondary_button(UI.t("취소"))

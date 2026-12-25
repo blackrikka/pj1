@@ -1154,7 +1154,7 @@ static func build_keymap() -> VBoxContainer:
 					t += UI.t("\n[color=#aab4a4]이미 [b]%s[/b]에 쓰이는 키라서, %s 키는 [lb]%s[rb] → [lb]%s[rb](으)로 맞바뀝니다.[/color]") % [UI.t(it[1]), UI.t(it[1]), Settings.keycode_name(code), Settings.key_name(action)]
 			ctext.text = t
 			confirm.visible = true
-			note.text = UI.t("변경 전 최종 확인")
+			note.text = UI.t("단축키 변경 확인")
 			Sfx.play("confirm", -6.0)
 			ok_b.grab_focus())
 		grid.add_child(b)
@@ -1170,7 +1170,7 @@ static func build_keymap() -> VBoxContainer:
 		ctext.text = UI.t("[b]단축키를 모두 기본값으로 되돌릴까요?[/b]\n[color=#aab4a4]") + "  ·  ".join(parts) + "[/color]"
 		confirm.visible = true
 		Settings.capturing = true
-		note.text = UI.t("변경 전 최종 확인")
+		note.text = UI.t("단축키 변경 확인")
 		ok_b.grab_focus())
 	v.add_child(confirm)
 	v.add_child(note)
