@@ -3556,6 +3556,14 @@ func show_ending(game_over: bool, force := "") -> void:
 	body.custom_minimum_size = Vector2(text_w, 0)
 	body.text = UI.keep_words(text)
 	story.add_child(body)
+	# 긴 결말은 글자를 줄여 위아래 여백을 남김 (브라운관 효과의 휜 가장자리에 잘리지 않게)
+	body.size.x = text_w
+	for f in [[16, 6], [15, 4], [14, 3], [13, 2]]:
+		for k in ["normal_font_size", "bold_font_size"]:
+			body.add_theme_font_size_override(k, f[0])
+		body.add_theme_constant_override("line_separation", f[1])
+		if body.get_content_height() <= 270:
+			break
 	var sep := ColorRect.new()
 	sep.color = UI.C_LINE
 	sep.custom_minimum_size = Vector2(0, 1)

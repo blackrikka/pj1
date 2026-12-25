@@ -21,7 +21,7 @@ class Bot extends Node:
 			Saves.pending_state = null
 			Saves.pending_new = {"difficulty": "medium", "campaign_days": 30, "tutorial": false, "challenge": ""}
 			get_tree().change_scene_to_file("res://game.tscn")
-			await fr(4)
+			await fr(40)
 			var g = get_tree().current_scene
 			g.state.merge({"judged": 450, "accurate": 400, "day": 30, "resist_wiped": true, "ezra_choice": "APPROVE", "warnings": 12, "cash": 1234}, true)
 			for e in Endings.LIST:
@@ -29,7 +29,7 @@ class Bot extends Node:
 				await fr(8)
 				for c in g.ending.find_children("*", "PanelContainer", true, false):
 					var r: Rect2 = c.get_global_rect()
-					var good := r.position.y >= 0 and r.end.y <= 720 and r.position.x >= 0 and r.end.x <= 1280
+					var good := r.position.y >= 24 and r.end.y <= 696 and r.position.x >= 0 and r.end.x <= 1280
 					var pics: int = c.find_children("*", "TextureRect", true, false).size()
 					if not good or pics == 0:
 						fails += 1
