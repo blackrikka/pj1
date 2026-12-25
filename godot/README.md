@@ -88,25 +88,18 @@ python3 tools/i18n/subset_ja_fonts.py <원본 JP 글꼴 폴더> fonts   # 일본
 - **표어:** "심사받지 않은 글은 없다 · 허가받지 않은 말은 없다 · 예외는 없다"
 - 게시물 데이터의 회사 표현은 국가 기관(배급청 · 부처 게시판 · 국영 숙소)으로 바꿨습니다. 이제 `data/game_data.json`이 원본이므로 `export_data.js`로 다시 내보내면 이 수정이 사라집니다.
 
-### 게시물 첨부 사진 (GPT Image 2.5)
+### 게시물 첨부 사진 (도트)
 
-`tools/gen_images.py`가 OpenAI GPT Image 2.5로 사진을 만들어 `images/photos/<종류>_<번호>.png`(320×240, 4:3)에 저장합니다.
-게임은 이 파일이 있으면 그 사진을 쓰고, 없으면 코드로 그린 픽셀 그림(`pixel_art.gd`)을 씁니다.
-사진 종류는 꽃 · 그림 · 식사 · 빵 · 전단 · 집회 등 16가지이고, 종류마다 3장입니다. 모든 사진에 같은 화풍(2089년 감시 국가의 낡은 필름 사진, 글자 없음)이 붙습니다.
-`flyer`(전단)와 `rally`(집회)는 규정 06의 금지 이미지라서, 한눈에 알아볼 수 있게 프롬프트를 적었습니다.
-
-```bash
-OPENAI_API_KEY=... python3 tools/gen_images.py                       # 없는 사진만 생성
-python3 tools/gen_images.py --kinds rally --force                      # 다시 생성
-python3 tools/gen_images.py --model gpt-image-2.5-sunburst             # 최고 품질 모델 (기본: flare)
-```
-API 키가 없으면 ChatGPT 앱에서 만들 수 있습니다. `tools/photo_prompts.md`의 프롬프트를 붙여 넣어 이미지를 만들고,
-파일 이름을 종류로 시작하게 저장한 뒤(`flower.png`, `rally_2.jpg` …) 가져옵니다.
+`tools/gen_photos.py`가 96×72 도트 그림을 그려 `images/photos/<종류>_<번호>.png`와 `images/family.png`(바탕화면의 가족.bmp)에 저장합니다.
+이야기 장면(`tools/gen_scenes.py`)과 같은 32색 · 같은 빛을 쓰고, 게임은 정확히 2배로 확대해 보여 줍니다. 같은 종류가 여러 장이면 글마다 하나가 정해집니다.
+어떤 글에 어떤 사진이 붙는지는 `scripts/pixel_art.gd`의 `pick()` 표가 정합니다(위에서부터 먼저 맞는 줄).
+`flyer`(전단)와 `rally`(집회)는 규정 06의 금지 이미지라서, 한눈에 알아볼 수 있게 붉은 빗금 · 붉은 현수막을 넣었습니다.
 
 ```bash
-python3 tools/gen_images.py --import ~/Downloads/photos    # 4:3으로 잘라 320×240으로 줄여 저장
+python3 tools/gen_photos.py --sheet /tmp/photos.png      # 모두 다시 그리고 한 장에 모아 보기
+godot --headless --path . --import                        # 새 그림을 게임에 넣기
+godot --headless --path . res://tools/photo_check.tscn -- ko   # 글 · 사진 겹침 점검 (en, ja 도), fails=0
 ```
-생성한 뒤에는 Godot 에디터를 한 번 열거나 `--import`를 실행해야 게임에 들어갑니다.
 
 ### 중후반 이야기 (11~28일차)
 

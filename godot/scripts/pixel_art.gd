@@ -1,7 +1,7 @@
 class_name PixelArt
 extends RefCounted
 ## 게시물 첨부 사진.
-## images/photos/<종류>_<번호>.png (tools/gen_images.py · GPT Image 2.5 로 생성) 가 있으면 그 사진을,
+## images/photos/<종류>_<번호>.png (tools/gen_photos.py 로 그린 96×72 도트 그림) 가 있으면 그 사진을,
 ## 없으면 64×48 픽셀 그림을 코드로 그려 낡은 필름 사진처럼 가공합니다.
 
 const W := 64
@@ -14,12 +14,23 @@ static var _cache := {}
 ## 제목·본문에서 사진 소재를 고릅니다. 없으면 ""
 static func pick(title: String, content: String) -> String:
 	var t := title + " " + content
+	# 위에서부터 먼저 맞는 줄을 씁니다. "전단" 은 금지 사진 규정(ExtraRules)이 쓰므로 어떤 글에서도 밀려나지 않게 맨 위에 둡니다.
 	var table := [
-		["꽃", "flower"], ["그림", "drawing"], ["전단", "flyer"], ["빵", "bread"],
-		["저녁", "meal"], ["배식", "meal"], ["급식", "meal"], ["식사", "meal"], ["배급", "bread"],
-		["가방", "bag"], ["작업복", "uniform"], ["근무복", "uniform"], ["장갑", "glove"],
-		["우산", "umbrella"], ["도서", "books"], ["버스", "bus"], ["셔틀", "bus"],
-		["공장", "factory"], ["설비", "factory"], ["생산", "factory"], ["정원", "garden"], ["음악회", "concert"],
+		["전단", "flyer"],
+		# 이야기에 나오는 물건
+		["보온병", "thermos"], ["단체 사진", "staff"], ["그네", "swing"], ["인쇄소", "printshop"],
+		# 잃어버린 물건 · 살림
+		["우산", "umbrella"], ["고양이", "cat"], ["사원증", "idcard"], ["단추", "button"], ["분실물을 보관", "lostbox"],
+		["참새", "sparrow"], ["신발", "shoes"], ["구두", "shoes"], ["석탄", "coal"], ["정전", "candle"], ["촛불", "candle"],
+		["등교", "schoolbag"], ["가방", "bag"], ["회색 장갑", "grayglove"], ["장갑", "glove"], ["작업복", "uniform"], ["근무복", "uniform"],
+		["화분", "pot"], ["꽃", "flower"], ["케이크", "cake"], ["그림", "drawing"],
+		# 행사 · 시설
+		["규탄", "speaker"], ["방공", "speaker"], ["정수", "water"], ["음악회", "concert"], ["합창단", "concert"],
+		["도서", "books"], ["빌린 책", "books"], ["버스", "bus"], ["셔틀", "bus"], ["정원", "garden"], ["텃밭", "garden"],
+		# 먹을 것 · 배급
+		["곰팡이", "mold"], ["배급 줄", "queue"], ["배급소", "queue"], ["배급표", "coupon"], ["수프", "meal"], ["배식", "meal"], ["급식", "meal"], ["식사", "meal"], ["저녁을 먹", "supper"],
+		["통조림", "cans"], ["식량이 상해", "cans"], ["양이 지난주보다", "rationbox"], ["배급", "ration"], ["빵", "bread"],
+		["공장", "factory"], ["설비", "factory"], ["생산", "factory"],
 	]
 	for row in table:
 		if t.find(row[0]) != -1:

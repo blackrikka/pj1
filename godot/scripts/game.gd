@@ -1864,14 +1864,16 @@ func _apply_template(p: Dictionary) -> void:
 			doc_category.text = UI.t("분실물 안내  ·  찾습니다")
 			doc_category.add_theme_color_override("font_color", Color("a8402e"))
 			doc_title.add_theme_font_size_override("font_size", 23)
-			UI.place(doc_title, card, 0.3, 0.4, 0.965, 0.5)
-			UI.place(doc_content, card, 0.3, 0.52, 0.965, content_bottom)
+			var tx := 0.035 + 222.0 / card.size.x   # 왼쪽 사진(기울어진 폭 포함) 바로 옆에서 글이 시작
+			UI.place(doc_title, card, tx, 0.4, 0.965, 0.5)
+			UI.place(doc_content, card, tx, 0.52, 0.965, content_bottom)
 			if photo == "":
 				photo = "city"
 			if bottom_free:
 				for i in 9:
-					var x0 := 0.3 + i * 0.074
-					var tab := UI.label(doc_deco, UI.t("안내소"), 13, Color("6a5a3a"), x0, 0.855, x0 + 0.07, 0.912, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
+					var tw := (0.965 - tx) / 9.0
+					var x0 := tx + i * tw
+					var tab := UI.label(doc_deco, UI.t("안내소"), 13, Color("6a5a3a"), x0, 0.855, x0 + tw - 0.004, 0.912, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 					tab.add_theme_stylebox_override("normal", UI.box(Color(1, 1, 1, 0.25), Color(0.4, 0.35, 0.25, 0.5), 1))
 		_:
 			if bottom_free:
@@ -1892,15 +1894,14 @@ func _apply_template(p: Dictionary) -> void:
 		tr.texture = PixelArt.make(photo, h)
 		# 도트 사진(96×72)은 정수 2배로 또렷하게
 		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tr.custom_minimum_size = Vector2(192, 144)   # 64×48 도트를 정확히 3배로
+		tr.custom_minimum_size = Vector2(192, 144)   # 96×72 도트를 정확히 2배로
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		frame.add_child(tr)
 		var stamp_date := UI.make_label("'89 %s" % date_for(state.day).substr(5, 5).replace(".", " "), 14, Color("ff9a3a"), UI.F_PIXEL)
 		stamp_date.autowrap_mode = TextServer.AUTOWRAP_OFF
-		stamp_date.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		tr.add_child(stamp_date)
-		stamp_date.position = Vector2(136, 124)
+		stamp_date.position = Vector2(115, 120)   # 오른쪽 아래 (기준점을 바꾸면 사진 크기가 정해질 때 밖으로 밀려남)
 		doc_deco.add_child(frame)
 		var cw := card.size.x
 		var chh := card.size.y
@@ -1908,11 +1909,16 @@ func _apply_template(p: Dictionary) -> void:
 		frame.pivot_offset = Vector2(101, 82)
 		frame.rotation_degrees = (-2.5 if on_left else 2.0) + float(h % 3) - 1.0
 		var tape := ColorRect.new()
-		tape.color = Color(0.95, 0.92, 0.75, 0.6)
+		tape.color = Color(0.86, 0.79, 0.57, 0.78)
 		tape.size = Vector2(46, 12)
-		tape.position = Vector2(78, -6)
+		tape.position = Vector2(73, -9)
 		tape.rotation_degrees = -4
-		frame.add_child(tape)
+		tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# 테이프를 frame(컨테이너)에 바로 넣으면 사진 전체 크기로 늘어나 사진을 덮어 버림
+		var over := Control.new()
+		over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		over.add_child(tape)
+		frame.add_child(over)
 		if not on_left:
 			right = minf(right, 1.0 - 228.0 / cw)
 	if right < 0.965:
@@ -2747,7 +2753,7 @@ func _open_desk_note(kind: String) -> void:
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			UI.place(tr, body, 0.04, 0.02, 0.96, 0.74)
-			UI.label(body, UI.t("리나가 필터 상자 옆에서 웃고 있습니다. 사진은 한 장뿐입니다."), 16, UI.OS_INK, 0.04, 0.76, 0.96, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
+			UI.label(body, UI.keep_words(UI.t("리나가 필터 상자 옆에서 웃고 있습니다. 사진은 한 장뿐입니다.")), 16, UI.OS_INK, 0.04, 0.76, 0.96, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
 		_:
 			UI.label(body, UI.t("삭제된 게시물 %d건.\n비울 수 없습니다. 기록은 보관됩니다.") % (int(state.get("judged", 0)) + 417), 18, UI.OS_INK, 0.06, 0.1, 0.94, 0.8, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	UI.window_controls(win, func(): _close_desk_note())
