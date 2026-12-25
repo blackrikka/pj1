@@ -1763,7 +1763,8 @@ func _apply_template(p: Dictionary) -> void:
 	var photo := ExtraRules.attachment(p, state.day)
 	if cat.find("사진") != -1 and photo == "":
 		photo = "city"
-	if doc_template in ["memo", "form"] and cat.find("시설") == -1 and photo != "rally":
+	# 공문에도 평범한 사진이 붙음 (집회 사진만 보이면 사진이 있다는 것만으로 기각 대상임이 드러남). 신청서에는 금지 사진만 보임
+	if doc_template == "form" and not ExtraRules.banned_image(photo):
 		photo = ""
 	var bottom_free := not callout.visible
 	var content_bottom := 0.84 if bottom_free else 0.72
