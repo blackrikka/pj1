@@ -7,6 +7,7 @@
 사용법 (godot 폴더에서):  python3 tools/gen_photos.py [--sheet 시트.png]
 """
 import math, os, random, sys
+import numpy as np
 from PIL import Image, ImageDraw
 import gen_scenes as gs
 from gen_scenes import C, Sc, eye, person, snow, filterbox
@@ -258,40 +259,53 @@ def candle():
     s.light(33, 20, 62, 56, "f1d393", 1.0); s.glow(33, 19, 30, 26, "d9b06c", 0.6); s.lit(lambda q: (q.p([(33, 10), (36, 17), (35, 22), (31, 22), (30, 17)], "f1d393"), q.r(32, 17, 34, 21, "fbeec4"), q.r(33, 23, 33, 26, "33241a"))); return s.done()
 
 
-def _glove(v):
-    """면장갑. 모양은 예전 사진(직접 다듬은 비율)의 윤곽을 그대로 씁니다."""
-    s = Sc("4e3826", (0.62, 0.62, 0.6)); s.r(0, 0, W, 48, "364d4a")
-    for y in range(4, 46, 6):
-        for x in range(4, W, 6): s.dot(x, y, "1d2c2b")
-    s.r(0, 48, W, H, "6f5135"); s.r(0, 48, W, 49, "b98d55"); s.r(0, 60, W, 60, "4e3826")
-    s.r(8, 6, 10, 26, "9db09d"); s.r(6, 26, 12, 36, "9c3527"); s.r(6, 26, 7, 36, "de5a3e"); s.e(77, 5, 87, 15, "9db09d"); s.e(80, 8, 84, 12, "364d4a"); s.r(81, 14, 83, 32, "9db09d"); s.r(80, 5, 84, 8, "364d4a")
-    m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m)
-    for x0, x1, top in [(32, 38, 12), (40, 46, 5), (48, 54, 9), (56, 62, 18)]: d.rectangle([x0, top + 3, x1, 38], fill=255); d.ellipse([x0, top, x1, top + 6], fill=255)
-    d.polygon([(32, 34), (62, 34), (62, 42), (60, 50), (58, 56), (36, 56), (33, 50), (31, 42)], fill=255); d.line([(34, 52), (26, 43)], fill=255, width=11); d.line([(26, 43), (19, 33)], fill=255, width=9); d.ellipse([14, 27, 24, 37], fill=255)
-    d.polygon([(30, 42), (36, 42), (37, 56), (31, 56), (28, 50)], fill=255); d.polygon([(35, 54), (59, 54), (60, 67), (34, 67)], fill=255)
-    on = lambda x, y: 0 <= x < W and 0 <= y < H and m.getpixel((x, y)) > 0
-    base, hi, lo, out = (("e6e3c8", "fbeec4", "b98d55", "6f5135"), ("9db09d", "c3c9ab", "5c7971", "283b39"))[v]
-    for y in range(H):
-        for x in range(W):
-            if on(x - 4, y - 3) and not on(x, y): s.dot(x, y, "1d2c2b" if y < 48 else "33241a")
-    for y in range(H):
-        for x in range(W):
-            if not on(x, y): continue
-            c = base
-            if y > 55: c = lo if x % 3 == 0 else base
-            elif not on(x + 1, y) or not on(x, y + 1): c = out
-            elif not on(x + 2, y): c = lo
-            elif not on(x - 1, y) or not on(x, y - 1): c = hi
-            elif (x + y // 2) % 4 == 0 and y % 2 == 0: c = "c3c9ab" if v == 0 else "7a968a"
-            s.dot(x, y, c)
-    for x in (39, 47, 55):
-        for y in range(34, 40):
-            if on(x, y): s.dot(x, y, lo)
-    s.l(35, 44, 40, 52, lo); s.r(35, 65, 59, 67, "4d5a86" if v == 0 else "9c3527"); s.light(44, 32, 62, 52, "fbeec4", 0.45); return s.done()
+# 손 한 짝의 뼈대 (손목 가운데가 원점, 위가 +y, 엄지는 왼쪽). (시작, 끝, 시작 굵기, 끝 굵기)
+FINGERS = [((-8.4, 20), (-11.2, 42.5), 3.5, 2.9), ((-2.9, 21), (-3.4, 47), 3.6, 3.0), ((2.9, 21), (4.0, 44.5), 3.5, 2.9), ((8.3, 19), (11.6, 36.5), 3.2, 2.5)]
+THUMB = [((-5.5, 5), (-13.0, 15), 5.8, 4.4), ((-13.0, 15), (-17.6, 26), 4.4, 3.2)]
 
 
-def glove0(): return _glove(0)
-def glove1(): return _glove(1)
+def _hand(s, cx, cy, ang, k=1.0, flip=False, cloth="e6e3c8", coat=None, hem="9c3527"):
+    """장갑 한 짝. 부위마다 둥근 높이를 만들고 왼쪽 위에서 빛을 비춰 손가락 사이 골과 볼륨이 생기게 합니다."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(float); a = math.radians(ang); dx, dy = (xx - cx) / k, (cy - yy) / k
+    X = dx * math.cos(a) - dy * math.sin(a); Y = dx * math.sin(a) + dy * math.cos(a)
+    if flip: X = -X
+    def cap(p, q, r0, r1):
+        vx, vy = q[0] - p[0], q[1] - p[1]; f = np.clip(((X - p[0]) * vx + (Y - p[1]) * vy) / (vx * vx + vy * vy), 0, 1)
+        r = r0 + (r1 - r0) * f; return np.sqrt(np.clip(r * r - (X - p[0] - vx * f) ** 2 - (Y - p[1] - vy * f) ** 2, 0, None))
+    def slab(y0, y1, w0, w1, r, top):      # 모서리가 둥근 판 (손바닥 · 손목)
+        f = np.clip((Y - y0) / (y1 - y0), 0, 1); d = np.minimum(w0 + (w1 - w0) * f - np.abs(X), np.minimum(Y - y0, y1 - Y) + r * 0.45)
+        u = np.clip(d / r, 0, 1); return np.where(d > 0, top * np.sqrt(1 - (1 - u) ** 2) + 0.01, 0)
+    parts = [slab(0, 25, 9.2, 12.0, 6, 4.2), slab(-13, 1.5, 9.0, 8.8, 3.5, 3.0)] + [cap(*f) for f in FINGERS] + [np.maximum(cap(*THUMB[0]) * 0.95, cap(*THUMB[1]))]
+    h = np.max(parts, 0); on = h > 0.02; cuff = on & (Y < 0.5) & (parts[1] >= h - 1e-6)
+    gy, gx = np.gradient(np.pad(h, 1)); gx, gy = gx[1:-1, 1:-1], gy[1:-1, 1:-1]
+    lum = np.clip((0.70 + gx * 0.62 + gy * 0.66) / np.sqrt(1 + (gx * gx + gy * gy) * 0.6) + 0.04, 0.2, 1.05)
+    img = np.asarray(s.im, float).copy()
+    sh = np.zeros_like(on); sh[3:, 3:] = on[:-3, :-3]; img[sh & ~on] *= 0.42      # 바닥 그림자
+    col = np.ones((H, W, 3)) * np.array(C(cloth)); u, v = np.floor(X * 1.0).astype(int), np.floor(Y).astype(int)
+    knit = ((u + v // 2) % 3 == 0) & (v % 2 == 0); lum = np.where(knit & ~cuff, lum * 0.84, lum)       # 뜨개 코
+    lum = np.where(cuff, lum * np.where(u % 3 == 0, 0.68, 1.0), lum)                                  # 손목의 세로 골
+    for q, r, *_ in FINGERS:                                                                           # 손가락 뿌리의 접힌 금
+        lum = np.where((np.abs(X - q[0]) < 2.4) & (np.abs(Y - 20.5) < 0.6), lum * 0.72, lum)
+    if coat:      # 손바닥 쪽 고무 코팅: 손목 위 물결 선부터 손끝까지
+        c = on & ~cuff & (Y > 4.5 + 1.3 * np.sin(X * 0.7)); col[c] = C(coat); lum = np.where(c, np.where((u % 3 == 0) & (v % 3 == 0), lum * 1.25, lum) * 1.08, lum)
+    col[cuff & (Y < -10.5)] = C(hem); lum = np.where(on & ~cuff & (Y > 0) & (Y < 1.6), lum * 0.7, lum)
+    img[on] = (col * np.clip(lum * 1.12, 0, 1.3)[..., None])[on]
+    s.im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); s.d = ImageDraw.Draw(s.im)
+
+
+def glove():
+    """새 작업 장갑 한 켤레: 뒤는 손등(흰 면), 앞은 손바닥(붉은 고무 코팅)"""
+    s = table(46, 32, (0.66, 0.65, 0.62)); _hand(s, 27, 53, -9, 0.96, False, "c3c9ab"); _hand(s, 62, 55, 11, 0.96, True, "c3c9ab", "9c3527"); s.light(46, 30, 66, 52, "fbeec4", 0.12); return s.done()
+
+
+def grayglove():
+    """정문 앞 길에 떨어진 회색 장갑 한 짝"""
+    s = Sc("364d4a", (0.7, 0.72, 0.72))
+    for y in range(0, H, 18):
+        s.r(0, y, W, y, "1d2c2b")
+        for x in range((y // 18 % 2) * 16, W, 32): s.r(x, y, x, y + 18, "1d2c2b")
+    for x in range(3, W, 9): s.r(x, 0, x + 1, 13, "141f1e"); s.p([(x + 1, 14), (x + 2, 14), (x + 8, 24), (x + 7, 24)], "283b39")      # 정문 창살과 그림자
+    s.r(0, 10, W, 12, "141f1e"); s.r(0, 10, W, 10, "364d4a"); _hand(s, 42, 57, 14, 0.98, False, "b4c0b0", None, "4d5a86"); s.light(44, 38, 62, 50, "e6e3c8", 0.3); snow(s, 15, 26, H, "c3c9ab"); return s.done()
 
 
 def uniform():
@@ -593,7 +607,7 @@ def family():
 
 PHOTOS = dict(bread=[bread], mold=[mold], cans=[ration0], rationbox=[ration1], ration=[ration2], coupon=[coupon], cake=[cake], meal=[meal0], supper=[meal1], queue=[queue],
               bag=[bag], thermos=[thermos], cat=[cat], idcard=[idcard], button=[button], umbrella=[umbrella], lostbox=[lostbox], shoes=[shoes], coal=[coal],
-              candle=[candle], glove=[glove0], grayglove=[glove1], uniform=[uniform], flower=[flower], pot=[pot], drawing=[drawing], swing=[swing], schoolbag=[schoolbag],
+              candle=[candle], glove=[glove], grayglove=[grayglove], uniform=[uniform], flower=[flower], pot=[pot], drawing=[drawing], swing=[swing], schoolbag=[schoolbag],
               sparrow=[sparrow], city=[city0, city1], factory=[factory0, factory1], bus=[bus], books=[books0, books1], garden=[garden0, garden1], concert=[concert],
               flyer=[flyer0, flyer1], rally=[rally0, rally1], water=[water], speaker=[speaker], printshop=[printshop], staff=[staff])
 
