@@ -49,6 +49,9 @@ const LIST := [
 ]
 
 
+const FILTER_UNBOUGHT := "교체 필터를 사지 않고 넘긴 밤이 너무 많았습니다. 리나의 기침 소리가 밤새 이어졌습니다. 건강은 %d%%까지 떨어졌습니다.\n\n지갑에는 아직 돈이 남아 있습니다. 단말기는 아무 일 없다는 듯 다음 판정을 기다립니다."
+
+
 static func by_id(id: String) -> Dictionary:
 	for e in LIST:
 		if e.id == id:

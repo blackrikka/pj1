@@ -4,7 +4,7 @@ extends CanvasLayer
 const LEVELS := [
 	{},
 	{"curvature": 0.025, "aberration": 0.35, "scan_strength": 0.07, "mask_strength": 0.05, "noise_strength": 0.015, "vignette_strength": 0.4},
-	{"curvature": 0.07, "aberration": 1.4, "scan_strength": 0.22, "mask_strength": 0.22, "noise_strength": 0.045, "vignette_strength": 0.75},
+	{"curvature": 0.055, "aberration": 0.7, "scan_strength": 0.15, "mask_strength": 0.14, "noise_strength": 0.03, "vignette_strength": 0.7},
 ]
 
 var mat: ShaderMaterial

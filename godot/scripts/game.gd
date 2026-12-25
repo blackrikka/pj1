@@ -3,6 +3,8 @@ extends Control
 ## 수습 기간(DAY 1~3)은 튜토리얼: 화면 안내(코치 마크) · 실습 게시물 · 경고/벌금 면제.
 
 const BASE_WAGE := 15
+# 체험판: 정식 근무가 이틀뿐이라, 규정에 익숙해지기 전에 벌금으로 끝나지 않도록 조금 낮춤
+const DIFFICULTY_BETA := {"label": "체험판", "cash": 42, "fine_from": 4, "fine": 3, "health_loss": 35}
 const DIFFICULTIES := {
 	"easy": {"label": "쉬움", "cash": 65, "fine_from": 5, "fine": 3, "health_loss": 25},
 	"medium": {"label": "중간", "cash": 42, "fine_from": 3, "fine": 5, "health_loss": 35},
@@ -66,15 +68,15 @@ const TUT_POSTS := {
 
 # ---------------------------------------------------------------- 프롤로그: 왜 이 일을 시작했는가
 const PROLOGUE := [
-	["2089 · 유니타스 연방 · 구역 4", "이 나라에서 맑은 공기는 배급품입니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 배급청의 의료 필터가 필요합니다. 하루 [b]$20[/b].\n\n거리마다 걸린 [b]수호자[/b]의 초상이 배급 줄을 내려다봅니다. 그 눈은 어느 쪽으로 걸어도 당신을 따라옵니다."],
-	["8개월 전", "당신은 구역 4의 작은 인쇄소 ‘한빛’에서 신문을 찍었습니다.\n\n국가가 종이 신문을 [b]‘불필요한 기록’[/b]으로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다. 그날 밤 지난 신문들은 모두 수거되어 [b]정정[/b]되었습니다.\n함께 활자를 고르던 동료 [b]에즈라[/b]는 그날 이후 연락이 끊겼습니다."],
-	["같은 해", "연방 검열국 [b]옴니코프[/b]는 이제 이 나라의 모든 글을 심사합니다.\n\n무엇을 말해도 되는지는 [b]정어 사전[/b]과 규정집이 정합니다. 사전은 해마다 얇아집니다. 사라진 단어로는 생각도 할 수 없으니까요.\n규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다."],
-	["4개월 전", "딸 [b]리나[/b]는 일곱 살입니다. 겨울이 오자 기침이 멈추지 않았습니다.\n\n의사는 짧게 말했습니다.\n“필터를 하루라도 거르면 안 됩니다.”"],
-	["2주 전", "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]유니타스 연방 검열국 옴니코프 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 배급 자격 부여[/color]"],
-	["면접실", "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n면접관 뒤 벽의 단말기에서 붉은 표시등이 깜빡였습니다. 당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다."],
+	["2089 · 유니타스 연방 · 구역 4", "이 나라에서 맑은 공기는 배급품입니다.\n\n잿빛 하늘 아래에서 숨을 고르게 쉬려면 배급청의 의료 필터가 필요합니다. 하루 [b]$20[/b].\n\n거리마다 걸린 [b]수호자[/b]의 초상이 배급 줄을 내려다봅니다. 그 눈은 어느 쪽으로 걸어도 당신을 따라옵니다.", "street"],
+	["8개월 전", "당신은 구역 4의 작은 인쇄소 ‘한빛’에서 신문을 찍었습니다.\n\n국가가 종이 신문을 [b]‘불필요한 기록’[/b]으로 지정한 날, 인쇄기는 멈췄고 당신의 일자리도 함께 사라졌습니다. 그날 밤 지난 신문들은 모두 수거되어 [b]정정[/b]되었습니다.\n함께 활자를 고르던 동료 [b]에즈라[/b]는 그날 이후 연락이 끊겼습니다.", "press"],
+	["같은 해", "연방 검열국 [b]옴니코프[/b]는 이제 이 나라의 모든 글을 심사합니다.\n\n무엇을 말해도 되는지는 [b]정어 사전[/b]과 규정집이 정합니다. 사전은 해마다 얇아집니다. 사라진 단어로는 생각도 할 수 없으니까요.\n규정을 지키는 사람에게는 일당과 필터가, 어기는 사람에게는 경고가 주어집니다.", "omni"],
+	["4개월 전", "딸 [b]리나[/b]는 일곱 살입니다. 겨울이 오자 기침이 멈추지 않았습니다.\n\n의사는 짧게 말했습니다.\n“필터를 하루라도 거르면 안 됩니다.”", "cough"],
+	["2주 전", "모아 둔 돈은 석 달 만에 바닥났습니다. 그날 우편함에 회색 봉투 하나가 꽂혀 있었습니다.\n\n[color=#a7cf82]유니타스 연방 검열국 옴니코프 · 심사원 모집\n경력 무관 · 일당 지급 · 가족 의료 필터 배급 자격 부여[/color]", "envelope"],
+	["면접실", "면접관은 이력서를 넘기다 인쇄소 이름에서 손을 멈췄습니다.\n\n“예전엔 글을 퍼뜨리셨군요. 이제는 거르는 일입니다.\n규정을 따를 수 있습니까?”\n\n면접관 뒤 벽의 단말기에서 붉은 표시등이 깜빡였습니다. 당신은 리나의 기침 소리를 떠올리며 고개를 끄덕였습니다.", "interview"],
 ]
-const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B에 불이 들어옵니다. 화면 위 작은 렌즈에 붉은 불이 켜집니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
-const PROLOGUE_LAST_SKIP := ["2089.04.20 · 정식 발령", "사흘의 수습을 마쳤습니다. 오늘부터 당신은 정식 심사원입니다.\n단말기 04-B에 불이 들어오고, 화면 위 렌즈에 붉은 불이 켜집니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]"]
+const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B에 불이 들어옵니다. 화면 위 작은 렌즈에 붉은 불이 켜집니다.\n오늘부터 사흘은 수습 기간입니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]", "terminal"]
+const PROLOGUE_LAST_SKIP := ["2089.04.20 · 정식 발령", "사흘의 수습을 마쳤습니다. 오늘부터 당신은 정식 심사원입니다.\n단말기 04-B에 불이 들어오고, 화면 위 렌즈에 붉은 불이 켜집니다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]", "terminal"]
 
 # ---------------------------------------------------------------- 이야기: 옛 동료 에즈라 · 감사관 보스 · 퇴근 후 장면
 # 특정 날짜 · 순번의 게시물을 이야기 게시물로 바꿔 넣습니다. 판정은 일반 규정을 그대로 따릅니다.
@@ -112,6 +114,11 @@ const VOSS_MEMO := {
 	25: "감사 부서는 당신의 기록을 ‘모범 사례’로 분류했습니다. 모범 사례는 더 자주, 더 꼼꼼히 검토됩니다.",
 	30: "최종 감사입니다. 30일 동안의 모든 판정이 검토됩니다. 오늘 하루도 규정대로.",
 }
+const NIGHT_5 := [
+	["밤 열한 시. 문틈으로 종이 한 장이 들어옵니다.\n발소리는 이미 계단을 내려가고 있습니다.\n\n손으로 찍은 인쇄물입니다. 이 나라에서 여덟 달 전에 사라진 물건. 손끝에 아직 마르지 않은 잉크가 묻어납니다.", "underdoor"],
+	["맨 아랫줄의 활자 하나가 조금 기울어 있습니다.\n인쇄소에서 그 활자를 늘 비뚤게 앉히던 사람을, 당신은 압니다.\n\n[b]“내일, 같은 골목에서.”[/b]", "types"],
+	["꺼 두었던 벽의 단말기에 저절로 불이 들어옵니다.\n붉은 렌즈가 천천히, 종이를 든 손 쪽으로 돌아갑니다.\n\n[color=#dbb66d]내일은 평소보다 일찍 출근해 주십시오. 확인할 것이 있습니다.\n— 감사관 보스[/color]", "terminal"],
+]
 const EVENING_GENERIC := [
 	"배급 줄에서 누군가 당신의 사원증을 보고 슬쩍 자리를 옮깁니다. 당신은 모르는 척 앞만 봅니다.",
 	"리나가 숙제를 내밉니다. ‘우리 동네에 대해 쓰기’. 리나는 지운 자국이 많은 공책을 부끄러워합니다.",
@@ -255,6 +262,10 @@ var notify_label: RichTextLabel
 var notify_tween: Tween
 var notify_index := -1
 var pro_hint: Label
+var pro_frame: Control
+var pro_pic: TextureRect
+const SCENE_W := 384.0
+const SCENE_H := 336.0
 var prologue: ColorRect
 var pro_eyebrow: Label
 var pro_text: RichTextLabel
@@ -434,7 +445,7 @@ func _story_post(day: int, index: int) -> Dictionary:
 	return {}
 
 func diff() -> Dictionary:
-	return DIFFICULTIES[state.difficulty]
+	return DIFFICULTY_BETA if Build.is_beta() else DIFFICULTIES[state.difficulty]
 
 func quota() -> int:
 	return int(data.dailyQuota)
@@ -843,7 +854,20 @@ func _build_ui() -> void:
 	UI.hline(pin, 0.06, 0.16, 0.3, Color(UI.C_AMBER, 0.5))
 	pro_text = UI.rich(22, Color("dfe4d4"), false)
 	pro_text.add_theme_constant_override("line_separation", 12)
-	UI.place(pro_text, pin, 0.06, 0.2, 0.94, 0.84)
+	UI.place(pro_text, pin, 0.06, 0.2, 0.94, 0.88)
+	# 왼쪽 삽화 (128×112 도트를 3배로)
+	pro_frame = UI.inset(pin, 0.06, 0.2, 0.06, 0.2, Color("050806"))
+	pro_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pro_frame.offset_right = SCENE_W + 8
+	pro_frame.offset_bottom = SCENE_H + 8
+	pro_pic = TextureRect.new()
+	pro_pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pro_pic.stretch_mode = TextureRect.STRETCH_SCALE
+	pro_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pro_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pro_pic.position = Vector2(4, 4)
+	pro_pic.size = Vector2(SCENE_W, SCENE_H)
+	pro_frame.add_child(pro_pic)
 	pro_page = UI.label(pin, "", 14, Color("5f6c5e"), 0.06, 0.9, 0.5, 0.96, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	pro_hint = UI.label(pin, "", 14, Color("5f6c5e"), 0.5, 0.9, 0.94, 0.96, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	prologue.gui_input.connect(func(e):
@@ -866,7 +890,7 @@ func show_modal(eyebrow: String, title: String, body: String, buttons: Array, wi
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(width - 60, 0)
-	r.text = body
+	r.text = UI.keep_words(body)
 	v.add_child(r)
 	if buttons.size() >= 2:
 		# 선택지를 잠시 내려 두고 화면(현황)을 확인할 수 있음
@@ -1193,66 +1217,75 @@ func show_prologue() -> void:
 
 
 ## 퇴근 후 장면: 그날의 선택과 리나의 건강에 따라 달라짐
-func show_evening(day: int) -> void:
+func show_evening(day: int, to_day := true) -> void:
 	var lines := _evening_lines(day)
 	if lines.is_empty():
 		return
 	var pages := []
-	for t in lines:
-		pages.append([UI.t("퇴근 후  ·  ") + date_for(day), t])
-	await _play_pages(pages)
+	for l in lines:
+		pages.append([UI.t("퇴근 후  ·  ") + date_for(day), l[0], l[1]])
+	await _play_pages(pages, to_day)
 
 
 func _evening_lines(day: int) -> Array:
 	var hp: int = state.daughter_health
 	var out := _budget_nights(day)
+	var no_filter: bool = "filter" in state.get("last_budget", {}).get("skipped", [])
 	match day:
 		1:
-			out.append(UI.t("집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 초록불이야.”\n\n당신은 오늘 읽은 열다섯 개의 글을 떠올리지 않으려 애씁니다."))
+			if no_filter:
+				out.append([UI.t("집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 빨간불이야.”\n\n당신은 내일은 꼭 바꿔 주겠다고 말합니다. 리나는 고개를 끄덕이고, 기침을 손으로 막습니다."), "home_red"])
+			else:
+				out.append([UI.t("집에 돌아오자 리나가 필터 불빛을 가리킵니다.\n“오늘은 초록불이야.”\n\n당신은 오늘 읽은 열다섯 개의 글을 떠올리지 않으려 애씁니다."), "home_green"])
 		2:
 			if state.rescued_child:
-				out.append(UI.t("잠들기 전 리나가 묻습니다.\n“오늘은 좋은 일 했어?”\n\n당신은 처음으로 망설이지 않고 고개를 끄덕입니다. 서랍 속 경고장 한 장이 그 대가입니다."))
+				out.append([UI.t("잠들기 전 리나가 묻습니다.\n“오늘은 좋은 일 했어?”\n\n당신은 처음으로 망설이지 않고 고개를 끄덕입니다. 서랍 속 경고장 한 장이 그 대가입니다."), "home_sleep"])
 			else:
-				out.append(UI.t("오늘 기각한 한 아이의 글이 떠오릅니다. 열 살. 리나보다 세 살 많은.\n\n리나는 아무것도 모른 채 잠들어 있습니다. 필터가 조용히 돌아갑니다."))
+				out.append([UI.t("오늘 기각한 한 아이의 글이 떠오릅니다. 열 살. 리나보다 세 살 많은.\n\n리나는 아무것도 모른 채 잠들어 있습니다. 숨소리 사이로 기침이 섞입니다."), "home_red"] if no_filter else [UI.t("오늘 기각한 한 아이의 글이 떠오릅니다. 열 살. 리나보다 세 살 많은.\n\n리나는 아무것도 모른 채 잠들어 있습니다. 필터가 조용히 돌아갑니다."), "home_sleep"])
 		3:
 			if state.reports_filed > 0:
-				out.append(UI.t("부고 게시물의 접속 주소가 머릿속을 떠나지 않습니다.\n101.57.20.\n\n당신은 그 숫자를 손바닥에 적었다가, 세면대에서 오래 씻어 냅니다."))
+				out.append([UI.t("부고 게시물의 접속 주소가 머릿속을 떠나지 않습니다.\n101.57.20.\n\n당신은 그 숫자를 손바닥에 적었다가, 세면대에서 오래 씻어 냅니다."), "sink"])
 			else:
-				out.append(UI.t("고발하지 않은 글 한 편이 기록에 남았습니다.\n\n수습 기간이라 경고는 없었습니다. 내일부터는 다를 것입니다."))
+				out.append([UI.t("고발하지 않은 글 한 편이 기록에 남았습니다.\n\n수습 기간이라 경고는 없었습니다. 내일부터는 다를 것입니다."), "terminal"])
 		4:
-			out.append(UI.t("에즈라.\n인쇄소에서 활자를 고르던 손, 납 냄새, 늦은 밤의 등사기 소리.\n\n그는 당신이 어디서 일하는지 모릅니다. 아직은."))
+			out.append([UI.t("에즈라.\n인쇄소에서 활자를 고르던 손, 납 냄새, 늦은 밤의 등사기 소리.\n\n그는 당신이 어디서 일하는지 모릅니다. 아직은."), "types"])
 		5:
 			if hp <= 50:
-				out.append(UI.t("리나의 기침이 다시 심해졌습니다. 필터 경고등이 노랗게 깜빡입니다.\n\n당신은 내일 판정 수당을 머릿속으로 셈해 봅니다."))
+				out.append([UI.t("리나의 기침이 다시 심해졌습니다. 필터 경고등이 노랗게 깜빡입니다.\n\n당신은 내일 판정 수당을 머릿속으로 셈해 봅니다."), "cough"])
 			else:
-				out.append(UI.t("리나가 학교에서 배운 노래를 부릅니다.\n“질서는 번영, 번영은 질서.”\n\n가사를 고쳐 주려다, 그만둡니다."))
+				out.append([UI.t("리나가 학교에서 배운 노래를 부릅니다.\n“질서는 번영, 번영은 질서.”\n\n가사를 고쳐 주려다, 그만둡니다."), "song"])
+			# 6일차 ‘잉크’로 이어지는 밤 (체험판은 이 장면으로 끝남)
+			for p in NIGHT_5:
+				out.append([UI.t(p[0]), p[1]])
 		6:
 			var ch: String = state.get("ezra_choice", "")
 			if ch == "REPORT":
-				out.append(UI.t("보고서를 제출한 뒤, 당신은 인쇄소 골목을 피해 먼 길로 돌아갑니다.\n\n수당 $2. 오늘 받은 돈 중 가장 무거운 동전입니다."))
+				out.append([UI.t("보고서를 제출한 뒤, 당신은 인쇄소 골목을 피해 먼 길로 돌아갑니다.\n\n수당 $2. 오늘 받은 돈 중 가장 무거운 동전입니다."), "alley"])
 			elif ch != "":
-				out.append(UI.t("서랍 속 경고장이 한 장 늘었습니다.\n\n대신 구역 4 어딘가에서, 등사기가 오늘 밤에도 돌아가고 있을 것입니다."))
+				out.append([UI.t("서랍 속 경고장이 한 장 늘었습니다.\n\n대신 구역 4 어딘가에서, 등사기가 오늘 밤에도 돌아가고 있을 것입니다."), "types"])
 		7:
 			var acc := 0 if state.judged == 0 else int(round(100.0 * state.accurate / state.judged))
-			out.append(UI.t("사물함에 감사관 보스의 메모가 꽂혀 있습니다.\n\n“정확도 %d%%. 계속 지켜보고 있습니다.”") % acc)
+			out.append([UI.t("사물함에 감사관 보스의 메모가 꽂혀 있습니다.\n\n“정확도 %d%%. 계속 지켜보고 있습니다.”") % acc, "locker"])
 		8:
 			if state.get("ezra_reported", false):
-				out.append(UI.t("마라의 글을 처리한 손이 아직 떨립니다.\n\n오빠의 행방을 아는 사람은, 아마 이 건물 안에 있을 것입니다. 어쩌면 당신의 책상 위에."))
+				out.append([UI.t("마라의 글을 처리한 손이 아직 떨립니다.\n\n오빠의 행방을 아는 사람은, 아마 이 건물 안에 있을 것입니다. 어쩌면 당신의 책상 위에."), "desk"])
 			elif state.get("ezra_last_seen", false):
-				out.append(UI.t("에즈라의 마지막 글을 처리했습니다.\n\n“원망하지 않아.” 그 문장이 판정보다 오래 남습니다."))
+				out.append([UI.t("에즈라의 마지막 글을 처리했습니다.\n\n“원망하지 않아.” 그 문장이 판정보다 오래 남습니다."), "types"])
 		9:
-			out.append(UI.t("리나가 그림을 한 장 건넵니다.\n초록 지붕, 노란 창문, 그리고 커다란 화면 앞에 앉은 사람 하나.\n\n“이게 너야. 매일 글 읽는 사람.”"))
+			out.append([UI.t("리나가 그림을 한 장 건넵니다.\n초록 지붕, 노란 창문, 그리고 커다란 화면 앞에 앉은 사람 하나.\n\n“이게 너야. 매일 글 읽는 사람.”"), "drawing"])
 		_:
 			var pool: Array = EVENING_GENERIC + World.EVENING_GENERIC
-			out.append(UI.t(pool[(day * 7) % pool.size()]))
+			var gi: int = (day * 7) % pool.size()
+			out.append([UI.t(pool[gi]), SceneArt.GENERIC[gi % SceneArt.GENERIC.size()]])
 	if World.EVENING.has(day):
-		out.append(UI.t(World.EVENING[day]))
+		out.append([UI.t(World.EVENING[day]), SceneArt.DAY.get(day, "home_sleep")])
 	if hp <= 35 and day != 5:
-		out.append(UI.t("한밤중, 리나의 기침 소리에 잠이 깹니다.\n필터 수치는 %d%%. 내일은 반드시 필터를 사야 합니다.") % hp)
+		out.append([UI.t("한밤중, 리나의 기침 소리에 잠이 깹니다.\n필터 수치는 %d%%. 내일은 반드시 필터를 사야 합니다.") % hp, "home_red"])
 	return out
 
 
-func _play_pages(pages: Array) -> void:
+## to_day: 뒤에 DAY 카드가 이어지는가 (체험판의 마지막 밤은 결산으로 이어짐)
+func _play_pages(pages: Array, to_day := true) -> void:
 	Crt.set_context("cinematic")
 	prologue.visible = true
 	prologue.modulate.a = 1.0
@@ -1261,12 +1294,14 @@ func _play_pages(pages: Array) -> void:
 		if pro_skip:
 			break
 		pro_eyebrow.text = UI.t(pages[i][0])
-		pro_text.text = UI.t(pages[i][1])
+		pro_text.text = UI.keep_words(UI.t(pages[i][1]))
 		pro_page.text = "%d / %d" % [i + 1, pages.size()]
+		_layout_scene(pages[i][2] if pages[i].size() > 2 else "")
 		pro_text.visible_ratio = 0.0
 		pro_eyebrow.modulate.a = 0.0
 		create_tween().tween_property(pro_eyebrow, "modulate:a", 1.0, 0.4)
 		var total := pro_text.get_total_character_count()
+		var letters := pro_text.get_parsed_text().replace("\u2060", "").length()
 		var cps := Settings.chars_per_second()
 		if cps <= 0.0:
 			cps = 170.0   # '즉시'로 설정해도 이야기 장면은 타이핑으로 보여 줌
@@ -1279,10 +1314,12 @@ func _play_pages(pages: Array) -> void:
 			_pro_last = 0
 			pro_text.visible_characters = 0
 			# 한 글자씩: 프롤로그 · 퇴근 후 장면은 본문보다 조금 느리게
-			pro_tween.tween_method(_pro_type, 0.0, float(total), total / (cps * 0.55))
+			pro_tween.tween_method(_pro_type, 0.0, float(total), letters / (cps * 0.55))
 		Sfx.play("paper", -8.0)
 		await prologue_advance
 	Crt.glitch_burst(0.35, 0.2, false)
+	if not to_day:
+		return   # 이 화면 위로 결산 화면이 떠오름
 	# 이야기 장면 뒤에는 언제나 DAY 카드가 이어짐: 검은 카드 화면을 먼저 깔아 두고 사라지게 해서
 	# 그 사이에 근무 화면이 비치지 않게 함 (이전에는 0.6초 동안 근무 화면이 드러났다가 DAY 카드가 덮었음)
 	intro.visible = true
@@ -1299,6 +1336,29 @@ func _play_pages(pages: Array) -> void:
 		Crt.set_context("play")
 
 
+## 삽화를 왼쪽에, 글을 오른쪽에. 글이 길면(영어 · 일본어) 글자를 한 단계 줄여 칸에 맞춤
+func _layout_scene(pic: String) -> void:
+	var tex := SceneArt.get_texture(pic)
+	pro_frame.visible = tex != null
+	pro_text.anchor_left = 0.06
+	pro_text.offset_left = SCENE_W + 44 if tex != null else 0.0
+	if tex != null and pro_pic.texture != tex:
+		pro_pic.texture = tex
+		pro_pic.modulate.a = 0.0
+		var tw := create_tween()
+		for a in [0.25, 0.5, 0.75, 1.0]:   # 네 단계로 끊어서 떠오름 (낡은 단말기가 그림을 읽는 느낌)
+			tw.tween_interval(0.11)
+			tw.tween_callback(func(): pro_pic.modulate.a = a)
+	var w := pro_text.get_parent_area_size().x * 0.88 - pro_text.offset_left
+	for f in [[22, 12], [22, 8], [20, 9], [20, 6], [18, 7], [16, 6]]:
+		for k in ["normal_font_size", "bold_font_size"]:
+			pro_text.add_theme_font_size_override(k, f[0])
+		pro_text.add_theme_constant_override("line_separation", f[1])
+		pro_text.size.x = w
+		if pro_text.get_content_height() <= SCENE_H + 16:
+			break
+
+
 ## 프롤로그 타이핑: 글자를 드러내며 타자기 소리 (공백·줄바꿈에서는 쉬고, 줄이 바뀌면 종소리)
 var _pro_last := 0
 func _pro_type(v: float) -> void:
@@ -1312,7 +1372,7 @@ func _pro_type(v: float) -> void:
 		var ch := txt[i]
 		if ch == "\n":
 			newline = newline or (i > 0 and txt[i - 1] != "\n")
-		elif ch != " ":
+		elif ch != " " and ch != "\u2060":
 			typed = true
 	# 한 프레임에 소리는 하나만 (여러 글자가 한꺼번에 드러나도 겹치지 않게)
 	if newline:
@@ -3051,6 +3111,9 @@ func _after_budget(finished_day: int) -> void:
 		finish_game(true)
 		return
 	if finished_day >= state.campaign_days:
+		if Build.is_beta():
+			_beta_last_night(finished_day)
+			return
 		state.completed = true
 		save_game()
 		show_ending(false)
@@ -3080,6 +3143,25 @@ func _after_budget(finished_day: int) -> void:
 					next.call()}])
 	else:
 		next.call()
+
+
+## 체험판의 마지막 밤: 리나의 저녁 장면 → 문틈의 종이 → 결산
+func _beta_last_night(day: int) -> void:
+	state.completed = true   # 장면 도중에 꺼도 다음에는 결산부터 보임
+	save_game()
+	var night := func():
+		prologue.visible = true
+		pro_text.text = ""
+		pro_eyebrow.text = ""
+		await show_evening(day, false)
+		await show_ending(false)
+		await wait(0.8)
+		prologue.visible = false
+	var ev := LinaEvents.for_day(day)
+	if ev.is_empty() or day in state.get("lina_seen", []):
+		night.call()
+	else:
+		_lina_event(ev, day, night)
 
 
 # ================================================================ 가계부
@@ -3257,21 +3339,19 @@ func _budget_nights(day: int) -> Array:
 	var lb: Dictionary = state.get("last_budget", {})
 	if int(lb.get("day", -1)) != day:
 		return []
-	var parts := []
+	var out := []
 	var skipped: Array = lb.get("skipped", [])
 	for k in ["food", "heat", "filter", "rent"]:
 		if k in skipped:
 			var t: String = UI.t(Household.SKIP_NIGHT[k])
-			parts.append(t % int(lb.get("overdue", 1)) if k == "rent" else t)
-	if parts.is_empty() or (parts.size() == 1 and "rent" in skipped and false):
-		parts.append(UI.t(Household.PAID_NIGHTS[day % Household.PAID_NIGHTS.size()]) % money(lb.get("left", 0)))
-	var out := ["\n\n".join(parts.slice(0, 2))]
-	if parts.size() > 2:
-		out.append("\n\n".join(parts.slice(2)))
+			out.append([t % int(lb.get("overdue", 1)) if k == "rent" else t, SceneArt.SKIP[k]])
+	if out.is_empty():
+		out.append([UI.t(Household.PAID_NIGHTS[day % Household.PAID_NIGHTS.size()]) % money(lb.get("left", 0)), "shop"])
 	var wi: int = int(lb.get("wish", -1))
 	if wi >= 0:
 		var w: Array = Household.WISHES[wi]
-		out.append(UI.t(w[2]) + "\n\n" + UI.t(w[3] if lb.get("wish_granted", false) else w[4]))
+		var granted: bool = lb.get("wish_granted", false)
+		out.append([UI.t(w[2]) + "\n\n" + UI.t(w[3] if granted else w[4]), "home_sleep" if granted else "song"])
 	return out
 
 
@@ -3377,7 +3457,8 @@ func finish_game(game_over: bool) -> void:
 	show_ending(game_over)
 
 
-func show_ending(game_over: bool) -> void:
+## force: 점검 도구가 특정 엔딩을 띄울 때만 씀
+func show_ending(game_over: bool, force := "") -> void:
 	if game_over:
 		state.failed = true
 	else:
@@ -3386,7 +3467,7 @@ func show_ending(game_over: bool) -> void:
 	save_game()
 	show_idle_case()
 	_clear_modal()
-	var end_id := Endings.pick(state, game_over)
+	var end_id: String = force if force != "" else Endings.pick(state, game_over)
 	var info: Dictionary = Endings.by_id(end_id)
 	var title: String = UI.t(info.title)
 	var text: String = UI.t(info.text)
@@ -3397,7 +3478,12 @@ func show_ending(game_over: bool) -> void:
 			text = text % state.judged
 		"handtomouth":
 			text = text % money(state.cash)
-		"winter", "filter":
+		"filter":
+			# 살 돈이 있었는데 사지 않은 경우에는 ‘크레딧이 부족해’라고 말하지 않음
+			if int(state.cash) >= Household.FILTER:
+				text = UI.t(Endings.FILTER_UNBOUGHT)
+			text = text % state.daughter_health
+		"winter":
 			text = text % state.daughter_health
 		"normal":
 			text = text % state.campaign_days
@@ -3408,7 +3494,14 @@ func show_ending(game_over: bool) -> void:
 		Achievements.unlock("complete")
 		if state.get("challenge", "") != "":
 			Achievements.unlock("challenge")
-	if not game_over and not end_id in ["ink", "nextissue", "eye", "flawless", "silent", "warmroom"]:
+	var beta := Build.is_beta()
+	var beta_end := beta and not game_over
+	if beta_end:
+		title = UI.t("내일은 여섯째 날입니다")
+		text = UI.t("닷새 동안 %d건의 글을 판정했습니다. 그중 %d건이 규정과 일치했습니다.") % [state.judged, state.accurate]
+		text += "\n" + (UI.t("규정을 어기고 아이 하나를 살린 기록도 그 안에 있습니다.") if state.get("rescued_child", false) else UI.t("도와 달라던 아이의 글은 ‘기각’으로 남았습니다."))
+		text += UI.t("\n\n문틈으로 들어온 종이는 서랍 속에 있습니다. 아직 신고하지 않은 종이입니다. 붉은 렌즈는 그것을 보았을까요.")
+	elif not game_over and not end_id in ["ink", "nextissue", "eye", "flawless", "silent", "warmroom"]:
 		text += UI.t(World.ENDING_TAIL)
 		if state.get("resist_wiped", false):
 			text += UI.t("\n\n감사일 아침, 고발 기록 몇 줄이 비어 있었습니다. 감사관 보스는 오래 화면을 바라보다가, 아무 말 없이 다음 장으로 넘겼습니다.")
@@ -3428,24 +3521,41 @@ func show_ending(game_over: bool) -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ending.add_child(center)
-	var beta := Build.is_beta()
-	var eb_text := (UI.t("체험판 종료") if beta else (UI.t("근무 계약 종료") if game_over else UI.t("%d일 근무 기록 · 최종 결산") % state.campaign_days))
+	var eb_text := (UI.t("체험판 종료") if beta_end else (UI.t("근무 계약 종료") if game_over else UI.t("%d일 근무 기록 · 최종 결산") % state.campaign_days))
 	var ed := UI.dialog(880, eb_text + " · " + date_for(state.day), "")
 	center.add_child(ed[0])
 	var v: VBoxContainer = ed[1]
 	v.add_theme_constant_override("separation", 10)
 	var hidden_end: bool = Endings.by_id(end_id).get("hidden", false)
-	var badge_head := UI.t("체험판 · 정식 출시를 기대해 주세요") if beta else (UI.t("히든 엔딩") if hidden_end else UI.t("엔딩 %d / %d") % [Endings.index_of(end_id) + 1, Endings.main_count()])
+	var badge_head := UI.t("체험판 · 정식 출시를 기대해 주세요") if beta_end else (UI.t("근무 계약 종료") if beta else UI.t("히든 엔딩") if hidden_end else UI.t("엔딩 %d / %d") % [Endings.index_of(end_id) + 1, Endings.main_count()])
 	var badge := UI.make_label(badge_head + ("" if beta else (UI.t("  ·  새로 기록됨") if is_new else UI.t("  ·  이미 본 엔딩"))), 14, UI.C_AMBER if (hidden_end or beta) else (UI.C_GREEN_B if is_new else UI.C_MUTED), UI.F_PIXEL)
 	v.add_child(badge)
 	var tl := UI.make_label(title, 40, Color("eef1e3"), UI.F_BOLD)
 	v.add_child(tl)
-	if beta:
+	if beta_end:
 		text += UI.t("\n\n[color=#a7cf82]여기까지가 체험판입니다. 플레이해 주셔서 감사합니다.\n옛 동료의 이야기, 바뀌는 전황, 더 많은 규정과 엔딩이 정식 출시에서 이어집니다.[/color]")
+	# 왼쪽 삽화(2배), 오른쪽 글
+	var story := HBoxContainer.new()
+	story.add_theme_constant_override("separation", 20)
+	v.add_child(story)
+	var tex := SceneArt.get_texture("underdoor" if beta_end else SceneArt.ENDING.get(end_id, ""))
+	var text_w := 820.0
+	if tex != null:
+		var pf := PanelContainer.new()
+		pf.add_theme_stylebox_override("panel", UI.bevel(Color("050806"), false, 3.0))
+		pf.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var pic := TextureRect.new()
+		pic.texture = tex
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.custom_minimum_size = Vector2(256, 224)
+		pf.add_child(pic)
+		story.add_child(pf)
+		text_w -= 256 + 6 + 20
 	var body := UI.rich(16, UI.C_SOFT)
-	body.custom_minimum_size = Vector2(820, 0)
-	body.text = text
-	v.add_child(body)
+	body.custom_minimum_size = Vector2(text_w, 0)
+	body.text = UI.keep_words(text)
+	story.add_child(body)
 	var sep := ColorRect.new()
 	sep.color = UI.C_LINE
 	sep.custom_minimum_size = Vector2(0, 1)
@@ -3464,9 +3574,15 @@ func show_ending(game_over: bool) -> void:
 		var sb := UI.bevel(Color("0f1511"), false, 8.0)
 		pc.add_theme_stylebox_override("panel", sb)
 		pc.custom_minimum_size = Vector2(197, 0)
-		var sv := VBoxContainer.new()
-		sv.add_child(UI.make_label(st[0], 14, UI.C_MUTED))
-		sv.add_child(UI.make_label(st[1], 24, UI.C_GREEN_B, UI.F_PIXEL))
+		var sv := HBoxContainer.new()
+		var sk := UI.make_label(st[0], 12, UI.C_MUTED)
+		sk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sv.add_child(sk)
+		var sx := UI.make_label(st[1], 14, UI.C_GREEN_B, UI.F_PIXEL_B)
+		for l in [sk, sx]:
+			l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		sk.clip_text = true
+		sv.add_child(sx)
 		pc.add_child(sv)
 		grid.add_child(pc)
 	v.add_child(grid)
@@ -3474,7 +3590,8 @@ func show_ending(game_over: bool) -> void:
 	to_title.pressed.connect(func(): Crt.change_scene("res://title.tscn"))
 	var again := UI.secondary_button(UI.t("같은 조건으로 새 근무"))
 	again.pressed.connect(func():
-		Saves.pending_new = {"difficulty": state.difficulty, "campaign_days": state.campaign_days, "tutorial": false, "challenge": state.get("challenge", "")}
+		# 체험판은 처음 시작할 때와 같이 1일차부터 (4일차부터 시작하면 이틀 만에 끝나 버림)
+		Saves.pending_new = {"difficulty": state.difficulty, "campaign_days": state.campaign_days, "tutorial": beta, "choose_after_tutorial": false, "challenge": state.get("challenge", "")}
 		Saves.pending_state = null
 		Crt.change_scene("res://game.tscn"))
 	v.add_child(UI.button_row([to_title, again]))

@@ -197,7 +197,7 @@ func _build() -> void:
 	tbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(tbar, self, 0, 0.945, 1, 1)
 	footer_hint = UI.label(tbar, "", 14, UI.OS_INK, 0.012, 0, 0.62, 1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	UI.label(tbar, ("v1.2-beta 체험판" if Build.is_beta() else "v1.2") + " · OMNICORP © 2089", 14, UI.OS_INK, 0.62, 0, 0.99, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	UI.label(tbar, ("v1.2-beta " + UI.t("체험판") if Build.is_beta() else "v1.2") + " · OMNICORP © 2089", 14, UI.OS_INK, 0.62, 0, 0.99, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 패널 레이어
 	panel_layer = ColorRect.new()
@@ -480,7 +480,7 @@ func _open_new_game() -> void:
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(560, 0)
-	r.text = UI.t("처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘어나고, 화면 안내를 따라 실습 게시물을 판정합니다. 오답을 내도 경고와 벌금이 쌓이지 않습니다.\n\n수습 기간에서만 볼 수 있는 이야기가 있습니다. 난이도와 근무 기간은 수습을 마친 뒤 정합니다.")
+	r.text = UI.keep_words(UI.t("처음 3일은 [color=#dbb66d]수습 기간(튜토리얼)[/color]입니다. 규정이 하루에 하나씩 늘어나고, 화면 안내를 따라 실습 게시물을 판정합니다. 오답을 내도 경고와 벌금이 쌓이지 않습니다.\n\n수습 기간에서만 볼 수 있는 이야기가 있습니다. 난이도와 근무 기간은 수습을 마친 뒤 정합니다."))
 	v.add_child(r)
 	if not Saves.meta("auto").is_empty():
 		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 14, UI.C_AMBER))
@@ -504,11 +504,11 @@ func _open_beta_new_game() -> void:
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(580, 0)
-	r.text = UI.t("이것은 [color=#dbb66d]체험판[/color]입니다. 수습 기간(DAY 1~3)을 포함한 [b]5일[/b]의 근무를 플레이할 수 있습니다.
+	r.text = UI.keep_words(UI.t("이것은 [color=#dbb66d]체험판[/color]입니다. 수습 기간(DAY 1~3)을 포함한 [b]5일[/b]의 근무를 플레이할 수 있습니다.
 
 옛 동료의 이야기, 바뀌는 전황, 더 많은 규정과 엔딩은 정식 출시에서 만날 수 있습니다.
 
-[color=#a7cf82]정식 출시를 기대해 주세요.[/color]")
+[color=#a7cf82]정식 출시를 기대해 주세요.[/color]"))
 	v.add_child(r)
 	if not Saves.meta("auto").is_empty():
 		v.add_child(UI.make_label(UI.t("※ 자동 저장 기록은 새 근무로 교체됩니다. 수동 슬롯 1~3은 그대로 남습니다."), 14, UI.C_AMBER))

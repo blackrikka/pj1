@@ -240,6 +240,25 @@ static func make_label(text: String, size: int, color: Color, font: Font = null)
 	return lb
 
 
+## 한국어 문장이 단어 중간에서 줄바꿈되지 않게 함: 한글 사이에 보이지 않는 연결 문자(U+2060)를 넣음.
+## BBCode 태그는 건드리지 않고, 다른 언어는 그대로 돌려줌. 화면 표시용 (저장 · 비교에는 원문을 쓸 것)
+static func keep_words(s: String) -> String:
+	if Loc.lang != "ko":
+		return s
+	var out := PackedStringArray()
+	var tag := false
+	for i in s.length():
+		var ch := s[i]
+		out.append(ch)
+		if ch == "[":
+			tag = true
+		elif ch == "]":
+			tag = false
+		elif not tag and i + 1 < s.length() and s[i + 1] != " " and s[i + 1] != "\n" and s[i + 1] != "[" and s.unicode_at(i) >= 0xAC00 and s.unicode_at(i) <= 0xD7A3:
+			out.append("\u2060")
+	return "".join(out)
+
+
 static func rich(size: int, color: Color, fit := true) -> RichTextLabel:
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
