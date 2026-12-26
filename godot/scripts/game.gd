@@ -78,7 +78,7 @@ const PROLOGUE := [
 const PROLOGUE_LAST_TUTORIAL := ["2089.04.17 · 첫 출근", "단말기 04-B. 의자가 나한테는 좀 높다.\n화면 위 렌즈에 빨간 불이 들어왔다. 사흘은 수습 기간이라고 한다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]", "terminal"]
 const PROLOGUE_LAST_SKIP := ["2089.04.20 · 정식 발령", "수습 사흘이 끝났다. 오늘부터 정식 심사원이다.\n단말기 04-B를 켰다. 렌즈에도 불이 들어왔다.\n\n[color=#dbb66d]오늘의 질서가 내일의 번영입니다.[/color]", "terminal"]
 
-# ---------------------------------------------------------------- 이야기: 옛 동료 에즈라 · 감사관 보스 · 퇴근 후 장면
+# ---------------------------------------------------------------- 이야기: 옛 동료 에즈라 · 감사관 포스 · 퇴근 후 장면
 # 특정 날짜 · 순번의 게시물을 이야기 게시물로 바꿔 넣습니다. 판정은 일반 규정을 그대로 따릅니다.
 const STORY_POSTS := {
 	"S04-EZRA": {"id": "S04-EZRA", "author": "USR-4417", "name": "Ezra Hale", "ip": "412.33.07", "sector": 4,
@@ -103,7 +103,7 @@ const STORY_CALLOUT := {
 	"S08-MARA": "[b]게시자 기록 대조[/b]\nMara Hale. 구역 4. 연행자 Ezra Hale의 가족.",
 	"S08-LAST": "[b]추적 경보[/b]\n접속 위치 불일치. 작성자는 Ezra Hale로 추정.",
 }
-# 감사관 보스의 메모 (해당 날짜 근무 지침에 덧붙음)
+# 감사관 포스의 메모 (해당 날짜 근무 지침에 덧붙음)
 const VOSS_MEMO := {
 	4: "수습 기록 봤습니다. 오늘부터 당신 판정은 내가 직접 봅니다.",
 	6: "구역 4에 지하 인쇄물이 또 돕니다. 인쇄소에서 일한 적이 있다고 이력서에 쓰셨더군요.",
@@ -117,7 +117,7 @@ const VOSS_MEMO := {
 const NIGHT_5 := [
 	["밤 열한 시. 문틈으로 종이 한 장이 들어왔다.\n나가 봤지만 발소리는 벌써 아래층이었다.\n\n등사기로 민 종이다. 이런 걸 여덟 달 만에 본다. 만졌더니 손가락에 잉크가 묻었다.", "underdoor"],
 	["맨 아랫줄 활자 하나가 삐딱하다.\n인쇄소에서 활자를 이렇게 앉히는 사람은 하나뿐이었다. 그것 때문에 많이 싸웠다.\n\n[b]“내일, 같은 골목에서.”[/b]", "types"],
-	["꺼 둔 벽 단말기가 켜졌다.\n렌즈가 돌아가더니 종이를 든 손에서 멈췄다.\n\n[color=#dbb66d]내일은 30분 일찍 출근해 주십시오. 확인할 것이 있습니다.\n감사관 보스[/color]", "terminal"],
+	["꺼 둔 벽 단말기가 켜졌다.\n렌즈가 돌아가더니 종이를 든 손에서 멈췄다.\n\n[color=#dbb66d]내일은 30분 일찍 출근해 주십시오. 확인할 것이 있습니다.\n감사관 포스[/color]", "terminal"],
 ]
 const EVENING_GENERIC := [
 	"배급 줄에서 앞사람이 내 사원증을 보더니 두 칸 뒤로 갔다. 덕분에 빨리 탔다.",
@@ -1266,7 +1266,7 @@ func _evening_lines(day: int) -> Array:
 				out.append([UI.t("경고장이 한 장 늘었다.\n\n등사기는 소리가 커서 담요를 덮고 돌린다고 에즈라가 그랬다. 오늘도 그러고 있을 것이다."), "types"])
 		7:
 			var acc := 0 if state.judged == 0 else int(round(100.0 * state.accurate / state.judged))
-			out.append([UI.t("퇴근하려는데 사물함에 감사관 보스의 메모가 있었다.\n\n“정확도 %d%%. 계속 보고 있습니다.”") % acc, "locker"])
+			out.append([UI.t("퇴근하려는데 사물함에 감사관 포스의 메모가 있었다.\n\n“정확도 %d%%. 계속 보고 있습니다.”") % acc, "locker"])
 		8:
 			if state.get("ezra_reported", false):
 				out.append([UI.t("마라의 글이었다. 오빠를 찾는다고 했다.\n\n어디로 갔는지는 나도 모른다. 누가 고발했는지는 안다."), "desk"])
@@ -3512,7 +3512,7 @@ func show_ending(game_over: bool, force := "") -> void:
 	elif not game_over and not end_id in ["ink", "nextissue", "eye", "flawless", "silent", "warmroom"]:
 		text += UI.t(World.ENDING_TAIL)
 		if state.get("resist_wiped", false):
-			text += UI.t("\n\n감사일에 보니 고발 기록 몇 줄이 비어 있었다. 보스는 그 화면을 한참 보다가 다음 장으로 넘겼다.")
+			text += UI.t("\n\n감사일에 보니 고발 기록 몇 줄이 비어 있었다. 포스는 그 화면을 한참 보다가 다음 장으로 넘겼다.")
 		elif state.get("resist_helped", false):
 			text += UI.t("\n\n우편함에 ‘잉크 제4호’가 와 있었다. 맨 밑에 작게 ‘04-B 님께’라고 찍혀 있다.")
 		elif state.get("resist_reported", false):
@@ -3863,8 +3863,8 @@ func _deliver_day_mail() -> void:
 	_push_mail({"id": "d%d-notice" % day, "from": nt[0], "subject": nt[1], "body": nt[2]})
 	if VOSS_MEMO.has(day) or (day == state.campaign_days and day >= 7):
 		if VOSS_MEMO.has(day):
-			Notebook.add(state, "voss:%d" % day, "clue", "감사관 보스의 메모", VOSS_MEMO[day])
-		_push_mail({"id": "d%d-voss" % day, "from": "감사관 보스", "subject": "감사관 메모",
+			Notebook.add(state, "voss:%d" % day, "clue", "감사관 포스의 메모", VOSS_MEMO[day])
+		_push_mail({"id": "d%d-voss" % day, "from": "감사관 포스", "subject": "감사관 메모",
 			"body": VOSS_MEMO.get(day, "마지막 근무일입니다. 당신의 기록 전체가 내일 아침 내 책상에 올라옵니다.")})
 	for r in ExtraRules.RULES:
 		if int(r.from) == day:

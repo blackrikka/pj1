@@ -234,6 +234,9 @@ class T extends Node:
 		key(KEY_A)
 		await wait(0.2)
 		ok("안내대로 누르면 판정되고 안내가 끝남", g.state.entries_today.size() == 1 and g.guided_expect == "", "판정 %d건" % g.state.entries_today.size())
+		var old := {"notes": [{"key": "voss:4", "title": "옛 이름", "body": "본문"}], "inbox": [{"id": "d4-voss", "from": "옛 이름"}, {"id": "d4-rent", "from": "집주인"}]}
+		Notebook.refresh(old)
+		ok("옛 저장의 감사관 이름을 새 이름으로 맞춤", old.notes[0].title == "감사관 포스의 메모" and old.notes[0].body == "본문" and old.inbox[0].from == "감사관 포스" and old.inbox[1].from == "집주인", str(old))
 		print("fails=", fails)
 		get_tree().paused = false
 		get_tree().quit()

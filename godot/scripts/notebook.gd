@@ -105,6 +105,11 @@ static func refresh(state: Dictionary) -> void:
 		if src.has(id):
 			n.title = src[id].title
 			n.body = src[id].body
+		elif key.begins_with("voss:"):
+			n.title = "감사관 포스의 메모"
+	for m in state.get("inbox", []):
+		if str(m.get("id", "")).ends_with("-voss"):
+			m.from = "감사관 포스"
 
 
 ## 게시물을 열었을 때 자동 기록. 새로 적힌 제목(없으면 "")을 돌려줌
