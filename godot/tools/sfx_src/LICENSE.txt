@@ -1,0 +1,12 @@
+Source recordings for tools/gen_sfx.py.
+
+All clips were taken from the npm package "game-sound-effects" 0.2.6
+(https://www.npmjs.com/package/game-sound-effects), whose LICENSE states:
+"The sounds in public/sounds are CC0 1.0, not MIT."
+
+  impact-sounds, rpg-audio, ui-audio   Kenney (www.kenney.nl), CC0
+  opengameart                          authors on OpenGameArt.org, CC0 according to the package
+  freesound                            Freesound authors through the FSD50K dataset, CC0 according to the package
+
+License: Creative Commons Zero (CC0) 1.0 Universal
+http://creativecommons.org/publicdomain/zero/1.0/
