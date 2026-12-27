@@ -282,6 +282,14 @@ class T extends Node:
 		await wait(0.1)
 		ok("닫은 뒤에도 쓰던 메모가 남음", g.desk_note.find_children("*", "TextEdit", true, false)[0].text == "쓰던 메모")
 		g._close_desk_note()
+		# 19-2) 글을 연달아 불러와도 카드가 밀리지 않음
+		await fresh(9)
+		await wait(0.6)
+		var y19: float = g.card.position.y
+		for i19 in 6:
+			g.load_post()
+		await wait(0.6)
+		ok("연달아 불러와도 문서 자리가 그대로", absf(g.card.position.y - y19) < 1.0, "%.1f → %.1f" % [y19, g.card.position.y])
 		# 20) 코드가 부르는 소리가 모두 있음
 		var miss := []
 		for f in DirAccess.get_files_at("res://scripts"):
@@ -292,6 +300,21 @@ class T extends Node:
 				for q in RegEx.create_from_string("\"([a-z_]+)\"").search_all(m.get_string(1)):
 					if not Sfx.fx.has(q.get_string(1)) or null in Sfx.fx[q.get_string(1)]:
 						miss.append(f + ":" + q.get_string(1))
+		for nm in Sfx.SCENE.values().map(func(x): return x[1]) + Sfx.ENDING.values().map(func(x): return x[1]) + Sfx.TYPING.values().map(func(x): return x[0]) + ["g_filter", "g_heat", "g_food", "g_rent", "box"]:
+			if nm != "" and not Sfx.fx.has(nm):
+				miss.append(nm)
+		for rm in Sfx.SCENE.values().map(func(x): return x[0]) + Sfx.ENDING.values().map(func(x): return x[0]) + ["tension", "heart"]:
+			if not ResourceLoader.exists("res://audio/fx/room_%s.ogg" % rm):
+				miss.append("room_" + rm)
+		for e in Endings.LIST:
+			if not Sfx.ENDING.has(e.id):
+				miss.append("엔딩 " + str(e.id))
+		for i20 in Incident.ARREST.size():
+			if Incident.ARREST[i20][2].size() != Incident.ARREST_SND[i20].size():
+				miss.append("복도 %d" % i20)
+			for a20 in Incident.ARREST_SND[i20]:
+				if a20 != "" and not Sfx.fx.has(a20.get_slice(":", 0)):
+					miss.append(a20)
 		ok("모든 효과음 파일이 있음", miss.is_empty() and Sfx.fx.size() == Sfx.FX.size(), ", ".join(miss))
 		print("fails=", fails)
 		get_tree().paused = false

@@ -84,6 +84,15 @@ const ARREST := [
 	[17, 30, ["빈 상자를 든 사람이 들어왔다.", "04-E 서랍을 비운다. 달력, 컵, 아이 사진.", "상자가 나가고 이름표가 바뀌었다. 4분 걸렸다."]],
 ]
 
+## 위 줄마다 나는 소리 (순서가 같아야 함). ":low" 는 조금 낮게
+const ARREST_SND := [
+	["boots_in", "boots_halt", "", "flask"],
+	["boots_in", "boots_halt", "", "boots_in:low"],
+	["chair", "", "chair:low"],
+	["door", "boots_in", "door:low"],
+	["step", "drawer", "locker"],
+]
+
 const INK_LINES := [
 	"3초 뒤에 사라집니다.\n\n지운 글 다 베껴 놨어요. 걱정 말고 지워요.",
 	"렌즈는 화면 못 봐요. 얼굴만 봐요.\n\n그러니까 웃지 마요.",
@@ -180,9 +189,9 @@ func start(k: String, variant_n: int, day_n: int, tg: Dictionary) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	match kind:
 		"lina": _start_lina()
-		"chat": _start_note(CHAT_TITLE, CHAT, Color("cfe0c4"), "beep", 1.5)
-		"wrong": _start_note(WRONG_TITLE, WRONG, Color("f0e6cf"), "beep", 0.8)
-		"system": _start_note(SYSTEM_TITLE, SYSTEM, SOFT, "blip", 1.0)
+		"chat": _start_note(CHAT_TITLE, CHAT, Color("cfe0c4"), "desk", 1.0)
+		"wrong": _start_note(WRONG_TITLE, WRONG, Color("f0e6cf"), "ring", 1.0)
+		"system": _start_note(SYSTEM_TITLE, SYSTEM, SOFT, "beep", 0.9)
 		"broadcast": _start_broadcast()
 		"ink": _start_ink()
 		"arrest": _start_arrest()
@@ -243,7 +252,7 @@ func _start_note(title: String, list: Array, col: Color, snd: String, pitch: flo
 	var pane := _side_window(UI.t(title))
 	_text = _lbl(pane, UI.t(_pick(list)[1]), 15, col, 0.05, 0.06, 0.95, 0.94, HORIZONTAL_ALIGNMENT_LEFT)
 	_hold = 9.0
-	Sfx.play(snd, -6.0, pitch)
+	Sfx.play(snd, -4.0, pitch)
 
 
 func _start_lina() -> void:
@@ -257,7 +266,9 @@ func _start_lina() -> void:
 	_text = _lbl(pane, UI.t(line), 15, Color("f0e6cf"), 0.05, 0.32, 0.95, 0.95, HORIZONTAL_ALIGNMENT_LEFT)
 	_text.visible_ratio = 0.0
 	create_tween().tween_property(_text, "visible_ratio", 1.0, 2.2).set_delay(0.4)
-	Sfx.play("beep", -8.0, 1.2)
+	Sfx.play("tape", -3.0)
+	if day == 22:
+		Sfx.play_later(1.7, "static", -5.0)   # 녹음이 끊김
 
 
 func _start_broadcast() -> void:
@@ -280,7 +291,8 @@ func _start_broadcast() -> void:
 	_lbl(head, UI.t(BROADCAST_HEAD), 15, Color("7a1a12"), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
-	Sfx.play("pa", -5.0)
+	# 적국이 바뀐 날의 속보는 낮고 무겁게
+	Sfx.play("pa", -4.0 if day in World.WAR_FLIPS else -5.0, 0.8 if day in World.WAR_FLIPS else 1.0)
 	_place_ticker.call_deferred(band)
 
 
@@ -305,7 +317,8 @@ func _start_ink() -> void:
 	p.size = r.size
 	_text = _lbl(p, UI.t(_pick(INK_LINES)), 16, Color("a7cf82"), 0.06, 0.05, 0.94, 0.95, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 	_text.visible_characters = 0
-	Crt.glitch_burst(0.8, 0.35)
+	Crt.glitch_burst(0.8, 0.35, false)
+	Sfx.play("ink", -3.0)
 
 
 func _tick_ink() -> void:
@@ -337,6 +350,15 @@ func _arrest_lines() -> Array:
 	return open[variant % open.size()][2]
 
 
+## 지금 나오는 줄이 ARREST 의 몇 번째인지
+func _arrest_no() -> int:
+	var lines := _arrest_lines()
+	for i in ARREST.size():
+		if ARREST[i][2] == lines:
+			return i
+	return 0
+
+
 func _tick_arrest() -> void:
 	var lines := _arrest_lines()
 	var n := mini(int(t / 2.1) + 1, lines.size())
@@ -346,8 +368,9 @@ func _tick_arrest() -> void:
 		for i in n:
 			parts.append(UI.t(lines[i]))
 		_text.text = "\n".join(parts)
-		Sfx.play("step", -6.0)
-		get_tree().create_timer(0.4, false).timeout.connect(func(): Sfx.play("step", -8.0, 0.94))
+		var snd: String = ARREST_SND[_arrest_no()][n - 1]
+		if snd != "":
+			Sfx.play(snd.get_slice(":", 0), -4.0, 0.9 if snd.ends_with(":low") else 1.0)
 	if t > 2.1 * lines.size() + 2.6:
 		_fade_out()
 
@@ -378,7 +401,7 @@ func _start_audit() -> void:
 		tw.tween_interval(randf_range(1.2, 1.7))
 	tw.tween_interval(0.8)
 	tw.tween_callback(_fade_out)
-	Sfx.play("static", -10.0)
+	Sfx.play("link", -4.0)
 
 
 func _process(delta: float) -> void:

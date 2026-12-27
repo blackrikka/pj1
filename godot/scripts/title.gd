@@ -74,7 +74,10 @@ var ng_challenge := ""
 
 func _ready() -> void:
 	theme = UI.theme()
+	Sfx.cancel_later()
 	Sfx.set_room("office", -8.0)   # 음악 아래로 아주 작게
+	Sfx.set_layer("tension", 0.0)
+	Sfx.set_layer("heart", 0.0)
 	Crt.set_context("cinematic")   # 타이틀은 브라운관 효과를 진하게
 	_build()
 	_refresh_menu()

@@ -159,6 +159,8 @@ var cash_hint: Label
 var health_label: Label
 var health_fill: ColorRect
 var card: Panel
+var card_tween: Tween
+var card_base_y := 0.0
 var pin_btn: Button
 var memo_badge: Label
 var notebook_ui: Control
@@ -1292,7 +1294,7 @@ func _evening_lines(day: int) -> Array:
 
 ## to_day: 뒤에 DAY 카드가 이어지는가 (체험판의 마지막 밤은 결산으로 이어짐)
 func _play_pages(pages: Array, to_day := true) -> void:
-	Sfx.set_room("home")
+	_set_mood(false)
 	Crt.set_context("cinematic")
 	prologue.visible = true
 	prologue.modulate.a = 1.0
@@ -1304,6 +1306,8 @@ func _play_pages(pages: Array, to_day := true) -> void:
 		pro_text.text = UI.keep_words(UI.t(pages[i][1]))
 		pro_page.text = "%d / %d" % [i + 1, pages.size()]
 		_layout_scene(pages[i][2] if pages[i].size() > 2 else "")
+		Sfx.cancel_later()
+		Sfx.scene(pages[i][2] if pages[i].size() > 2 else "")
 		pro_text.visible_ratio = 0.0
 		pro_eyebrow.modulate.a = 0.0
 		create_tween().tween_property(pro_eyebrow, "modulate:a", 1.0, 0.4)
@@ -1385,7 +1389,7 @@ func _pro_type(v: float) -> void:
 	if newline:
 		Sfx.play("beep", -16.0, 0.8)
 	elif typed and n % 2 == 0:
-		Sfx.play("key", -9.0, randf_range(0.75, 1.15))
+		Sfx.play("key", -12.0, randf_range(0.72, 0.9))
 	_pro_last = n
 	pro_text.visible_characters = n
 
@@ -1405,6 +1409,7 @@ func _prologue_next() -> void:
 
 
 func show_day_intro() -> void:
+	Sfx.cancel_later()
 	Sfx.set_room("office")
 	Crt.set_context("cinematic")
 	intro.visible = true
@@ -1429,7 +1434,8 @@ func show_day_intro() -> void:
 	intro_sub.text = sub
 	intro_sub.modulate.a = 0.0
 	create_tween().tween_property(intro_sub, "modulate:a", 1.0, 0.4)
-	Sfx.play("chime", -8.0)
+	# 안내음은 날이 갈수록 조금씩 늘어짐
+	Sfx.play("chime", -8.0, lerpf(1.0, 0.84, clampf((int(state.day) - 1) / 29.0, 0.0, 1.0)))
 	await wait(1.6)
 	Crt.glitch_burst(0.4, 0.2, false)
 	var tw2 := create_tween()
@@ -1549,9 +1555,29 @@ func resolve_interlude(choice: Dictionary, result_text := "") -> void:
 
 
 # ================================================================ 렌더
+## 얼마나 위태로운가 0~1: 재교육까지 남은 경고 · 리나의 건강 · 바닥난 돈
+func _danger() -> float:
+	if in_tutorial():
+		return 0.0
+	var limit: float = 5.0 if state.get("challenge", "") == "strict" else float(Endings.REEDUCATION_WARNINGS)
+	var w := clampf((float(state.warnings) - limit * 0.3) / (limit * 0.7 - 1.0), 0.0, 1.0)
+	var h := clampf((50.0 - float(state.daughter_health)) / 40.0, 0.0, 1.0)
+	return maxf(w, h * 0.8)
+
+
+## 심사실에서만 긴장음이 깔리고, 끝이 눈앞이면 심장 소리가 겹침. 심사실 밖에서는 리나가 위독할 때만 심장 소리
+func _set_mood(at_work: bool) -> void:
+	var d := _danger()
+	var critical: bool = d >= 0.99 or (not in_tutorial() and int(state.daughter_health) <= 20)
+	Sfx.set_layer("tension", d if at_work else 0.0)
+	Sfx.set_layer("heart", (1.0 if critical else 0.0) if at_work else (0.7 if int(state.daughter_health) <= 20 else 0.0))
+
+
 func render() -> void:
 	if state.is_empty():
 		return
+	if Sfx.room_name == "office" and not ending.visible and not prologue.visible:
+		_set_mood(true)
 	var d := Loc.day_view(state.day, day_data())
 	var q := quota()
 	var done := mini(state.index, q)
@@ -2021,10 +2047,18 @@ func load_post() -> void:
 		callout.visible = false
 	_apply_template(p)
 	Sfx.play("paper", -6.0)
+	if STORY_CALLOUT.has(str(p.id)) or callout.visible and "obituary" in p.tags:
+		Sfx.play_later(0.5, "omen", -3.0)   # 아는 이름이 올라왔을 때
 	card.modulate.a = 0.0
+	# 앞 글의 등장 움직임이 덜 끝났으면 그 목표 자리에서 다시 시작 (카드가 아래로 밀리지 않게)
 	var base_y := card.position.y
+	if card_tween and card_tween.is_running():
+		card_tween.kill()
+		base_y = card_base_y
+	card_base_y = base_y
 	card.position.y = base_y + 12
 	var tw := create_tween().set_parallel(true)
+	card_tween = tw
 	tw.tween_property(card, "modulate:a", 1.0, 0.25)
 	tw.tween_property(card, "position:y", base_y, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	type_total = doc_content.get_total_character_count()
@@ -2054,6 +2088,7 @@ func _process(delta: float) -> void:
 		idle_time += delta
 		if idle_time > Citizen.idle_seconds(_watch_level()) and not idle_warned:
 			idle_warned = true
+			Sfx.play("lamp", -6.0, 1.25)
 			Crt.glitch_burst(0.25, 0.15, false)
 			show_toast(UI.t(World.IDLE_WARNING), 3.2)
 	else:
@@ -2062,9 +2097,10 @@ func _process(delta: float) -> void:
 		return
 	type_progress += delta * Settings.chars_per_second()
 	var shown := mini(int(type_progress), type_total)
-	if shown - type_sound_acc >= 4:
+	var ts: Array = Sfx.TYPING.get(doc_template, ["key", -14.0, 4])
+	if shown - type_sound_acc >= int(ts[2]):
 		type_sound_acc = shown
-		Sfx.play("key", -14.0, randf_range(0.85, 1.25))
+		Sfx.play(ts[0], ts[1], randf_range(0.92, 1.1))
 	doc_content.visible_characters = shown
 	if shown >= type_total:
 		_finish_typing()
@@ -2505,7 +2541,7 @@ func choose_action(action: String) -> void:
 		feedback = UI.t(FEEDBACK.approved.pick_random()) if action == "APPROVE" else UI.t(FEEDBACK.rejected_ok.pick_random())
 		if action == "REPORT":
 			state.reports_filed += 1
-			Sfx.play("siren", -3.0)
+			Sfx.play_later(1.15, "siren", -3.0)
 			feedback = UI.t(FEEDBACK.reported.pick_random())
 	else:
 		if tut:
@@ -2517,8 +2553,6 @@ func choose_action(action: String) -> void:
 			if state.warnings >= diff().fine_from:
 				state.cash -= diff().fine
 				feedback += UI.t(" · 벌금 −$%d") % diff().fine
-		if action == "REPORT":
-			Sfx.play("siren", -3.0)
 		_shake(9.0)
 		Crt.glitch_burst(0.8 if not tut else 0.5, 0.45)
 		show_misjudge(expd.action, tut)
@@ -2540,6 +2574,8 @@ func choose_action(action: String) -> void:
 			feedback += UI.t(" · 특별 수칙 +$%d") % bonus
 	if correct or is_rescue:
 		state.streak = int(state.get("streak", 0)) + 1
+		if correct:
+			Sfx.play_later(0.78 if action != "REPORT" else 1.0, "credit", -3.0, 1.0 + 0.03 * mini(int(state.streak) - 1, 8))   # 연달아 맞히면 조금씩 높아짐
 	else:
 		state.streak = 0
 	if not tut:
@@ -2689,7 +2725,7 @@ func show_stamp(action: String) -> void:
 		stamp_label.text = code
 		stamp_sub.text = "%s\nop-04B · %s %s" % [no, date_for(state.day).split(" ")[0], clock_label.text]
 		Sfx.play({"APPROVE": "v_ok", "REJECT": "v_no", "REPORT": "v_rep"}[action], -4.0)
-		Sfx.play("pen", -6.0)
+		Sfx.play("pen", -9.0)
 		_shake(3.0)
 		var sg := create_tween()
 		sg.tween_property(stamp_sig, "progress", 1.0, 0.38))
@@ -2698,7 +2734,9 @@ func show_stamp(action: String) -> void:
 ## 오판: 도장 위 붉은 띠 "오판 · 정답: ○○" + 문서 카드 붉은 테두리 깜빡임
 func show_misjudge(correct_action: String, tut: bool) -> void:
 	misjudge_label.text = UI.t("⚠ 오류  ·  판정이 규정과 다릅니다. 정답: %s%s") % [UI.t(ACTION_LABEL[correct_action]), UI.t("  (수습)") if tut else ""]
-	await wait(0.34)
+	await wait(0.62)   # 판정 소리가 난 다음에
+	if not stamp.visible:
+		return
 	misjudge.visible = true
 	misjudge.reset_size()
 	var sz := misjudge.get_combined_minimum_size()
@@ -2713,7 +2751,8 @@ func show_misjudge(correct_action: String, tut: bool) -> void:
 	tw.tween_property(misjudge, "modulate:a", 1.0, 0.1)
 	tw.tween_property(misjudge, "position", target, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(misjudge, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	Sfx.play("error", -2.0)
+	# 경고가 쌓일수록 낮고 크게
+	Sfx.play("wrong", -5.0 + 4.0 * _danger(), 1.06 - 0.16 * _danger())
 	card_alert.visible = true
 	var blink := create_tween().set_loops(3)
 	blink.tween_property(card_alert, "modulate:a", 0.15, 0.18)
@@ -3086,6 +3125,7 @@ func settle_day() -> void:
 		return
 	locked = true
 	_stop_incident()
+	Sfx.play("shift", -5.0)   # 근무가 끝나는 종
 	var finished_day: int = state.day
 	var was_tutorial := in_tutorial()
 	var before: int = state.cash
@@ -3208,6 +3248,7 @@ func _beta_last_night(day: int) -> void:
 # ================================================================ 가계부
 func show_budget(day: int) -> void:
 	Sfx.set_room("hall")
+	_set_mood(false)
 	locked = true
 	_clear_modal()
 	var overdue: int = int(state.get("rent_overdue", 0))
@@ -3281,8 +3322,11 @@ func show_budget(day: int) -> void:
 			if shop.paying:
 				return
 			picked[key] = not picked[key]
-			Sfx.play("key", -6.0, 1.1 if picked[key] else 0.85)
-			refresh.call())
+			var snd := "box" if key == "wish" else "g_" + key
+			Sfx.play(snd, -3.0 if picked[key] else -9.0, 1.0 if picked[key] else 0.82)
+			refresh.call()
+			if picked[key] and shop.confirm.disabled:
+				Sfx.play_later(0.18, "error", -8.0))
 	shop.confirm.pressed.connect(func():
 		if shop.confirm.disabled or shop.paying:
 			return
@@ -3402,7 +3446,8 @@ func _budget_nights(day: int) -> Array:
 ## 수습을 마친 뒤 난이도와 근무 기간을 고름
 ## 퇴근 후 리나와의 저녁 장면: 선택 하나가 크레딧 · 건강 · 시민 등급에 반영됨
 func _lina_event(ev: Dictionary, day: int, then: Callable) -> void:
-	Sfx.set_room("home")
+	Sfx.set_room("cold" if "heat" in state.get("last_budget", {}).get("skipped", []) else "home")
+	_set_mood(false)
 	var seen: Array = state.get("lina_seen", [])
 	seen.append(day)
 	state.lina_seen = seen
@@ -3649,13 +3694,17 @@ func show_ending(game_over: bool, force := "") -> void:
 		Crt.change_scene("res://game.tscn"))
 	v.add_child(UI.button_row([to_title, again]))
 	ending.visible = true
-	Sfx.set_room("home")
+	var es: Array = Sfx.ENDING.get(end_id, ["office", "end_bad"])
+	Sfx.cancel_later()
+	Sfx.set_room(es[0])
+	Sfx.set_layer("tension", 0.0)
+	Sfx.set_layer("heart", 0.0, 1.0)
 	Crt.set_context("cinematic")
 	ending.modulate.a = 0.0
 	create_tween().tween_property(ending, "modulate:a", 1.0, 0.8)
 	body.visible_ratio = 0.0
 	create_tween().tween_property(body, "visible_ratio", 1.0, 2.2).set_delay(0.5)
-	Sfx.play("chime" if not game_over else "error", -4.0)
+	Sfx.play(es[1], -3.0)
 	await get_tree().process_frame
 
 
