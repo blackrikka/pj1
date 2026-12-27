@@ -282,6 +282,17 @@ class T extends Node:
 		await wait(0.1)
 		ok("닫은 뒤에도 쓰던 메모가 남음", g.desk_note.find_children("*", "TextEdit", true, false)[0].text == "쓰던 메모")
 		g._close_desk_note()
+		# 20) 코드가 부르는 소리가 모두 있음
+		var miss := []
+		for f in DirAccess.get_files_at("res://scripts"):
+			if not f.ends_with(".gd"):
+				continue
+			var rx := RegEx.create_from_string("Sfx\\.play\\((.*?)\\)\\n?")
+			for m in rx.search_all(FileAccess.get_file_as_string("res://scripts/" + f)):
+				for q in RegEx.create_from_string("\"([a-z_]+)\"").search_all(m.get_string(1)):
+					if not Sfx.fx.has(q.get_string(1)) or null in Sfx.fx[q.get_string(1)]:
+						miss.append(f + ":" + q.get_string(1))
+		ok("모든 효과음 파일이 있음", miss.is_empty() and Sfx.fx.size() == Sfx.FX.size(), ", ".join(miss))
 		print("fails=", fails)
 		get_tree().paused = false
 		get_tree().quit()

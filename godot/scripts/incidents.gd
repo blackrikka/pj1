@@ -280,7 +280,7 @@ func _start_broadcast() -> void:
 	_lbl(head, UI.t(BROADCAST_HEAD), 15, Color("7a1a12"), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
-	Sfx.play("siren", -6.0)
+	Sfx.play("pa", -5.0)
 	_place_ticker.call_deferred(band)
 
 
@@ -346,8 +346,8 @@ func _tick_arrest() -> void:
 		for i in n:
 			parts.append(UI.t(lines[i]))
 		_text.text = "\n".join(parts)
-		Sfx.play("stamp", -14.0, 0.55)
-		get_tree().create_timer(0.4, false).timeout.connect(func(): Sfx.play("stamp", -16.0, 0.5))
+		Sfx.play("step", -6.0)
+		get_tree().create_timer(0.4, false).timeout.connect(func(): Sfx.play("step", -8.0, 0.94))
 	if t > 2.1 * lines.size() + 2.6:
 		_fade_out()
 

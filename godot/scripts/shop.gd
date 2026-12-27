@@ -517,4 +517,4 @@ func _process(delta: float) -> void:
 		_qt = 0.0
 		_call_no += 1
 		_queue.text = UI.t("호출 %04d  ·  내 번호 %04d") % [_call_no, _my_no]
-		Sfx.play("blip", -16.0)
+		Sfx.play("queue", -9.0)

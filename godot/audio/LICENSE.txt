@@ -1,4 +1,5 @@
-Sound effects in this folder are from Kenney's audio packs
+The sound effects in fx/ were made for this game by tools/gen_sfx.py.
+Some of them are built on recordings from Kenney's audio packs
 (Impact Sounds, Interface Sounds, Sci-fi Sounds, UI Audio) by Kenney (www.kenney.nl).
 
 License: Creative Commons Zero (CC0) 1.0 Universal

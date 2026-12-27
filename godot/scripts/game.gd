@@ -279,6 +279,7 @@ signal tutorial_action
 
 
 func _ready() -> void:
+	Sfx.set_room("office")
 	Sfx.stop_music(1.2)   # 타이틀 음악은 게임에 들어가면 서서히 꺼짐
 	theme = UI.theme()
 	# 루트는 일시 정지 중에도 입력(Esc)을 받도록 ALWAYS, 게임 요소는 PAUSABLE
@@ -1291,6 +1292,7 @@ func _evening_lines(day: int) -> Array:
 
 ## to_day: 뒤에 DAY 카드가 이어지는가 (체험판의 마지막 밤은 결산으로 이어짐)
 func _play_pages(pages: Array, to_day := true) -> void:
+	Sfx.set_room("home")
 	Crt.set_context("cinematic")
 	prologue.visible = true
 	prologue.modulate.a = 1.0
@@ -1403,6 +1405,7 @@ func _prologue_next() -> void:
 
 
 func show_day_intro() -> void:
+	Sfx.set_room("office")
 	Crt.set_context("cinematic")
 	intro.visible = true
 	intro.modulate.a = 1.0
@@ -2402,9 +2405,7 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	# 인쇄되어 나오듯 내려옴
 	var tw := holder.create_tween()
 	tw.tween_property(holder, "position", target, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	for k in 6:
-		get_tree().create_timer(0.07 * k, false).timeout.connect(func(): Sfx.play("key", -10.0, randf_range(0.7, 0.9)))
-	Sfx.play("paper", -4.0)
+	Sfx.play("print", -3.0)
 	await get_tree().create_timer(0.62, false).timeout
 	if not is_instance_valid(big) or not report_layer.visible:
 		return
@@ -2504,7 +2505,7 @@ func choose_action(action: String) -> void:
 		feedback = UI.t(FEEDBACK.approved.pick_random()) if action == "APPROVE" else UI.t(FEEDBACK.rejected_ok.pick_random())
 		if action == "REPORT":
 			state.reports_filed += 1
-			Sfx.play("siren")
+			Sfx.play("siren", -3.0)
 			feedback = UI.t(FEEDBACK.reported.pick_random())
 	else:
 		if tut:
@@ -2517,7 +2518,7 @@ func choose_action(action: String) -> void:
 				state.cash -= diff().fine
 				feedback += UI.t(" · 벌금 −$%d") % diff().fine
 		if action == "REPORT":
-			Sfx.play("siren")
+			Sfx.play("siren", -3.0)
 		_shake(9.0)
 		Crt.glitch_burst(0.8 if not tut else 0.5, 0.45)
 		show_misjudge(expd.action, tut)
@@ -2677,19 +2678,18 @@ func show_stamp(action: String) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(stamp, "modulate:a", 1.0, 0.08)
 	tw.tween_property(stamp, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	Sfx.play("confirm", -8.0)
+	Sfx.play("disk", -5.0)
 	var bar := create_tween()
 	bar.tween_property(stamp_fill, "anchor_right", 1.0, 0.42)
 	bar.parallel().tween_property(stamp_fill, "offset_right", -3.0, 0.42)
-	for i in 5:
-		get_tree().create_timer(0.07 * i + 0.05, false).timeout.connect(func(): Sfx.play("key", -14.0, 1.0 + i * 0.08))
 	var code: String = {"APPROVE": UI.t("승인됨"), "REJECT": UI.t("기각됨"), "REPORT": UI.t("고발됨")}[action]
 	var no := "No. 2089-%02d%02d-%04d" % [int(state.day) % 100, (int(state.index) + 1) % 100, (int(state.day) * 211 + int(state.index) * 37 + 97) % 10000]
 	bar.tween_callback(func():
 		stamp_top.text = UI.t("처리 완료  ·  전자결재 서명을 기록합니다")
 		stamp_label.text = code
 		stamp_sub.text = "%s\nop-04B · %s %s" % [no, date_for(state.day).split(" ")[0], clock_label.text]
-		Sfx.play("stamp", -6.0)
+		Sfx.play({"APPROVE": "v_ok", "REJECT": "v_no", "REPORT": "v_rep"}[action], -4.0)
+		Sfx.play("pen", -6.0)
 		_shake(3.0)
 		var sg := create_tween()
 		sg.tween_property(stamp_sig, "progress", 1.0, 0.38))
@@ -2813,7 +2813,7 @@ func _note_event(key: String) -> bool:
 
 
 func _note_toast(title: String) -> void:
-	Sfx.play("blip", -12.0)
+	Sfx.play("pen", -4.0)
 	show_toast(UI.t("수첩에 기록됨 · ") + UI.t(title), 2.4)
 
 
@@ -2835,7 +2835,7 @@ func _toggle_pin() -> void:
 		state.notes_seen = state.get("notes", []).size()
 	_refresh_badge()
 	_refresh_pin(p)
-	Sfx.play("paper", -10.0)
+	Sfx.play("pen" if on else "paper", -4.0)
 	show_toast(UI.t("수첩에 적었습니다. 바탕화면의 메모.txt에서 볼 수 있습니다.") if on else UI.t("수첩에서 지웠습니다."), 1.6)
 	save_game()
 
@@ -3041,7 +3041,7 @@ func _open_notebook(filter := "all") -> void:
 			Notebook.add(state, "u:%d" % Time.get_ticks_msec(), "mine", "", txt, {"user": true})
 			state.notes_seen = state.get("notes", []).size()
 			save_game()
-			Sfx.play("paper", -8.0)
+			Sfx.play("pen", -4.0)
 			_open_notebook("mine"))
 		te.grab_focus.call_deferred()
 	UI.window_controls(win, func(): _close_desk_note(), func():
@@ -3207,6 +3207,7 @@ func _beta_last_night(day: int) -> void:
 
 # ================================================================ 가계부
 func show_budget(day: int) -> void:
+	Sfx.set_room("hall")
 	locked = true
 	_clear_modal()
 	var overdue: int = int(state.get("rent_overdue", 0))
@@ -3371,7 +3372,7 @@ func _apply_budget(day: int, bills: Array, picked: Dictionary) -> void:
 	state.erase("budget_tutorial")
 	save_game()
 	render()
-	Sfx.play("coin" if changes.is_empty() else "key", -4.0)
+	Sfx.play("paper", -6.0)   # 동전 소리는 계산대(shop.pay)에서 이미 남
 	changes.append_array(notes)
 	show_toast(UI.t("남은 돈 %s") % money(state.cash) + ("" if changes.is_empty() else " · " + " · ".join(changes)), 2.6)
 	_after_budget(day)
@@ -3401,6 +3402,7 @@ func _budget_nights(day: int) -> Array:
 ## 수습을 마친 뒤 난이도와 근무 기간을 고름
 ## 퇴근 후 리나와의 저녁 장면: 선택 하나가 크레딧 · 건강 · 시민 등급에 반영됨
 func _lina_event(ev: Dictionary, day: int, then: Callable) -> void:
+	Sfx.set_room("home")
 	var seen: Array = state.get("lina_seen", [])
 	seen.append(day)
 	state.lina_seen = seen
@@ -3647,6 +3649,7 @@ func show_ending(game_over: bool, force := "") -> void:
 		Crt.change_scene("res://game.tscn"))
 	v.add_child(UI.button_row([to_title, again]))
 	ending.visible = true
+	Sfx.set_room("home")
 	Crt.set_context("cinematic")
 	ending.modulate.a = 0.0
 	create_tween().tween_property(ending, "modulate:a", 1.0, 0.8)
@@ -4115,8 +4118,7 @@ func _notify(i: int) -> void:
 	notify_tween.tween_interval(6.0)
 	notify_tween.tween_property(notify_box, "modulate:a", 0.0, 0.5)
 	notify_tween.tween_callback(func(): notify_box.visible = false)
-	Sfx.play("beep", -6.0, 1.3)
-	get_tree().create_timer(0.15, false).timeout.connect(func(): Sfx.play("beep", -6.0, 1.6))
+	Sfx.play("mail", -4.0)
 	Crt.glitch_burst(0.3, 0.2, false)
 
 
@@ -4214,7 +4216,7 @@ func _pause_slots(mode: String) -> void:
 
 func _save_to(slot: String) -> void:
 	var ok := Saves.write(slot, state)
-	Sfx.play("chime" if ok else "error", -6.0)
+	Sfx.play("disk" if ok else "error", -2.0)
 	_pause_slots("save")
 	if ok:
 		_pause_flash(UI.t("%s에 저장했습니다.") % Saves.slot_name(slot))
