@@ -35,6 +35,9 @@ const ENDING := {
 ## 자주 겹치는 소리: 재생할 때마다 음높이를 조금씩 흔듦
 const JITTER := {"hover": 0.05, "confirm": 0.04, "paper": 0.07, "step": 0.05, "pen": 0.06, "disk": 0.03, "static": 0.08, "key": 0.05, "tele": 0.05, "write": 0.12}
 
+## 게임 안 소리 전체의 크기 (타이틀 음악과 맞춤)
+const GAIN := 6.0
+
 var fx := {}           # 이름 → [AudioStream…]
 var last_pick := {}    # 이름 → 마지막으로 고른 번호
 var players: Array = []
@@ -67,6 +70,7 @@ func _ready() -> void:
 
 ## 공간음: "office" 심사실 · "hall" 배급소 · "home" 집. 바뀔 때는 겹쳐 가며 넘어감
 func set_room(name: String, vol_db := 0.0, fade := 1.6) -> void:
+	vol_db += GAIN
 	if name == room_name and room != null:
 		create_tween().tween_property(room, "volume_db", vol_db, fade)
 		return
@@ -108,7 +112,7 @@ func set_layer(name: String, amount: float, fade := 2.0) -> void:
 		p.get_meta("tw").kill()
 	var tw := create_tween()
 	p.set_meta("tw", tw)
-	tw.tween_property(p, "volume_db", lerpf(-16.0, 0.0, amount) if amount > 0.0 else -50.0, fade)
+	tw.tween_property(p, "volume_db", lerpf(-16.0, 0.0, amount) + GAIN if amount > 0.0 else -50.0, fade)
 	if amount <= 0.0:
 		tw.tween_callback(p.stop)
 
@@ -184,6 +188,6 @@ func play(name: String, vol_db := 0.0, pitch := 1.0) -> void:
 	last_pick[name] = k
 	var j: float = JITTER.get(name, 0.0)
 	p.stream = list[k]
-	p.volume_db = vol_db
+	p.volume_db = vol_db + GAIN
 	p.pitch_scale = pitch * randf_range(1.0 - j, 1.0 + j)
 	p.play()
