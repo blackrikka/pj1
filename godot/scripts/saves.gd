@@ -22,7 +22,9 @@ func slot_name(slot: String) -> String:
 
 
 func write(slot: String, state: Dictionary) -> bool:
-	var f := FileAccess.open(_path(slot), FileAccess.WRITE)
+	# 옆 파일에 다 쓴 뒤 바꿔 끼움: 쓰는 도중에 꺼져도 앞 기록이 깨지지 않음
+	var tmp := _path(slot) + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
 	var now := Time.get_datetime_dict_from_system()
@@ -35,7 +37,13 @@ func write(slot: String, state: Dictionary) -> bool:
 		"saved_unix": Time.get_unix_time_from_system(),
 	}
 	f.store_string(JSON.stringify({"version": VERSION, "meta": meta, "state": state}))
-	return true
+	f.flush()
+	var ok := f.get_error() == OK
+	f.close()
+	if not ok:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(_path(slot))) == OK
 
 
 func _read_raw(slot: String):

@@ -411,7 +411,7 @@ func save_game() -> void:
 		save_label.text = UI.t("자동 저장됨")
 		var tw := create_tween()
 		save_label.modulate.a = 1.0
-		tw.tween_property(save_label, "modulate:a", 0.45, 1.2)
+		tw.tween_property(save_label, "modulate:a", 0.75, 1.2)
 	else:
 		save_label.text = UI.t("기록을 저장할 수 없음")
 
@@ -534,8 +534,8 @@ func _build_ui() -> void:
 	UI.label(met, UI.t("건강"), 11, dim, 0.53, 0.36, 0.98, 0.48)
 	health_label = UI.label(met, "100%", 20, UI.C_AMBER, 0.53, 0.47, 0.98, 0.68, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	# 두 줄로 나눔: 한 줄에 나란히 두면 집세 날짜가 잘림
-	warn_hint = UI.label(met, "", 12, Color("788374"), 0.03, 0.705, 0.98, 0.85)
-	cash_hint = UI.label(met, "", 12, Color("788374"), 0.03, 0.835, 0.98, 0.98)
+	warn_hint = UI.label(met, "", 12, Color("9aa591"), 0.03, 0.705, 0.98, 0.85)
+	cash_hint = UI.label(met, "", 12, Color("9aa591"), 0.03, 0.835, 0.98, 0.98)
 	for hl in [warn_hint, cash_hint]:
 		hl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	UI.hline(met, 0.03, 0.35, 0.97, Color(0.75, 0.82, 0.68, 0.14))
@@ -559,23 +559,23 @@ func _build_ui() -> void:
 	pin_btn.tooltip_text = UI.t("이 글을 메모.txt 수첩에 적어 둡니다.")
 	UI.place(pin_btn, card, 0.44, 0.012, 0.68, 0.098)   # 영어 · 일본어의 긴 문서 번호와 겹치지 않게
 	pin_btn.pressed.connect(_toggle_pin)
-	case_status = UI.label(card, UI.t("심사 대기"), 14, Color("798470"), 0.69, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	case_status = UI.label(card, UI.t("심사 대기"), 14, Color("5b6554"), 0.69, 0, 0.975, 0.11, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	var av_bg := UI.panel(card, 0.025, 0.145, 0.075, 0.285, UI.box(Color("c7cebc"), Color("b4bca7"), 1, 2))
 	avatar = UI.label(av_bg, "?", 18, Color("526249"), 0, 0, 1, 1, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	zones.identity = UI.zone(card, 0.015, 0.12, 0.985, 0.31)
-	UI.label(card, UI.t("게시자 식별 정보"), 13, Color("818779"), 0.09, 0.13, 0.42, 0.19)
+	UI.label(card, UI.t("게시자 식별 정보"), 13, Color("5f6758"), 0.09, 0.13, 0.42, 0.19)
 	author_name = UI.label(card, UI.t("문서 대기 중"), 15, UI.C_PAPER_INK, 0.09, 0.18, 0.42, 0.25, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
-	author_id = UI.label(card, "ID: -", 14, Color("818779"), 0.09, 0.245, 0.3, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
+	author_id = UI.label(card, "ID: -", 14, Color("5f6758"), 0.09, 0.245, 0.3, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 	author_grade = UI.label(card, "", 13, Color("6d7a63"), 0.3, 0.248, 0.43, 0.298, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL)
 	UI.vline(card, 0.44, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
-	UI.label(card, UI.t("접속 주소 (IP)"), 13, Color("818779"), 0.46, 0.13, 0.7, 0.19)
+	UI.label(card, UI.t("접속 주소 (IP)"), 13, Color("5f6758"), 0.46, 0.13, 0.7, 0.19)
 	author_ip = UI.label(card, "-. -. -", 18, Color("394339"), 0.46, 0.18, 0.7, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MONO)
 	UI.vline(card, 0.72, 0.14, 0.29, Color(0.2, 0.24, 0.2, 0.15))
-	UI.label(card, UI.t("등록 거주 구역"), 13, Color("818779"), 0.74, 0.13, 0.975, 0.19)
+	UI.label(card, UI.t("등록 거주 구역"), 13, Color("5f6758"), 0.74, 0.13, 0.975, 0.19)
 	author_sector = UI.label(card, UI.t("구역 -"), 18, Color("394339"), 0.74, 0.18, 0.975, 0.28, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	UI.hline(card, 0, 0.32, 1, Color(0.2, 0.24, 0.2, 0.13))
-	doc_category = UI.label(card, UI.t("시민 게시물"), 13, Color("839078"), 0.035, 0.34, 0.6, 0.4)
-	doc_time = UI.label(card, "08:59", 14, Color("839078"), 0.6, 0.34, 0.965, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	doc_category = UI.label(card, UI.t("시민 게시물"), 13, Color("66705c"), 0.035, 0.34, 0.6, 0.4)
+	doc_time = UI.label(card, "08:59", 14, Color("66705c"), 0.6, 0.34, 0.965, 0.4, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	doc_title = UI.label(card, UI.t("다음 게시물 대기 중"), 20, UI.C_PAPER_INK, 0.035, 0.4, 0.965, 0.5, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD)
 	doc_content = UI.rich(16, UI.C_PAPER_SOFT, false)
 	doc_content.add_theme_constant_override("line_separation", 9)
@@ -601,10 +601,10 @@ func _build_ui() -> void:
 	callout.add_child(callout_text)
 	callout.visible = false
 	UI.hline(card, 0, 0.92, 1, Color(0.2, 0.24, 0.2, 0.13))
-	typing_status = UI.label(card, UI.t("입력 대기"), 14, Color("858b7b"), 0.5, 0.92, 0.975, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	typing_status = UI.label(card, UI.t("입력 대기"), 14, Color("5f6758"), 0.5, 0.92, 0.975, 1, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 
 	# 판정 버튼
-	UI.label(win_a_body, UI.t("판정 기록"), 14, UI.OS_INK, 0.0, 0.785, 0.3, 0.825, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+	UI.label(win_a_body, UI.t("판정"), 14, UI.OS_INK, 0.0, 0.785, 0.3, 0.825, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 	key_hint = UI.label(win_a_body, "", 14, Color("5e5a4a"), 0.3, 0.785, 1.0, 0.825, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	zones.buttons = UI.zone(win_a_body, 0, 0.83, 1, 0.94)
 	var specs := [
@@ -779,11 +779,15 @@ func _build_ui() -> void:
 	var ts := UI.box(Color(0, 0, 0, 0))
 	toast.add_theme_stylebox_override("panel", ts)
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.place(toast, win_a_body, 0.0, 0.945, 1.0, 1.0)
+	UI.place(toast, win_a_body, 0.0, 0.941, 1.0, 1.003)
 	toast_label = UI.make_label("", 14, Color("2f3d2a"), UI.F_PIXEL)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	toast_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	toast_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast_label.max_lines_visible = 2
+	toast_label.size_flags_vertical = Control.SIZE_FILL
+	toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	toast_label.add_theme_constant_override("line_spacing", -1)
 	toast.add_child(toast_label)
 	toast.modulate.a = 0.0
 
@@ -869,8 +873,8 @@ func _build_ui() -> void:
 	pro_pic.position = Vector2(4, 4)
 	pro_pic.size = Vector2(SCENE_W, SCENE_H)
 	pro_frame.add_child(pro_pic)
-	pro_page = UI.label(pin, "", 14, Color("5f6c5e"), 0.06, 0.9, 0.5, 0.96, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
-	pro_hint = UI.label(pin, "", 14, Color("5f6c5e"), 0.5, 0.9, 0.94, 0.96, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
+	pro_page = UI.label(pin, "", 14, Color("84917f"), 0.06, 0.9, 0.5, 0.96, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	pro_hint = UI.label(pin, "", 14, Color("84917f"), 0.5, 0.9, 0.94, 0.96, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	prologue.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			_prologue_next())
@@ -1947,6 +1951,7 @@ func show_idle_case() -> void:
 	author_grade.text = ""
 	case_status.text = UI.t("심사 대기")
 	typing_status.text = UI.t("입력 대기")
+	key_hint.visible = false
 	_reset_hint_colors()
 	_set_buttons(false)
 
@@ -1994,6 +1999,7 @@ func load_post() -> void:
 	doc_content.text = v.content
 	doc_content.visible_characters = 0
 	typing_status.text = UI.t("문서 입력 중…")
+	key_hint.visible = true
 	case_status.text = UI.t("내용 판독 중")
 	var tags: Array = p.tags
 	if "childDilemma" in tags:
@@ -2069,6 +2075,7 @@ func _finish_typing() -> void:
 	typing = false
 	doc_content.visible_characters = -1
 	typing_status.text = UI.t("입력 완료 · 판정 대기")
+	key_hint.visible = false
 	case_status.text = UI.t("심사 대기")
 	var p := current_post()
 	if in_tutorial() and TUT_POSTS.has(p.id) and not coach_skip_all:
@@ -2305,11 +2312,11 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	sign.add_theme_constant_override("h_separation", -1)
 	sign.add_theme_constant_override("v_separation", -1)
 	for t in ["담당", "검토", "승인"]:
-		sign.add_child(_r_cell(UI.t(t), 11, R_SOFT, UI.F_SERIF, true, 62, HORIZONTAL_ALIGNMENT_CENTER))
+		sign.add_child(_r_cell(UI.t(t), 11, R_SOFT, UI.F_SERIF, true, 78, HORIZONTAL_ALIGNMENT_CENTER))
 	var sig_txt := [UI.t("서명됨"), UI.t("자동 대조"), UI.t("보류") if verdict == "ng" else UI.t("승인")]
 	var sig_col := [R_GREEN, R_GREEN, R_RED if verdict == "ng" else R_GREEN]
 	for si in 3:
-		sign.add_child(_r_cell(sig_txt[si], 11, sig_col[si], UI.F_SERIF_B, false, 62, HORIZONTAL_ALIGNMENT_CENTER))
+		sign.add_child(_r_cell(sig_txt[si], 11, sig_col[si], UI.F_SERIF_B, false, 78, HORIZONTAL_ALIGNMENT_CENTER))
 	head.add_child(sign)
 	var rule := ColorRect.new()
 	rule.color = R_INK
@@ -2757,7 +2764,23 @@ func _open_desk_note(kind: String) -> void:
 			UI.place(tr, body, 0.04, 0.02, 0.96, 0.74)
 			UI.label(body, UI.keep_words(UI.t("리나, 필터 상자 옆에서. 사진은 이것뿐이다.")), 16, UI.OS_INK, 0.04, 0.76, 0.96, 0.9, HORIZONTAL_ALIGNMENT_CENTER, UI.F_MED)
 		_:
-			UI.label(body, UI.t("삭제된 게시물 %d건.\n비울 수 없습니다. 기록은 보관됩니다.") % (int(state.get("judged", 0)) + 417), 18, UI.OS_INK, 0.06, 0.1, 0.94, 0.8, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+			UI.label(body, UI.t("삭제된 게시물 %d건.\n비울 수 없습니다. 기록은 보관됩니다.") % (int(state.get("judged", 0)) + 417), 18, UI.OS_INK, 0.06, 0.05, 0.94, 0.24, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+			var bin := UI.inset(body, 0.05, 0.28, 0.95, 0.95, Color("e4dec6"))
+			bin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var gone := []
+			for e in state.get("entries_today", []):
+				if e.action != "APPROVE":
+					gone.push_front(e)
+			UI.label(bin, UI.t("오늘 지운 글"), 13, Color("5f5a48"), 0.04, 0.03, 0.96, 0.13, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
+			if gone.is_empty():
+				UI.label(bin, UI.t("아직 없습니다."), 14, Color("5f5a48"), 0.04, 0.14, 0.96, 0.24, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+			for gi in mini(gone.size(), 8):
+				var ge: Dictionary = gone[gi]
+				var gp := _find_post(str(ge.id))
+				var gt: String = str(Loc.post_view(gp).title) if not gp.is_empty() else str(ge.title)
+				var gl := UI.label(bin, "%s  ·  %s" % [gt, ge.name], 14, UI.OS_INK, 0.04, 0.14 + gi * 0.1, 0.96, 0.24 + gi * 0.1, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
+				gl.autowrap_mode = TextServer.AUTOWRAP_OFF
+				gl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	UI.window_controls(win, func(): _close_desk_note())
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.gui_input.connect(func(e):
@@ -2908,7 +2931,14 @@ func _open_notebook(filter := "all") -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(col)
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_left", 18)
+	pad.add_theme_constant_override("margin_right", 18)
+	pad.add_theme_constant_override("margin_top", 12)
+	pad.add_theme_constant_override("margin_bottom", 12)
+	pad.add_child(col)
+	sc.add_child(pad)
 	var ink := Color("1d2a52")
 	var red := Color("8a2a2a")
 	# 상태줄
@@ -2921,7 +2951,7 @@ func _open_notebook(filter := "all") -> void:
 		var r := Label.new()
 		r.text = text
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		r.custom_minimum_size = Vector2(560, 0)
+		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_theme_font_override("font", font)
 		r.add_theme_font_size_override("font_size", size)
 		r.add_theme_color_override("font_color", color)
@@ -2987,6 +3017,8 @@ func _open_notebook(filter := "all") -> void:
 		sc.visible = false
 		var te := TextEdit.new()
 		te.placeholder_text = UI.t("여기에 쓰세요")
+		te.text = memo_draft   # 저장하지 않고 닫았던 글이 있으면 이어서 씀
+		te.text_changed.connect(func(): memo_draft = te.text)
 		te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 		te.add_theme_font_override("font", UI.F_PIXEL)
 		te.add_theme_font_size_override("font_size", 16)
@@ -3005,6 +3037,7 @@ func _open_notebook(filter := "all") -> void:
 			var txt := te.text.strip_edges()
 			if txt == "":
 				return
+			memo_draft = ""
 			Notebook.add(state, "u:%d" % Time.get_ticks_msec(), "mine", "", txt, {"user": true})
 			state.notes_seen = state.get("notes", []).size()
 			save_game()
@@ -3244,11 +3277,13 @@ func show_budget(day: int) -> void:
 	for i in bills.size():
 		var key: String = bills[i].key
 		shop.cards[i].pressed.connect(func():
+			if shop.paying:
+				return
 			picked[key] = not picked[key]
 			Sfx.play("key", -6.0, 1.1 if picked[key] else 0.85)
 			refresh.call())
 	shop.confirm.pressed.connect(func():
-		if shop.confirm.disabled:
+		if shop.confirm.disabled or shop.paying:
 			return
 		await shop.pay()
 		if is_instance_valid(shop):
@@ -4123,6 +4158,7 @@ func close_pause() -> void:
 		pause_box = null
 
 
+var memo_draft := ""   # 쓰다가 닫은 메모
 var pause_sub := false   # 일시 정지의 하위 화면(저장 · 불러오기 · 설정 · 확인)인지
 
 
@@ -4142,7 +4178,7 @@ func _pause_set(p: Control, sub := true) -> void:
 
 
 func _pause_main() -> void:
-	var d := UI.dialog(420, "DAY %s · %s · %s" % [pad2(state.day), UI.t(diff().label), date_for(state.day)], UI.t("일시 정지"))
+	var d := UI.dialog(480, "DAY %s · %s · %s" % [pad2(state.day), UI.t(diff().label), date_for(state.day)], UI.t("일시 정지"))
 	var v: VBoxContainer = d[1]
 	var items := [[UI.t("계속하기"), func(): close_pause()],
 		[UI.t("저장하기"), func(): _pause_slots("save")],
@@ -4162,25 +4198,65 @@ func _pause_slots(mode: String) -> void:
 	var v: VBoxContainer = d[1]
 	v.add_child(UI.build_slot_list(mode, func(slot):
 		if mode == "save":
-			Saves.write(slot, state)
-			Sfx.play("chime", -6.0)
-			_pause_slots("save")
-			_pause_flash(UI.t("%s에 저장했습니다.") % Saves.slot_name(slot))
+			if Saves.meta(slot).is_empty():
+				_save_to(slot)
+			else:
+				_pause_confirm_slot("save", slot)
+		elif slot == "auto":
+			_load_from(slot)
 		else:
-			var s = Saves.read(slot)
-			if s != null:
-				Saves.pending_state = s
-				Crt.change_scene("res://game.tscn")))
+			_pause_confirm_slot("load", slot)))
 	var back := UI.secondary_button(UI.t("뒤로 (Esc)"))
 	back.pressed.connect(func(): _pause_main())
 	v.add_child(back)
 	_pause_set(d[0])
 
 
-func _pause_flash(msg: String) -> void:
+func _save_to(slot: String) -> void:
+	var ok := Saves.write(slot, state)
+	Sfx.play("chime" if ok else "error", -6.0)
+	_pause_slots("save")
+	if ok:
+		_pause_flash(UI.t("%s에 저장했습니다.") % Saves.slot_name(slot))
+	else:
+		_pause_flash(UI.t("저장하지 못했습니다. 디스크 공간을 확인하십시오."), UI.C_RED)
+
+
+func _load_from(slot: String) -> void:
+	var s = Saves.read(slot)
+	if s != null:
+		Saves.pending_state = s
+		Crt.change_scene("res://game.tscn")
+	else:
+		Sfx.play("error", -6.0)
+		_pause_flash(UI.t("기록을 읽을 수 없습니다."), UI.C_RED)
+
+
+## 있던 기록을 덮어쓰거나 지금 근무를 버리게 되는 경우에만 한 번 물어봄
+func _pause_confirm_slot(mode: String, slot: String) -> void:
+	var saving := mode == "save"
+	var nm: String = Saves.slot_name(slot)
+	var d := UI.dialog(520, "", (UI.t("%s에 덮어쓸까요?") if saving else UI.t("%s 기록을 불러올까요?")) % nm)
+	var v: VBoxContainer = d[1]
+	var m: Dictionary = Saves.meta(slot)
+	v.add_child(UI.make_label(str(m.get("saved_at", "")) + "\n" + Saves.describe(m), 14, UI.C_SOFT))
+	v.add_child(UI.make_label(UI.t("이 슬롯에 있던 기록은 사라집니다.") if saving else UI.t("지금 근무의 자동 저장은 불러온 기록으로 바뀝니다. 남기려면 먼저 슬롯에 저장하십시오."), 14, UI.C_AMBER))
+	var yes := UI.danger_button(UI.t("덮어쓰기") if saving else UI.t("불러오기"))
+	yes.pressed.connect(func():
+		if saving:
+			_save_to(slot)
+		else:
+			_load_from(slot))
+	var no := UI.secondary_button(UI.t("취소"))
+	no.pressed.connect(func(): _pause_slots(mode))
+	v.add_child(UI.button_row([yes, no]))
+	_pause_set(d[0])
+
+
+func _pause_flash(msg: String, col := UI.C_GREEN_B) -> void:
 	await get_tree().process_frame
 	if pause_box:
-		var l := UI.make_label(msg, 13, UI.C_GREEN_B, UI.F_MED)
+		var l := UI.make_label(msg, 14, col, UI.F_MED)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		UI.place(l, pause_layer, 0, 0.88, 1, 0.94)
 		var tw := l.create_tween()
@@ -4200,7 +4276,7 @@ func _pause_settings() -> void:
 
 
 func _pause_confirm_title() -> void:
-	var d := UI.dialog(460, UI.t("확인"), UI.t("타이틀로 돌아갈까요?"))
+	var d := UI.dialog(460, "", UI.t("타이틀로 돌아갈까요?"))
 	var v: VBoxContainer = d[1]
 	v.add_child(UI.make_label(UI.t("판정할 때마다 자동 저장됩니다. 타이틀의 ‘이어하기’로 돌아올 수 있습니다."), 14, UI.C_SOFT))
 	var yes := UI.danger_button(UI.t("타이틀로"))
@@ -4278,7 +4354,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				modal_buttons[0].emit_signal("pressed")
 				get_viewport().set_input_as_handled()
 			return
-		if idx >= 0 and idx < modal_buttons.size() and is_instance_valid(modal_buttons[idx]):
+		if idx >= 0 and idx < modal_buttons.size() and is_instance_valid(modal_buttons[idx]) and not modal_buttons[idx].disabled:
 			modal_buttons[idx].emit_signal("pressed")
 			get_viewport().set_input_as_handled()
 		return

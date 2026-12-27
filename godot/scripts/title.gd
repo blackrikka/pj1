@@ -645,7 +645,7 @@ func _open_endings() -> void:
 		elif e.id in Endings.OPEN_HINTS:
 			sub_text = UI.t("힌트: ") + UI.t(e.hint)
 		else:
-			sub_text = UI.t("힌트: ") + "????"
+			sub_text = UI.t("아직 못 본 엔딩")
 		var sub := UI.make_label(sub_text, 13, UI.C_SOFT if got else Color("6f7a6c"))
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sub.custom_minimum_size = Vector2(252, 0)

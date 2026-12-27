@@ -37,6 +37,8 @@ func _ready() -> void:
 	rec_label = UI.label(self, "", 14, Color("2d2a22"), 0.74, 0.945, 0.885, 1.0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 	rec_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	foot = UI.label(self, "", 14, Color("4a463a"), 0.415, 0.945, 0.735, 1.0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+	foot.autowrap_mode = TextServer.AUTOWRAP_OFF
+	foot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	foot.text = "●  TERMINAL 04-B · INTERNAL NETWORK"
 	foot.add_theme_color_override("font_color", Color("4a463a"))
 	banner = UI.label(self, "", 13, Color("ffe3dc"), 0.0, 0.0, 1.0, 0.03, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
@@ -70,7 +72,7 @@ func judged(action_label: String, correct: bool, day: int) -> void:
 	avg /= times.size()
 	var verdict: String
 	if sec < 2.5:
-		verdict = UI.t("판독 시간 부족 · 제대로 읽었는지 점검 대상")
+		verdict = UI.t("판독 시간 부족 · 점검 대상")
 	elif sec > 30.0:
 		verdict = UI.t("지연 · 처리 속도 하위 구간")
 	elif not correct:

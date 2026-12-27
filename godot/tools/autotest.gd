@@ -374,6 +374,8 @@ class Driver extends Node:
 					await wait(0.5)
 					await shot("40_" + tag)
 					Engine.time_scale = 5.0
+				if g.modal_buttons.is_empty() or (g.modal_box is Shop and g.modal_box.paying):
+					continue   # 계산 연출 중
 				if is_instance_valid(g.modal_buttons[0]):
 					if g.modal_buttons[0].disabled and g.budget_rows.size() >= 3:
 						for r in 3:
@@ -435,6 +437,8 @@ class Driver extends Node:
 					await wait(0.5)
 					await shot("m_%s" % tag)
 					Engine.time_scale = 4.0
+				if g.modal_buttons.is_empty() or (g.modal_box is Shop and g.modal_box.paying):
+					continue   # 계산 연출 중
 				if is_instance_valid(g.modal_buttons[0]):
 					if g.modal_buttons[0].disabled and g.budget_rows.size() >= 3:
 						for r in 3:

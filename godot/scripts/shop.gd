@@ -119,6 +119,8 @@ var cash := 0
 var _goods: Array = []
 var _tags: Array = []
 var _marks: Array = []
+var _skips: Array = []
+var paying := false   # 계산 중: 이때 담거나 빼면 이미 낸 돈과 물건이 달라짐
 var _receipt_box: VBoxContainer
 var _receipt_paper: Control
 var _body: Control
@@ -246,15 +248,15 @@ func _build_cards() -> void:
 		var num := UI.label(b, str(i + 1), 14, UI.OS_SHADE, 0.04, 0.02, 0.2, 0.09, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL_B)
 		num.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		# 도트 그림
-		var gi := UI.inset(b, 0.06, 0.06, 0.94, 0.5, Color("1d231e"))
+		var gi := UI.inset(b, 0.06, 0.06, 0.94, 0.46, Color("1d231e"))
 		gi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var g := Goods.new()
 		g.kind = it.key
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.place(g, b, 0.08, 0.08, 0.92, 0.5)
+		UI.place(g, b, 0.08, 0.07, 0.92, 0.46)
 		_goods.append(g)
 		# 이름
-		var nm := UI.label(b, it.name, (16 if n <= 3 else 14), UI.OS_INK, 0.05, 0.535, 0.95, 0.65, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BOLD)
+		var nm := UI.label(b, it.name, (16 if n <= 3 else 14), UI.OS_INK, 0.05, 0.485, 0.95, 0.6, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BOLD)
 		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		nm.clip_text = false
 		# 가격표
@@ -262,7 +264,7 @@ func _build_cards() -> void:
 		var ts := UI.bevel(Color("19221c"), false, 4.0)
 		tag.add_theme_stylebox_override("panel", ts)
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.place(tag, b, 0.15, 0.67, 0.85, 0.77)
+		UI.place(tag, b, 0.15, 0.615, 0.85, 0.715)
 		var pl := Label.new()
 		pl.text = ("$%d" % int(it.cost)) if int(it.get("old", 0)) == 0 else ("$%d → $%d" % [int(it.old), int(it.cost)])
 		pl.add_theme_font_override("font", UI.F_PIXEL_B)
@@ -274,9 +276,10 @@ func _build_cards() -> void:
 		tag.add_child(pl)
 		_tags.append(tag)
 		# 빠뜨리면
-		var sk := UI.label(b, it.skip, 13, Color("8a3326") if it.key in ["filter", "rent"] else Color("4d493c"), 0.06, 0.80, 0.94, 0.98, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BODY, VERTICAL_ALIGNMENT_TOP)
+		var sk := UI.label(b, it.skip, 13, Color("8a3326") if it.key in ["filter", "rent"] else Color("3f3b30"), 0.05, 0.74, 0.95, 0.98, HORIZONTAL_ALIGNMENT_CENTER, UI.F_BODY, VERTICAL_ALIGNMENT_TOP)
 		sk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sk.clip_text = false
+		_skips.append(sk)
 		# 담음 표식
 		var mk := UI.label(b, UI.t("담음"), 14, UI.OS_TITLE_TXT, 0.62, 0.02, 0.97, 0.09, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 		mk.add_theme_stylebox_override("normal", UI.box(UI.OS_TITLE))
@@ -301,10 +304,10 @@ func _build_lina() -> void:
 	var names := [UI.t("필터"), UI.t("난방"), UI.t("식탁")]
 	for i in 3:
 		var y := 0.34 + i * 0.21
-		UI.label(p, names[i], 13, Color("a8987a"), 0.025, y, 0.1, y + 0.19, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
+		UI.label(p, names[i], 13, Color("a8987a"), 0.025, y, 0.13, y + 0.19, HORIZONTAL_ALIGNMENT_LEFT, UI.F_PIXEL)
 		var bg := ColorRect.new()
 		bg.color = Color("2a2217")
-		UI.place(bg, p, 0.105, y + 0.05, 0.3, y + 0.15)
+		UI.place(bg, p, 0.135, y + 0.05, 0.31, y + 0.15)
 		var f := ColorRect.new()
 		f.color = Color("7fb35f")
 		UI.place(f, bg, 0, 0, 1, 1)
@@ -377,6 +380,7 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 		_goods[i].lift = 10.0 if on else 0.0
 		_goods[i].queue_redraw()
 		_marks[i].visible = on
+		_skips[i].modulate.a = 0.65 if on and items[i].key != "wish" else 1.0   # 산 물건의 경고는 흐리게
 		var key: String = items[i].key
 		if not on:
 			match key:
@@ -487,6 +491,7 @@ func refresh(sel: Array, rest: int, spend: int) -> void:
 
 ## 계산 연출: 영수증에 도장이 찍히고 잠시 뒤 신호를 보냄
 func pay() -> void:
+	paying = true
 	confirm.disabled = true
 	for c in cards:
 		c.disabled = true

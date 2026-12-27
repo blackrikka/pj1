@@ -237,6 +237,51 @@ class T extends Node:
 		var old := {"notes": [{"key": "voss:4", "title": "옛 이름", "body": "본문"}], "inbox": [{"id": "d4-voss", "from": "옛 이름"}, {"id": "d4-rent", "from": "집주인"}]}
 		Notebook.refresh(old)
 		ok("옛 저장의 감사관 이름을 새 이름으로 맞춤", old.notes[0].title == "감사관 포스의 메모" and old.notes[0].body == "본문" and old.inbox[0].from == "감사관 포스" and old.inbox[1].from == "집주인", str(old))
+		# 17) 계산하는 동안에는 담거나 뺄 수 없고, 두 번 결제되지 않음
+		await fresh(4)
+		g.state.cash = 80
+		g.show_budget(4)
+		await wait(0.5)
+		var sum17: int = 0
+		for i17 in g.modal_box.items.size():
+			if g.modal_box.picked[i17]:
+				sum17 += int(g.modal_box.items[i17].cost)
+		key(KEY_ENTER)
+		await wait(0.1)
+		key(KEY_1)
+		key(KEY_2)
+		key(KEY_ENTER)
+		await wait(2.2)
+		ok("계산 중에 누른 키로 결제가 바뀌지 않음", g.state.cash == 80 - sum17 and not ("filter" in g.state.get("last_budget", {}).get("skipped", [])), "$%d · 물건값 $%d" % [g.state.cash, sum17])
+		# 18) 저장: 쓰기 성공 · 덮어쓰기는 확인 뒤에만 · 임시 파일이 남지 않음
+		await fresh(4)
+		Saves.delete("2")
+		g.open_pause()
+		g._pause_slots("save")
+		await wait(0.1)
+		g.state.cash = 11
+		g._save_to("2")
+		await wait(0.1)
+		g.state.cash = 22
+		g._pause_confirm_slot("save", "2")
+		await wait(0.1)
+		var kept: int = int(Saves.meta("2").cash)
+		g._save_to("2")
+		ok("저장 · 덮어쓰기", kept == 11 and int(Saves.meta("2").cash) == 22 and not FileAccess.file_exists("user://save_2.json.tmp"), "%d → %d" % [kept, int(Saves.meta("2").cash)])
+		Saves.delete("2")
+		g.close_pause()
+		# 19) 쓰다가 닫은 메모가 남아 있음
+		g._open_notebook("new")
+		await wait(0.1)
+		var te19: TextEdit = g.desk_note.find_children("*", "TextEdit", true, false)[0]
+		te19.text = "쓰던 메모"
+		te19.text_changed.emit()
+		g._close_desk_note()
+		await wait(0.1)
+		g._open_notebook("new")
+		await wait(0.1)
+		ok("닫은 뒤에도 쓰던 메모가 남음", g.desk_note.find_children("*", "TextEdit", true, false)[0].text == "쓰던 메모")
+		g._close_desk_note()
 		print("fails=", fails)
 		get_tree().paused = false
 		get_tree().quit()

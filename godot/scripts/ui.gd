@@ -325,6 +325,7 @@ static func choice_button(title: String, desc: String, group: ButtonGroup) -> Bu
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	os_button(b, OS_FACE, OS_INK, 13, F_MED)
+	_mark_selected(b)
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var sbx: BevelBox = b.get_theme_stylebox(st)
 		sbx.content_margin_top = 9
@@ -332,6 +333,14 @@ static func choice_button(title: String, desc: String, group: ButtonGroup) -> Bu
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_wire_sfx(b)
 	return b
+
+
+## 토글 버튼: 고른 것이 한눈에 보이게 눌린 면을 초록으로
+static func _mark_selected(b: Button) -> void:
+	b.add_theme_stylebox_override("pressed", padded_bevel(Color("a9bd98"), false))
+	b.add_theme_stylebox_override("hover_pressed", padded_bevel(Color("b4c8a3"), false))
+	for k in ["font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(k, Color("1f3a1a"))
 
 
 static func _wire_sfx(b: BaseButton) -> void:
@@ -453,7 +462,8 @@ class DeskIcon extends Button:
 		var tx := floorf((size.x - tw) * 0.5)
 		var hov := is_hovered() or has_focus()
 		if hov:
-			draw_rect(Rect2(tx - 3, 46, tw + 6, 17), Color("3d5457"))
+			draw_rect(Rect2(ox - 4, 3, w + 8, 41), Color(0.85, 0.95, 0.9, 0.2))
+			draw_rect(Rect2(tx - 3, 46, tw + 6, 17), Color("2f5a63"))
 		draw_string(f, Vector2(tx + 1, 59), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0, 0, 0, 0.55))
 		draw_string(f, Vector2(tx, 58), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("f0ead6"))
 
@@ -905,6 +915,7 @@ static func build_settings() -> VBoxContainer:
 		b.button_pressed = t[1] == general
 		b.custom_minimum_size = Vector2(110, 34)
 		os_button(b, OS_FACE, OS_INK, 12, F_PIXEL_B)
+		_mark_selected(b)
 		_wire_sfx(b)
 		var page: Control = t[1]
 		b.toggled.connect(func(on):
