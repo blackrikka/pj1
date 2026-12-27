@@ -36,7 +36,7 @@ class T extends Node:
 		await wait(1.2)
 	func btn(root: Node, text: String) -> Button:
 		for b in root.find_children("*", "Button", true, false):
-			if b.text == text:
+			if b.text == text or (b is UI.TitleButton and b.glyph == text):
 				return b
 		return null
 	func ready_post() -> void:
@@ -290,6 +290,89 @@ class T extends Node:
 			g.load_post()
 		await wait(0.6)
 		ok("연달아 불러와도 문서 자리가 그대로", absf(g.card.position.y - y19) < 1.0, "%.1f → %.1f" % [y19, g.card.position.y])
+		# 21) 서명: 새 근무는 빈 칸 · 기록마다 따로 · 예전 기록은 옛 파일에서 옮겨 옴
+		await fresh(4)
+		var sigA := {"aspect": 2.0, "strokes": [[[0.1, 0.2], [0.8, 0.4], [1.5, 0.9]]]}
+		Saves.set_signature(g.state, sigA)
+		Saves.write("2", g.state)
+		await fresh(4)
+		ok("새 근무는 서명이 비어 있음", Saves.signature().is_empty() and not g.state.has("signature"))
+		g.show_signature_dialog()
+		await wait(0.2)
+		var pad21 = null
+		for c in g.modal.find_children("*", "Control", true, false):
+			if c.has_method("export_signature"):
+				pad21 = c
+		ok("서명란이 빈 채로 열림", pad21 != null and pad21.strokes.is_empty())
+		# 22) 누른 채 칸 밖으로 나가면 펜이 떨어짐
+		var mb := func(p: Vector2, down: bool):
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = down
+			e.position = p
+			pad21._gui_input(e)
+		var mv := func(p: Vector2):
+			var e := InputEventMouseMotion.new()
+			e.position = p
+			pad21._gui_input(e)
+		mb.call(Vector2(50, 50), true)
+		for p22 in [Vector2(80, 60), Vector2(120, 90), Vector2(120, 500), Vector2(200, 600), Vector2(200, 60), Vector2(260, 70)]:
+			mv.call(p22)
+		mb.call(Vector2(260, 70), false)
+		var inside := true
+		for p22 in pad21.strokes[0]:
+			inside = inside and Rect2(-0.1, -0.1, pad21.size.x + 0.2, pad21.size.y + 0.2).has_point(p22)
+		ok("칸 밖으로 나가면 획이 끝남", pad21.strokes.size() == 1 and pad21.strokes[0].size() == 4 and inside, str(pad21.strokes))
+		mb.call(Vector2(300, 50), true)
+		mv.call(Vector2(330, 60))
+		mb.call(Vector2(330, 60), false)
+		ok("다시 누르면 새 획", pad21.strokes.size() == 2)
+		for b in g.modal.find_children("*", "Button", true, false):
+			if b.text == UI.t("이 서명으로 시작"):
+				b.pressed.emit()
+		await wait(0.2)
+		ok("서명이 근무 기록에 담김", g.state.has("signature") and Saves.signature().strokes.size() == 2)
+		var old21: Dictionary = Saves.read("2")
+		Saves.use_signature(old21, true)
+		ok("불러오면 그 기록의 서명", Saves.signature().strokes.size() == 1)
+		old21.erase("signature")
+		var f21 := FileAccess.open(Saves.SIGNATURE_PATH, FileAccess.WRITE)
+		f21.store_string(JSON.stringify(sigA))
+		f21.close()
+		old21.sig_seen = true
+		Saves.use_signature(old21, true)
+		ok("예전 기록은 옛 서명을 옮겨 옴", old21.has("signature") and Saves.signature().strokes.size() == 1)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Saves.SIGNATURE_PATH))
+		Saves.delete("2")
+		# 23) 메일함: 글자 사이 · 줄 오른쪽 빈 곳을 눌러도 열림
+		await fresh(9)
+		g._deliver_day_mail()
+		g._tab_click("mail")
+		await wait(0.8)
+		var rows23: Array = g.mail_list.box.get_children()
+		var miss23 := 0
+		for spot in [Vector2(0.97, 0.5), Vector2(0.5, 0.5), Vector2(0.02, 0.5), Vector2(0.6, 0.03), Vector2(0.6, 0.97)]:
+			g._show_mail_list()
+			await wait(0.1)
+			var r23: Rect2 = g.mail_list.box.get_child(1).get_global_rect()
+			for down in [true, false]:
+				var e23 := InputEventMouseButton.new()
+				e23.button_index = MOUSE_BUTTON_LEFT
+				e23.pressed = down
+				e23.position = r23.position + r23.size * spot
+				e23.global_position = e23.position
+				get_viewport().push_input(e23, true)
+			await wait(0.1)
+			if g.mail_open_i != g.state.inbox.size() - 2:
+				miss23 += 1
+		ok("메일 줄 어디를 눌러도 열림", rows23.size() >= 2 and miss23 == 0, "줄 %d · 빗나감 %d" % [rows23.size(), miss23])
+		# 24) X 버튼이 제목줄 안에 들어감 (규정집 · 메일함, 메모장)
+		var bar24: Control = g.rules_chev.get_parent().get_parent()
+		g._open_notebook("all")
+		await wait(0.2)
+		var x24: Array = g.desk_note.find_children("*", "Button", true, false).filter(func(b): return b is UI.TitleButton and b.glyph == "×")
+		ok("X 버튼이 제목줄 안 · 같은 크기", bar24.get_global_rect().encloses(g.rules_chev.get_global_rect()) and x24.size() == 1 and x24[0].get_parent().get_parent().get_global_rect().encloses(x24[0].get_global_rect()) and x24[0].size == g.rules_chev.size, "%s / %s" % [g.rules_chev.size, bar24.size])
+		g._close_desk_note()
 		# 20) 코드가 부르는 소리가 모두 있음
 		var miss := []
 		for f in DirAccess.get_files_at("res://scripts"):

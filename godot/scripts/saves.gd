@@ -139,14 +139,34 @@ func endings_seen() -> Dictionary:
 const SIGNATURE_PATH := "user://signature.json"
 
 
+## 지금 하는 근무의 서명 (state.signature). 새 게임은 빈 채로 시작하고, 기록을 불러오면 그 기록의 서명이 돌아옴
+var active_signature := {}
+
+
+## 근무를 시작하거나 불러올 때 한 번 호출
+func use_signature(state: Dictionary, loaded: bool) -> void:
+	if loaded and not state.has("signature") and state.get("sig_seen", false):
+		# 서명을 따로 저장하던 예전 기록: 그 서명을 기록 안으로 옮김
+		state.signature = _signature_file()
+	active_signature = _parse_signature(state.get("signature", {}))
+
+
 ## {aspect, strokes: [PackedVector2Array]} · 없으면 빈 Dictionary
 func signature() -> Dictionary:
+	return active_signature
+
+
+func _signature_file() -> Dictionary:
 	if not FileAccess.file_exists(SIGNATURE_PATH):
 		return {}
 	var f := FileAccess.open(SIGNATURE_PATH, FileAccess.READ)
 	if f == null:
 		return {}
 	var d = JSON.parse_string(f.get_as_text())
+	return d if not _parse_signature(d).is_empty() else {}
+
+
+func _parse_signature(d) -> Dictionary:
 	if typeof(d) != TYPE_DICTIONARY or not d.has("strokes") or not d.has("aspect"):
 		return {}
 	var strokes := []
@@ -161,10 +181,7 @@ func signature() -> Dictionary:
 	return {"aspect": maxf(float(d.aspect), 0.2), "strokes": strokes}
 
 
-## SignaturePad.export_signature() 결과를 저장
-func save_signature(sig: Dictionary) -> bool:
-	var f := FileAccess.open(SIGNATURE_PATH, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(sig))
-	return true
+## SignaturePad.export_signature() 결과를 이 근무의 서명으로 정함 (기록과 함께 저장됨)
+func set_signature(state: Dictionary, sig: Dictionary) -> void:
+	state.signature = sig
+	active_signature = _parse_signature(sig)

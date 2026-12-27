@@ -528,39 +528,69 @@ static func window(parent: Control, l: float, t: float, r: float, b: float, titl
 	return [w, body, tl, bar]
 
 
+## 제목줄(높이 20) 안에 들어가는 ─ □ × 버튼 하나. 모든 창이 같은 크기 · 모양을 씀
+const TITLE_BTN := Vector2(22, 16)
+
+## 기호를 글자로 넣으면 글꼴 높이만큼 버튼이 커지므로 직접 그림
+class TitleButton extends Button:
+	var glyph := "×"
+	var ink := Color.WHITE
+
+	func _draw() -> void:
+		var c := (size / 2.0).floor()
+		match glyph:
+			"×":
+				for i in range(-3, 4):
+					draw_rect(Rect2(c + Vector2(i - 1, i - 1), Vector2(2, 1)), ink)
+					draw_rect(Rect2(c + Vector2(i - 1, -i - 1), Vector2(2, 1)), ink)
+			"□":
+				draw_rect(Rect2(c + Vector2(-5, -4), Vector2(10, 8)), ink, false, 1.0)
+				draw_rect(Rect2(c + Vector2(-5, -4), Vector2(10, 2)), ink)
+			_:
+				draw_rect(Rect2(c + Vector2(-4, 2), Vector2(8, 2)), ink)
+
+static func title_button(glyph: String, on_press: Callable) -> Button:
+	var close := glyph == "×"
+	var b := TitleButton.new()
+	b.glyph = glyph
+	b.ink = Color.WHITE if close else OS_INK
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = TITLE_BTN
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.add_theme_font_size_override("font_size", 1)   # 빈 글자의 줄 높이가 버튼을 키우지 않게
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var base := Color("c9534a") if close else OS_FACE
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var sb := bevel(base.lightened(0.12) if st == "hover" else base, st != "pressed", 0.0)
+		sb.content_margin_left = 0
+		sb.content_margin_right = 0
+		sb.content_margin_top = 0
+		sb.content_margin_bottom = 0
+		b.add_theme_stylebox_override(st, sb)
+	b.pressed.connect(on_press)
+	_wire_sfx(b)
+	return b
+
+
 ## 창 제목줄 우측의 ─ □ × 버튼. on_max 가 비어 있으면 □ 는 생략
 static func window_controls(win: Array, on_close: Callable, on_max := Callable()) -> void:
-	var bar: Control = win[3]
+	var list := [title_button("─", on_close)]
+	if on_max.is_valid():
+		list.append(title_button("□", on_max))
+	list.append(title_button("×", on_close))
+	title_buttons(win[3], list)
+
+
+## 제목줄(bar) 오른쪽 끝에 버튼들을 세로 가운데로 붙임
+static func title_buttons(bar: Control, list: Array) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 3)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_END
 	place(row, bar, 1, 0, 1, 1)
-	row.offset_left = -76
+	row.offset_left = -80
 	row.offset_right = -2
-	row.offset_top = 2
-	row.offset_bottom = -2
-	for spec in [["─", on_close, false], ["□", on_max, false], ["×", on_close, true]]:
-		if spec[0] == "□" and not on_max.is_valid():
-			continue
-		var b := Button.new()
-		b.text = spec[0]
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(22, 0)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 12)
-		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var base := Color("c9534a") if spec[2] else OS_FACE
-		for st in ["normal", "hover", "pressed", "focus"]:
-			var sb := bevel(base.lightened(0.12) if st == "hover" else base, st != "pressed", 0.0)
-			sb.content_margin_left = 0
-			sb.content_margin_right = 0
-			sb.content_margin_top = 0
-			sb.content_margin_bottom = 0
-			b.add_theme_stylebox_override(st, sb)
-		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
-			b.add_theme_color_override(c, Color.WHITE if spec[2] else OS_INK)
-		b.pressed.connect(spec[1])
-		_wire_sfx(b)
+	for b in list:
 		row.add_child(b)
 
 
@@ -657,6 +687,7 @@ class SignaturePad extends Control:
 	func _init() -> void:
 		mouse_default_cursor_shape = Control.CURSOR_CROSS
 		mouse_filter = Control.MOUSE_FILTER_STOP
+		clip_contents = true
 
 	func has_ink() -> bool:
 		for st in strokes:
@@ -669,6 +700,16 @@ class SignaturePad extends Control:
 		_drawing = false
 		queue_redraw()
 		changed.emit()
+
+	## 안쪽 점 a 에서 바깥 점 b 로 가는 선이 칸 가장자리와 만나는 곳
+	func _edge(a: Vector2, b: Vector2) -> Vector2:
+		var k := 1.0
+		for i in 2:
+			if b[i] < 0.0:
+				k = minf(k, a[i] / (a[i] - b[i]))
+			elif b[i] > size[i]:
+				k = minf(k, (size[i] - a[i]) / (b[i] - a[i]))
+		return a.lerp(b, clampf(k, 0.0, 1.0))
 
 	## 저장해 둔 서명(정규화 좌표)을 칸 크기에 맞춰 불러옴
 	func load_signature(sig: Dictionary) -> void:
@@ -698,6 +739,16 @@ class SignaturePad extends Control:
 			accept_event()
 		elif e is InputEventMouseMotion and _drawing and not strokes.is_empty():
 			var st: PackedVector2Array = strokes[-1]
+			if not Rect2(Vector2.ZERO, size).has_point(e.position):
+				# 누른 채 칸 밖으로 나가면 가장자리까지만 긋고 펜을 뗌. 다시 그리려면 칸 안에서 새로 눌러야 함
+				if not st.is_empty():
+					st.append(_edge(st[-1], e.position))
+					strokes[-1] = st
+				_drawing = false
+				queue_redraw()
+				changed.emit()
+				accept_event()
+				return
 			if st.is_empty() or st[-1].distance_to(e.position) >= 1.5:
 				st.append(e.position)
 				strokes[-1] = st
@@ -734,6 +785,64 @@ class SignaturePad extends Control:
 			if arr.size() > 0:
 				out.append(arr)
 		return {"aspect": snappedf(w / unit, 0.001), "strokes": out}
+
+
+## 눌러서 여는 목록 (메일함 · 판정기록): 글자뿐 아니라 줄 전체가 눌리고, 마우스를 대면 줄이 밝아짐
+class RowList extends ScrollContainer:
+	signal picked(id: int)
+	var color := Color.WHITE
+	var wrap := true
+	var box: VBoxContainer
+
+	func _init() -> void:
+		horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		box = VBoxContainer.new()
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.add_theme_constant_override("separation", 0)
+		add_child(box)
+
+	func _text(bb: String) -> RichTextLabel:
+		var r := UI.rich(12, color)
+		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.text = bb
+		return r
+
+	func _empty() -> void:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
+
+	func show_note(bb: String) -> void:
+		_empty()
+		box.add_child(_text(bb))
+
+	## rows: [[번호, bbcode], …]
+	func show_rows(rows: Array) -> void:
+		_empty()
+		for row in rows:
+			var id: int = row[0]
+			var b := PanelContainer.new()
+			var off := StyleBoxFlat.new()
+			off.bg_color = Color(1, 1, 1, 0)
+			off.set_content_margin_all(3)
+			off.content_margin_left = 6
+			var on: StyleBoxFlat = off.duplicate()
+			on.bg_color = Color(1, 1, 1, 0.09)
+			b.add_theme_stylebox_override("panel", off)
+			b.mouse_filter = Control.MOUSE_FILTER_PASS   # 휠은 목록으로 넘김
+			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			b.mouse_entered.connect(func(): b.add_theme_stylebox_override("panel", on))
+			b.mouse_exited.connect(func(): b.add_theme_stylebox_override("panel", off))
+			b.gui_input.connect(func(e: InputEvent):
+				if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+					b.accept_event()
+					picked.emit.call_deferred(id))
+			var r := _text(row[1])
+			if not wrap:
+				r.autowrap_mode = TextServer.AUTOWRAP_OFF
+				r.clip_contents = true
+			b.add_child(r)
+			box.add_child(b)
 
 
 ## 패널 네 모서리의 단말기식 꺾쇠 표시

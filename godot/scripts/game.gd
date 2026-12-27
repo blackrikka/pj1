@@ -187,7 +187,7 @@ var callout_text: RichTextLabel
 var typing_status: Label
 var action_buttons: Array = []
 var rules_text: RichTextLabel
-var ledger_text: RichTextLabel
+var ledger_text: UI.RowList
 var ledger_count: Label
 var earnings_label: Label
 var save_label: Label
@@ -253,7 +253,7 @@ var mail_tab := "rules"
 var tab_rules: Button
 var tab_mail: Button
 var mail_box: Control
-var mail_list: RichTextLabel
+var mail_list: UI.RowList
 var mail_reader: VBoxContainer
 var mail_head: RichTextLabel
 var mail_body: RichTextLabel
@@ -300,11 +300,13 @@ func _ready() -> void:
 	if Saves.pending_state != null:
 		state = Saves.pending_state
 		Notebook.refresh(state)
+		Saves.use_signature(state, true)
 	else:
 		var cfg: Dictionary = Saves.pending_new if Saves.pending_new != null else {"difficulty": "medium", "campaign_days": 10, "tutorial": true}
 		state = _fresh_state(cfg.difficulty, int(cfg.campaign_days), bool(cfg.tutorial))
 		state.choose_after_tutorial = bool(cfg.get("choose_after_tutorial", false))
 		state.challenge = str(cfg.get("challenge", ""))
+		Saves.use_signature(state, false)   # 새 근무는 빈 서명란에서 시작
 		save_game()
 	Saves.pending_state = null
 	Saves.pending_new = null
@@ -666,13 +668,11 @@ func _build_ui() -> void:
 	ledger_count = UI.label(ledger, "00 / 15", 14, Color("93a189"), 0.5, 0, 0.96, 0, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL)
 	_pin(ledger_count, 8, 28, 0.0)
 	_pin(UI.label(ledger, UI.t("근무 기록부"), 15, UI.C_INK, 0.05, 0, 0.6, 0, HORIZONTAL_ALIGNMENT_LEFT, UI.F_BOLD), 8, 30, 0.0)
-	ledger_text = UI.rich(12, Color("b8c1b3"), false)
-	ledger_text.mouse_filter = Control.MOUSE_FILTER_STOP
-	ledger_text.meta_underlined = false
-	ledger_text.meta_clicked.connect(func(meta): _show_judgment_report(int(str(meta))))
-	ledger_text.meta_hover_started.connect(func(_m): ledger_text.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND)
-	ledger_text.meta_hover_ended.connect(func(_m): ledger_text.mouse_default_cursor_shape = Control.CURSOR_ARROW)
-	UI.place(ledger_text, ledger, 0.05, 0, 0.96, 1)
+	ledger_text = UI.RowList.new()
+	ledger_text.color = Color("b8c1b3")
+	ledger_text.wrap = false
+	ledger_text.picked.connect(func(i: int): _show_judgment_report(i))
+	UI.place(ledger_text, ledger, 0.035, 0, 0.965, 1)
 	ledger_text.offset_top = 38
 	ledger_text.offset_bottom = -34
 	_pin(UI.hline(ledger, 0, 1, 1), -30, -29, 1.0)
@@ -699,17 +699,8 @@ func _build_ui() -> void:
 		t_btn.offset_bottom = -6
 	grade_chip = UI.label(tb, "", 13, UI.OS_INK, 0.318, 0.14, 0.408, 0.86, HORIZONTAL_ALIGNMENT_CENTER, UI.F_PIXEL_B)
 	grade_chip.add_theme_stylebox_override("normal", UI.bevel(UI.OS_FACE.darkened(0.06), false, 2.0))
-	rules_chev = Button.new()
-	rules_chev.text = "×"
-	rules_chev.focus_mode = Control.FOCUS_NONE
-	UI.os_button(rules_chev, UI.OS_FACE, UI.OS_INK, 12, UI.F_PIXEL_B)
-	UI.place(rules_chev, rules, 1, 0, 1, 0)
-	rules_chev.offset_left = -26
-	rules_chev.offset_right = -6
-	rules_chev.offset_top = 5
-	rules_chev.offset_bottom = 23
-	rules_chev.add_theme_stylebox_override("normal", UI.padded_bevel(UI.OS_FACE, true))
-	rules_chev.pressed.connect(_chev_click)
+	rules_chev = UI.title_button("×", _chev_click)
+	UI.title_buttons(rbar, [rules_chev])
 	watcher = Watch.new()
 	watcher.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(watcher, self, 0, 0, 1, 1)
@@ -1197,9 +1188,8 @@ func show_signature_dialog() -> void:
 	modal.visible = true
 	modal.modulate.a = 1.0
 	await get_tree().process_frame
-	pad.load_signature(Saves.signature())
 	ok_b.pressed.connect(func():
-		Saves.save_signature(pad.export_signature())
+		Saves.set_signature(state, pad.export_signature())
 		sig_done.emit())
 	await sig_done
 	state.sig_seen = true
@@ -1663,9 +1653,9 @@ func _render_rules() -> void:
 func _render_ledger() -> void:
 	var entries: Array = state.entries_today
 	if entries.is_empty():
-		ledger_text.text = UI.t("\n[center][color=#6f7b6f]아직 기록된 판정이 없습니다.[/color][/center]")
+		ledger_text.show_note(UI.t("\n[center][color=#6f7b6f]아직 기록된 판정이 없습니다.[/color][/center]"))
 		return
-	var s := ""
+	var rows := []
 	var start := maxi(0, entries.size() - 6)
 	for i in range(entries.size() - 1, start - 1, -1):
 		var e: Dictionary = entries[i]
@@ -1675,8 +1665,8 @@ func _render_ledger() -> void:
 		if title.length() > 15:
 			title = title.substr(0, 14) + "…"
 		var tcol := "#b8c1b3" if (e.correct or e.rescue) else "#a98a84"
-		s += "[url=%d][color=#6f7e6c]%s[/color]  [color=%s]%s[/color]   [color=%s]%s[/color]%s  [color=#56624f]›[/color][/url]\n" % [i, pad2(e.index), tcol, title, col, UI.t(ACTION_LABEL[e.action]), mark]
-	ledger_text.text = s
+		rows.append([i, "[color=#6f7e6c]%s[/color]  [color=%s]%s[/color]   [color=%s]%s[/color]%s  [color=#56624f]›[/color]" % [pad2(e.index), tcol, title, col, UI.t(ACTION_LABEL[e.action]), mark]])
+	ledger_text.show_rows(rows)
 
 
 # ================================================================ 문서 양식
@@ -2318,12 +2308,7 @@ func _build_report(e: Dictionary, p: Dictionary, day: int, checks: Array, expd: 
 	ttl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ttl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tbh.add_child(ttl)
-	var xb := Button.new()
-	xb.text = "×"
-	xb.focus_mode = Control.FOCUS_NONE
-	UI.os_button(xb, UI.OS_FACE, UI.OS_INK, 12, UI.F_PIXEL_B)
-	xb.custom_minimum_size = Vector2(22, 18)
-	xb.pressed.connect(close_report)
+	var xb := UI.title_button("×", close_report)
 	tbh.add_child(xb)
 	ov.add_child(tbar)
 	var body := PanelContainer.new()
@@ -2972,9 +2957,9 @@ func _open_notebook(filter := "all") -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var pad := MarginContainer.new()
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pad.add_theme_constant_override("margin_left", 18)
-	pad.add_theme_constant_override("margin_right", 18)
-	pad.add_theme_constant_override("margin_top", 12)
+	pad.add_theme_constant_override("margin_left", 44)
+	pad.add_theme_constant_override("margin_right", 36)
+	pad.add_theme_constant_override("margin_top", 18)
 	pad.add_theme_constant_override("margin_bottom", 12)
 	pad.add_child(col)
 	sc.add_child(pad)
@@ -3065,8 +3050,9 @@ func _open_notebook(filter := "all") -> void:
 		te.add_theme_color_override("font_placeholder_color", Color("8a8a78"))
 		var tsb := StyleBoxFlat.new()
 		tsb.bg_color = paper_col
-		tsb.content_margin_left = 10
-		tsb.content_margin_top = 8
+		tsb.content_margin_left = 44
+		tsb.content_margin_right = 36
+		tsb.content_margin_top = 18
 		te.add_theme_stylebox_override("normal", tsb)
 		te.add_theme_stylebox_override("focus", tsb)
 		UI.place(te, paper, 0.0, 0.0, 1.0, 0.86)
@@ -3731,14 +3717,10 @@ func _build_mail_ui(rules: Control) -> void:
 	mail_box.offset_top = 38
 	mail_box.offset_bottom = -14
 	mail_box.visible = false
-	mail_list = UI.rich(12, Color("c4cbbd"), false)
+	mail_list = UI.RowList.new()
+	mail_list.color = Color("c4cbbd")
 	UI.place(mail_list, mail_box, 0, 0, 1, 1)
-	mail_list.scroll_active = true
-	mail_list.mouse_filter = Control.MOUSE_FILTER_STOP
-	mail_list.meta_underlined = false
-	mail_list.meta_clicked.connect(func(m): _open_mail(int(str(m))))
-	mail_list.meta_hover_started.connect(func(_m): mail_list.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND)
-	mail_list.meta_hover_ended.connect(func(_m): mail_list.mouse_default_cursor_shape = Control.CURSOR_ARROW)
+	mail_list.picked.connect(func(i: int): _open_mail(i))
 	mail_reader = VBoxContainer.new()
 	mail_reader.add_theme_constant_override("separation", 6)
 	UI.place(mail_reader, mail_box, 0, 0, 1, 1)
@@ -4041,9 +4023,9 @@ func _show_mail_list() -> void:
 	mail_list.visible = true
 	var inbox: Array = state.get("inbox", [])
 	if inbox.is_empty():
-		mail_list.text = "\n[center][color=#6f7b6f]" + UI.t("아직 받은 메일이 없습니다.") + "[/color][/center]"
+		mail_list.show_note("\n[center][color=#6f7b6f]" + UI.t("아직 받은 메일이 없습니다.") + "[/color][/center]")
 		return
-	var s := ""
+	var rows := []
 	for i in range(inbox.size() - 1, -1, -1):
 		var it: Dictionary = inbox[i]
 		var dot := "[color=#dbb66d]●[/color] " if not it.read else "[color=#3b473a]○[/color] "
@@ -4058,8 +4040,8 @@ func _show_mail_list() -> void:
 			tag = "[color=#8fae78][%s][/color]" % UI.t("공지")
 		var subj := _mail_subject(it)
 		var col := "#e3e6d8" if not it.read else "#9aa494"
-		s += "[url=%d]%s%s [color=%s]%s[/color]\n     [color=#6f7b6f]%s · DAY %s[/color][/url]\n" % [i, dot, tag, col, subj, UI.t(it.from), pad2(it.day)]
-	mail_list.text = s
+		rows.append([i, "%s%s [color=%s]%s[/color]\n     [color=#6f7b6f]%s · DAY %s[/color]" % [dot, tag, col, subj, UI.t(it.from), pad2(it.day)]])
+	mail_list.show_rows(rows)
 
 
 func _open_mail(i: int) -> void:

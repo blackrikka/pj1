@@ -29,7 +29,6 @@ class Shooter extends Node:
 		await get_tree().process_frame
 		Settings.crt_level = 0
 		Settings.booted = true
-		DirAccess.remove_absolute("user://signature.json")
 		Saves.pending_new = {"difficulty": "medium", "campaign_days": 30, "tutorial": false}
 		get_tree().change_scene_to_file("res://game.tscn")
 		await wait(1.5)
@@ -58,7 +57,7 @@ class Shooter extends Node:
 			if b.text.find("이 서명으로") != -1 or b.text.find("Start with") != -1:
 				b.emit_signal("pressed")
 		await wait(2.5)
-		print("saved ", FileAccess.file_exists("user://signature.json"))
+		print("saved ", not Saves.signature().is_empty())
 		g.prologue.visible = false
 		g.intro.visible = false
 		g._clear_modal()
