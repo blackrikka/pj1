@@ -293,7 +293,10 @@ class Checker extends Node:
 		ok("인사 다음에 지침", norma() == null and g.modal.visible and g.modal_buttons.size() == 1)
 		await shot("20_brief2")
 		g.modal_buttons[0].pressed.emit()
-		await wait(0.8)
+		for i in 60:   # 느린 컴퓨터에서도 안내가 뜰 때까지 기다림
+			await wait(0.05)
+			if g.coach_wait == "next":
+				break
 		ok("새 규정 안내", g.coach_wait == "next" and g.rules_open and g.mail_tab == "rules")
 		await shot("21_rule3")
 		key(KEY_SPACE)

@@ -192,7 +192,7 @@ UI = {
 189: "Your probation is over. As of today you are appointed a full reviewer.\n\n[color=#dbb66d]From now on mistakes add warnings, and past a set number there are fines. On-screen guides will no longer appear.[/color]\n\nRules 01–04 all apply. You can save from the Esc menu.",
 190: "Set work conditions",
 191: "Begin full duty",
-192: "%s\nFines from warning %d: $%d · health −%d%%",
+192: "%s\nFines from warning %d: $%d\nhealth −%d%%",
 193: "%d days\n%d days left",
 194: "Appointment · Work conditions 2 / 2",
 195: "Choose your contract length",

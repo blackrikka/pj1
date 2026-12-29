@@ -3783,7 +3783,7 @@ func _choose_conditions(next: Callable) -> void:
 	for k in ["easy", "medium", "hard"]:
 		var dd: Dictionary = DIFFICULTIES[k]
 		var key: String = k
-		diff_buttons.append({"label": UI.t("%s\n%d회째 경고부터 벌금 $%d · 건강 −%d%%") % [UI.t(dd.label), dd.fine_from, dd.fine, dd.health_loss],
+		diff_buttons.append({"label": UI.t("%s\n%d회째 경고부터 벌금 $%d\n건강 −%d%%") % [UI.t(dd.label), dd.fine_from, dd.fine, dd.health_loss],
 			"on": func():
 				state.difficulty = key
 				var len_buttons := []
