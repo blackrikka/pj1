@@ -241,6 +241,15 @@ PCK 를 AES-256 으로 암호화합니다. **클라이언트 빌드는 완벽히
 키가 저장소에 남지 않습니다. (Godot 4.3 은 export_presets.cfg 의 `script_encryption_key` 를 읽지 않습니다.
 거기 넣으면 키 없이 암호화되어 템플릿이 PCK 를 열지 못합니다.)
 
+## 맥 빌드
+
+```bash
+cd godot && tools/build_mac.sh <godot 실행 파일> <godot 소스 폴더>   # → build/macos/TheModerator-mac.zip
+```
+
+인텔 · 애플 실리콘 겸용입니다. 공식 템플릿을 쓰므로 **데이터가 암호화되지 않고**, 애플 서명 · 공증이 없어 처음 열 때
+시스템 설정에서 허용해야 합니다. 직접 확인하는 용도로만 쓰세요.
+
 ## Windows exe 빌드
 에디터: 프로젝트 → 내보내기 → *Windows Desktop* → 프로젝트 내보내기 (내보내기 템플릿 4.3 필요).
 
