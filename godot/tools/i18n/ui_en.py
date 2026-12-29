@@ -1368,5 +1368,5 @@ UI = {
 1365: "\n\nI see you didn't let the fever medicine post out yesterday. That was by the rules.",
 1366: "Thank you for these three days, 04-B. As of today you are a full reviewer.\n\n[color=#dbb66d]From now on mistakes add warnings, and past a set number you get fined.[/color]\n\nMy guidance ends here.",
 1367: "[b]What to check, in order[/b]\n1. Ration complaint: report\n2. Last sentence is off: reject\n3. Address and district differ: reject\n4. Forbidden word: reject\n\nYou can save from the Esc menu.",
-1368: "From tomorrow, Auditor Voss will look at your verdicts personally.\n\nI'll keep watching too.",
+1368: "From tomorrow, Auditor Voss will look at your verdicts personally. I'll keep watching too.\n\nI look forward to your results.",
 }

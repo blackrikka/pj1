@@ -1367,7 +1367,7 @@
   "\n\n어제 해열제 글은 내보내지 않으셨더군요. 규정대로 하셨습니다.": "\n\nI see you didn't let the fever medicine post out yesterday. That was by the rules.",
   "사흘 동안 수고하셨습니다, 04-B. 오늘부로 정식 심사원이십니다.\n\n[color=#dbb66d]이제부터 틀리시면 경고가 쌓이고, 정해진 횟수를 넘으면 벌금이 붙습니다.[/color]\n\n제 안내는 여기까지입니다.": "Thank you for these three days, 04-B. As of today you are a full reviewer.\n\n[color=#dbb66d]From now on mistakes add warnings, and past a set number you get fined.[/color]\n\nMy guidance ends here.",
   "[b]보는 순서[/b]\n1. 배급품 불만이면 고발\n2. 마지막 문장이 다르면 기각\n3. 주소와 구역이 다르면 기각\n4. 금지어가 있으면 기각\n\n저장은 Esc 메뉴에서 하실 수 있습니다.": "[b]What to check, in order[/b]\n1. Ration complaint: report\n2. Last sentence is off: reject\n3. Address and district differ: reject\n4. Forbidden word: reject\n\nYou can save from the Esc menu.",
-  "내일부터는 감사관 포스가 심사원님 판정을 직접 봅니다.\n\n저도 계속 보고 있겠습니다.": "From tomorrow, Auditor Voss will look at your verdicts personally.\n\nI'll keep watching too."
+  "내일부터는 감사관 포스가 심사원님 판정을 직접 봅니다. 저도 계속 보고 있겠습니다.\n\n앞으로의 실적을 기대하겠습니다.": "From tomorrow, Auditor Voss will look at your verdicts personally. I'll keep watching too.\n\nI look forward to your results."
  },
  "slogan": "Today's order is tomorrow's prosperity.",
  "slogan_lead": "Today's",
