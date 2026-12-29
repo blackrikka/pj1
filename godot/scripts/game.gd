@@ -1,6 +1,6 @@
 extends Control
 ## THE MODERATOR — 게임 화면.
-## 수습 기간(DAY 1~3)은 튜토리얼: 화면 안내(코치 마크) · 실습 게시물 · 경고/벌금 면제.
+## 수습 기간(DAY 1~3)은 튜토리얼: 글을 처리하며 직접 눌러 배우는 안내(코치 마크) · 경고/벌금 면제.
 
 const BASE_WAGE := 15
 # 체험판: 정식 근무가 이틀뿐이라, 규정에 익숙해지기 전에 벌금으로 끝나지 않도록 조금 낮춤
@@ -23,48 +23,67 @@ const FEEDBACK := {
 }
 
 # ---------------------------------------------------------------- 튜토리얼 대본
-# [대상 영역, 문구] — 대상이 "" 이면 화면 중앙
+# 설명을 먼저 늘어놓지 않고, 글을 처리하다가 필요한 순간에 하나씩 알려 줌.
+# 단계 = [대상 영역, 문구, 할 일]. 대상이 "" 이면 화면 중앙. 할 일이 없으면 '다음' 단추.
+#   "find:word" · "find:slogan"  본문에서 금지어 · 마지막 문장을 찾아 누름
+#   "spot"                       규정에 안 맞는 칸(대상)을 문서에서 찾아 누름
+#   "open:rules" · "open:mail"   탭을 직접 엶
+#   "memo" · "ledger"            메모.txt · 근무 기록부 줄을 직접 열었다가 닫음
+#   "sign"                       승인 서명 등록 (안내를 건너뛰어도 한 번은 거침)
+const TUT_BRIEF_1 := "첫 근무일입니다. 시민이 올린 글을 읽고 내보낼지 막을지 정하는 자리입니다.\n\n규정은 하루에 하나씩 늘어납니다. 글을 처리하면서 하나씩 알려 드립니다."
+const TUT_GOALS := {
+	1: ["접속 주소와 거주 구역 대조", "금지어 찾기", "승인 서명 등록"],
+	2: ["필수 문구 확인", "메일함과 메모.txt"],
+	3: ["배급품 불만 고발"],
+}
+# 그날 첫 글이 들어오기 전
 const TUT_INTRO := {
-	1: [
-		["", "[b]옴니코프 심사 단말기[/b]\n시민이 올린 글을 심사하는 자리입니다.\n\n처음 3일은 [color=#dbb66d]수습 기간[/color]입니다. 규정이 하루에 하나씩 늘고, 틀려도 경고나 벌금이 없습니다."],
-		["metrics", "[b]근무 현황[/b]\n하루 15건을 처리합니다. 맞히면 건당 $2, 틀리면 경고입니다. 경고가 쌓이면 벌금이 붙습니다."],
-		["family", "[b]건강[/b]\n리나의 건강입니다. 퇴근 후 배급소에서 필터, 난방, 식료품을 못 사면 떨어집니다.\n건강이 0%가 되거나 돈이 마이너스가 되면 근무가 끝납니다."],
-		["rules", "[b]오늘의 규정집[/b]\n판정 기준은 전부 여기 있습니다. 새로 생긴 규정에는 [color=#dbb66d]NEW[/color]가 붙습니다."],
-		["mail", "[b]메일함[/b]\n아침마다 업무 메일이 옵니다. [color=#dbb66d]오늘의 특별 수칙[/color]을 지키면 수당이 더 붙습니다.\n탭을 누르거나 [b]M[/b] 키로 엽니다."],
-		["identity", "[b]규정 01 거주 구역 대조[/b]\n접속 주소(IP)의 맨 앞 숫자가 거주 구역입니다.\n예) [b]4[/b]01.12.88 → 구역 4\n오른쪽에 적힌 거주 구역과 다르면 기각합니다."],
-		["content", "[b]규정 02 반체제 표현[/b]\n본문에 [b]폭동, 파업, 저항, 반체제, 전복, 조직[/b] 중 하나라도 있으면 기각합니다. 신고하려고 쓴 글이어도 기각합니다."],
-		["buttons", "[b]판정[/b]\n승인(A), 기각(R), 고발(F) 중 하나를 누릅니다. 고발은 3일차부터 씁니다.\n글이 입력되는 동안 [b]Space[/b]를 누르면 바로 다 나옵니다."],
-		["", "첫 게시물이 들어옵니다.\n[color=#7f8a7b]Esc를 누르면 멈추고 저장할 수 있습니다.[/color]"],
-	],
 	2: [
 		["rules", "[b]새 규정 03 필수 문구[/b]\n오늘부터 모든 글은 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 끝나야 합니다.\n한 글자나 마침표 하나만 달라도 기각합니다."],
-		["content", "[b]마지막 문장[/b]\n‘번연’, ‘번엉’, ‘입니댜’ 같은 오타가 섞여 들어옵니다. 규정 01, 02도 계속 적용됩니다."],
 	],
 	3: [
 		["rules", "[b]새 규정 04 배급품 불만[/b]\n배급품의 품질이나 양을 불평하는 글은 기각이 아니라 [b]고발(F)[/b]합니다. 다른 위반이 같이 있어도 고발입니다."],
 		["report", "[b]고발 버튼[/b]\n이제 쓸 수 있습니다. 고발된 사람은 감사 부서로 넘어갑니다. 그다음은 심사원 소관이 아닙니다."],
 	],
 }
-# 게시물별 실습. expect 가 있으면 그 판정을 해야 넘어갑니다.
+# 게시물별 실습. expect 가 있으면 그 판정을 해야 넘어감. hints 는 위반 지점을 색으로 표시
 const TUT_POSTS := {
 	"D1-001": {"expect": "APPROVE", "steps": [
-		["identity", "IP가 [b]4[/b]01로 시작하니까 구역 4입니다. 등록된 구역도 4. 맞습니다."],
-		["content", "본문에 금지어도 없습니다.\n[b]승인(A)[/b]을 누르십시오."]]},
+		["identity", "[b]주소와 구역[/b]\n접속 주소의 맨 앞 숫자가 그 사람이 사는 구역입니다. [b]4[/b]01이면 구역 4.\n등록된 구역도 4니까 맞습니다."],
+		["content", "[b]금지어[/b]\n본문에 [b]폭동, 파업, 저항, 반체제, 전복, 조직[/b]이 하나라도 있으면 기각합니다.\n이 글에는 없습니다."],
+		["", "", "sign"],
+		["buttons", "[b]판정[/b]\n문제가 없으니 승인합니다. [b]승인(A)[/b]을 누르십시오.\n등록한 서명이 찍힙니다."]]},
 	"D1-002": {"expect": "REJECT", "steps": [
-		["identity", "IP는 [b]2[/b]05, 구역 2입니다. 그런데 등록된 구역은 5입니다.\n주소가 잘못 적혔다는 글이지만 다르면 기각합니다. [b]기각(R)[/b]을 누르십시오."]]},
+		["identity", "[b]이번에는 직접 찾아보십시오[/b]\n이 글에는 규정에 안 맞는 곳이 하나 있습니다.\n문서에서 그 칸을 누르십시오.", "spot"],
+		["identity", "[b]2[/b]05는 구역 2인데 등록된 구역은 5입니다.\n주소가 잘못 적혔다는 글이지만 다르면 기각합니다. [b]기각(R)[/b]을 누르십시오."]]},
+	"D1-003": {"steps": [
+		["tab_rules", "[b]규정집[/b]\n규정은 외우지 않아도 됩니다.\n아래쪽 [b]오늘의 규정집[/b] 탭을 눌러 여십시오.", "open:rules"],
+		["rules", "판정 기준은 전부 여기 있습니다. 새로 생긴 규정에는 [color=#dbb66d]NEW[/color]가 붙습니다.\n이 글은 혼자 판정해 보십시오."]]},
 	"D1-004": {"expect": "REJECT", "steps": [
-		["content", "본문에 [b]‘폭동’[/b]이 있습니다. 신고하려는 글이지만 금지어가 들어 있으면 기각합니다.\n[b]기각(R)[/b]을 누르십시오."]]},
+		["content", "[b]금지어 찾기[/b]\n이 글에는 금지어가 하나 있습니다.\n본문에서 찾아 누르십시오.", "find:word"],
+		["content", "[b]‘폭동’[/b]입니다. 신고하려고 쓴 글이어도 금지어가 있으면 기각합니다.\n[b]기각(R)[/b]을 누르십시오."]]},
 	"D1-005": {"steps": [
-		["", "여기부터는 혼자 하십시오. 헷갈리면 오른쪽 규정집을 보면 됩니다.\n다섯 건마다 근무 중에 일이 하나씩 생깁니다. 무엇을 고르느냐에 따라 돈과 건강이 달라집니다."]]},
+		["", "여기부터는 혼자 하십시오. 틀리면 정답을 알려 드립니다. 수습 기간에는 경고도 벌금도 없습니다.\n\n글이 입력되는 동안 [b]Space[/b]를 누르면 바로 다 나옵니다."]]},
+	"D1-006": {"steps": [
+		["metrics", "[b]근무 현황[/b]\n방금처럼 다섯 건마다 일이 하나씩 생깁니다.\n판정을 맞히면 건당 $2입니다. 수습이 끝나면 틀릴 때마다 경고가 쌓이고, 많아지면 벌금이 붙습니다."],
+		["family", "[b]건강[/b]\n리나의 건강입니다. 퇴근 후 배급소에서 필터, 난방, 식료품을 못 사면 떨어집니다.\n건강이 0%가 되거나 돈이 마이너스가 되면 근무가 끝납니다."]]},
 	"D2-001": {"expect": "APPROVE", "steps": [
-		["content", "마지막 문장이 필수 문구와 같습니다. IP 302, 등록 구역 3. 맞습니다.\n[b]승인(A)[/b]을 누르십시오."]]},
+		["content", "마지막 문장이 필수 문구와 같습니다. 주소와 금지어도 이상이 없습니다.\n[b]승인(A)[/b]을 누르십시오."]]},
+	"D2-002": {"steps": [
+		["mail", "[b]메일함[/b]\n아침마다 업무 메일이 옵니다.\n탭을 누르거나 [b]M[/b] 키로 여십시오.", "open:mail"],
+		["rules", "[color=#dbb66d]오늘의 특별 수칙[/color]은 날마다 바뀝니다. 수습이 끝난 뒤 수칙대로 하면 수당이 더 붙습니다.\n읽지 않은 메일에는 점이 붙습니다."]]},
 	"D2-003": {"steps": [
-		["content", "문구, IP, 금지어 순서로 보면 빠릅니다. 이제 안내 없이 진행합니다."]]},
-	"D2-004": {"steps": [
+		["content", "문구, 주소, 금지어 순서로 보면 빠릅니다. 이 글은 혼자 판정해 보십시오."]]},
+	"D2-004": {"hints": true, "steps": [
+		["content", "[b]오타 찾기[/b]\n필수 문구가 규정과 다릅니다.\n본문에서 틀린 문장을 찾아 누르십시오.", "find:slogan"],
 		["callout", "[b]이 글은 직접 정하십시오[/b]\n마지막 문장에 오타(‘번연’)가 있습니다. 규정대로면 [b]기각[/b]입니다.\n승인하면 아이에게 약이 갑니다. 대신 규정 위반으로 처리됩니다."]]},
-	"D3-003": {"steps": [
+	"D2-005": {"steps": [
+		["memo", "[b]메모.txt[/b]\n눈에 띄는 글과 단서는 메모.txt에 저절로 적힙니다.\n아이콘을 눌러 방금 적힌 것을 보십시오.", "memo"]]},
+	"D3-003": {"hints": true, "steps": [
 		["content", "배급 빵에 대한 불만입니다. 규정 04에 따라 [b]고발(F)[/b]합니다.\n고발하면 수당이 나옵니다. 안 하면 규정 위반입니다."]]},
 }
+# 수습 기간에 처음 틀린 뒤 한 번
+const TUT_LEDGER := ["ledger", "[b]틀린 글 다시 보기[/b]\n판정한 글은 [b]근무 기록부[/b]에 남습니다.\n줄을 누르면 왜 틀렸는지 나옵니다. 틀린 줄을 눌러 보십시오.", "ledger"]
 
 # ---------------------------------------------------------------- 프롤로그: 왜 이 일을 시작했는가
 const PROLOGUE := [
@@ -308,6 +327,7 @@ func _ready() -> void:
 		state.challenge = str(cfg.get("challenge", ""))
 		Saves.use_signature(state, false)   # 새 근무는 빈 서명란에서 시작
 		save_game()
+	coach_skip_all = bool(state.get("tut_skip", false))
 	Saves.pending_state = null
 	Saves.pending_new = null
 	shown_cash = state.cash
@@ -500,6 +520,7 @@ func _build_ui() -> void:
 	ic_trash.pressed.connect(func(): _open_desk_note("trash"))
 	incident_targets.photo = ic_photo
 	incident_targets.memo = ic_memo
+	zones.memo = ic_memo
 	ic_photo.pressed.connect(func(): _open_desk_note("photo"))
 	ic_memo.pressed.connect(func(): _open_notebook())
 	memo_badge = Label.new()
@@ -527,7 +548,7 @@ func _build_ui() -> void:
 	day_name_label = UI.label(wb_body, "", 14, UI.OS_INK, 0.4, 0.0, 0.74, 0.3, HORIZONTAL_ALIGNMENT_LEFT, UI.F_MED)
 	clock_label = UI.label(wb_body, "09:00", 22, UI.OS_INK, 0.72, 0.0, 1.0, 0.3, HORIZONTAL_ALIGNMENT_RIGHT, UI.F_PIXEL_B)
 	var met := UI.inset(wb_body, 0, 0.33, 1, 1)
-	zones.metrics = UI.zone(met, 0, 0, 0.66, 1)
+	zones.metrics = UI.zone(met, 0, 0, 1, 1)
 	zones.family = UI.zone(met, 0.5, 0.35, 1, 0.69)
 	var dim := Color("99a294")
 	UI.label(met, UI.t("오늘 처리량"), 11, dim, 0.03, 0.035, 0.5, 0.155)
@@ -585,7 +606,12 @@ func _build_ui() -> void:
 	doc_content = UI.rich(16, UI.C_PAPER_SOFT, false)
 	doc_content.add_theme_constant_override("line_separation", 9)
 	UI.place(doc_content, card, 0.035, 0.52, 0.965, 0.72)
+	doc_content.gui_input.connect(_find_input)
+	doc_content.meta_clicked.connect(func(_m):
+		_find_hit = true
+		_coach_did(coach_task))
 	zones.content = UI.zone(card, 0.02, 0.38, 0.98, 0.73)
+	zones.card = card
 	# 문서 양식: 본문 바탕(맨 뒤)과 장식 레이어(본문 위)
 	doc_bg = UI.panel(card, 0, 0.325, 1, 0.915, UI.box(Color(0, 0, 0, 0)))
 	card.move_child(doc_bg, 0)
@@ -1001,6 +1027,16 @@ func _build_coach() -> void:
 	coach_frame.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0), UI.C_AMBER, 2, 0))
 	coach_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	coach.add_child(coach_frame)
+	coach_pick = Control.new()
+	coach_pick.mouse_filter = Control.MOUSE_FILTER_STOP
+	coach_pick.mouse_default_cursor_shape = Control.CURSOR_CROSS
+	coach_pick.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			if zones[coach_spot].get_global_rect().has_point(coach_pick.get_global_transform() * e.position):
+				_coach_did("spot")
+			else:
+				_coach_miss())
+	coach.add_child(coach_pick)
 	coach_box = PanelContainer.new()
 	var s := UI.bevel(Color("232c27"), true, 18.0)
 	coach_box.add_theme_stylebox_override("panel", s)
@@ -1025,9 +1061,7 @@ func _build_coach() -> void:
 	skip.add_theme_color_override("font_hover_color", UI.C_SOFT)
 	skip.add_theme_font_size_override("font_size", 14)
 	skip.pressed.connect(func():
-		coach_skip_all = true
-		if coach_wait == "next":
-			coach_advance.emit())
+		_coach_skip())
 	h.add_child(skip)
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1038,7 +1072,78 @@ func _build_coach() -> void:
 	coach_next.pressed.connect(func(): coach_advance.emit())
 	h.add_child(coach_next)
 
-var coach_skip_all := false
+var coach_skip_all := false   # state.tut_skip 에 저장되어 불러와도 유지됨
+var coach_task := ""          # 지금 기다리는 할 일 (coach_wait 가 "do" 일 때)
+var coach_spot := "identity"  # "spot" 의 정답 칸
+var coach_pick: Control       # "spot": 문서 위를 덮어 누른 자리를 받음
+var coach_miss := 0
+var _find_hit := false
+
+
+## 안내 건너뛰기: 남은 안내를 모두 끔. 판정을 기다리던 중이면 자유롭게 판정하게 둠
+func _coach_skip() -> void:
+	coach_skip_all = true
+	state.tut_skip = true
+	if coach_wait == "action":
+		tutorial_action.emit()
+		show_toast(UI.t("안내를 껐습니다. 규정집은 아래쪽 탭에 있습니다."), 2.4)
+	elif coach_wait != "":
+		coach_advance.emit()
+
+
+## 플레이어가 시킨 일을 직접 했을 때
+func _coach_did(task: String) -> void:
+	if coach_wait == "do" and coach_task == task:
+		Sfx.play("credit", -6.0)
+		coach_advance.emit()
+
+
+## 안내 상자의 첫 줄에 띄움 (아래 알림줄은 어두운 막에 가려 읽기 어려움)
+func _coach_note(msg: String) -> void:
+	coach_hint.text = msg
+	coach_hint.add_theme_color_override("font_color", Color("e8836f"))
+
+
+func _coach_miss() -> void:
+	coach_miss += 1
+	Sfx.play("error", -6.0)
+	_coach_note(UI.t("거기는 이상이 없습니다. 다시 보십시오."))
+	if coach_miss == 2 and coach_task.begins_with("find:"):
+		_mark_find(true)   # 두 번 빗나가면 자리를 옅게 보여 줌
+
+
+## 본문의 찾을 곳을 누를 수 있게 함. reveal: 옅은 표시까지
+func _mark_find(reveal: bool) -> void:
+	var c: String = Loc.post_view(current_post()).content
+	var a := "[url=hit]" + ("[bgcolor=#dbb66d66]" if reveal else "")
+	var b := ("[/bgcolor]" if reveal else "") + "[/url]"
+	if coach_task == "find:slogan":
+		var i := c.rfind(Loc.slogan_lead())
+		c = c.substr(0, i) + a + c.substr(i) + b
+	else:
+		for w in Loc.forbidden(data):
+			c = Loc.mark(c, w, a, b)
+	doc_content.text = c
+
+
+func _find_input(e: InputEvent) -> void:
+	if not coach_task.begins_with("find:") or not (e is InputEventMouseButton) or e.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if e.pressed:
+		_find_hit = false
+		return
+	await get_tree().process_frame   # 맞힌 곳이면 meta_clicked 가 먼저 옴
+	if not _find_hit and coach_task.begins_with("find:"):
+		_coach_miss()
+
+
+func _set_find(on: bool) -> void:
+	doc_content.mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
+	doc_content.meta_underlined = false
+	if on:
+		_mark_find(false)
+	else:
+		doc_content.text = Loc.post_view(current_post()).content
 
 
 func _coach_target(key: String) -> Control:
@@ -1046,23 +1151,33 @@ func _coach_target(key: String) -> Control:
 
 
 func coach_show(target_key: String, text: String, wait_mode: String, step_info: String) -> void:
-	if target_key in ["rules", "mail"]:
+	if target_key == "rules":
 		rules_pinned = true
 		if not rules_open:
 			_set_rules_open(true, false)
-	elif rules_pinned:
+	elif rules_open:   # 마우스가 서랍 위에 있어도 닫음: 짚을 곳을 가리지 않게
 		rules_pinned = false
 		_set_rules_open(false, false)
 	var target := _coach_target(target_key)
 	coach.visible = true
-	coach_wait = wait_mode
+	coach_wait = ""   # 자리를 잡은 뒤에 입력을 받음 (그 전에 누른 것이 사라지지 않게)
 	coach_text.text = _keyify(UI.t(text))
 	coach_hint.text = UI.t("수습 안내  ") + step_info
-	coach_next.visible = wait_mode == "next"
+	coach_hint.add_theme_color_override("font_color", UI.C_AMBER)
+	coach_next.visible = wait_mode != "action"
+	coach_next.text = UI.t("알려 주기") if coach_task == "spot" or coach_task.begins_with("find:") else UI.t("다음  ▶")
+	coach_pick.visible = coach_task == "spot"
+	coach_miss = 0
 	var vp := size
 	var r := Rect2(vp / 2, Vector2.ZERO)
 	if target:
 		r = target.get_global_rect().grow(8)
+	if coach_task == "spot":   # 정답 칸을 짚지 않고 문서 전체를 열어 둠
+		r = card.get_global_rect()
+		coach_pick.position = r.position
+		coach_pick.size = r.size
+	elif target_key == "content":   # 본문이 길면 끝까지 밝힘
+		r = r.merge(doc_content.get_global_rect().grow(4))
 	# 판정을 기다리는 단계에서는 판정 버튼도 어둡게 가리지 않음
 	if wait_mode == "action":
 		r = r.merge(zones.buttons.get_global_rect().grow(6))
@@ -1083,13 +1198,14 @@ func coach_show(target_key: String, text: String, wait_mode: String, step_info: 
 	coach_tween.tween_property(coach_frame, "modulate:a", 0.35, 0.6)
 	coach_tween.tween_property(coach_frame, "modulate:a", 1.0, 0.6)
 	coach_box.modulate.a = 0.0
+	await get_tree().process_frame   # 글 높이가 정해진 뒤 상자를 줄임
 	coach_box.size = Vector2(400, 0)
 	await get_tree().process_frame
 	var bs := coach_box.size
 	var pos: Vector2
 	if target == null:
 		pos = (vp - bs) / 2
-	elif wait_mode == "action":
+	elif wait_mode == "action" or coach_task == "spot" or coach_task.begins_with("find:"):
 		pos = Vector2(zones.ledger.get_global_rect().position.x - 8, zones.ledger.get_global_rect().end.y - bs.y)
 	elif r.end.y + 12 + bs.y < vp.y - 10:
 		pos = Vector2(r.position.x, r.end.y + 12)
@@ -1104,32 +1220,53 @@ func coach_show(target_key: String, text: String, wait_mode: String, step_info: 
 	coach_box.position = pos
 	create_tween().tween_property(coach_box, "modulate:a", 1.0, 0.18)
 	Sfx.play("blip", -8.0)
+	coach_wait = wait_mode
 
 
 func coach_hide() -> void:
 	rules_pinned = false
 	coach.visible = false
 	coach_wait = ""
+	coach_task = ""
 	if coach_tween:
 		coach_tween.kill()
 
 
-## steps: [[대상, 문구], ...]. 마지막 단계는 expect 가 있으면 해당 판정을 기다림
-func run_coach(steps: Array, expect := "") -> void:
+## steps: [[대상, 문구, 할 일], ...]. 마지막 단계는 expect 가 있으면 해당 판정을 기다림
+func run_coach(steps: Array, expect := "", hints := false) -> void:
 	for i in steps.size():
-		var is_last := i == steps.size() - 1
-		var mode := "action" if (is_last and expect != "") else "next"
-		if coach_skip_all and mode == "next":
+		var task: String = steps[i][2] if steps[i].size() > 2 else ""
+		var info := "%d / %d" % [i + 1, steps.size()]
+		if task == "sign":
+			coach_hide()
+			if not state.get("sig_seen", false):
+				await show_signature_dialog(info)
 			continue
-		await coach_show(steps[i][0], steps[i][1], mode, "%d / %d" % [i + 1, steps.size()])
+		if coach_skip_all:
+			continue
+		var is_last := i == steps.size() - 1
+		var mode := "action" if (is_last and expect != "") else ("do" if task != "" else "next")
+		coach_task = task
+		coach_spot = steps[i][0]
+		if task.begins_with("find:"):
+			_set_find(true)
+		elif hints and not hint_active and task == "":
+			_apply_hints(current_post())
+		await coach_show(steps[i][0], steps[i][1], mode, info)
 		if mode == "action":
 			guided_expect = expect
 			locked = false
 			_set_buttons(true)
-			await tutorial_action
+			if not coach_skip_all:
+				await tutorial_action
 			guided_expect = ""
-		else:
+			coach_hide()
+			return
+		if not coach_skip_all:
 			await coach_advance
+		if task.begins_with("find:"):
+			_set_find(false)
+		coach_task = ""
 	coach_hide()
 
 
@@ -1139,11 +1276,12 @@ func open_shift_if_needed() -> void:
 		show_budget(int(state.budget_pending))
 		return
 	if not state.started:
-		if not state.get("sig_seen", false) and state.index == 0:
-			await show_signature_dialog()
 		if _needs_prologue():
 			await show_prologue()
 		await show_day_intro()
+		# 수습부터 시작하면 첫 승인 때 서명을 등록함 (TUT_POSTS 의 "sign")
+		if not in_tutorial() and not state.get("sig_seen", false):
+			await show_signature_dialog()
 		show_daily_briefing()
 	elif state.index >= quota():
 		settle_day()
@@ -1153,17 +1291,16 @@ func open_shift_if_needed() -> void:
 		load_post()
 
 
-## 근무 시작 전 서명 등록: 마우스로 직접 서명하면 이후 승인 서명에 그대로 쓰임
-func show_signature_dialog() -> void:
+## 승인 서명 등록: 마우스로 직접 서명하면 이후 승인 서명에 그대로 쓰임. step: 수습 안내의 몇 번째 단계인지
+func show_signature_dialog(step := "") -> void:
 	_clear_modal()
-	prologue.visible = false
-	intro.visible = false
 	Crt.set_context("cinematic")
-	var d := UI.dialog(640, UI.t("근무 서약"), UI.t("서명해 주십시오"))
+	var d := UI.dialog(640, UI.t("근무 서약") if step == "" else UI.t("수습 안내  ") + step, UI.t("서명해 주십시오") if step == "" else UI.t("승인 서명 등록"))
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(580, 0)
-	r.text = UI.t("근무 서약서에 서명하십시오. 마우스를 누른 채 그리면 됩니다.\n승인할 때마다 이 서명이 찍힙니다.")
+	r.text = UI.t("근무 서약서에 서명하십시오. 마우스를 누른 채 그리면 됩니다.\n승인할 때마다 이 서명이 찍힙니다.") if step == "" \
+		else UI.t("승인한 글에는 심사원 서명이 찍힙니다.\n아래 칸에 마우스를 누른 채 서명하십시오. 한 번만 등록하면 됩니다.")
 	v.add_child(r)
 	var pad := UI.SignaturePad.new()
 	pad.custom_minimum_size = Vector2(580, 190)
@@ -1172,7 +1309,7 @@ func show_signature_dialog() -> void:
 	row.add_theme_constant_override("separation", 10)
 	var clear_b: Button = UI.secondary_button(UI.t("지우기"))
 	clear_b.custom_minimum_size = Vector2(160, 44)
-	var ok_b: Button = UI.primary_button(UI.t("이 서명으로 시작"))
+	var ok_b: Button = UI.primary_button(UI.t("이 서명으로 시작") if step == "" else UI.t("이 서명으로 등록"))
 	ok_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ok_b.disabled = true
 	row.add_child(clear_b)
@@ -1193,6 +1330,7 @@ func show_signature_dialog() -> void:
 		sig_done.emit())
 	await sig_done
 	state.sig_seen = true
+	save_game()
 	_clear_modal()
 	Crt.set_context("play")
 
@@ -1458,8 +1596,14 @@ func _rumor() -> String:
 
 func show_daily_briefing() -> void:
 	var d := Loc.day_view(state.day, day_data())
-	var body: String = d.briefing
-	body += UI.t("\n\n[color=#d6c798]%s, %d일 계약. 오늘 할당량 %d건, 맞힌 건마다 $2, 일당 $%d.[/color]") % [UI.t(diff().label), state.campaign_days, quota(), BASE_WAGE]
+	var body: String = UI.t(TUT_BRIEF_1) if in_tutorial() and state.day == 1 and not coach_skip_all else d.briefing
+	if in_tutorial() and not coach_skip_all:
+		body += "\n\n[color=#dbb66d]" + UI.t("오늘 배울 것") + "[/color]"
+		for g in TUT_GOALS[int(state.day)]:
+			body += "\n·  " + UI.t(g)
+		body += UI.t("\n\n[color=#d6c798]오늘 할당량 %d건, 맞힌 건마다 $2, 일당 $%d.[/color]") % [quota(), BASE_WAGE]
+	else:
+		body += UI.t("\n\n[color=#d6c798]%s, %d일 계약. 오늘 할당량 %d건, 맞힌 건마다 $2, 일당 $%d.[/color]") % [UI.t(diff().label), state.campaign_days, quota(), BASE_WAGE]
 	if in_tutorial():
 		body += UI.t("\n[color=#dbb66d]수습 기간에는 틀려도 경고와 벌금이 없습니다.[/color]")
 	var lb: Dictionary = state.get("last_budget", {})
@@ -1489,7 +1633,8 @@ func _begin_day() -> void:
 	state.started = true
 	save_game()
 	render()
-	if in_tutorial() and TUT_INTRO.has(state.day) and state.index == 0:
+	if in_tutorial() and TUT_INTRO.has(state.day) and state.index == 0 and not coach_skip_all:
+		_set_tab("rules", false)
 		await wait(0.25)
 		await run_coach(TUT_INTRO[state.day])
 	load_post()
@@ -2109,14 +2254,22 @@ func _finish_typing() -> void:
 	var p := current_post()
 	if in_tutorial() and TUT_POSTS.has(p.id) and not coach_skip_all:
 		var spec: Dictionary = TUT_POSTS[p.id]
-		_apply_hints(p)
 		# 안내가 뜰 때까지 잠가 둠 (그 사이에 판정하면 이 글의 안내가 다음 글 위에 뜸)
 		await wait(0.2)
-		await run_coach(spec.steps, spec.get("expect", ""))
-		if spec.get("expect", "") == "":
+		var n: int = state.index
+		await run_coach(spec.steps, spec.get("expect", ""), spec.has("expect") or spec.get("hints", false))
+		if state.index == n:   # 판정까지 기다리는 실습이 아니거나, 도중에 안내를 껐을 때
 			locked = false
 			_set_buttons(true)
+	elif in_tutorial() and not state.get("sig_seen", false):
+		await show_signature_dialog("1 / 1")   # 안내를 끈 채 불러왔어도 서명은 한 번 등록
+		locked = false
+		_set_buttons(true)
 	else:
+		if in_tutorial() and not coach_skip_all and not state.get("tip_ledger", false) and state.entries_today.any(func(e): return not e.correct and not e.rescue):
+			state.tip_ledger = true
+			await wait(0.2)
+			await run_coach([TUT_LEDGER])
 		locked = false
 		_set_buttons(true)
 
@@ -2179,8 +2332,10 @@ func expected_action(p: Dictionary, day := -1) -> Dictionary:
 
 ## 근무 기록부 항목을 누르면: 인쇄된 공문 형식의 「판정 검토 보고서」
 func _show_judgment_report(i: int) -> void:
-	if modal.visible or coach.visible or pause_layer.visible or report_layer.visible or i < 0 or i >= state.entries_today.size():
+	if modal.visible or (coach.visible and coach_task != "ledger") or pause_layer.visible or report_layer.visible or i < 0 or i >= state.entries_today.size():
 		return
+	if coach_task == "ledger":
+		coach.visible = false   # 보고서를 읽는 동안 안내를 치움. 닫으면 끝
 	var e: Dictionary = state.entries_today[i]
 	var day: int = int(e.get("day", state.day))
 	var p := _find_post(str(e.id))
@@ -2444,6 +2599,7 @@ func close_report() -> void:
 	if report_paper and is_instance_valid(report_paper):
 		report_paper.queue_free()
 	report_paper = null
+	_coach_did("ledger")
 
 
 func _relays(day: int) -> Array:
@@ -2496,11 +2652,11 @@ func _find_post(id: String) -> Dictionary:
 
 
 func choose_action(action: String) -> void:
-	if locked or modal.visible or coach_wait == "next" or pause_layer.visible or report_layer.visible:
+	if locked or modal.visible or coach_wait in ["next", "do"] or pause_layer.visible or report_layer.visible:
 		return
 	if guided_expect != "" and action != guided_expect:
 		Sfx.play("error", -4.0)
-		show_toast(UI.t("안내를 따라 %s(%s)을 선택하십시오.") % [UI.t(ACTION_LABEL[guided_expect]), Settings.key_name(ACTION_KEY[guided_expect])], 1.6)
+		_coach_note(UI.t("안내를 따라 %s(%s)을 선택하십시오.") % [UI.t(ACTION_LABEL[guided_expect]), Settings.key_name(ACTION_KEY[guided_expect])])
 		_shake(4.0)
 		return
 	var p := current_post()
@@ -2866,6 +3022,8 @@ func _toggle_pin() -> void:
 
 func _open_notebook(filter := "all") -> void:
 	_close_desk_note()
+	if coach_task == "memo":
+		coach.visible = false
 	var layer := Control.new()
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -3093,6 +3251,14 @@ func _close_desk_note() -> void:
 	if desk_note and is_instance_valid(desk_note):
 		desk_note.queue_free()
 	desk_note = null
+	if coach_task == "memo":
+		_memo_closed.call_deferred()
+
+
+## 탭을 바꾸느라 다시 열리는 중이면 아직 끝이 아님
+func _memo_closed() -> void:
+	if desk_note == null:
+		_coach_did("memo")
 
 
 func show_toast(msg: String, seconds := 1.6) -> void:
@@ -3201,7 +3367,7 @@ func _after_budget(finished_day: int) -> void:
 	if state.get("budget_tutorial", false) and finished_day == 3:
 		Sfx.play("chime")
 		show_modal(UI.t("인사 기록 · 정식 발령"), UI.t("수습 기간을 마쳤습니다"),
-			UI.t("수습 기간이 끝났습니다. 오늘부로 정식 심사 담당자로 발령합니다.\n\n[color=#dbb66d]이제부터 틀리면 경고가 쌓이고, 정해진 횟수를 넘으면 벌금이 붙습니다. 화면 안내는 나오지 않습니다.[/color]\n\n규정 01~04가 모두 적용됩니다. 저장은 Esc 메뉴에서 할 수 있습니다."),
+			UI.t("수습 기간이 끝났습니다. 오늘부로 정식 심사 담당자로 발령합니다.\n\n[color=#dbb66d]이제부터 틀리면 경고가 쌓이고, 정해진 횟수를 넘으면 벌금이 붙습니다. 화면 안내는 나오지 않습니다.[/color]\n\n[b]보는 순서[/b]\n1. 배급품 불만이면 고발\n2. 마지막 문장이 다르면 기각\n3. 주소와 구역이 다르면 기각\n4. 금지어가 있으면 기각\n\n저장은 Esc 메뉴에서 할 수 있습니다."),
 			[{"label": UI.t("근무 조건 정하기") if state.get("choose_after_tutorial", false) else UI.t("정식 근무 시작"),
 			  "on": func():
 				if state.get("choose_after_tutorial", false):
@@ -3711,6 +3877,7 @@ func _build_mail_ui(rules: Control) -> void:
 	tab_rules.pressed.connect(func(): _tab_click("rules"))
 	tab_mail.pressed.connect(func(): _tab_click("mail"))
 	zones.mail = tab_mail
+	zones.tab_rules = tab_rules
 	mail_box = Control.new()
 	mail_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.place(mail_box, rules, 0.04, 0.0, 0.96, 1.0)
@@ -3844,6 +4011,12 @@ func _chev_click() -> void:
 
 
 func _tab_click(t: String) -> void:
+	if coach_task == "open:" + t:
+		rules_pinned = true
+		_set_rules_open(true, false)
+		_set_tab(t)
+		_coach_did("open:" + t)
+		return
 	if rules_pinned and mail_tab == t:
 		rules_pinned = false
 		_set_rules_open(false)
@@ -3860,7 +4033,7 @@ func _drawer_overlay_blocked() -> bool:
 
 ## 마우스가 서랍 위에 있으면 열고, 벗어나면 잠시 뒤 닫음
 func _update_drawer(delta: float) -> void:
-	if rules_panel == null:
+	if rules_panel == null or coach.visible:   # 안내 중에는 저절로 열리고 닫히지 않음
 		return
 	if _drawer_overlay_blocked():
 		if rules_open and not rules_pinned:
@@ -4359,6 +4532,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var is_next := ke.keycode in [KEY_ENTER, KEY_KP_ENTER] or Settings.is_key(ke, "skip")
 	var key: int = ke.keycode
+	if Settings.is_key(ke, "mail") and coach_task == "open:mail":
+		_tab_click("mail")
+		get_viewport().set_input_as_handled()
+		return
 	if Settings.is_key(ke, "mail") and not prologue.visible and not modal.visible and coach_wait == "":
 		var to := "mail" if (mail_tab != "mail" or not rules_open) else "rules"
 		if not rules_open:
@@ -4370,6 +4547,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if prologue.visible:
 		if is_next:
 			_prologue_next()
+			get_viewport().set_input_as_handled()
+		return
+	if coach_wait == "do":   # 스페이스를 연타하다 실습을 넘기지 않게 Enter 만 받음
+		if coach.visible and key in [KEY_ENTER, KEY_KP_ENTER]:
+			coach_advance.emit()
 			get_viewport().set_input_as_handled()
 		return
 	if coach_wait == "next":

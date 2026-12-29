@@ -31,8 +31,13 @@ class Shooter extends Node:
 		Settings.booted = true
 		Saves.pending_new = {"difficulty": "medium", "campaign_days": 30, "tutorial": false}
 		get_tree().change_scene_to_file("res://game.tscn")
-		await wait(1.5)
+		await wait(0.5)
 		var g := get_tree().current_scene
+		while not g.modal.visible:   # 이야기 → DAY 카드 다음에 서명
+			if g.prologue.visible:
+				g._prologue_next()
+			await wait(0.1)
+		await wait(0.5)
 		var pad: Control = null
 		for n in g.find_children("*", "Control", true, false):
 			if n.has_method("export_signature"):

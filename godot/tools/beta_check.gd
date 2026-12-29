@@ -86,9 +86,9 @@ class Bot extends Node:
 			var st: Dictionary = g.state
 			idle += 1
 			if idle > 3000:
-				ok("막히지 않음", false, "day %d idx %d" % [st.day, st.index])
+				ok("막히지 않음", false, "day %d idx %d 안내 %s/%s 창 %s 입력중 %s 잠금 %s 서명 %s" % [st.day, st.index, g.coach_wait, g.coach_task, g.modal.visible, g.typing, g.locked, st.get("sig_seen", false)])
 				break
-			if g.prologue.visible and not g.intro.visible and g.pro_text.text != "":
+			if g.prologue.visible and g.pro_text.text != "":   # 이야기는 DAY 카드보다 위에 있음
 				if pages.is_empty() or pages[-1] != g.pro_text.text:
 					pages.append(g.pro_text.text)
 					idle = 0
@@ -100,7 +100,7 @@ class Bot extends Node:
 						g.pro_text.visible_characters = -1
 						await shot("scene_%02d_d%d" % [pages.size(), st.day])
 				g._prologue_next()
-			elif g.coach_wait == "next":
+			elif g.coach_wait in ["next", "do"]:
 				g.coach_advance.emit()
 			elif g.modal.visible:
 				idle = 0 if g.modal_buttons.size() > 0 else idle
@@ -112,7 +112,7 @@ class Bot extends Node:
 					pad.strokes = [PackedVector2Array([Vector2(10, 10), Vector2(60, 40), Vector2(90, 12)])]
 					pad.changed.emit()
 					for b in g.modal.find_children("*", "Button", true, false):
-						if b.text == UI.t("이 서명으로 시작"):
+						if b.text in [UI.t("이 서명으로 시작"), UI.t("이 서명으로 등록")]:
 							b.pressed.emit()
 				elif g.budget_rows.size() > 0:
 					var key: int = st.day * 10 + int(st.index)

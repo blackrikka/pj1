@@ -196,7 +196,7 @@ class T extends Node:
 			g.load_post()
 			await wait(0.3)
 			var call_t: String = g.callout_text.text
-			var seen_t: String = call_t + UI.t(g.TUT_POSTS["D2-004"].steps[0][1])
+			var seen_t: String = call_t + UI.t(g.TUT_POSTS["D2-004"].steps[1][1])
 			await fresh(1, {"tutorial": true})
 			g.state.cash = 60
 			g.show_budget(1)

@@ -32,6 +32,34 @@ class Driver extends Node:
 				return r
 		return null
 
+	## 서명 창이 떠 있으면 실제로 그려서 등록
+	func sign_pad(g, shot_name: String) -> bool:
+		for n in g.modal.find_children("*", "Control", true, false):
+			if not n.has_method("export_signature"):
+				continue
+			var a := Vector2(40, 60)
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = true
+			ev.position = a
+			n._gui_input(ev)
+			for i in 20:
+				var m := InputEventMouseMotion.new()
+				m.position = a + Vector2(i * 15, sin(i) * 30)
+				n._gui_input(m)
+			ev = InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.position = a
+			n._gui_input(ev)
+			await wait(0.2)
+			await shot(shot_name)
+			for b in g.modal.find_children("*", "Button", true, false):
+				if b.text == UI.t("이 서명으로 등록"):
+					b.emit_signal("pressed")
+			await wait(0.2)
+			return true
+		return false
+
 	func press(text: String) -> bool:
 		var b := find_button(get_tree().root, text)
 		if b:
@@ -245,30 +273,8 @@ class Driver extends Node:
 			await wait(0.2)
 		var g = scene()
 		var page := 0
-		while not (g.modal.visible and not g.modal_box.find_children("*", "Control", true, false).any(func(n): return n.has_method("export_signature"))):
+		while not g.modal.visible:
 			await wait(0.3)
-			for n in g.modal.find_children("*", "Control", true, false):
-				if n.has_method("export_signature") and not n.has_ink():
-					var a := Vector2(40, 60)
-					var ev := InputEventMouseButton.new()
-					ev.button_index = MOUSE_BUTTON_LEFT
-					ev.pressed = true
-					ev.position = a
-					n._gui_input(ev)
-					for i in 20:
-						var m := InputEventMouseMotion.new()
-						m.position = a + Vector2(i * 15, sin(i) * 30)
-						n._gui_input(m)
-					ev = InputEventMouseButton.new()
-					ev.button_index = MOUSE_BUTTON_LEFT
-					ev.position = a
-					n._gui_input(ev)
-					await wait(0.2)
-					await shot("04a2_signature")
-				if n.has_method("export_signature") and n.has_ink():
-					for b in g.modal.find_children("*", "Button", true, false):
-						if not b.disabled and (b.text.find("서명으로") != -1 or b.text.find("this signature") != -1):
-							b.emit_signal("pressed")
 			if g.prologue.visible:
 				if g.pro_text.visible_ratio >= 1.0:
 					page += 1
@@ -286,11 +292,13 @@ class Driver extends Node:
 		# 1일차 소개 안내
 		while true:
 			await wait(0.5)
-			if g.coach_wait == "next":
+			if g.coach_wait in ["next", "do"]:
 				if coach_shots < 8:
 					coach_shots += 1
 					await shot("06_coach_%d" % coach_shots)
 				g.coach_advance.emit()
+			elif await sign_pad(g, "04a2_signature"):   # 첫 승인 직전에 서명 등록
+				pass
 			elif g.typing:
 				g._finish_typing()
 			elif g.coach_wait == "action":
@@ -349,7 +357,7 @@ class Driver extends Node:
 					await shot("20_" + tag)
 					Engine.time_scale = 5.0
 				continue
-			if g.coach_wait == "next":
+			if g.coach_wait in ["next", "do"]:
 				var tag := "coach_%s_%d" % [g.state.day, g.state.index]
 				if not shots.has(tag) and shots.size() < 10:
 					shots[tag] = true
@@ -530,11 +538,12 @@ class Driver extends Node:
 		var n := 0
 		while g.coach_wait != "action":
 			await wait(0.4)
-			if g.coach_wait == "next":
+			if g.coach_wait in ["next", "do"]:
 				n += 1
-				if n in [3, 5]:
-					await shot("%s_05_coach_%d" % [code, n])
+				await shot("%s_05_coach_%d" % [code, n])
 				g.coach_advance.emit()
+			elif await sign_pad(g, "%s_05_sign" % code):
+				pass
 			elif g.typing:
 				g._finish_typing()
 		await wait(0.4)

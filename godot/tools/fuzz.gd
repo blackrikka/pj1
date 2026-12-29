@@ -86,7 +86,7 @@ class Bot extends Node:
 			elif g.prologue.visible:
 				if rng.randf() < 0.3:
 					g._prologue_next()
-			elif g.coach_wait == "next":
+			elif g.coach_wait in ["next", "do"]:
 				g.coach_advance.emit()
 			elif g.modal_tab and is_instance_valid(g.modal_tab) and g.modal_tab.visible:
 				g.modal_tab.pressed.emit()
@@ -99,7 +99,7 @@ class Bot extends Node:
 					pad.strokes = [PackedVector2Array([Vector2(10, 10), Vector2(60, 40), Vector2(90, 12)])]
 					pad.changed.emit()
 					for b in g.modal.find_children("*", "Button", true, false):
-						if b.text == UI.t("이 서명으로 시작"):
+						if b.text in [UI.t("이 서명으로 시작"), UI.t("이 서명으로 등록")]:
 							b.pressed.emit()
 				elif g.budget_rows.size() > 0:
 					if rng.randf() < (0.15 if rich else 0.5):
