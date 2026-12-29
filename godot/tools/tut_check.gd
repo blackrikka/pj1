@@ -354,6 +354,23 @@ class Checker extends Node:
 		await say_pages("31_grad")
 		ok("인사가 끝나면 근무 조건", norma() == null and g.modal.visible and g.modal_buttons[0].text.contains(UI.t("쉬움")))
 		await shot("31_conditions")
+		# 화면에 안 나온 경우까지: 모든 대사가 칸(7줄)에 들어가는가
+		var pages: Array = Norma.HELLO.map(func(t): return UI.t(t)) + Norma.GRADUATE.map(func(t): return UI.t(t))
+		pages[3] = pages[3] % [15, 15]
+		for x in [Norma.DAY2_GOOD, Norma.DAY2_BAD]:
+			for y in [Norma.DAY2_FILTER, Norma.DAY2_NO_FILTER]:
+				pages.append(UI.t(Norma.DAY2) % [15, 12] + UI.t(x) + UI.t(y))
+		for x in [Norma.DAY3_RESCUED, Norma.DAY3_REFUSED]:
+			pages.append(UI.t(Norma.DAY3) % [30, 28] + UI.t(x))
+		var m := UI.rich(16, UI.C_INK, false)
+		m.custom_minimum_size = Vector2(478, 192)
+		g.add_child(m)
+		m.size = Vector2(478, 192)
+		for t in pages:
+			m.text = UI.keep_words(t)
+			await wait(0.05)
+			ok("대사 길이", m.get_line_count() <= 7, "%d줄 %s" % [m.get_line_count(), t.left(30)])
+		m.queue_free()
 		# 인사에서 바로 건너뛰기
 		await fresh({})
 		await to_modal()
