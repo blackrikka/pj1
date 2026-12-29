@@ -85,6 +85,26 @@ class Checker extends Node:
 		e.position = o + Vector2(440, 100)
 		get_viewport().push_input(e, true)
 		await wait(0.1)
+	func norma():
+		for c in g.modal.find_children("*", "Control", true, false):
+			if c is Norma and not c.is_queued_for_deletion():
+				return c
+		return null
+	## 노르마의 말을 끝까지 넘김. 글이 칸을 넘치지 않는지도 확인
+	func say_pages(name: String) -> void:
+		for i in 12:
+			var n = norma()
+			if n == null:
+				return
+			await wait(0.1)
+			if n.talking:
+				g.modal_buttons[0].pressed.emit()
+				await wait(0.1)
+			var t: RichTextLabel = n.get_parent().get_child(1)
+			ok("노르마 말이 칸에 들어감 %d" % (i + 1), t.get_line_count() * 25 - 6 <= t.size.y, "%d줄 / %d" % [t.get_line_count(), t.size.y])
+			await shot("%s_%d" % [name, i + 1])
+			g.modal_buttons[0].pressed.emit()
+			await wait(0.1)
 	func btn(root: Node, t: String):
 		for b in root.find_children("*", "Button", true, false):
 			if b.text == t and b.is_visible_in_tree():
@@ -156,9 +176,14 @@ class Checker extends Node:
 		var seen := await to_modal()
 		ok("이야기 → DAY → 지침 순서", seen == ["이야기", "DAY", "창"], str(seen))
 		ok("지침 전에 서명을 묻지 않음", pad() == null and not g.state.get("sig_seen", false))
-		await wait(0.5)
-		await shot("01_brief")
-		g.modal_buttons[0].pressed.emit()
+		await wait(0.3)
+		await shot("01_norma_typing")
+		ok("첫날은 노르마의 인사", norma() != null and norma().talking)
+		key(KEY_SPACE)
+		await wait(0.1)
+		ok("누르면 글이 바로 다 나옴", not norma().talking and g.modal.visible)
+		await shot("01_norma_1")
+		await say_pages("01_norma")
 		for i in 40:
 			await wait(0.05)
 			if g.typing or g.coach_wait != "":
@@ -264,7 +289,8 @@ class Checker extends Node:
 		await fresh({})
 		await fresh({}, g._fresh_state("medium", 30, true).merged({"day": 2, "sig_seen": true, "prologue_seen": true}, true))
 		await to_modal()
-		await wait(0.5)
+		await say_pages("20_norma2")
+		ok("인사 다음에 지침", norma() == null and g.modal.visible and g.modal_buttons.size() == 1)
 		await shot("20_brief2")
 		g.modal_buttons[0].pressed.emit()
 		await wait(0.8)
@@ -279,7 +305,10 @@ class Checker extends Node:
 		ok("메일함 열기", g.coach_task == "open:mail")
 		await shot("23_mail")
 		key(KEY_M)
-		await wait(0.5)
+		for i in 40:
+			await wait(0.05)
+			if g.coach_wait == "next":
+				break
 		ok("M 키로 열림", g.rules_open and g.mail_tab == "mail" and g.coach_wait == "next")
 		await shot("24_mail_open")
 		await at(2, "D2-004")
@@ -302,7 +331,7 @@ class Checker extends Node:
 		# 9) 셋째 날
 		await fresh({}, g._fresh_state("medium", 30, true).merged({"day": 3, "sig_seen": true, "prologue_seen": true}, true))
 		await to_modal()
-		await wait(0.5)
+		await say_pages("29_norma3")
 		g.modal_buttons[0].pressed.emit()
 		await wait(0.8)
 		await shot("29_rule4")
@@ -311,6 +340,23 @@ class Checker extends Node:
 		await shot("30_report_button")
 		await at(3, "D3-003")
 		await shot("31_ration")
+		# 수습이 끝나는 날: 노르마의 마지막 인사 → 근무 조건
+		await fresh({}, g._fresh_state("medium", 30, true).merged({"day": 3, "index": 6, "last_event_index": 5, "started": true, "sig_seen": true, "prologue_seen": true}, true))
+		await wait(0.8)
+		g.state.choose_after_tutorial = true
+		g.state.budget_tutorial = true
+		g._after_budget(3)
+		await wait(0.3)
+		ok("마지막 인사에는 건너뛰기가 없음", norma() != null and btn(g.modal, UI.t("안내 건너뛰기")) == null)
+		await say_pages("31_grad")
+		ok("인사가 끝나면 근무 조건", norma() == null and g.modal.visible and g.modal_buttons[0].text.contains(UI.t("쉬움")))
+		await shot("31_conditions")
+		# 인사에서 바로 건너뛰기
+		await fresh({})
+		await to_modal()
+		btn(g.modal, UI.t("안내 건너뛰기")).pressed.emit()
+		await wait(0.4)
+		ok("인사에서 건너뛰면 바로 첫 글", norma() == null and g.typing and g.coach_skip_all and not g.modal.visible)
 		# 10) 건너뛰기: 서명은 한 번 받고, 불러와도 안내가 다시 나오지 않음
 		await fresh({}, g._fresh_state("medium", 30, true).merged({"started": true, "prologue_seen": true}, true))
 		await wait(0.8)

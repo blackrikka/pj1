@@ -30,60 +30,59 @@ const FEEDBACK := {
 #   "open:rules" · "open:mail"   탭을 직접 엶
 #   "memo" · "ledger"            메모.txt · 근무 기록부 줄을 직접 열었다가 닫음
 #   "sign"                       승인 서명 등록 (안내를 건너뛰어도 한 번은 거침)
-const TUT_BRIEF_1 := "첫 근무일입니다. 시민이 올린 글을 읽고 내보낼지 막을지 정하는 자리입니다.\n\n규정은 하루에 하나씩 늘어납니다. 글을 처리하면서 하나씩 알려 드립니다."
+# 안내는 모두 총괄 AI 노르마의 말 (norma.gd). 첫날은 지침 창 대신 노르마의 인사로 시작함
 const TUT_GOALS := {
-	1: ["접속 주소와 거주 구역 대조", "금지어 찾기", "승인 서명 등록"],
 	2: ["필수 문구 확인", "메일함과 메모.txt"],
 	3: ["배급품 불만 고발"],
 }
 # 그날 첫 글이 들어오기 전
 const TUT_INTRO := {
 	2: [
-		["rules", "[b]새 규정 03 필수 문구[/b]\n오늘부터 모든 글은 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 끝나야 합니다.\n한 글자나 마침표 하나만 달라도 기각합니다."],
+		["rules", "[b]새 규정 03 필수 문구[/b]\n오늘부터 모든 글은 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 끝나야 합니다.\n한 글자, 마침표 하나만 달라도 기각입니다."],
 	],
 	3: [
 		["rules", "[b]새 규정 04 배급품 불만[/b]\n배급품의 품질이나 양을 불평하는 글은 기각이 아니라 [b]고발(F)[/b]합니다. 다른 위반이 같이 있어도 고발입니다."],
-		["report", "[b]고발 버튼[/b]\n이제 쓸 수 있습니다. 고발된 사람은 감사 부서로 넘어갑니다. 그다음은 심사원 소관이 아닙니다."],
+		["report", "[b]고발 버튼[/b]\n오늘부터 쓰실 수 있습니다. 고발된 분은 감사 부서에서 모셔 갑니다. 그다음은 심사원님 소관이 아닙니다. 제 소관도 아닙니다."],
 	],
 }
 # 게시물별 실습. expect 가 있으면 그 판정을 해야 넘어감. hints 는 위반 지점을 색으로 표시
 const TUT_POSTS := {
 	"D1-001": {"expect": "APPROVE", "steps": [
-		["identity", "[b]주소와 구역[/b]\n접속 주소의 맨 앞 숫자가 그 사람이 사는 구역입니다. [b]4[/b]01이면 구역 4.\n등록된 구역도 4니까 맞습니다."],
-		["content", "[b]금지어[/b]\n본문에 [b]폭동, 파업, 저항, 반체제, 전복, 조직[/b]이 하나라도 있으면 기각합니다.\n이 글에는 없습니다."],
+		["identity", "[b]주소와 구역[/b]\n접속 주소의 맨 앞 숫자가 그 사람이 사는 구역입니다. [b]4[/b]01이면 구역 4.\n등록된 구역도 4입니다. 정직한 분이군요."],
+		["content", "[b]금지어[/b]\n본문에 [b]폭동, 파업, 저항, 반체제, 전복, 조직[/b]이 하나라도 있으면 기각합니다.\n이 글은 꽃 이야기입니다. 꽃은 아직 괜찮습니다."],
 		["", "", "sign"],
-		["buttons", "[b]판정[/b]\n문제가 없으니 승인합니다. [b]승인(A)[/b]을 누르십시오.\n등록한 서명이 찍힙니다."]]},
+		["buttons", "[b]판정[/b]\n문제가 없으니 내보냅니다. [b]승인(A)[/b]을 눌러 주십시오.\n방금 하신 서명이 찍힙니다."]]},
 	"D1-002": {"expect": "REJECT", "steps": [
-		["identity", "[b]이번에는 직접 찾아보십시오[/b]\n이 글에는 규정에 안 맞는 곳이 하나 있습니다.\n문서에서 그 칸을 누르십시오.", "spot"],
-		["identity", "[b]2[/b]05는 구역 2인데 등록된 구역은 5입니다.\n주소가 잘못 적혔다는 글이지만 다르면 기각합니다. [b]기각(R)[/b]을 누르십시오."]]},
+		["identity", "[b]직접 찾아보십시오[/b]\n이 글에는 규정에 안 맞는 곳이 하나 있습니다.\n문서에서 그 칸을 눌러 주십시오. 기다리겠습니다.", "spot"],
+		["identity", "[b]2[/b]05는 구역 2, 등록된 구역은 5입니다.\n주소를 고쳐 달라는 글이지만, 다르면 기각입니다. [b]기각(R)[/b]을 눌러 주십시오."]]},
 	"D1-003": {"steps": [
-		["tab_rules", "[b]규정집[/b]\n규정은 외우지 않아도 됩니다.\n아래쪽 [b]오늘의 규정집[/b] 탭을 눌러 여십시오.", "open:rules"],
-		["rules", "판정 기준은 전부 여기 있습니다. 새로 생긴 규정에는 [color=#dbb66d]NEW[/color]가 붙습니다.\n이 글은 혼자 판정해 보십시오."]]},
+		["tab_rules", "[b]규정집[/b]\n외우실 필요는 없습니다. 어차피 자주 바뀝니다.\n아래쪽 [b]오늘의 규정집[/b] 탭을 눌러 열어 주십시오.", "open:rules"],
+		["rules", "판정 기준은 전부 여기 있습니다. 새 규정에는 [color=#dbb66d]NEW[/color]가 붙습니다.\n이 글은 혼자 판정해 보십시오."]]},
 	"D1-004": {"expect": "REJECT", "steps": [
-		["content", "[b]금지어 찾기[/b]\n이 글에는 금지어가 하나 있습니다.\n본문에서 찾아 누르십시오.", "find:word"],
-		["content", "[b]‘폭동’[/b]입니다. 신고하려고 쓴 글이어도 금지어가 있으면 기각합니다.\n[b]기각(R)[/b]을 누르십시오."]]},
+		["content", "[b]금지어 찾기[/b]\n이 글에는 금지어가 하나 있습니다.\n본문에서 찾아 눌러 주십시오.", "find:word"],
+		["content", "[b]‘폭동’[/b]입니다. 신고하려고 쓴 글이어도 그 단어가 있으면 기각합니다. 저는 단어만 봅니다.\n[b]기각(R)[/b]을 눌러 주십시오."]]},
 	"D1-005": {"steps": [
-		["", "여기부터는 혼자 하십시오. 틀리면 정답을 알려 드립니다. 수습 기간에는 경고도 벌금도 없습니다.\n\n글이 입력되는 동안 [b]Space[/b]를 누르면 바로 다 나옵니다."]]},
+		["", "여기부터는 혼자 하시면 됩니다. 틀리시면 제가 정답을 알려 드립니다. 수습 기간에는 경고도 벌금도 없습니다.\n\n글이 입력되는 동안 [b]Space[/b]를 누르시면 바로 다 나옵니다."]]},
 	"D1-006": {"steps": [
-		["metrics", "[b]근무 현황[/b]\n방금처럼 다섯 건마다 일이 하나씩 생깁니다.\n판정을 맞히면 건당 $2입니다. 수습이 끝나면 틀릴 때마다 경고가 쌓이고, 많아지면 벌금이 붙습니다."],
-		["family", "[b]건강[/b]\n리나의 건강입니다. 퇴근 후 배급소에서 필터, 난방, 식료품을 못 사면 떨어집니다.\n건강이 0%가 되거나 돈이 마이너스가 되면 근무가 끝납니다."]]},
+		["metrics", "[b]근무 현황[/b]\n방금처럼 다섯 건마다 일이 하나씩 생깁니다. 저는 관여하지 않습니다.\n맞히시면 건당 $2입니다. 수습이 끝나면 틀리실 때마다 경고가 쌓이고, 많아지면 벌금이 붙습니다."],
+		["family", "[b]건강[/b]\n따님 리나 양의 건강입니다. 퇴근 후 배급소에서 필터, 난방, 식료품을 못 사시면 떨어집니다.\n0%가 되거나 돈이 마이너스가 되면 계약이 끝납니다."]]},
 	"D2-001": {"expect": "APPROVE", "steps": [
-		["content", "마지막 문장이 필수 문구와 같습니다. 주소와 금지어도 이상이 없습니다.\n[b]승인(A)[/b]을 누르십시오."]]},
+		["content", "마지막 문장이 필수 문구와 같습니다. 주소와 금지어도 이상이 없습니다.\n[b]승인(A)[/b]을 눌러 주십시오."]]},
 	"D2-002": {"steps": [
-		["mail", "[b]메일함[/b]\n아침마다 업무 메일이 옵니다.\n탭을 누르거나 [b]M[/b] 키로 여십시오.", "open:mail"],
-		["rules", "[color=#dbb66d]오늘의 특별 수칙[/color]은 날마다 바뀝니다. 수습이 끝난 뒤 수칙대로 하면 수당이 더 붙습니다.\n읽지 않은 메일에는 점이 붙습니다."]]},
+		["mail", "[b]메일함[/b]\n아침마다 업무 메일을 넣어 드립니다.\n탭을 누르거나 [b]M[/b] 키로 열어 주십시오.", "open:mail"],
+		["rules", "[color=#dbb66d]오늘의 특별 수칙[/color]은 날마다 바뀝니다. 수습이 끝난 뒤 수칙대로 하시면 수당이 더 붙습니다.\n읽지 않은 메일에는 점이 붙습니다. 읽으셨는지는 저도 압니다."]]},
 	"D2-003": {"steps": [
-		["content", "문구, 주소, 금지어 순서로 보면 빠릅니다. 이 글은 혼자 판정해 보십시오."]]},
+		["content", "문구, 주소, 금지어 순서로 보시면 빠릅니다. 이 글은 혼자 판정해 보십시오."]]},
 	"D2-004": {"hints": true, "steps": [
-		["content", "[b]오타 찾기[/b]\n필수 문구가 규정과 다릅니다.\n본문에서 틀린 문장을 찾아 누르십시오.", "find:slogan"],
-		["callout", "[b]이 글은 직접 정하십시오[/b]\n마지막 문장에 오타(‘번연’)가 있습니다. 규정대로면 [b]기각[/b]입니다.\n승인하면 아이에게 약이 갑니다. 대신 규정 위반으로 처리됩니다."]]},
+		["content", "[b]오타 찾기[/b]\n필수 문구가 규정과 다릅니다.\n본문에서 틀린 문장을 찾아 눌러 주십시오.", "find:slogan"],
+		["callout", "[b]이 글은 직접 정하십시오[/b]\n마지막 문장에 오타(‘번연’)가 있습니다. 규정대로면 [b]기각[/b]입니다.\n승인하시면 아이에게 약이 갑니다. 대신 규정 위반으로 남습니다. 저는 보고만 있겠습니다."]]},
 	"D2-005": {"steps": [
-		["memo", "[b]메모.txt[/b]\n눈에 띄는 글과 단서는 메모.txt에 저절로 적힙니다.\n아이콘을 눌러 방금 적힌 것을 보십시오.", "memo"]]},
+		["memo", "[b]메모.txt[/b]\n눈에 띄는 글과 단서는 메모.txt에 저절로 적힙니다. 개인 메모이니 저는 읽지 않습니다.\n아이콘을 눌러 방금 적힌 것을 보십시오.", "memo"]]},
 	"D3-003": {"hints": true, "steps": [
-		["content", "배급 빵에 대한 불만입니다. 규정 04에 따라 [b]고발(F)[/b]합니다.\n고발하면 수당이 나옵니다. 안 하면 규정 위반입니다."]]},
+		["content", "배급 빵에 대한 불만입니다. 규정 04에 따라 [b]고발(F)[/b]입니다.\n고발하시면 수당이 나옵니다. 넘어가시면 규정 위반입니다."]]},
 }
 # 수습 기간에 처음 틀린 뒤 한 번
-const TUT_LEDGER := ["ledger", "[b]틀린 글 다시 보기[/b]\n판정한 글은 [b]근무 기록부[/b]에 남습니다.\n줄을 누르면 왜 틀렸는지 나옵니다. 틀린 줄을 눌러 보십시오.", "ledger"]
+const TUT_LEDGER := ["ledger", "[b]틀린 글 다시 보기[/b]\n틀리신 글이 있습니다. 판정한 글은 모두 [b]근무 기록부[/b]에 남습니다.\n줄을 누르면 이유가 나옵니다. 틀린 줄을 눌러 보십시오.", "ledger"]
 
 # ---------------------------------------------------------------- 프롤로그: 왜 이 일을 시작했는가
 const PROLOGUE := [
@@ -936,7 +935,7 @@ func show_modal(eyebrow: String, title: String, body: String, buttons: Array, wi
 		var style: int = cfg.get("style", 0 if buttons.size() == 1 else 1)
 		var b: Button = UI.primary_button(prefix + cfg.label) if style == 0 else (UI.danger_button(prefix + cfg.label) if style == 2 else UI.secondary_button(prefix + cfg.label))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2((width - 70) / grid.columns, 48)
+		b.custom_minimum_size = Vector2((width - 70) / grid.columns, 68 if "\n" in cfg.label else 48)
 		b.add_theme_font_size_override("font_size", 13)
 		var cb: Callable = cfg.get("on", Callable())
 		b.pressed.connect(func():
@@ -1046,8 +1045,18 @@ func _build_coach() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	coach_box.add_child(v)
-	coach_hint = UI.make_label(UI.t("수습 안내"), 14, UI.C_AMBER, UI.F_PIXEL)
-	v.add_child(coach_hint)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	v.add_child(head)
+	coach_face = Norma.new().setup(2, true)
+	head.add_child(coach_face)
+	var hv := VBoxContainer.new()
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_child(hv)
+	hv.add_child(UI.make_label(UI.t("노르마 · 총괄 AI"), 14, UI.C_AMBER, UI.F_PIXEL_B))
+	coach_hint = UI.make_label("", 13, UI.C_MUTED, UI.F_PIXEL)
+	hv.add_child(coach_hint)
 	coach_text = UI.rich(14, UI.C_INK)
 	coach_text.custom_minimum_size = Vector2(364, 0)
 	v.add_child(coach_text)
@@ -1077,6 +1086,7 @@ var coach_task := ""          # 지금 기다리는 할 일 (coach_wait 가 "do"
 var coach_spot := "identity"  # "spot" 의 정답 칸
 var coach_pick: Control       # "spot": 문서 위를 덮어 누른 자리를 받음
 var coach_miss := 0
+var coach_face: Norma
 var _find_hit := false
 
 
@@ -1086,7 +1096,7 @@ func _coach_skip() -> void:
 	state.tut_skip = true
 	if coach_wait == "action":
 		tutorial_action.emit()
-		show_toast(UI.t("안내를 껐습니다. 규정집은 아래쪽 탭에 있습니다."), 2.4)
+		show_toast(UI.t("알겠습니다. 필요한 내용은 아래쪽 규정집에 다 있습니다."), 2.4)
 	elif coach_wait != "":
 		coach_advance.emit()
 
@@ -1102,6 +1112,8 @@ func _coach_did(task: String) -> void:
 func _coach_note(msg: String) -> void:
 	coach_hint.text = msg
 	coach_hint.add_theme_color_override("font_color", Color("e8836f"))
+	coach_face.strict = true
+	coach_face.speak(0.9)
 
 
 func _coach_miss() -> void:
@@ -1161,9 +1173,11 @@ func coach_show(target_key: String, text: String, wait_mode: String, step_info: 
 	var target := _coach_target(target_key)
 	coach.visible = true
 	coach_wait = ""   # 자리를 잡은 뒤에 입력을 받음 (그 전에 누른 것이 사라지지 않게)
-	coach_text.text = _keyify(UI.t(text))
-	coach_hint.text = UI.t("수습 안내  ") + step_info
-	coach_hint.add_theme_color_override("font_color", UI.C_AMBER)
+	coach_text.text = UI.keep_words(_keyify(UI.t(text)))
+	coach_hint.text = step_info
+	coach_hint.add_theme_color_override("font_color", UI.C_MUTED)
+	coach_face.strict = false
+	coach_face.speak(clampf(coach_text.get_total_character_count() * 0.02, 0.6, 2.4))
 	coach_next.visible = wait_mode != "action"
 	coach_next.text = UI.t("알려 주기") if coach_task == "spot" or coach_task.begins_with("find:") else UI.t("다음  ▶")
 	coach_pick.visible = coach_task == "spot"
@@ -1282,7 +1296,7 @@ func open_shift_if_needed() -> void:
 		# 수습부터 시작하면 첫 승인 때 서명을 등록함 (TUT_POSTS 의 "sign")
 		if not in_tutorial() and not state.get("sig_seen", false):
 			await show_signature_dialog()
-		show_daily_briefing()
+		start_day()
 	elif state.index >= quota():
 		settle_day()
 	elif state.index > 0 and state.index % 5 == 0 and state.last_event_index != state.index:
@@ -1295,12 +1309,12 @@ func open_shift_if_needed() -> void:
 func show_signature_dialog(step := "") -> void:
 	_clear_modal()
 	Crt.set_context("cinematic")
-	var d := UI.dialog(640, UI.t("근무 서약") if step == "" else UI.t("수습 안내  ") + step, UI.t("서명해 주십시오") if step == "" else UI.t("승인 서명 등록"))
+	var d := UI.dialog(640, UI.t("근무 서약") if step == "" else UI.t("노르마 · 총괄 AI") + "   " + step, UI.t("서명해 주십시오") if step == "" else UI.t("승인 서명 등록"))
 	var v: VBoxContainer = d[1]
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(580, 0)
 	r.text = UI.t("근무 서약서에 서명하십시오. 마우스를 누른 채 그리면 됩니다.\n승인할 때마다 이 서명이 찍힙니다.") if step == "" \
-		else UI.t("승인한 글에는 심사원 서명이 찍힙니다.\n아래 칸에 마우스를 누른 채 서명하십시오. 한 번만 등록하면 됩니다.")
+		else UI.t("승인한 글에는 담당자 서명이 남습니다. 누가 내보냈는지 알아야 하니까요.\n아래 칸에 마우스를 누른 채 서명해 주십시오. 한 번만 하시면 됩니다.")
 	v.add_child(r)
 	var pad := UI.SignaturePad.new()
 	pad.custom_minimum_size = Vector2(580, 190)
@@ -1594,12 +1608,124 @@ func _rumor() -> String:
 	return ""
 
 
+## DAY 카드 다음: 수습 기간에는 노르마가 먼저 인사함. 첫날은 지침 창 없이 바로 첫 글로 이어짐
+func start_day() -> void:
+	if in_tutorial() and not coach_skip_all:
+		if state.day == 1:
+			var pages := Norma.HELLO.map(func(t): return UI.t(t))
+			pages[3] = pages[3] % [quota(), BASE_WAGE]
+			await norma_say(pages, UI.t("심사 시작"), true)
+			_deliver_day_mail()
+			_begin_day()
+			return
+		await norma_say([_norma_morning()], UI.t("다음  ▶"), true)
+	show_daily_briefing()
+
+
+func _norma_morning() -> String:
+	var t: String = UI.t(Norma.DAY2 if state.day == 2 else Norma.DAY3) % [state.judged, state.accurate]
+	if state.day == 2:
+		t += UI.t(Norma.DAY2_GOOD if state.accurate >= state.judged * 0.8 else Norma.DAY2_BAD)
+		t += UI.t(Norma.DAY2_NO_FILTER if "filter" in state.get("last_budget", {}).get("skipped", []) else Norma.DAY2_FILTER)
+	else:
+		t += UI.t(Norma.DAY3_RESCUED if state.rescued_child else Norma.DAY3_REFUSED)
+	return t
+
+
+signal norma_next
+
+
+## 노르마가 화면에 나와 말함: 왼쪽에 얼굴, 오른쪽에 글. 입력 중에 누르면 글이 바로 다 나옴
+func norma_say(pages: Array, last_label: String, can_skip := false) -> void:
+	_clear_modal()
+	var d := UI.dialog(760, UI.t("노르마 · 총괄 AI"), "")
+	var v: VBoxContainer = d[1]
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 26)
+	v.add_child(row)
+	var face: Norma = Norma.new().setup(4)
+	row.add_child(face)
+	var txt := UI.rich(16, UI.C_INK, false)
+	txt.custom_minimum_size = Vector2(478, 192)
+	row.add_child(txt)
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 14)
+	v.add_child(foot)
+	var count := UI.make_label("", 14, UI.C_MUTED, UI.F_PIXEL)
+	count.autowrap_mode = TextServer.AUTOWRAP_OFF
+	count.custom_minimum_size = Vector2(192, 0)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(count)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(gap)
+	if can_skip:
+		var sk: Button = UI.secondary_button(UI.t("안내 건너뛰기"))
+		sk.focus_mode = Control.FOCUS_NONE
+		sk.custom_minimum_size = Vector2(150, 44)
+		sk.pressed.connect(func():
+			_coach_skip()
+			norma_next.emit())
+		foot.add_child(sk)
+	var nx: Button = UI.primary_button(UI.t("다음  ▶"))
+	nx.custom_minimum_size = Vector2(170, 44)
+	foot.add_child(nx)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.add_child(d[0])
+	modal.add_child(center)
+	modal_box = center
+	modal_buttons = [nx]
+	modal.modulate.a = 0.0
+	modal.visible = true
+	create_tween().tween_property(modal, "modulate:a", 1.0, 0.2)
+	Sfx.play("chime", -8.0)
+	nx.grab_focus()
+	var tw := [null]
+	nx.pressed.connect(func():
+		if tw[0] and tw[0].is_running():
+			tw[0].kill()
+			txt.visible_characters = -1
+			face.talking = false
+		else:
+			norma_next.emit())
+	for i in pages.size():
+		txt.text = UI.keep_words(pages[i])
+		count.text = "%d / %d" % [i + 1, pages.size()] if pages.size() > 1 else ""
+		nx.text = last_label if i == pages.size() - 1 else UI.t("다음  ▶")
+		var cps := Settings.chars_per_second()
+		if cps > 0.0:
+			var said := [0]
+			txt.visible_characters = 0
+			face.talking = true
+			tw[0] = create_tween()
+			tw[0].tween_method(func(n: float):
+				txt.visible_characters = int(n)
+				if int(n) - said[0] >= 5:
+					said[0] = int(n)
+					Sfx.play("blip", -20.0, randf_range(0.94, 1.02)), 0.0, float(txt.get_total_character_count()), txt.get_parsed_text().replace("\u2060", "").length() / (cps * 0.6))
+			tw[0].tween_callback(func():
+				txt.visible_characters = -1
+				face.talking = false)
+		else:
+			txt.visible_characters = -1
+			face.speak(1.2)
+		await norma_next
+		if tw[0]:
+			tw[0].kill()
+		if can_skip and coach_skip_all:
+			break
+		Sfx.play("blip", -8.0)
+	_clear_modal()
+
+
 func show_daily_briefing() -> void:
 	var d := Loc.day_view(state.day, day_data())
-	var body: String = UI.t(TUT_BRIEF_1) if in_tutorial() and state.day == 1 and not coach_skip_all else d.briefing
+	var body: String = d.briefing
 	if in_tutorial() and not coach_skip_all:
 		body += "\n\n[color=#dbb66d]" + UI.t("오늘 배울 것") + "[/color]"
-		for g in TUT_GOALS[int(state.day)]:
+		for g in TUT_GOALS.get(int(state.day), []):
 			body += "\n·  " + UI.t(g)
 		body += UI.t("\n\n[color=#d6c798]오늘 할당량 %d건, 맞힌 건마다 $2, 일당 $%d.[/color]") % [quota(), BASE_WAGE]
 	else:
@@ -3315,7 +3441,7 @@ func settle_day() -> void:
 	if state.rescued_child and finished_day == 2:
 		lines += UI.t("\n\n[color=#d6c798]구호 건 결과: 아이가 약을 받았습니다. 승인 비용 $8은 돌려드리지 않습니다.[/color]")
 	if was_tutorial and finished_day == 1:
-		lines += UI.t("\n\n[color=#dbb66d]수습 안내: 퇴근하면 배급소에서 필터, 난방, 식료품을 삽니다. 판정을 많이 틀리면 살 돈이 모자랍니다.[/color]")
+		lines += UI.t("\n\n[color=#dbb66d]노르마: 퇴근하시면 배급소에서 필터, 난방, 식료품을 사실 수 있습니다. 많이 틀리신 날에는 돈이 모자랍니다.[/color]")
 	if state.cash < 0:
 		save_game()
 		render()
@@ -3357,7 +3483,7 @@ func _after_budget(finished_day: int) -> void:
 		pro_eyebrow.text = ""
 		await show_evening(finished_day)
 		await show_day_intro()
-		show_daily_briefing()
+		start_day()
 	var next := func():
 		var ev := LinaEvents.for_day(finished_day)
 		if ev.is_empty() or in_tutorial() or finished_day >= state.campaign_days or finished_day in state.get("lina_seen", []):
@@ -3366,14 +3492,12 @@ func _after_budget(finished_day: int) -> void:
 			_lina_event(ev, finished_day, after_lina)
 	if state.get("budget_tutorial", false) and finished_day == 3:
 		Sfx.play("chime")
-		show_modal(UI.t("인사 기록 · 정식 발령"), UI.t("수습 기간을 마쳤습니다"),
-			UI.t("수습 기간이 끝났습니다. 오늘부로 정식 심사 담당자로 발령합니다.\n\n[color=#dbb66d]이제부터 틀리면 경고가 쌓이고, 정해진 횟수를 넘으면 벌금이 붙습니다. 화면 안내는 나오지 않습니다.[/color]\n\n[b]보는 순서[/b]\n1. 배급품 불만이면 고발\n2. 마지막 문장이 다르면 기각\n3. 주소와 구역이 다르면 기각\n4. 금지어가 있으면 기각\n\n저장은 Esc 메뉴에서 할 수 있습니다."),
-			[{"label": UI.t("근무 조건 정하기") if state.get("choose_after_tutorial", false) else UI.t("정식 근무 시작"),
-			  "on": func():
-				if state.get("choose_after_tutorial", false):
-					_choose_conditions(next)
-				else:
-					next.call()}])
+		var choose: bool = state.get("choose_after_tutorial", false)
+		await norma_say(Norma.GRADUATE.map(func(t): return UI.t(t)), UI.t("근무 조건 정하기") if choose else UI.t("정식 근무 시작"))
+		if choose:
+			_choose_conditions(next)
+		else:
+			next.call()
 	else:
 		next.call()
 
@@ -3659,7 +3783,7 @@ func _choose_conditions(next: Callable) -> void:
 	for k in ["easy", "medium", "hard"]:
 		var dd: Dictionary = DIFFICULTIES[k]
 		var key: String = k
-		diff_buttons.append({"label": UI.t("%s\n%d회째 경고부터 벌금 $%d · 건강 −%d%%") % [dd.label, dd.fine_from, dd.fine, dd.health_loss],
+		diff_buttons.append({"label": UI.t("%s\n%d회째 경고부터 벌금 $%d · 건강 −%d%%") % [UI.t(dd.label), dd.fine_from, dd.fine, dd.health_loss],
 			"on": func():
 				state.difficulty = key
 				var len_buttons := []

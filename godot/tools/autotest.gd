@@ -286,7 +286,9 @@ class Driver extends Node:
 				await shot("04_day_intro")
 		await wait(0.5)
 		await shot("05_briefing")
-		press("지침 확인")
+		while g.modal.visible:   # 노르마의 첫인사 (첫날은 지침 창이 없음)
+			g.modal_buttons[0].emit_signal("pressed")
+			await wait(0.3)
 		var coach_shots := 0
 		Engine.time_scale = 1.0
 		# 1일차 소개 안내
@@ -534,7 +536,9 @@ class Driver extends Node:
 				print("wait briefing: pro=", g.prologue.visible, " intro=", g.intro.visible, " started=", g.state.started, " day=", g.state.day)
 		await wait(0.5)
 		await shot("%s_04_briefing" % code)
-		g.modal_buttons[0].emit_signal("pressed")
+		while g.modal.visible:
+			g.modal_buttons[0].emit_signal("pressed")
+			await wait(0.3)
 		var n := 0
 		while g.coach_wait != "action":
 			await wait(0.4)

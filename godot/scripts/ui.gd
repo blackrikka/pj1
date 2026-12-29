@@ -254,8 +254,12 @@ static func keep_words(s: String) -> String:
 			tag = true
 		elif ch == "]":
 			tag = false
-		elif not tag and i + 1 < s.length() and s[i + 1] != " " and s[i + 1] != "\n" and s[i + 1] != "[" and s.unicode_at(i) >= 0xAC00 and s.unicode_at(i) <= 0xD7A3:
-			out.append("\u2060")
+		elif not tag and (ch == ")" or s.unicode_at(i) >= 0xAC00 and s.unicode_at(i) <= 0xD7A3):
+			var j := i + 1   # 굵게 · 색 태그를 사이에 두고 붙은 말도 한 낱말로 봄 ([b]기각[/b]입니다)
+			while j < s.length() and s[j] == "[" and s.find("]", j) != -1:
+				j = s.find("]", j) + 1
+			if j < s.length() and s[j] != " " and s[j] != "\n":
+				out.append("\u2060")
 	return "".join(out)
 
 
