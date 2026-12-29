@@ -110,19 +110,17 @@ def face(kind):
     px[24, 26] = PAL[4]
     px[23, 27] = PAL[4]
     px[24, 27] = PAL[3]
-    # 입: 눈은 웃지 않고 입꼬리만 늘 똑같이 올라가 있음
+    # 입: 표정 없이 일자로 다묾
     if kind == 2:
         for x in range(21, 24):
             put(x, 29, PAL[2])
             put(x, 30, dark)
         put(22, 31, PAL[3])
         put(23, 31, PAL[3])
-        put(20, 29, PAL[3])
     else:
         for x in range(21, 24):
             put(x, 30, PAL[2])
-        put(20, 29, PAL[2])
-        put(19, 28, PAL[4])
+        put(20, 30, PAL[3])
         put(22, 31, PAL[5])
         put(23, 31, PAL[5])
     # 깃의 이름표 (켜져 있다는 표시등)
