@@ -358,10 +358,10 @@ class Checker extends Node:
 		var pages: Array = Norma.HELLO.map(func(t): return UI.t(t)) + Norma.GRADUATE.map(func(t): return UI.t(t))
 		pages[3] = pages[3] % [15, 15]
 		for x in [Norma.DAY2_GOOD, Norma.DAY2_BAD]:
-			for y in [Norma.DAY2_FILTER, Norma.DAY2_NO_FILTER]:
-				pages.append(UI.t(Norma.DAY2) % [15, 12] + UI.t(x) + UI.t(y))
-		for x in [Norma.DAY3_RESCUED, Norma.DAY3_REFUSED]:
-			pages.append(UI.t(Norma.DAY3) % [30, 28] + UI.t(x))
+			pages.append(UI.t(Norma.DAY2) % [15, 12] + UI.t(x))
+		for x in [Norma.DAY2_FILTER, Norma.DAY2_NO_FILTER, Norma.DAY3_RESCUED, Norma.DAY3_REFUSED]:
+			pages.append(UI.t(x) + UI.t(Norma.TO_BRIEF))
+		pages.append(UI.t(Norma.DAY3) % [30, 28])
 		var m := UI.rich(16, UI.C_INK, false)
 		m.custom_minimum_size = Vector2(478, 192)
 		g.add_child(m)

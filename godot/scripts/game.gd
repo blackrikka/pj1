@@ -38,51 +38,51 @@ const TUT_GOALS := {
 # 그날 첫 글이 들어오기 전
 const TUT_INTRO := {
 	2: [
-		["rules", "[b]새 규정 03 필수 문구[/b]\n오늘부터 모든 글은 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 끝나야 합니다.\n글자 하나, 마침표 하나만 달라도 기각입니다. 고양이를 찾는 글도 마찬가지입니다."],
+		["rules", "[b]새 규정 03 필수 문구[/b]\n오늘부터는 모든 글이 [b]“오늘의 질서가 내일의 번영입니다.”[/b]로 끝나야 해요.\n한 글자만 달라도 기각이고 마침표가 빠져도 안 되니까, 끝까지 읽어 주세요."],
 	],
 	3: [
-		["rules", "[b]새 규정 04 배급품 불만[/b]\n배급품의 품질이나 양을 불평하는 글은 기각하지 말고 [b]고발(F)[/b]하십시오. 다른 위반이 함께 있어도 고발이 먼저입니다."],
-		["report", "[b]고발 버튼[/b]\n오늘부터 켜 두었습니다. 누르면 감사 부서가 글쓴이를 찾아갑니다.\n다녀온 뒤로 같은 불평을 또 쓴 사람은 없습니다."],
+		["rules", "[b]새 규정 04 배급품 불만[/b]\n배급품이 나쁘다거나 적다고 불평하는 글은 기각 말고 [b]고발(F)[/b]로 처리해 주세요. 다른 위반이 같이 있어도 고발하시면 됩니다."],
+		["report", "[b]고발 버튼[/b]\n그래서 오늘부터 고발 버튼도 쓰실 수 있게 해 뒀어요.\n누르시면 감사 부서로 넘어가고, 그 뒤는 그쪽에서 알아서 합니다."],
 	],
 }
 # 게시물별 실습. expect 가 있으면 그 판정을 해야 넘어감. hints 는 위반 지점을 색으로 표시
 const TUT_POSTS := {
 	"D1-001": {"expect": "APPROVE", "steps": [
-		["identity", "[b]주소와 구역[/b]\n접속 주소의 첫 숫자가 그 사람이 있는 구역입니다. [b]4[/b]01이면 구역 4.\n등록된 구역도 4이니 맞습니다. 자기 집에서 쓴 글입니다."],
-		["content", "[b]금지어[/b]\n본문에 [b]폭동, 파업, 저항, 반체제, 전복, 조직[/b]이 하나라도 있으면 기각입니다.\n이 글에는 꽃과 물컵뿐입니다. 둘 다 아직은 괜찮습니다."],
+		["identity", "[b]주소와 구역[/b]\n먼저 접속 주소를 보세요. 맨 앞 숫자가 글 쓴 사람이 있는 구역이에요. [b]4[/b]01이니까 구역 4겠죠?\n옆에 등록된 구역도 4라서 이 글은 괜찮습니다."],
+		["content", "[b]금지어[/b]\n다음은 본문이에요. [b]폭동, 파업, 저항, 반체제, 전복, 조직[/b] 중에 하나라도 들어 있으면 기각하셔야 합니다.\n이 글은 꽃 사 온 얘기라 문제없네요."],
 		["", "", "sign"],
-		["buttons", "[b]판정[/b]\n문제가 없으니 내보냅니다. [b]승인(A)[/b]을 눌러 주십시오.\n방금 하신 서명이 함께 찍힙니다."]]},
+		["buttons", "[b]판정[/b]\n걸리는 게 없으니까 [b]승인(A)[/b]을 눌러 주세요.\n방금 하신 서명이 같이 찍힐 거예요."]]},
 	"D1-002": {"expect": "REJECT", "steps": [
-		["identity", "[b]직접 찾아보십시오[/b]\n이 글에는 규정에 어긋난 칸이 하나 있습니다.\n문서에서 그 칸을 눌러 주십시오. 기다리겠습니다.", "spot"],
-		["identity", "[b]2[/b]05는 구역 2, 등록된 구역은 5입니다.\n그걸 고쳐 달라는 글이지만, 고쳐지기 전에는 어긋난 주소입니다. [b]기각(R)[/b]을 눌러 주십시오."]]},
+		["identity", "[b]직접 찾아보세요[/b]\n이번 글에는 규정에 안 맞는 곳이 하나 있어요.\n어디인지 문서에서 한번 눌러 보시겠어요?", "spot"],
+		["identity", "주소가 [b]2[/b]05면 구역 2인데, 등록된 구역은 5로 되어 있죠.\n주소를 고쳐 달라는 글이긴 해도, 둘이 안 맞으면 [b]기각(R)[/b]하셔야 합니다."]]},
 	"D1-003": {"steps": [
-		["tab_rules", "[b]규정집[/b]\n외울 필요는 없습니다. 자주 바뀝니다.\n아래쪽 [b]오늘의 규정집[/b] 탭을 눌러 열어 주십시오.", "open:rules"],
-		["rules", "판정 기준은 여기 다 있습니다. 새로 생긴 규정에는 [color=#dbb66d]NEW[/color]가 붙습니다.\n이 글은 혼자 판정해 보십시오."]]},
+		["tab_rules", "[b]규정집[/b]\n규정을 다 외우실 필요는 없어요. 필요할 때 펼쳐 보시면 됩니다.\n아래쪽 [b]오늘의 규정집[/b] 탭을 한번 눌러 보세요.", "open:rules"],
+		["rules", "규정은 여기 다 나와 있고, 새로 생긴 건 [color=#dbb66d]NEW[/color]라고 표시돼요.\n이번 글은 규정집을 보시면서 직접 판정해 보세요."]]},
 	"D1-004": {"expect": "REJECT", "steps": [
-		["content", "[b]금지어 찾기[/b]\n이 글에 금지어가 하나 있습니다.\n본문에서 찾아 눌러 주십시오.", "find:word"],
-		["content", "[b]‘폭동’[/b]입니다. 신고하려고 쓴 글이라도 그 단어가 있으면 기각입니다. 다른 단어로 신고했으면 통과했을 겁니다.\n[b]기각(R)[/b]을 눌러 주십시오."]]},
+		["content", "[b]금지어 찾기[/b]\n이 글에는 금지어가 하나 들어 있어요.\n본문에서 찾아서 눌러 보세요.", "find:word"],
+		["content", "[b]‘폭동’[/b]이 들어 있죠. 신고하려고 쓰신 것 같은데, 그래도 금지어가 있으면 내보낼 수가 없어요.\n[b]기각(R)[/b]을 눌러 주세요."]]},
 	"D1-005": {"steps": [
-		["", "이제 혼자 하셔도 됩니다. 틀리면 정답을 알려 드리겠습니다.\n\n글이 다 나올 때까지 기다리기 답답하면 [b]Space[/b]를 누르십시오. 한 번에 나옵니다."]]},
+		["", "이제 어느 정도 감이 오시죠? 여기부터는 혼자 해 보세요. 틀리시면 정답을 알려 드릴게요.\n\n그리고 글이 나오는 동안 [b]Space[/b]를 누르시면 끝까지 바로 볼 수 있어요."]]},
 	"D1-006": {"steps": [
-		["metrics", "[b]근무 현황[/b]\n다섯 건마다 방금 같은 일이 하나씩 생깁니다. 그쪽은 알아서 정하십시오.\n맞힌 건마다 $2입니다. 수습이 끝나면 틀릴 때마다 경고가 쌓이고, 많아지면 벌금이 붙습니다."],
-		["family", "[b]건강[/b]\n따님 리나 양의 건강입니다. 퇴근 후 배급소에서 필터, 난방, 식료품을 못 사면 떨어집니다.\n0%가 되거나 돈이 마이너스가 되면 계약이 끝납니다. 계약서에 있는 내용입니다."]]},
+		["metrics", "[b]근무 현황[/b]\n방금처럼 다섯 건마다 한 번씩 다른 일이 생기니까 놀라지 마세요.\n돈이랑 경고는 여기서 보시면 됩니다. 수습이 끝나면 틀릴 때마다 경고가 쌓이고, 많이 쌓이면 벌금이 나가요."],
+		["family", "[b]건강[/b]\n이건 따님 건강이에요. 퇴근하고 배급소에서 필터나 난방, 식료품을 못 사면 떨어집니다.\n0%가 되거나 돈이 마이너스가 되면 계약이 끝나니까, 잘 챙겨 주세요."]]},
 	"D2-001": {"expect": "APPROVE", "steps": [
-		["content", "마지막 문장이 필수 문구와 같습니다. 주소도 맞고 금지어도 없습니다.\n[b]승인(A)[/b]을 눌러 주십시오."]]},
+		["content", "마지막 문장이 필수 문구랑 똑같죠? 주소도 맞고 금지어도 없으니까 [b]승인(A)[/b]해 주세요."]]},
 	"D2-002": {"steps": [
-		["mail", "[b]메일함[/b]\n업무 메일은 아침마다 들어옵니다.\n탭을 누르거나 [b]M[/b] 키로 열어 주십시오.", "open:mail"],
-		["rules", "[color=#dbb66d]오늘의 특별 수칙[/color]은 날마다 바뀝니다. 수습이 끝난 뒤 수칙대로 하면 수당이 더 나옵니다.\n안 읽은 메일에는 점이 붙습니다. 제 화면에도 같은 점이 보입니다."]]},
+		["mail", "[b]메일함[/b]\n아침마다 업무 메일이 와 있을 거예요.\n탭을 누르시거나 [b]M[/b] 키로 열어 보세요.", "open:mail"],
+		["rules", "[color=#dbb66d]오늘의 특별 수칙[/color]은 매일 바뀌는데, 수습이 끝나고 나서 지키시면 수당이 더 나와요.\n안 읽은 메일에는 점이 찍혀 있으니까, 출근하시면 한 번씩 봐 주세요."]]},
 	"D2-003": {"steps": [
-		["content", "문구, 주소, 금지어 순서로 보면 빠릅니다. 이 글은 혼자 판정해 보십시오."]]},
+		["content", "필수 문구, 주소, 금지어 순서로 보시면 빨라요. 이번 글은 혼자 해 보세요."]]},
 	"D2-004": {"hints": true, "steps": [
-		["content", "[b]오타 찾기[/b]\n필수 문구 어딘가가 규정과 다릅니다.\n본문에서 틀린 문장을 찾아 눌러 주십시오.", "find:slogan"],
-		["callout", "[b]이 글은 직접 정하십시오[/b]\n마지막 문장에 오타(‘번연’)가 있습니다. 규정대로면 [b]기각[/b]입니다.\n승인하면 아이에게 약이 가고, 규정 위반으로 남습니다. 이번에는 어느 버튼인지 말씀드리지 않겠습니다."]]},
+		["content", "[b]오타 찾기[/b]\n이 글은 필수 문구가 규정하고 조금 달라요.\n어느 문장인지 찾아서 눌러 보세요.", "find:slogan"],
+		["callout", "[b]이 글은 직접 정해 주세요[/b]\n‘번영’을 ‘번연’으로 잘못 쓰셨네요. 원래는 [b]기각[/b]이 맞아요.\n승인하시면 아이한테 약은 가지만 규정 위반으로 기록됩니다. 이건 심사원님이 정하셔야 할 것 같아요."]]},
 	"D2-005": {"steps": [
-		["memo", "[b]메모.txt[/b]\n눈에 띄는 글과 단서는 메모.txt에 저절로 적힙니다. 개인 메모이니 저는 읽지 않습니다.\n아이콘을 눌러 방금 적힌 것을 보십시오.", "memo"]]},
+		["memo", "[b]메모.txt[/b]\n눈에 띄는 글이나 단서는 메모.txt에 자동으로 적혀요.\n방금도 하나 적혔으니까 아이콘을 눌러서 확인해 보세요.", "memo"]]},
 	"D3-003": {"hints": true, "steps": [
-		["content", "배급 빵에 곰팡이가 피었다는 글입니다. 사실이어도 불평은 불평이니 규정 04, [b]고발(F)[/b]입니다.\n고발하면 수당이 나옵니다. 넘어가면 규정 위반입니다."]]},
+		["content", "배급 빵에 곰팡이가 피었다는 글이네요. 배급품 불만이라 규정 04, [b]고발(F)[/b]입니다.\n맞게 고발하시면 수당이 붙고, 그냥 넘기시면 규정 위반이 돼요."]]},
 }
 # 수습 기간에 처음 틀린 뒤 한 번
-const TUT_LEDGER := ["ledger", "[b]틀린 글 다시 보기[/b]\n하나 틀리셨습니다. 판정한 글은 모두 [b]근무 기록부[/b]에 남습니다.\n줄을 누르면 이유가 나옵니다. 틀린 줄을 눌러 보십시오.", "ledger"]
+const TUT_LEDGER := ["ledger", "[b]틀린 글 다시 보기[/b]\n방금 하나 틀리셨는데, 괜찮아요. 처리하신 글은 [b]근무 기록부[/b]에 다 남아 있습니다.\n틀린 줄을 누르시면 이유가 나오니까 한번 보세요.", "ledger"]
 
 # ---------------------------------------------------------------- 프롤로그: 왜 이 일을 시작했는가
 const PROLOGUE := [
@@ -1096,7 +1096,7 @@ func _coach_skip() -> void:
 	state.tut_skip = true
 	if coach_wait == "action":
 		tutorial_action.emit()
-		show_toast(UI.t("알겠습니다. 모르는 것은 아래쪽 규정집에서 찾아보십시오."), 2.4)
+		show_toast(UI.t("네, 알겠습니다. 필요하시면 아래쪽 규정집을 참고해 주세요."), 2.4)
 	elif coach_wait != "":
 		coach_advance.emit()
 
@@ -1119,7 +1119,7 @@ func _coach_note(msg: String) -> void:
 func _coach_miss() -> void:
 	coach_miss += 1
 	Sfx.play("error", -6.0)
-	_coach_note(UI.t("거기는 이상이 없습니다. 다시 보십시오."))
+	_coach_note(UI.t("거기는 문제없어요. 다른 데를 한번 보시겠어요?"))
 	if coach_miss == 2 and coach_task.begins_with("find:"):
 		_mark_find(true)   # 두 번 빗나가면 자리를 옅게 보여 줌
 
@@ -1314,7 +1314,7 @@ func show_signature_dialog(step := "") -> void:
 	var r := UI.rich(15, UI.C_SOFT)
 	r.custom_minimum_size = Vector2(580, 0)
 	r.text = UI.t("근무 서약서에 서명하십시오. 마우스를 누른 채 그리면 됩니다.\n승인할 때마다 이 서명이 찍힙니다.") if step == "" \
-		else UI.keep_words(UI.t("내보낸 글에는 담당자 서명이 남습니다. 누가 승인했는지 나중에 찾을 일이 생기거든요.\n아래 칸에 마우스를 누른 채 서명해 주십시오. 한 번만 하면 됩니다."))
+		else UI.keep_words(UI.t("승인하신 글에는 심사원님 서명이 같이 들어가요.\n아래 칸에 마우스를 누른 채로 서명해 주세요. 한 번만 하시면 됩니다."))
 	v.add_child(r)
 	var pad := UI.SignaturePad.new()
 	pad.custom_minimum_size = Vector2(580, 190)
@@ -1618,18 +1618,20 @@ func start_day() -> void:
 			_deliver_day_mail()
 			_begin_day()
 			return
-		await norma_say([_norma_morning()], UI.t("다음  ▶"), true)
+		await norma_say(_norma_morning(), UI.t("다음  ▶"), true)
 	show_daily_briefing()
 
 
-func _norma_morning() -> String:
+## 둘째 · 셋째 날 아침: 어제 결과 한 장, 지나가는 말 한 장
+func _norma_morning() -> Array:
 	var t: String = UI.t(Norma.DAY2 if state.day == 2 else Norma.DAY3) % [state.judged, state.accurate]
+	var aside: String
 	if state.day == 2:
 		t += UI.t(Norma.DAY2_GOOD if state.accurate >= state.judged * 0.8 else Norma.DAY2_BAD)
-		t += UI.t(Norma.DAY2_NO_FILTER if "filter" in state.get("last_budget", {}).get("skipped", []) else Norma.DAY2_FILTER)
+		aside = Norma.DAY2_NO_FILTER if "filter" in state.get("last_budget", {}).get("skipped", []) else Norma.DAY2_FILTER
 	else:
-		t += UI.t(Norma.DAY3_RESCUED if state.rescued_child else Norma.DAY3_REFUSED)
-	return t
+		aside = Norma.DAY3_RESCUED if state.rescued_child else Norma.DAY3_REFUSED
+	return [t, UI.t(aside) + UI.t(Norma.TO_BRIEF)]
 
 
 signal norma_next
@@ -2782,7 +2784,7 @@ func choose_action(action: String) -> void:
 		return
 	if guided_expect != "" and action != guided_expect:
 		Sfx.play("error", -4.0)
-		_coach_note(UI.t("지금 누르실 버튼은 %s(%s)입니다.") % [UI.t(ACTION_LABEL[guided_expect]), Settings.key_name(ACTION_KEY[guided_expect])])
+		_coach_note(UI.t("이번에는 %s(%s)을 눌러 주세요.") % [UI.t(ACTION_LABEL[guided_expect]), Settings.key_name(ACTION_KEY[guided_expect])])
 		_shake(4.0)
 		return
 	var p := current_post()
@@ -3441,7 +3443,7 @@ func settle_day() -> void:
 	if state.rescued_child and finished_day == 2:
 		lines += UI.t("\n\n[color=#d6c798]구호 건 결과: 아이가 약을 받았습니다. 승인 비용 $8은 돌려드리지 않습니다.[/color]")
 	if was_tutorial and finished_day == 1:
-		lines += UI.t("\n\n[color=#dbb66d]노르마: 퇴근하면 배급소에서 필터, 난방, 식료품을 살 수 있습니다. 돈이 모자라면 필터부터 사십시오.[/color]")
+		lines += UI.t("\n\n[color=#dbb66d]노르마: 퇴근하시면 배급소에서 필터, 난방, 식료품을 사실 수 있어요. 돈이 빠듯하시면 필터부터 챙기세요.[/color]")
 	if state.cash < 0:
 		save_game()
 		render()
