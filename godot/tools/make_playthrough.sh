@@ -12,16 +12,18 @@ if [ "${SKIP_RECORD:-}" != 1 ]; then
 	done
 	wait
 fi
-parts=()
+in=(); graph=""; n=0
 for k in a b c; do
 	while read -r _ from to; do
-		p="$OUT/part_${#parts[@]}.mp4"
-		ss=$(awk "BEGIN{print $from/30}"); len=$(awk "BEGIN{print ($to-$from)/30}")
-		ffmpeg -v error -y -i "$OUT/$k.avi" -ss "$ss" -t "$len" -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -r 30 \
-			-af "afade=t=in:d=0.3,afade=t=out:st=$(awk "BEGIN{print $len-0.6}"):d=0.6" -c:a pcm_s16le -f matroska "$p" < /dev/null
-		parts+=("$p")
+		len=$(awk "BEGIN{print ($to-$from)/30}")
+		in+=(-ss "$(awk "BEGIN{print $from/30}")" -t "$len" -i "$OUT/$k.avi")   # 입력 쪽에서 잘라야 아래 페이드 시각이 0초부터 맞음
+		graph+="[$n:v]setpts=PTS-STARTPTS[v$n];[$n:a]asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st=$(awk "BEGIN{print $len-0.6}"):d=0.6[a$n];"
+		n=$((n + 1))
 	done < <(grep "^CUT " "$OUT/$k.txt")
 done
-printf "file '%s'\n" "${parts[@]}" > "$OUT/list.txt"
-ffmpeg -v error -y -f concat -safe 0 -i "$OUT/list.txt" -c:v copy -af "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000" -c:a aac -b:a 192k -movflags +faststart "$MP4"
+for ((i = 0; i < n; i++)); do graph+="[v$i][a$i]"; done
+graph+="concat=n=$n:v=1:a=1[v][a];[a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[l]"
+# 화면 질감(주사선 · 잡티) 때문에 용량이 커지므로 비트레이트를 제한
+ffmpeg -v error -y "${in[@]}" -filter_complex "$graph" -map "[v]" -map "[l]" -c:v libx264 -preset "${PRESET:-medium}" -crf 23 -maxrate "${RATE:-5000k}" -bufsize 10000k \
+	-pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -movflags +faststart "$MP4"
 ffprobe -v error -show_entries format=duration,size -of default=nw=1 "$MP4"
