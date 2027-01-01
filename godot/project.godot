@@ -39,3 +39,7 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.063, 0.086, 0.075, 1)
+
+[editor]
+
+movie_writer/mjpeg_quality=0.9

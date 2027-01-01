@@ -4130,13 +4130,11 @@ func _pop_drawer(tab: String, seconds := 4.5) -> void:
 	_set_rules_open(true)
 
 
+## 창의 ×: 저절로 튀어나온 창이어도 언제나 닫음
 func _chev_click() -> void:
-	if rules_pinned:
-		rules_pinned = false
-		_set_rules_open(false)
-	else:
-		rules_pinned = true
-		_set_rules_open(true)
+	rules_pinned = false
+	rules_pop = 0.0
+	_set_rules_open(false)
 
 
 func _tab_click(t: String) -> void:
